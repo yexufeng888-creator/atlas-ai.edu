@@ -1,6 +1,6 @@
 /**
  * ATLAS Personal Intelligence OS — Unified Reactive State & Cloud Sync Engine
- * Bridges local-first optimistic state (localStorage) with the authenticated Python/Supabase API.
+ * Bridges local-first state in localStorage with authenticated Supabase Edge Functions.
  */
 (function (window, document) {
   'use strict';
@@ -125,6 +125,7 @@
             project: '产品评审'
           },
           status: 'pending',
+          local_demo: true,
           created_at: ts,
           updated_at: ts
         },
@@ -141,6 +142,7 @@
             tags: ['用户访谈', '产品洞察', '转化率']
           },
           status: 'pending',
+          local_demo: true,
           created_at: ts,
           updated_at: ts
         }
@@ -313,56 +315,92 @@
   }
 
   async function getAccessToken() {
-    try {
-      if (window.AtlasSupabaseAuth && typeof window.AtlasSupabaseAuth.getAccessToken === 'function') {
-        return await window.AtlasSupabaseAuth.getAccessToken();
-      }
-      // Fallback: inspect supabase auth token in localStorage
-      for (let i = 0; i < window.localStorage.length; i++) {
-        const key = window.localStorage.key(i);
-        if (key && key.startsWith('sb-') && key.endsWith('-auth-token')) {
-          const session = JSON.parse(window.localStorage.getItem(key) || '{}');
-          if (session && session.access_token) return session.access_token;
-        }
-      }
-    } catch (_) {
-      return null;
-    }
-    return null;
-  }
-
-  function getApiBaseUrl() {
-    return (window.ATLAS_AI_CONFIG && window.ATLAS_AI_CONFIG.apiBaseUrl) || '';
+    const client = window.atlasSupabase;
+    if (!client?.auth || typeof client.auth.getSession !== 'function') return null;
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+    return data.session?.access_token || null;
   }
 
   async function apiRequest(path, options = {}) {
-    const baseUrl = getApiBaseUrl();
-    if (!baseUrl) return null;
-    const token = await getAccessToken();
-    const headers = {
-      'Content-Type': 'application/json',
-      ...(options.headers || {})
-    };
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
+    const client = window.atlasSupabase;
+    if (!client?.functions || typeof client.functions.invoke !== 'function') {
+      throw new Error('Supabase API client is unavailable; reload the page and sign in again.');
     }
-    try {
-      const response = await window.fetch(`${baseUrl}${path}`, {
-        ...options,
-        headers
-      });
-      if (!response.ok) return null;
-      return await response.json();
-    } catch (_) {
-      return null;
+    if (typeof path !== 'string' || !path.startsWith('/api/')) {
+      throw new Error('Invalid ATLAS API path.');
     }
+
+    const method = String(options.method || 'GET').toUpperCase();
+    let payload = {};
+    if (options.body != null) {
+      try {
+        payload = typeof options.body === 'string' ? JSON.parse(options.body) : options.body;
+      } catch (error) {
+        console.error('Unable to parse the ATLAS API request body.', error);
+        throw new Error('The ATLAS API request body is invalid.');
+      }
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+        throw new Error('The ATLAS API request body must be an object.');
+      }
+    }
+
+    const functionName = window.ATLAS_AI_CONFIG?.apiFunctionName || 'atlas-os-api';
+    const { data, error } = await client.functions.invoke(functionName, {
+      body: { method, path, payload }
+    });
+    if (error) {
+      let message = error.message || 'ATLAS request failed.';
+      let status = Number(error.context?.status) || 0;
+      if (typeof error.context?.clone === 'function') {
+        try {
+          const errorBody = await error.context.clone().json();
+          if (typeof errorBody?.error === 'string') message = errorBody.error;
+          else if (typeof errorBody?.message === 'string') message = errorBody.message;
+        } catch (parseError) {
+          console.error('Unable to read the ATLAS Edge Function error response.', parseError);
+        }
+      }
+      const requestError = new Error(message);
+      requestError.status = status;
+      throw requestError;
+    }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      throw new Error('ATLAS returned an invalid response.');
+    }
+    if (typeof data.error === 'string') throw new Error(data.error);
+    return data;
+  }
+
+  function syncApiRequest(path, options = {}) {
+    if (!window.atlasSupabase?.auth) return;
+    getAccessToken().then((token) => {
+      if (!token) return null;
+      return apiRequest(path, options);
+    }).catch((error) => {
+      console.error(`ATLAS ${path} request failed.`, error);
+    });
   }
 
   async function syncFromCloud() {
-    const token = await getAccessToken();
-    if (!token) return false;
-    const remote = await apiRequest('/api/state', { method: 'GET' });
-    if (remote && Array.isArray(remote.memories) && Array.isArray(remote.tasks)) {
+    try {
+      const token = await getAccessToken();
+      if (!token) return false;
+      let remote = await apiRequest('/api/state', { method: 'GET' });
+      if (remote.initialized === false) {
+        try {
+          await apiRequest('/api/state', {
+            method: 'POST',
+            body: JSON.stringify(currentState)
+          });
+        } catch (error) {
+          if (error.status !== 409) throw error;
+        }
+        remote = await apiRequest('/api/state', { method: 'GET' });
+      }
+      if (!Array.isArray(remote.memories) || !Array.isArray(remote.tasks)) {
+        throw new Error('ATLAS returned an invalid cloud state.');
+      }
       currentState = {
         ...currentState,
         syncedWithCloud: true,
@@ -374,8 +412,10 @@
       saveLocalState(currentState);
       notify();
       return true;
+    } catch (error) {
+      console.error('Unable to sync ATLAS state with Supabase.', error);
+      return false;
     }
-    return false;
   }
 
   // Listen for cross-tab storage updates
@@ -392,6 +432,7 @@
 
   const AtlasOS = {
     getState,
+    apiRequest,
     subscribe(callback) {
       if (typeof callback === 'function') {
         subscribers.add(callback);
@@ -407,11 +448,16 @@
 
     async analyzeInputAsync(text) {
       const localResult = analyzeNaturalInputLocal(text, currentState.memories);
-      const remote = await apiRequest('/api/analyze', {
-        method: 'POST',
-        body: JSON.stringify({ text })
-      });
-      return (remote && remote.analysis) || localResult;
+      try {
+        const remote = await apiRequest('/api/analyze', {
+          method: 'POST',
+          body: JSON.stringify({ text })
+        });
+        return remote.analysis || localResult;
+      } catch (error) {
+        console.error('Unable to analyze input with the ATLAS Edge Function; using the local parser.', error);
+        return localResult;
+      }
     },
 
     addInboxItem(text) {
@@ -430,9 +476,9 @@
       saveLocalState(currentState);
       notify();
 
-      apiRequest('/api/inbox', {
+      syncApiRequest('/api/inbox', {
         method: 'POST',
-        body: JSON.stringify({ text: item.text })
+        body: JSON.stringify({ id: item.id, text: item.text })
       });
       return item;
     },
@@ -453,9 +499,9 @@
       saveLocalState(currentState);
       notify();
 
-      apiRequest(`/api/inbox/${encodeURIComponent(itemId)}/promote`, {
+      syncApiRequest(`/api/inbox/${encodeURIComponent(itemId)}/promote`, {
         method: 'POST',
-        body: JSON.stringify({})
+        body: JSON.stringify({ task: newTask })
       });
       return newTask;
     },
@@ -464,7 +510,7 @@
       currentState.inbox = (currentState.inbox || []).filter((i) => i.id !== itemId);
       saveLocalState(currentState);
       notify();
-      apiRequest(`/api/inbox/${encodeURIComponent(itemId)}`, { method: 'DELETE' });
+      syncApiRequest(`/api/inbox/${encodeURIComponent(itemId)}`, { method: 'DELETE' });
     },
 
     addTask(data) {
@@ -487,7 +533,7 @@
       saveLocalState(currentState);
       notify();
 
-      apiRequest('/api/tasks', {
+      syncApiRequest('/api/tasks', {
         method: 'POST',
         body: JSON.stringify(task)
       });
@@ -508,7 +554,7 @@
       saveLocalState(currentState);
       notify();
 
-      apiRequest(`/api/tasks/${encodeURIComponent(taskId)}`, {
+      syncApiRequest(`/api/tasks/${encodeURIComponent(taskId)}`, {
         method: 'PATCH',
         body: JSON.stringify(patch)
       });
@@ -519,7 +565,7 @@
       currentState.tasks = (currentState.tasks || []).filter((t) => t.id !== taskId);
       saveLocalState(currentState);
       notify();
-      apiRequest(`/api/tasks/${encodeURIComponent(taskId)}`, { method: 'DELETE' });
+      syncApiRequest(`/api/tasks/${encodeURIComponent(taskId)}`, { method: 'DELETE' });
     },
 
     addMemory(data) {
@@ -544,7 +590,7 @@
       saveLocalState(currentState);
       notify();
 
-      apiRequest('/api/memories', {
+      syncApiRequest('/api/memories', {
         method: 'POST',
         body: JSON.stringify(mem)
       });
@@ -555,74 +601,121 @@
       currentState.memories = (currentState.memories || []).filter((m) => m.id !== memoryId);
       saveLocalState(currentState);
       notify();
-      apiRequest(`/api/memories/${encodeURIComponent(memoryId)}`, { method: 'DELETE' });
+      syncApiRequest(`/api/memories/${encodeURIComponent(memoryId)}`, { method: 'DELETE' });
     },
 
-    addAgentAction(goalText) {
+    async addAgentAction(goalText) {
       const cleaned = String(goalText || '').trim();
-      if (!cleaned) throw new Error('请输入智能体目标');
-      const analysis = analyzeNaturalInputLocal(cleaned, currentState.memories);
-      const isMem = analysis && analysis.intent === 'memory';
-      const ts = nowIso();
-      const action = {
-        id: uid('act'),
-        agent_name: isMem ? '记忆整理智能体 · Curator' : '规划智能体 · Planner',
-        title: analysis ? analysis.suggested_action.title : `拆解目标：${cleaned.slice(0, 32)}`,
-        summary: analysis
-          ? analysis.suggested_action.summary
-          : '已解析目标并生成可执行建议，等待你的确认。',
-        action_type: isMem ? 'create_memory' : 'create_task',
-        payload: isMem ? analysis.extracted_memory : analysis.extracted_task,
-        status: 'pending',
-        created_at: ts,
-        updated_at: ts
-      };
-      currentState.agent_actions = [action, ...(currentState.agent_actions || [])];
-      saveLocalState(currentState);
-      notify();
+      if (!cleaned || Array.from(cleaned).length > 240) {
+        throw new Error('请输入不超过240字的智能体目标');
+      }
+      const token = await getAccessToken();
+      if (!token) {
+        if (document.body.dataset.authRequired === 'true') {
+          throw new Error('请登录后使用 ATLAS 工作流');
+        }
+        const analysis = analyzeNaturalInputLocal(cleaned, currentState.memories);
+        const isMemory = analysis && analysis.intent === 'memory';
+        const timestamp = nowIso();
+        const localAction = {
+          id: uid('act'),
+          agent_name: isMemory ? '记忆整理智能体 · Curator' : '规划智能体 · Planner',
+          title: analysis ? analysis.suggested_action.title : `拆解目标：${cleaned.slice(0, 32)}`,
+          summary: analysis
+            ? analysis.suggested_action.summary
+            : '已解析目标并生成可执行建议，等待你的确认。',
+          action_type: isMemory ? 'create_memory' : 'create_task',
+          payload: isMemory ? analysis.extracted_memory : analysis.extracted_task,
+          status: 'pending',
+          created_at: timestamp,
+          updated_at: timestamp,
+          local_demo: true
+        };
+        currentState.agent_actions = [localAction, ...(currentState.agent_actions || [])];
+        saveLocalState(currentState);
+        notify();
+        return localAction;
+      }
 
-      apiRequest('/api/agents/actions', {
+      const result = await apiRequest('/api/agents/actions', {
         method: 'POST',
         body: JSON.stringify({ goal: cleaned })
       });
+      const action = result.action;
+      if (!action || typeof action.id !== 'string' || typeof action.title !== 'string' ||
+          typeof action.summary !== 'string' || !['create_task', 'create_memory'].includes(action.action_type) ||
+          action.status !== 'pending') {
+        throw new Error('ATLAS returned an invalid Agent proposal.');
+      }
+      currentState.agent_actions = [action, ...(currentState.agent_actions || [])];
+      saveLocalState(currentState);
+      notify();
       return action;
     },
 
-    decideAgentAction(actionId, decision) {
+    async decideAgentAction(actionId, decision) {
       const action = (currentState.agent_actions || []).find((a) => a.id === actionId);
       if (!action) return null;
-      action.status = decision === 'approve' ? 'executed' : 'deferred';
-      action.updated_at = nowIso();
-
-      let createdEntity = null;
-      if (decision === 'approve') {
-        const payload = action.payload || {};
-        if (action.action_type === 'create_memory') {
-          createdEntity = this.addMemory({
-            category: payload.category || 'work',
-            title: payload.title || action.title,
-            content: payload.content || action.summary,
-            tags: payload.tags || ['智能体归档']
-          });
-        } else {
-          createdEntity = this.addTask({
-            title: payload.title || action.title,
-            notes: `由 ${action.agent_name} 提议并经你确认执行`,
-            priority: payload.priority || 'high',
-            due_date: payload.due_date || '待排期',
-            project: payload.project || '智能体协同',
-            source: 'agent_approved'
-          });
+      if (!['approve', 'defer'].includes(decision)) throw new Error('无效的 Agent 工作流决策');
+      const token = await getAccessToken();
+      if (!token && action.local_demo && document.body.dataset.authRequired !== 'true') {
+        action.status = decision === 'approve' ? 'executed' : 'deferred';
+        action.updated_at = nowIso();
+        let createdEntity = null;
+        if (decision === 'approve') {
+          const payload = action.payload || {};
+          if (action.action_type === 'create_memory') {
+            createdEntity = this.addMemory({
+              category: payload.category || 'work',
+              title: payload.title || action.title,
+              content: payload.content || action.summary,
+              tags: payload.tags || ['智能体归档']
+            });
+          } else {
+            createdEntity = this.addTask({
+              title: payload.title || action.title,
+              notes: `由 ${action.agent_name} 提议并经你确认执行`,
+              priority: payload.priority || 'high',
+              due_date: payload.due_date || '待排期',
+              project: payload.project || '智能体协同',
+              source: 'agent_approved'
+            });
+          }
         }
+        saveLocalState(currentState);
+        notify();
+        return { action, createdEntity };
       }
-      saveLocalState(currentState);
-      notify();
-
-      apiRequest(`/api/agents/actions/${encodeURIComponent(actionId)}/decision`, {
+      if (!token && document.body.dataset.authRequired === 'true') {
+        throw new Error('请登录后使用 ATLAS 工作流');
+      }
+      const result = await apiRequest(`/api/agents/actions/${encodeURIComponent(actionId)}/decision`, {
         method: 'POST',
         body: JSON.stringify({ decision })
       });
-      return { action, createdEntity };
+      const updatedAction = result.action;
+      if (!updatedAction || updatedAction.id !== actionId ||
+          !['executed', 'deferred'].includes(updatedAction.status)) {
+        throw new Error('ATLAS returned an invalid Agent decision.');
+      }
+      const createdEntity = result.created_entity || null;
+      currentState.agent_actions = currentState.agent_actions.map((item) =>
+        item.id === actionId ? updatedAction : item
+      );
+      if (createdEntity && updatedAction.action_type === 'create_memory') {
+        currentState.memories = [
+          createdEntity,
+          ...currentState.memories.filter((item) => item.id !== createdEntity.id)
+        ];
+      } else if (createdEntity && updatedAction.action_type === 'create_task') {
+        currentState.tasks = [
+          createdEntity,
+          ...currentState.tasks.filter((item) => item.id !== createdEntity.id)
+        ];
+      }
+      saveLocalState(currentState);
+      notify();
+      return { action: updatedAction, createdEntity };
     },
 
     commitSandboxAnalysis(rawText) {

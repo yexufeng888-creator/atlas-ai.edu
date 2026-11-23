@@ -880,34 +880,52 @@
         .join('');
 
       queueEl.querySelectorAll('[data-act-approve]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const id = btn.getAttribute('data-act-approve');
-          const res = window.AtlasOS.decideAgentAction(id, 'approve');
-          if (res && res.action) {
-            notifyToast(`已批准执行：${res.action.title}`);
+          btn.disabled = true;
+          try {
+            const res = await window.AtlasOS.decideAgentAction(id, 'approve');
+            if (res && res.action) notifyToast(`已批准执行：${res.action.title}`);
+          } catch (error) {
+            notifyToast(error instanceof Error ? error.message : String(error));
+          } finally {
+            btn.disabled = false;
           }
         });
       });
 
       queueEl.querySelectorAll('[data-act-defer]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const id = btn.getAttribute('data-act-defer');
-          const res = window.AtlasOS.decideAgentAction(id, 'defer');
-          if (res && res.action) {
-            notifyToast(`已暂缓建议：${res.action.title}`);
+          btn.disabled = true;
+          try {
+            const res = await window.AtlasOS.decideAgentAction(id, 'defer');
+            if (res && res.action) notifyToast(`已暂缓建议：${res.action.title}`);
+          } catch (error) {
+            notifyToast(error instanceof Error ? error.message : String(error));
+          } finally {
+            btn.disabled = false;
           }
         });
       });
     }
 
     if (form && input) {
-      form.addEventListener('submit', (e) => {
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const goal = input.value.trim();
         if (!goal) return;
-        const created = window.AtlasOS.addAgentAction(goal);
-        input.value = '';
-        notifyToast(`智能体已拆解目标并加入待确认队列：「${created.title}」`);
+        const submitButton = form.querySelector('[type="submit"]');
+        if (submitButton) submitButton.disabled = true;
+        try {
+          const created = await window.AtlasOS.addAgentAction(goal);
+          input.value = '';
+          notifyToast(`智能体已拆解目标并加入待确认队列：「${created.title}」`);
+        } catch (error) {
+          notifyToast(error instanceof Error ? error.message : String(error));
+        } finally {
+          if (submitButton) submitButton.disabled = false;
+        }
       });
     }
 

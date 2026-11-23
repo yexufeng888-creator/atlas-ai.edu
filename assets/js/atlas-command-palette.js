@@ -249,10 +249,15 @@
           badgeClass: 'is-agent',
           title: `${act.title}`,
           meta: `${act.agent_name} · 点击批准`,
-          run() {
-            window.AtlasOS.decideAgentAction(act.id, 'approve');
-            showToast(`已批准并执行：${act.title}`);
-            renderPaletteList();
+          async run() {
+            try {
+              const result = await window.AtlasOS.decideAgentAction(act.id, 'approve');
+              if (!result) throw new Error('Agent 动作不存在或已无法访问');
+              showToast(`已批准并执行：${act.title}`);
+              renderPaletteList();
+            } catch (error) {
+              showToast(error instanceof Error ? error.message : String(error));
+            }
           }
         }))
       });

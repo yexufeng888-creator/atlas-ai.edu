@@ -1,6 +1,10 @@
-# Deploying the protected Ollama API on ECS
+# Legacy: Deploying the protected Ollama API on ECS
 
-The GitHub Pages site remains static. This API runs on ECS, verifies each
+This runbook applies only if you intentionally reinstate the self-hosted ECS/Ollama
+backend. The current website uses Supabase Edge Functions and Postgres instead;
+see [SUPABASE_EDGE_API_MIGRATION.md](../SUPABASE_EDGE_API_MIGRATION.md).
+
+The GitHub Pages site remains static. This legacy API runs on ECS, verifies each
 Supabase access token, limits each user to 20 chat requests per UTC day, and
 forwards requests only to Ollama on `127.0.0.1:11434`.
 

@@ -894,12 +894,12 @@
     const loadInteractiveModules = () => {
       if (!document.querySelector('script[src*="atlas-command-palette.js"]')) {
         const cmdkScript = document.createElement('script');
-        cmdkScript.src = 'assets/js/atlas-command-palette.js?v=20261106c';
+        cmdkScript.src = 'assets/js/atlas-command-palette.js?v=20261120a';
         document.body.appendChild(cmdkScript);
       }
       if (!document.querySelector('script[src*="atlas-highcraft-ui.js"]')) {
         const hcScript = document.createElement('script');
-        hcScript.src = 'assets/js/atlas-highcraft-ui.js?v=20261106c';
+        hcScript.src = 'assets/js/atlas-highcraft-ui.js?v=20261120a';
         document.body.appendChild(hcScript);
       }
       if (
@@ -913,7 +913,7 @@
     };
     if (!window.AtlasOS && !document.querySelector('script[src*="atlas-os-state.js"]')) {
       const stateScript = document.createElement('script');
-      stateScript.src = 'assets/js/atlas-os-state.js?v=20261106c';
+      stateScript.src = 'assets/js/atlas-os-state.js?v=20261120a';
       stateScript.onload = loadInteractiveModules;
       document.body.appendChild(stateScript);
     } else {

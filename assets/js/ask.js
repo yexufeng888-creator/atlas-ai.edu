@@ -224,8 +224,6 @@ function setupEventListeners() {
             selectModel(btn.dataset.model);
         });
     });
-    document.getElementById('atlasTestConnection').addEventListener('click', testATLASBackend);
-
     // 快捷建议
     elements.suggestionCards.forEach(card => {
         card.addEventListener('click', () => {
@@ -303,6 +301,7 @@ function setupEventListeners() {
 
 function selectModel(model) {
     if (!model) return;
+    if (!Array.from(elements.modelBtns).some((button) => button.dataset.model === model)) return;
     state.currentModel = model;
     elements.modelBtns.forEach((btn) => {
         const isSelected = btn.dataset.model === model;
@@ -430,7 +429,7 @@ function setComposerBusy(isBusy) {
         button.disabled = isBusy;
     });
     elements.modelBtns.forEach((button) => {
-        button.disabled = isBusy || (state.pendingAttachments.length > 0 && button.dataset.model === 'atlas');
+        button.disabled = isBusy;
     });
     elements.suggestionCards.forEach((button) => {
         button.disabled = isBusy;
@@ -567,14 +566,12 @@ function updateAttachmentPresentation() {
         elements.modelSelector.hidden = state.currentMode === 'agent' && !hasAttachments;
     }
     elements.modelBtns.forEach((button) => {
-        button.disabled = state.isResponding || (hasAttachments && button.dataset.model === 'atlas');
+        button.disabled = state.isResponding;
     });
     if (!elements.attachmentHelp) return;
 
     const modeHelp = [];
-    if (hasAttachments && state.currentModel === 'atlas') {
-        modeHelp.push(translateUI('ATLAS当前服务只支持文本附件；请选择已配置的外部多模态模型。'));
-    } else if (hasAttachments && state.currentMode === 'agent') {
+    if (hasAttachments && state.currentMode === 'agent') {
         modeHelp.push(translateUI('Agent会先用当前模型识别附件，再把简短目标交给Planner生成待确认动作。'));
     }
     if (hasAttachments && state.pendingAttachments.some((item) => item.kind === 'image')) {
@@ -582,7 +579,7 @@ function updateAttachmentPresentation() {
             modeHelp.push(translateUI('OpenAI图片请求会使用GPT-4o视觉模型。'));
         } else if (state.currentModel === 'gemini') {
             modeHelp.push(translateUI('Gemini图片请求会使用Gemini 2.5 Flash视觉模型。'));
-        } else if (state.currentModel !== 'atlas') {
+        } else {
             modeHelp.push(translateUI('图片识别需要所选模型支持视觉输入；不支持的型号会返回错误。'));
         }
     }
@@ -715,11 +712,6 @@ async function sendMessage() {
     const attachments = state.pendingAttachments.slice();
     if ((!message && attachments.length === 0) || state.isResponding) return;
     const mode = state.currentMode;
-    if (attachments.length && state.currentModel === 'atlas') {
-        showToast(translateUI('附件识别需要支持多模态的外部模型；ATLAS 当前服务只支持文本'));
-        return;
-    }
-
     state.isResponding = true;
     setComposerBusy(true);
     if (attachments.length && elements.composerNote) {
@@ -1003,9 +995,6 @@ async function getAIResponse(chatId, model, mode = state.currentMode, attachment
             let workflowGoal = latestUserMessage.content;
             let attachmentSummary = '';
             if (attachments.length) {
-                if (model === 'atlas') {
-                    throw new Error(translateUI('附件识别需要支持多模态的外部模型；ATLAS 当前服务只支持文本'));
-                }
                 const analysisPrompt = buildAgentAttachmentPrompt(latestUserMessage.content, attachments);
                 attachmentSummary = await callSelectedModel(
                     model,
@@ -1558,87 +1547,7 @@ async function callCompatibleProvider(providerId, messages, reasoningDepth, atta
     return answer;
 }
 
-function getATLASAPIBaseUrl() {
-    const value = window.ATLAS_AI_CONFIG?.apiBaseUrl;
-    if (!value) {
-        throw new Error(translateUI('ATLAS 服务地址尚未配置'));
-    }
-
-    let url;
-    try {
-        url = new URL(value);
-    } catch {
-        throw new Error(translateUI('ATLAS 服务地址无效'));
-    }
-    if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
-        throw new Error(translateUI('ATLAS 服务地址必须使用 HTTPS'));
-    }
-    return url.origin;
-}
-
-async function getSupabaseAccessToken() {
-    const client = window.atlasSupabase;
-    if (!client) {
-        throw new Error(translateUI('登录服务不可用，请刷新页面或重新登录'));
-    }
-    const { data, error } = await client.auth.getSession();
-    if (error) throw error;
-    const token = data.session?.access_token;
-    if (!token) throw new Error(translateUI('请登录后使用 ATLAS'));
-    return token;
-}
-
-async function callATLAS(messages, reasoningDepth) {
-    const endpoint = getATLASAPIBaseUrl();
-    const accessToken = await getSupabaseAccessToken();
-    let response;
-    try {
-        response = await fetch(`${endpoint}/api/chat`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${accessToken}`
-            },
-            body: JSON.stringify({
-                messages: messages.slice(-6),
-                include_context: true,
-                reasoning_depth: reasoningDepth
-            })
-        });
-    } catch (error) {
-        if (error instanceof TypeError) {
-            throw new Error(translateUI('ATLAS 服务端暂时不可达。可在 API 设置配置外部模型并切换模型，或恢复 ATLAS 后端。'), { cause: error });
-        }
-        throw error;
-    }
-    const data = await response.json();
-    if (!response.ok) {
-        if (response.status === 401) throw new Error(translateUI('登录状态已失效，请重新登录'));
-        if (response.status === 429) throw new Error(translateUI('今天的 ATLAS 使用次数已达上限，请明天再试'));
-        if (response.status === 503) throw new Error(translateUI('ATLAS 服务忙碌或暂不可用，请稍后再试'));
-        if (response.status >= 500) throw new Error(translateUI('ATLAS 服务暂时无法完成请求，请稍后再试'));
-        if (response.status === 413 || response.status === 400) {
-            throw new Error(translateUI('消息过长或格式无效，请缩短后重试'));
-        }
-        throw new Error(data?.error || `${translateUI('ATLAS 请求失败')} (${response.status})`);
-    }
-    const answer = data?.message?.content;
-    if (typeof answer !== 'string' || !answer.trim()) {
-        throw new Error(translateUI('ATLAS 服务返回了空响应'));
-    }
-    if (Array.isArray(data?.context_refs)) {
-        state.lastContextRefs = data.context_refs.map((title) =>
-            typeof title === 'string' ? { type: '云端记忆', title } : title
-        );
-    }
-    return answer;
-}
-
 async function callSelectedModel(model, messages, reasoningDepth, attachments = []) {
-    if (attachments.length && model === 'atlas') {
-        throw new Error(translateUI('附件识别需要支持多模态的外部模型；ATLAS 当前服务只支持文本'));
-    }
-
     switch (model) {
         case 'gpt-4':
             return callOpenAI(messages, reasoningDepth, attachments);
@@ -1652,8 +1561,9 @@ async function callSelectedModel(model, messages, reasoningDepth, attachments = 
         case 'doubao':
             return callCompatibleProvider(model, messages, reasoningDepth, attachments);
         case 'atlas':
+            throw new Error(translateUI('ATLAS 内置模型服务已停用，请在 API 设置配置并选择外部模型。'));
         default:
-            return callATLAS(messages, reasoningDepth);
+            throw new Error(translateUI('请选择一个已配置的模型服务。'));
     }
 }
 
@@ -1664,49 +1574,10 @@ async function callAgentWorkflow(goal) {
         throw new Error(translateUI('Agent 工作目标不能超过 240 个字符'));
     }
 
-    const endpoint = getATLASAPIBaseUrl();
-    const accessToken = await getSupabaseAccessToken();
-    let response;
-    try {
-        response = await fetch(`${endpoint}/api/agents/actions`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${accessToken}`
-            },
-            body: JSON.stringify({ goal: goalText })
-        });
-    } catch (error) {
-        if (error instanceof TypeError) {
-            throw new Error(translateUI('ATLAS 工作流服务暂不可达，请稍后重试'), { cause: error });
-        }
-        throw error;
+    if (!window.AtlasOS || typeof window.AtlasOS.addAgentAction !== 'function') {
+        throw new Error(translateUI('ATLAS 工作流服务未就绪，请刷新页面后重试'));
     }
-
-    let data;
-    try {
-        data = await response.json();
-    } catch (error) {
-        if (response.ok) {
-            throw new Error(translateUI('ATLAS 工作流返回了无法解析的响应'), { cause: error });
-        }
-        data = null;
-    }
-
-    if (!response.ok) {
-        if (response.status === 401) throw new Error(translateUI('登录状态已失效，请重新登录'));
-        if (response.status === 503) throw new Error(translateUI('ATLAS 工作流忙碌或暂不可用，请稍后再试'));
-        const detail = typeof data?.error === 'string' ? data.error : '';
-        throw new Error(detail || `${translateUI('ATLAS 工作流请求失败')} (HTTP ${response.status})`);
-    }
-
-    const action = data?.action;
-    if (!action || typeof action.id !== 'string' || typeof action.title !== 'string' ||
-        typeof action.summary !== 'string' || !['create_task', 'create_memory'].includes(action.action_type) ||
-        action.status !== 'pending') {
-        throw new Error(translateUI('ATLAS 工作流返回了无效的动作建议'));
-    }
-    return action;
+    return window.AtlasOS.addAgentAction(goalText);
 }
 
 async function decideAgentWorkflowAction(actionId, decision) {
@@ -1714,89 +1585,14 @@ async function decideAgentWorkflowAction(actionId, decision) {
         throw new Error(translateUI('无效的 Agent 工作流决策'));
     }
 
-    const endpoint = getATLASAPIBaseUrl();
-    const accessToken = await getSupabaseAccessToken();
-    let response;
-    try {
-        response = await fetch(`${endpoint}/api/agents/actions/${encodeURIComponent(actionId)}/decision`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${accessToken}`
-            },
-            body: JSON.stringify({ decision })
-        });
-    } catch (error) {
-        if (error instanceof TypeError) {
-            throw new Error(translateUI('无法更新 Agent 动作，请检查网络后重试'), { cause: error });
-        }
-        throw error;
+    if (!window.AtlasOS || typeof window.AtlasOS.decideAgentAction !== 'function') {
+        throw new Error(translateUI('ATLAS 工作流服务未就绪，请刷新页面后重试'));
     }
-
-    let data;
-    try {
-        data = await response.json();
-    } catch (error) {
-        if (response.ok) {
-            throw new Error(translateUI('ATLAS 工作流返回了无法解析的响应'), { cause: error });
-        }
-        data = null;
-    }
-    if (!response.ok) {
-        if (response.status === 401) throw new Error(translateUI('登录状态已失效，请重新登录'));
-        if (response.status === 404) throw new Error(translateUI('Agent 动作不存在或已无法访问'));
-        const detail = typeof data?.error === 'string' ? data.error : '';
-        throw new Error(detail || `${translateUI('Agent 动作更新失败')} (HTTP ${response.status})`);
-    }
-
-    const action = data?.action;
-    if (!action || action.id !== actionId || !['executed', 'deferred'].includes(action.status)) {
+    const result = await window.AtlasOS.decideAgentAction(actionId, decision);
+    if (!result?.action || !['executed', 'deferred'].includes(result.action.status)) {
         throw new Error(translateUI('ATLAS 工作流返回了无效的决策结果'));
     }
-    return action;
-}
-
-async function testATLASBackend() {
-    const button = document.getElementById('atlasTestConnection');
-    const status = document.getElementById('atlasBackendStatus');
-    const message = document.getElementById('atlasConnectionMessage');
-    button.disabled = true;
-    status.textContent = translateUI('连接中');
-    status.className = 'api-status';
-    message.textContent = '';
-
-    try {
-        const endpoint = getATLASAPIBaseUrl();
-        const accessToken = await getSupabaseAccessToken();
-        let response;
-        try {
-            response = await fetch(`${endpoint}/api/usage`, {
-                headers: { 'Authorization': `Bearer ${accessToken}` }
-            });
-        } catch (error) {
-            if (error instanceof TypeError) {
-                throw new Error(translateUI('ATLAS 服务端暂时不可达。可在 API 设置配置外部模型并切换模型，或恢复 ATLAS 后端。'), { cause: error });
-            }
-            throw error;
-        }
-        const data = await response.json();
-        if (!response.ok) {
-            if (response.status === 401) throw new Error(translateUI('登录状态已失效，请重新登录'));
-            throw new Error(data?.error || `${translateUI('ATLAS 请求失败')} (${response.status})`);
-        }
-        if (!Number.isInteger(data?.limit) || !Number.isInteger(data?.remaining)) {
-            throw new Error(translateUI('ATLAS 服务返回了无效状态'));
-        }
-        status.textContent = translateUI('已连接');
-        status.className = 'api-status active';
-        message.textContent = translateUI('服务已连接，今日剩余 {count} 次。').replace('{count}', data.remaining);
-    } catch (error) {
-        status.textContent = translateUI('连接失败');
-        status.className = 'api-status';
-        message.textContent = error instanceof Error ? error.message : String(error);
-    } finally {
-        button.disabled = false;
-    }
+    return result.action;
 }
 
 // 创建新对话
@@ -1876,7 +1672,7 @@ function loadChat(chatId) {
 
     state.currentChatId = chatId;
     selectMode(chat.mode === 'agent' ? 'agent' : 'chat');
-    selectModel(chat.model || 'atlas');
+    selectModel(chat.model || getInitialModel());
     selectReasoningDepth(chat.reasoningDepth || state.reasoningDepth);
     elements.chatMessages.innerHTML = '';
 
@@ -2037,10 +1833,6 @@ function updateAPIStatus() {
             el.className = 'api-status' + (configured ? ' active' : '');
         }
     });
-    const atlasBackendStatus = document.getElementById('atlasBackendStatus');
-    const atlasAPIConfigured = Boolean(window.ATLAS_AI_CONFIG?.apiBaseUrl);
-    atlasBackendStatus.textContent = translateUI(atlasAPIConfigured ? '待测试' : '未配置');
-    atlasBackendStatus.className = 'api-status';
 }
 
 // 保存对话到 localStorage
@@ -2065,12 +1857,22 @@ function loadChatsFromStorage() {
             showToast(translateUI('无法读取本地对话记录，原数据未更改。'));
             return;
         }
-        state.chats = parsed.filter((chat) =>
+        const validModels = new Set(Array.from(elements.modelBtns, (button) => button.dataset.model));
+        const fallbackModel = getInitialModel();
+        const validChats = parsed.filter((chat) =>
             chat &&
             typeof chat.id === 'string' &&
             typeof chat.title === 'string' &&
             Array.isArray(chat.messages)
         );
+        state.chats = validChats.map((chat) => validModels.has(chat.model)
+            ? chat
+            : { ...chat, model: fallbackModel });
+        const chatDataChanged = state.chats.length !== parsed.length ||
+            state.chats.some((chat, index) => chat !== validChats[index]);
+        if (chatDataChanged) {
+            saveChatsToStorage();
+        }
         if (state.chats.length !== parsed.length) {
             console.error('Some malformed chat records were excluded from the loaded history.');
             showToast(translateUI('部分损坏的对话记录已隐藏，其他记录仍可使用。'));
