@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>页面未找到 - ATLAS</title>
+    <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
+    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261023a">
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', sans-serif;
+            background: #fbfbfd;
+            color: #1d1d1f;
+        }
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: #0b0d12;
+                color: #f3f4f6;
+            }
+        }
+        .not-found-wrap {
+            min-height: calc(100vh - 140px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 7rem 1.5rem 4rem;
+        }
+        .not-found-code {
+            font-size: clamp(3.5rem, 9vw, 6.5rem);
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            background: linear-gradient(135deg, #0071e3, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+        .not-found-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-top: 2rem;
+        }
+        .nf-btn {
+            padding: 0.75rem 1.4rem;
+            border-radius: 980px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .nf-btn-primary {
+            background: #0071e3;
+            color: #fff;
+        }
+        .nf-btn-secondary {
+            background: rgba(120, 120, 128, 0.14);
+            color: inherit;
+        }
+    </style>
+</head>
+<body class="has-global-nav">
+    <nav class="global-nav"></nav>
+    <main class="not-found-wrap">
+        <div class="not-found-code">404</div>
+        <h1 style="font-size: 1.75rem; font-weight: 700; margin-bottom: 0.75rem;">找不到您访问的页面</h1>
+        <p style="max-width: 460px; opacity: 0.72; line-height: 1.6;">
+            您请求的链接可能已更新或移除。您可以返回 ATLAS 首页或直接进入工作台继续使用。
+        </p>
+        <div class="not-found-actions">
+            <a class="nf-btn nf-btn-primary" href="index.html">返回首页</a>
+            <a class="nf-btn nf-btn-secondary" href="home.html">打开工作台</a>
+            <a class="nf-btn nf-btn-secondary" href="help-center.html">帮助中心</a>
+        </div>
+    </main>
+    <script src="assets/js/atlas-shell.js?v=20261120a"></script>
+</body>
+</html>

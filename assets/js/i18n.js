@@ -91,11 +91,11 @@
             'footer.legal': '法律',
             'footer.privacy': '隐私',
             'footer.terms': '条款',
-            'footer.copyright': '© 2024 Campus Intelligence. 保留所有权利。',
+            'footer.copyright': '© 2026 Atlas Intelligence (Shanghai) Inc. 保留所有权利。',
 
             // Team
             'team.badge': 'Our Team',
-            'team.title': 'Campus Intelligence Team',
+            'team.title': 'ATLAS Team',
             'team.subtitle': 'A passionate team of innovators building the future of personal productivity.',
             'team.design.title': 'Design & UX',
             'team.design.desc': 'Creating intuitive and beautiful experiences that users love.',
@@ -127,7 +127,7 @@
             'footer.legal': 'Legal',
             'footer.privacy': 'Privacy',
             'footer.terms': 'Terms',
-            'footer.copyright': '© 2024 Campus Intelligence. All rights reserved.',
+            'footer.copyright': '© 2026 Atlas Intelligence (Shanghai) Inc. All rights reserved.',
 
             // Pricing
             'pricing.title': 'Simple, Transparent Pricing',
@@ -295,7 +295,7 @@
 
             // Team
             'team.badge': '我们的团队',
-            'team.title': 'Campus Intelligence 团队',
+            'team.title': 'ATLAS 团队',
             'team.subtitle': '一支充满激情的创新团队，致力于打造个人生产力的未来。',
             'team.design.title': '设计与体验',
             'team.design.desc': '创造用户喜爱的直观和美观的体验。',
@@ -310,12 +310,12 @@
             'cta.subtitle': '加入数千名使用 ATLAS 保持井然有序和高效的人们。',
 
             // Footer
-            'footer.tagline': '你的个人智能操作系统。由 Campus Intelligence 用 ❤️ 打造。',
+            'footer.tagline': '你的个人智能操作系统。由 ATLAS 驱动。',
             'footer.product': '产品',
             'footer.company': '公司',
             'footer.resources': '资源',
             'footer.legal': '法律',
-            'footer.copyright': '© 2024 Campus Intelligence. 版权所有 | 用激情打造生产力工具。',
+            'footer.copyright': '© 2026 Atlas Intelligence (Shanghai) Inc. 版权所有。',
 
             // Pricing
             'pricing.title': '简单透明的定价',

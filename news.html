@@ -3,12 +3,55 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="ATLAS 新闻动态与重大版本里程碑。">
+    <link rel="canonical" href="https://wwwatlasai.com/news.html">
     <title>新闻动态 - ATLAS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
     <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261023a">
     <style>
+        :root {
+            --news-bg: #ffffff;
+            --news-text: #111827;
+            --news-muted: #6b7280;
+            --news-card: #f9fafb;
+            --news-border: #e5e7eb;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --news-bg: #0b0d12;
+                --news-text: #f3f4f6;
+                --news-muted: #9ca3af;
+                --news-card: #151922;
+                --news-border: rgba(255, 255, 255, 0.12);
+            }
+        }
+        .news-section {
+            padding: 5rem 1.5rem 6rem;
+            background: var(--news-bg);
+            color: var(--news-text);
+        }
+        .news-details summary {
+            cursor: pointer;
+            color: #0071e3;
+            font-weight: 500;
+            list-style: none;
+            display: inline-block;
+        }
+        .news-details summary::-webkit-details-marker {
+            display: none;
+        }
+        .news-extra {
+            margin-top: 0.9rem;
+            padding: 1rem 1.15rem;
+            border-radius: 0.75rem;
+            background: var(--news-card);
+            border: 1px solid var(--news-border);
+            color: var(--news-muted);
+            font-size: 0.94rem;
+            line-height: 1.65;
+        }
         @media (max-width: 700px) {
             .news-article {
                 grid-template-columns: 1fr !important;
@@ -16,50 +59,59 @@
             }
         }
     </style>
-    
 </head>
 <body class="has-global-nav">
     <nav class="global-nav"></nav>
 
     <!-- Page Hero -->
-    <section class="page-hero" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 8rem 2rem 6rem; text-align: center; position: relative; overflow: hidden;">
+    <section class="page-hero" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 7.5rem 1.5rem 5rem; text-align: center; position: relative; overflow: hidden;">
         <div style="position: relative; z-index: 10; max-width: 800px; margin: 0 auto;">
             <div style="font-size: 0.875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.9; margin-bottom: 1rem;">新闻</div>
-            <h1 style="font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 700; line-height: 1.1; margin-bottom: 1.5rem; letter-spacing: -0.02em;">ATLAS 新闻</h1>
-            <p style="font-size: 1.25rem; opacity: 0.95; line-height: 1.5; max-width: 600px; margin: 0 auto;">最新的公司动态和产品更新</p>
+            <h1 style="font-size: clamp(2.25rem, 5vw, 3.75rem); font-weight: 700; line-height: 1.1; margin-bottom: 1.25rem; letter-spacing: -0.02em;">ATLAS 新闻</h1>
+            <p style="font-size: 1.15rem; opacity: 0.95; line-height: 1.5; max-width: 600px; margin: 0 auto;">最新的公司动态和产品更新</p>
         </div>
     </section>
 
     <!-- Page Content -->
-    <section style="padding: 6rem 2rem; background: #ffffff;">
+    <section class="news-section">
         <div style="max-width: 1000px; margin: 0 auto;">
-            
             <div style="display: grid; gap: 3rem;">
                 <article class="news-article" style="display: grid; grid-template-columns: 300px 1fr; gap: 2rem; align-items: start;">
                     <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 1rem; aspect-ratio: 16/9;"></div>
                     <div>
-                        <div style="font-size: 0.875rem; color: #6b7280; margin-bottom: 0.5rem;">2026年1月15日</div>
+                        <div style="font-size: 0.875rem; color: var(--news-muted); margin-bottom: 0.5rem;">2026年1月15日</div>
                         <h2 style="font-size: 1.75rem; font-weight: 700; margin-bottom: 1rem;">ATLAS 正式发布</h2>
-                        <p style="color: #6b7280; line-height: 1.6; margin-bottom: 1rem;">
-                            今天，我们很高兴地宣布 ATLAS 正式发布。经过一年的开发和测试，ATLAS 现在已经准备好帮助你管理生活的方方面面。
+                        <p style="color: var(--news-muted); line-height: 1.6; margin-bottom: 1rem;">
+                            今天，我们很高兴地宣布 ATLAS 个人智能操作系统正式面向 iOS、macOS 与 Web 端开放体验，帮助用户将记忆、任务、日程与 AI 智能体整合到统一工作台。
                         </p>
-                        <a href="#" style="color: #0071e3; font-weight: 500; text-decoration: none;">阅读更多 →</a>
+                        <details class="news-details">
+                            <summary>展开完整公告 →</summary>
+                            <div class="news-extra">
+                                ATLAS 1.0 带来统一个人工作台、长期记忆图谱（个人 / 工作 / 偏好 / 关系）、以及「先确认后执行」的受控 AI 智能体动作系统。你也可以前往
+                                <a href="changelog.html" style="color: #0071e3;">更新日志</a> 查看近期迭代细节。
+                            </div>
+                        </details>
                     </div>
                 </article>
 
                 <article class="news-article" style="display: grid; grid-template-columns: 300px 1fr; gap: 2rem; align-items: start;">
                     <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 1rem; aspect-ratio: 16/9;"></div>
                     <div>
-                        <div style="font-size: 0.875rem; color: #6b7280; margin-bottom: 0.5rem;">2025年12月1日</div>
-                        <h2 style="font-size: 1.75rem; font-weight: 700; margin-bottom: 1rem;">完成 A 轮融资</h2>
-                        <p style="color: #6b7280; line-height: 1.6; margin-bottom: 1rem;">
-                            Campus Intelligence 宣布完成 A 轮融资，将加速产品开发和团队扩张。
+                        <div style="font-size: 0.875rem; color: var(--news-muted); margin-bottom: 0.5rem;">2025年12月1日</div>
+                        <h2 style="font-size: 1.75rem; font-weight: 700; margin-bottom: 1rem;">Atlas Intelligence 完成阶段性产品与架构升级</h2>
+                        <p style="color: var(--news-muted); line-height: 1.6; margin-bottom: 1rem;">
+                            Atlas Intelligence (Shanghai) Inc. 正式推出端云协同智能引擎，支持 Apple Silicon 本地模型与多模型统一接入。
                         </p>
-                        <a href="#" style="color: #0071e3; font-weight: 500; text-decoration: none;">阅读更多 →</a>
+                        <details class="news-details">
+                            <summary>展开技术说明 →</summary>
+                            <div class="news-extra">
+                                此次升级将端侧语义排序、本地 Keychain 密钥加密与可控自动化边界合为一体，确保用户数据在跨设备同步时始终保持清晰权限控制。详情见
+                                <a href="team.html" style="color: #0071e3;">关于我们</a>。
+                            </div>
+                        </details>
                     </div>
                 </article>
             </div>
-        
         </div>
     </section>
 

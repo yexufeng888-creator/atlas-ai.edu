@@ -51,28 +51,6 @@
     document.head.appendChild(secondaryPageStyles);
   }
 
-  // 导航链接配置 - 简体中文
-  const linksZhCN = [
-    { href: 'index.html', label: '首页' },
-    { href: 'home.html', label: '工作台' },
-    { href: 'ask.html', label: '询问' },
-    { href: 'memory.html', label: '记忆' },
-    { href: 'life.html', label: '生活' },
-    { href: 'agents.html', label: '智能体' },
-    { href: 'settings.html', label: '设置' }
-  ];
-
-  // 导航链接配置 - 英文
-  const linksEN = [
-    { href: 'index-en.html', label: 'Home' },
-    { href: 'home-en.html', label: 'Dashboard' },
-    { href: 'ask-en.html', label: 'Ask' },
-    { href: 'memory-en.html', label: 'Memory' },
-    { href: 'life-en.html', label: 'Life' },
-    { href: 'agents-en.html', label: 'Agents' },
-    { href: 'settings-en.html', label: 'Settings' }
-  ];
-
   const localeFromPage = page.includes('-en.html') ? 'en' :
     page.includes('-hk.html') ? 'zh-hk' :
     page.includes('-tw.html') ? 'zh-tw' :
@@ -417,12 +395,16 @@
     const regionLocales = ['zh-cn', 'zh-hk', 'zh-tw', 'zh-cn', 'zh-cn', 'ja', 'ko', 'en', 'en', 'en'];
     regionDropdown.querySelectorAll('a.region-item').forEach((item, index) => {
       const targetLocale = regionLocales[index] || 'en';
-      const targetPage = targetLocale === 'en' ? 'index-en.html' :
-        targetLocale === 'zh-hk' ? 'index-hk.html' :
-        targetLocale === 'zh-tw' ? 'index-tw.html' :
-        targetLocale === 'ja' ? 'index-ja.html' :
-        targetLocale === 'ko' ? 'index-ko.html' : 'index.html';
-      item.href = `${targetPage}?lang=${targetLocale}`;
+      if (isLocalizedLandingPage) {
+        const targetLanding = targetLocale === 'en' ? 'index-en.html' :
+          targetLocale === 'zh-hk' ? 'index-hk.html' :
+          targetLocale === 'zh-tw' ? 'index-tw.html' :
+          targetLocale === 'ja' ? 'index-ja.html' :
+          targetLocale === 'ko' ? 'index-ko.html' : 'index.html';
+        item.href = `${targetLanding}?lang=${targetLocale}`;
+      } else {
+        item.href = `${page}?lang=${targetLocale}`;
+      }
     });
 
     regionBtn.addEventListener('click', (e) => {
