@@ -119,6 +119,54 @@
             font-size: 0.9rem;
         }
 
+        .atlas-heatmap-card {
+            margin-bottom: 2rem;
+            padding: clamp(1rem, 2.5vw, 1.5rem);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 1.35rem;
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(16px);
+        }
+
+        .atlas-heatmap-card__head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .atlas-heatmap-card__grid {
+            display: grid;
+            grid-template-rows: repeat(7, 11px);
+            grid-auto-flow: column;
+            grid-auto-columns: minmax(10px, 1fr);
+            gap: 4px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .atlas-heatmap-cell {
+            border-radius: 3px;
+            background: rgba(148, 163, 184, 0.16);
+            min-height: 11px;
+        }
+
+        .atlas-heatmap-cell[data-tier="1"] { background: rgba(16, 185, 129, 0.28); }
+        .atlas-heatmap-cell[data-tier="2"] { background: rgba(16, 185, 129, 0.52); }
+        .atlas-heatmap-cell[data-tier="3"] { background: rgba(16, 185, 129, 0.76); }
+        .atlas-heatmap-cell[data-tier="4"] { background: rgba(5, 150, 105, 0.96); }
+
+        .atlas-heatmap-card__stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 0.75rem;
+            font-size: 0.8rem;
+            color: #475569;
+        }
+
         .daily-brief__links {
             justify-content: flex-start;
             margin-top: 1rem;
@@ -818,6 +866,25 @@
                 </div>
             </section>
 
+            <section class="atlas-heatmap-card" id="atlasHeatmapCard" aria-labelledby="atlasHeatmapTitle">
+                <div class="atlas-heatmap-card__head">
+                    <div>
+                        <p class="daily-brief__eyebrow" id="atlasHeatmapEyebrow">90-DAY RHYTHM</p>
+                        <h2 class="daily-brief__title" id="atlasHeatmapTitle" style="font-size: 1.15rem;">90 天专注与习惯热力图</h2>
+                    </div>
+                    <span class="daily-brief__badge" id="atlasHeatmapStreak">连续 0 天</span>
+                </div>
+                <div class="atlas-heatmap-card__grid" id="atlasHeatmapGrid" role="img" aria-label="90-day focus and habit heatmap"></div>
+                <div class="atlas-heatmap-card__stats" id="atlasHeatmapStats">
+                    <span id="atlasHeatmapFocusStat">专注 0 分钟</span>
+                    <span id="atlasHeatmapHabitStat">习惯打卡 0 次</span>
+                    <span id="atlasHeatmapDaysStat">活跃 0 天</span>
+                </div>
+            </section>
+
+            <!-- ATLAS 2.0 Orbital Hub: Deep Focus + White Noise + Habit Streaks + Insights Telemetry -->
+            <div id="atlasOrbitalHubMount"></div>
+
             <section class="capture-inbox" aria-labelledby="captureInboxTitle">
                 <div class="capture-inbox__header">
                     <div>
@@ -1061,10 +1128,10 @@
     <script src="assets/js/supabase-auth.js?v=20260912"></script>
     <script src="assets/js/page.js"></script>
     <script src="assets/js/3d-effects.js?v=20260910"></script>
-    <script src="assets/js/atlas-shell.js?v=20261120a"></script>
+    <script src="assets/js/atlas-shell.js?v=20261203b"></script>
     <script src="assets/js/secondary-page-i18n.js?v=20261027a"></script>
     <script src="assets/js/secondary-dashboard-i18n.js?v=20261027b"></script>
-    <script src="assets/js/home-dashboard.js?v=20261023a"></script>
+    <script src="assets/js/home-dashboard.js?v=20261203b"></script>
     <script src="assets/js/home-inbox.js"></script>
     <script src="assets/js/atlas-scroll.js"></script>
     <script>

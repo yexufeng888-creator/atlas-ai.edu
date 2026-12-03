@@ -278,10 +278,50 @@
                 </section>
 
                 <aside class="action-demo-boundary">
-                    <h2>操作边界</h2>
-                    <p>外部操作需要相应的接入能力与权限。本演示不会创建任务、发送邮件、预订服务或修改账户数据。</p>
-                    <a href="settings-execution.html">查看执行规则说明 <span aria-hidden="true">→</span></a>
+                    <h2>操作边界与 Lifecycle Hooks</h2>
+                    <p>外部操作遵循 PreToolUse（AtlasSecurityRedactor 自动脱敏 + Approval Gate）与 PostPlan 风险评估，所有写操作与外发 Webhook 确认前均保持挂起状态。</p>
+                    <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+                        <a href="settings-execution.html">查看执行规则与 Hooks <span aria-hidden="true">→</span></a>
+                        <a href="agents.html#atlasAgentArchitectureStudio">管理 MCP 与 SKILL.md <span aria-hidden="true">→</span></a>
+                    </div>
                 </aside>
+
+                <section class="action-demo-card" id="atlasProactiveControl" style="margin-top: 1.5rem;">
+                    <header class="action-demo-header">
+                        <div>
+                            <p class="action-demo-kicker">PHASE 10 · 主动智能体与简报</p>
+                            <h2>收集箱智能分诊与每日简报</h2>
+                            <p>登录后可生成服务端简报或将收集箱转化为待审批提案（严格须经确认）。</p>
+                        </div>
+                    </header>
+                    <div class="action-demo-controls">
+                        <button class="action-demo-confirm" type="button" id="atlasRunTriageBtn">分诊收集箱 → 生成待审提案</button>
+                        <button class="action-demo-edit" type="button" id="atlasGenMorningBriefBtn">生成晨间简报</button>
+                    </div>
+                    <p class="action-demo-status" id="atlasProactiveStatus" role="status" aria-live="polite"></p>
+                </section>
+
+                <section class="action-demo-card" id="atlasConnectorsControl" style="margin-top: 1.5rem;">
+                    <header class="action-demo-header">
+                        <div>
+                            <p class="action-demo-kicker">PHASE 11 · 外部连接器网关（零私钥持久化 / 审批门控）</p>
+                            <h2>只读检索与受控 Webhook 连接器</h2>
+                            <p>支持 Web Search / GitHub 只读元数据检索；任何出站 Webhook 均严格先生成待确认提案。</p>
+                        </div>
+                    </header>
+                    <div class="action-demo-edit-controls" style="flex-wrap:wrap;gap:0.6rem;margin-bottom:0.8rem;">
+                        <select id="atlasConnKind" style="padding:0.45rem 0.65rem;border-radius:8px;border:1px solid rgba(148,163,184,0.35);">
+                            <option value="github_readonly">GitHub 只读仓库</option>
+                            <option value="web_search">只读网页检索</option>
+                            <option value="webhook_out">出站 Webhook（需审批）</option>
+                        </select>
+                        <input id="atlasConnTitle" type="text" placeholder="连接器名称（如：ATLAS Core）" style="padding:0.45rem 0.65rem;border-radius:8px;border:1px solid rgba(148,163,184,0.35);min-width:180px;">
+                        <input id="atlasConnTarget" type="text" placeholder="仓库名 owner/repo 或 https://..." style="padding:0.45rem 0.65rem;border-radius:8px;border:1px solid rgba(148,163,184,0.35);min-width:210px;">
+                        <button class="action-demo-confirm" type="button" id="atlasAddConnBtn">注册连接器</button>
+                    </div>
+                    <div id="atlasConnList" style="display:grid;gap:0.6rem;"></div>
+                    <p class="action-demo-status" id="atlasConnStatus" role="status" aria-live="polite"></p>
+                </section>
             </div>
         </div>
     </main>
@@ -292,10 +332,115 @@
 
     <script src="assets/js/page.js"></script>
     <script src="assets/js/3d-effects.js"></script>
-    <script src="assets/js/atlas-shell.js?v=20261120a"></script>
+    <script src="assets/js/atlas-shell.js?v=20261203b"></script>
     <script src="assets/js/secondary-page-i18n.js"></script>
     <script src="assets/js/secondary-agents-i18n.js?v=20261027b"></script>
     <script src="assets/js/agents-actions-demo.js?v=20261027a"></script>
+    <script>
+        (function () {
+            const triageBtn = document.getElementById('atlasRunTriageBtn');
+            const briefBtn = document.getElementById('atlasGenMorningBriefBtn');
+            const statusEl = document.getElementById('atlasProactiveStatus');
+            if (triageBtn) {
+                triageBtn.addEventListener('click', async () => {
+                    if (!window.AtlasOS?.triageInbox) {
+                        if (statusEl) statusEl.textContent = '请先登录您的 ATLAS 云端账户后再触发分诊。';
+                        return;
+                    }
+                    try {
+                        const res = await window.AtlasOS.triageInbox();
+                        if (statusEl) statusEl.textContent = `已生成 ${(res.proposals || []).length} 条待审批提案，请前往审批队列核准。`;
+                    } catch (e) {
+                        if (statusEl) statusEl.textContent = e?.message || '触发分诊失败';
+                    }
+                });
+            }
+            if (briefBtn) {
+                briefBtn.addEventListener('click', async () => {
+                    try {
+                        const res = await window.AtlasOS?.generateBriefing?.('morning');
+                        const b = res?.briefing;
+                        if (statusEl) statusEl.textContent = b ? `${b.title}: ${b.summary_markdown}` : '已生成今日简报。';
+                    } catch (e) {
+                        if (statusEl) statusEl.textContent = e?.message || '生成简报失败';
+                    }
+                });
+            }
+
+            const connKindEl = document.getElementById('atlasConnKind');
+            const connTitleEl = document.getElementById('atlasConnTitle');
+            const connTargetEl = document.getElementById('atlasConnTarget');
+            const addConnBtn = document.getElementById('atlasAddConnBtn');
+            const connListEl = document.getElementById('atlasConnList');
+            const connStatusEl = document.getElementById('atlasConnStatus');
+
+            async function refreshConnectors() {
+                if (!connListEl || !window.AtlasOS?.listConnectors) return;
+                try {
+                    const list = await window.AtlasOS.listConnectors();
+                    connListEl.replaceChildren();
+                    if (!list.length) {
+                        const empty = document.createElement('p');
+                        empty.style.fontSize = '0.9rem';
+                        empty.style.opacity = '0.75';
+                        empty.textContent = '暂无已保存连接器，或请登录后查看云端连接器。';
+                        connListEl.appendChild(empty);
+                        return;
+                    }
+                    for (const item of list) {
+                        const row = document.createElement('div');
+                        row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.6rem 0.75rem;border-radius:10px;border:1px solid rgba(148,163,184,0.25);';
+                        const meta = document.createElement('div');
+                        const strong = document.createElement('strong');
+                        strong.textContent = `${item.title} (${item.kind})`;
+                        meta.appendChild(strong);
+                        const actionBtn = document.createElement('button');
+                        actionBtn.type = 'button';
+                        actionBtn.className = item.kind === 'webhook_out' ? 'action-demo-confirm' : 'action-demo-edit';
+                        actionBtn.textContent = item.kind === 'webhook_out' ? '提交审批提案' : '只读查询测试';
+                        actionBtn.addEventListener('click', async () => {
+                            try {
+                                if (item.kind === 'webhook_out') {
+                                    const res = await window.AtlasOS.proposeWebhookConnector(item.id, `外发 Webhook · ${item.title}`, { source: 'web' });
+                                    if (connStatusEl) connStatusEl.textContent = `已排队待审批提案 ${res.proposal?.id || ''}（未自动外发）。`;
+                                } else {
+                                    const q = item.config?.repo || item.title;
+                                    const res = await window.AtlasOS.queryConnector(item.id, q);
+                                    if (connStatusEl) connStatusEl.textContent = `${res.result?.title}: ${res.result?.summary}`;
+                                }
+                            } catch (err) {
+                                if (connStatusEl) connStatusEl.textContent = err?.message || '操作失败';
+                            }
+                        });
+                        row.append(meta, actionBtn);
+                        connListEl.appendChild(row);
+                    }
+                } catch {}
+            }
+
+            if (addConnBtn) {
+                addConnBtn.addEventListener('click', async () => {
+                    if (!window.AtlasOS?.upsertConnector) return;
+                    const kind = connKindEl?.value || 'github_readonly';
+                    const title = (connTitleEl?.value || '').trim() || 'ATLAS Connector';
+                    const target = (connTargetEl?.value || '').trim();
+                    const config = kind === 'github_readonly' && target
+                        ? { repo: target }
+                        : (kind === 'webhook_out' && target ? { endpoint_url: target } : {});
+                    try {
+                        await window.AtlasOS.upsertConnector({ kind, title, config, is_enabled: true });
+                        if (connStatusEl) connStatusEl.textContent = `已保存连接器「${title}」（零凭据持久化策略生效）。`;
+                        if (connTitleEl) connTitleEl.value = '';
+                        if (connTargetEl) connTargetEl.value = '';
+                        refreshConnectors();
+                    } catch (err) {
+                        if (connStatusEl) connStatusEl.textContent = err?.message || '保存失败';
+                    }
+                });
+            }
+            refreshConnectors();
+        })();
+    </script>
     <script src="assets/js/atlas-scroll.js"></script>
     <script>
         // 语言切换按钮样式

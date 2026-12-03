@@ -138,12 +138,12 @@
     ko: ['데모 모드 종료', '데모 모드 다시 시작']
   };
   const accentLabels = {
-    'zh-cn': ['蓝色', '紫色', '绿色', '琥珀色'],
-    'zh-hk': ['藍色', '紫色', '綠色', '琥珀色'],
-    'zh-tw': ['藍色', '紫色', '綠色', '琥珀色'],
-    en: ['Blue', 'Violet', 'Green', 'Amber'],
-    ja: ['青', '紫', '緑', '琥珀色'],
-    ko: ['파랑', '보라', '초록', '호박색']
+    'zh-cn': ['蓝色', '紫色', '遥测青', '绿色', '琥珀色'],
+    'zh-hk': ['藍色', '紫色', '遙測青', '綠色', '琥珀色'],
+    'zh-tw': ['藍色', '紫色', '遙測青', '綠色', '琥珀色'],
+    en: ['Blue', 'Violet', 'Cyan', 'Green', 'Amber'],
+    ja: ['青', '紫', 'シアン', '緑', '琥珀色'],
+    ko: ['파랑', '보라', '시안', '초록', '호박색']
   };
   const densitySuffix = { 'zh-cn': '密度', 'zh-hk': '密度', 'zh-tw': '密度', en: ' density', ja: '密度', ko: ' 밀도' };
   const defaults = {
@@ -191,8 +191,11 @@
     };
   }
 
-  function saveState() {
+  function saveState(syncPatch = null) {
     window.localStorage.setItem(storageKey, JSON.stringify(state));
+    if (syncPatch && window.AtlasOS && typeof window.AtlasOS.updatePreferences === 'function') {
+      window.AtlasOS.updatePreferences(syncPatch);
+    }
   }
 
   function notify(message) {
@@ -397,15 +400,15 @@
       ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
       : state.theme;
     document.body.classList.toggle('atlas-settings-light', theme === 'light');
-    document.documentElement.style.setProperty('--settings-accent', state.accent === 'violet' ? '#b38bff' : state.accent === 'green' ? '#53d6ad' : state.accent === 'amber' ? '#ffb86b' : '#63a4ff');
-    document.documentElement.style.setProperty('--settings-accent-rgb', state.accent === 'violet' ? '179, 139, 255' : state.accent === 'green' ? '83, 214, 173' : state.accent === 'amber' ? '255, 184, 107' : '99, 164, 255');
+    document.documentElement.style.setProperty('--settings-accent', state.accent === 'violet' ? '#b38bff' : state.accent === 'cyan' ? '#06b6d4' : state.accent === 'green' ? '#53d6ad' : state.accent === 'amber' ? '#ffb86b' : '#63a4ff');
+    document.documentElement.style.setProperty('--settings-accent-rgb', state.accent === 'violet' ? '179, 139, 255' : state.accent === 'cyan' ? '6, 182, 212' : state.accent === 'green' ? '83, 214, 173' : state.accent === 'amber' ? '255, 184, 107' : '99, 164, 255');
     document.body.classList.remove('atlas-settings-compact', 'atlas-settings-spacious');
     if (state.density !== 'standard') document.body.classList.add(`atlas-settings-${state.density}`);
     document.querySelectorAll('.settings-theme-options button').forEach((button, index) => {
       button.setAttribute('aria-pressed', String(['light', 'dark', 'system'][index] === state.theme));
     });
     document.querySelectorAll('.settings-accent-options button').forEach((button, index) => {
-      button.setAttribute('aria-pressed', String(['blue', 'violet', 'green', 'amber'][index] === state.accent));
+      button.setAttribute('aria-pressed', String(['blue', 'violet', 'cyan', 'green', 'amber'][index] === state.accent));
     });
     document.querySelectorAll('.settings-density-options button').forEach((button, index) => {
       button.setAttribute('aria-pressed', String(['compact', 'standard', 'spacious'][index] === state.density));
@@ -608,7 +611,7 @@
 
   function setExecutionMode(mode, buttons, selectedIndex) {
     state.execution = mode;
-    saveState();
+    saveState({ execution_policy: mode });
     syncButtonGroup(buttons, selectedIndex);
     const summary = document.querySelector('.execution-mode-summary');
     if (summary) {
@@ -616,7 +619,7 @@
       const prefix = summary.textContent.match(/^(.+?[:：]\s*)/)?.[1] || '当前设置：';
       summary.textContent = prefix + (buttons[selectedIndex]?.textContent.trim() || '');
     }
-    notify('本地演示自动化级别已保存；真实 Agent 权限未更改。');
+    notify('执行偏好已保存并加入跨端同步队列；真实 Agent 权限仍由服务端强制校验。');
   }
 
   function setupExecution() {
@@ -655,26 +658,26 @@
     if (densitySummary) densitySummary.classList.add('settings-density-summary');
     themeButtons.forEach((button, index) => button.addEventListener('click', () => {
       state.theme = ['light', 'dark', 'system'][index];
-      saveState();
+      saveState({ theme_mode: state.theme });
       applyState();
-      notify('主题偏好已保存。');
+      notify('主题偏好已保存并同步。');
     }));
     accentButtons.forEach((button, index) => button.addEventListener('click', () => {
-      state.accent = ['blue', 'violet', 'green', 'amber'][index];
-      saveState();
+      state.accent = ['blue', 'violet', 'cyan', 'green', 'amber'][index];
+      saveState({ accent_color: state.accent });
       applyState();
-      notify('主题色已更新。');
+      notify('主题色已更新并同步。');
     }));
     densityButtons.forEach((button, index) => button.addEventListener('click', () => {
       state.density = ['compact', 'standard', 'spacious'][index];
-      saveState();
+      saveState({ layout_density: state.density });
       applyState();
-      notify('布局密度已更新。');
+      notify('布局密度已更新并同步。');
     }));
     const advancedButton = document.querySelector('.page-body > div:last-child button');
     advancedButton?.addEventListener('click', () => openDialog({
           title: '高级外观偏好',
-          description: '选项立即应用到当前设置页面，并保存在此浏览器。',
+          description: '选项立即应用并进入跨端偏好同步队列。',
           fields: [
             { name: 'density', label: '布局密度', type: 'select', value: state.density, options: [
               { value: 'compact', label: '紧凑' },
@@ -690,9 +693,9 @@
           onSubmit: (values) => {
             state.density = values.density;
             state.theme = values.theme;
-            saveState();
+            saveState({ layout_density: state.density, theme_mode: state.theme });
             applyState();
-            notify('高级外观偏好已保存。');
+            notify('高级外观偏好已保存并同步。');
           }
         }));
   }
@@ -823,4 +826,13 @@
   }
 
   init();
+  window.addEventListener('atlas:preferences-synced', (event) => {
+    const prefs = event.detail;
+    if (!prefs || typeof prefs !== 'object') return;
+    if (prefs.theme_mode) state.theme = prefs.theme_mode;
+    if (prefs.accent_color) state.accent = prefs.accent_color;
+    if (prefs.layout_density) state.density = prefs.layout_density;
+    if (prefs.execution_policy) state.execution = prefs.execution_policy;
+    applyState();
+  });
 })();

@@ -40,7 +40,7 @@
     document.head.appendChild(settingsStyles);
 
     const settingsScript = document.createElement('script');
-    settingsScript.src = 'assets/js/settings-ui.js?v=20261027b';
+    settingsScript.src = 'assets/js/settings-ui.js?v=20261203b';
     document.body.appendChild(settingsScript);
   }
 
@@ -870,18 +870,18 @@
     if (!document.querySelector('link[href*="atlas-dynamic-os.css"]')) {
       const osStyles = document.createElement('link');
       osStyles.rel = 'stylesheet';
-      osStyles.href = 'assets/css/atlas-dynamic-os.css?v=20261106c';
+      osStyles.href = 'assets/css/atlas-dynamic-os.css?v=20261203b';
       document.head.appendChild(osStyles);
     }
     const loadInteractiveModules = () => {
       if (!document.querySelector('script[src*="atlas-command-palette.js"]')) {
         const cmdkScript = document.createElement('script');
-        cmdkScript.src = 'assets/js/atlas-command-palette.js?v=20261120a';
+        cmdkScript.src = 'assets/js/atlas-command-palette.js?v=20261203b';
         document.body.appendChild(cmdkScript);
       }
       if (!document.querySelector('script[src*="atlas-highcraft-ui.js"]')) {
         const hcScript = document.createElement('script');
-        hcScript.src = 'assets/js/atlas-highcraft-ui.js?v=20261120a';
+        hcScript.src = 'assets/js/atlas-highcraft-ui.js?v=20261203b';
         document.body.appendChild(hcScript);
       }
       if (
@@ -892,14 +892,32 @@
         passScript.src = 'assets/js/atlas-reflective-pass.js?v=20261106c';
         document.body.appendChild(passScript);
       }
+      if (
+        /^(home|life|life-.*|settings-privacy|settings-profile|settings-execution)$/.test(slug) &&
+        !document.querySelector('script[src*="atlas-workspace-hub.js"]')
+      ) {
+        const hubScript = document.createElement('script');
+        hubScript.src = 'assets/js/atlas-workspace-hub.js?v=20261203b';
+        document.body.appendChild(hubScript);
+      }
     };
-    if (!window.AtlasOS && !document.querySelector('script[src*="atlas-os-state.js"]')) {
-      const stateScript = document.createElement('script');
-      stateScript.src = 'assets/js/atlas-os-state.js?v=20261120a';
-      stateScript.onload = loadInteractiveModules;
-      document.body.appendChild(stateScript);
+    const loadStateEngine = () => {
+      if (!window.AtlasOS && !document.querySelector('script[src*="atlas-os-state.js"]')) {
+        const stateScript = document.createElement('script');
+        stateScript.src = 'assets/js/atlas-os-state.js?v=20261203b';
+        stateScript.onload = loadInteractiveModules;
+        document.body.appendChild(stateScript);
+      } else {
+        loadInteractiveModules();
+      }
+    };
+    if (!window.AtlasSyncCore && !document.querySelector('script[src*="atlas-sync-core.js"]')) {
+      const syncCoreScript = document.createElement('script');
+      syncCoreScript.src = 'assets/js/atlas-sync-core.js?v=20261203b';
+      syncCoreScript.onload = loadStateEngine;
+      document.body.appendChild(syncCoreScript);
     } else {
-      loadInteractiveModules();
+      loadStateEngine();
     }
   }
 

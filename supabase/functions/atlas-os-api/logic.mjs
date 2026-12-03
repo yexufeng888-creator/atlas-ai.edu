@@ -81,6 +81,21 @@ export function normalizeLocalState(value) {
                 updated_at: timestamp(item.updated_at, label)
             };
         }),
+        projects: normalizeArray(source.projects, 'projects', (item, label) => {
+            const status = text(item.status, `${label}.status`, 24, { fallback: 'active' });
+            if (!['active', 'archived'].includes(status)) {
+                throw new Error(`${label}.status is invalid`);
+            }
+            return {
+                id: id(item.id, label),
+                name: text(item.name, `${label}.name`, 64, { required: true }),
+                description: text(item.description, `${label}.description`, 400),
+                color_hex: text(item.color_hex, `${label}.color_hex`, 16, { fallback: '#0A84FF' }),
+                status,
+                created_at: timestamp(item.created_at, label),
+                updated_at: timestamp(item.updated_at, label)
+            };
+        }),
         tasks: normalizeArray(source.tasks, 'tasks', (item, label) => {
             const status = text(item.status, `${label}.status`, 24, { fallback: 'todo' });
             const priority = text(item.priority, `${label}.priority`, 24, { fallback: 'medium' });
@@ -95,6 +110,7 @@ export function normalizeLocalState(value) {
                 priority,
                 due_date: text(item.due_date, `${label}.due_date`, 64),
                 project: text(item.project, `${label}.project`, 64, { fallback: '个人工作台' }),
+                project_id: item.project_id == null ? null : id(item.project_id, `${label}.project_id`),
                 source: text(item.source, `${label}.source`, 32, { fallback: 'manual' }),
                 created_at: timestamp(item.created_at, label),
                 updated_at: timestamp(item.updated_at, label)

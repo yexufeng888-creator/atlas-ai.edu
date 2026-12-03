@@ -61,11 +61,17 @@
 
   function toggleTheme(originEvent) {
     const nextTheme = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+    const syncPreference = () => {
+      if (window.AtlasOS && typeof window.AtlasOS.updatePreferences === 'function') {
+        window.AtlasOS.updatePreferences({ theme_mode: nextTheme });
+      }
+    };
     const canViewTransition =
       typeof document.startViewTransition === 'function' && !prefersReducedMotion();
 
     if (!canViewTransition) {
       applyThemeValue(nextTheme);
+      syncPreference();
       return nextTheme;
     }
 
@@ -84,6 +90,7 @@
     const transition = document.startViewTransition(() => {
       applyThemeValue(nextTheme);
     });
+    syncPreference();
 
     transition.ready
       .then(() => {
@@ -1087,12 +1094,251 @@
   }
 
   /* ------------------------------------------------------------------------
+   * 8. Phase 6: Cross-Platform Sync Status Pill & Conflict Resolution Center
+   * ------------------------------------------------------------------------ */
+  let syncDialog = null;
+
+  const SYNC_LABELS = {
+    synced: '已同步',
+    syncing: '同步中…',
+    offline: '离线队列',
+    pending_retry: '待同步',
+    conflict: '同步冲突',
+    auth_expired: '需重新登录',
+    error: '同步受阻',
+    local_only: '本地模式'
+  };
+
+  const POLICY_LABELS = {
+    field_merge_or_prompt: '任务 · 字段合并 / 同字段冲突确认',
+    preserve_and_prompt_rename: '项目 · 保留并提示重命名/覆盖',
+    preserve_both_or_prompt: '记忆 · 默认保留双方不覆盖',
+    per_field_merge_and_prompt: '用户偏好 · 按键合并 / 同键冲突确认'
+  };
+
+  function formatSyncSummaryText(status) {
+    if (!status) return '本地模式';
+    if (status.conflictCount > 0) return `冲突 ${status.conflictCount} 项`;
+    if (status.state === 'auth_expired') return '会话需续期';
+    if (!status.isOnline) {
+      return status.pendingCount > 0 ? `离线 · ${status.pendingCount} 待同步` : '离线模式';
+    }
+    if (status.pendingCount > 0 && status.state !== 'syncing') {
+      return `待同步 (${status.pendingCount})`;
+    }
+    return SYNC_LABELS[status.state] || '本地模式';
+  }
+
+  function renderSyncDialogContent() {
+    if (!syncDialog || !window.AtlasOS) return;
+    const state = window.AtlasOS.getState();
+    const status = state.syncStatus || window.AtlasOS.getSyncStatus();
+    const body = syncDialog.querySelector('[data-sync-dialog-body]');
+    if (!body) return;
+
+    const conflicts = (state.conflicts || []).filter((c) => c.status === 'unresolved');
+    const pendingOps = state.pending_operations || [];
+    const lastSyncText = status.lastSyncAt
+      ? new Date(status.lastSyncAt).toLocaleString()
+      : '尚未完成云端同步';
+
+    const conflictsHtml = conflicts.length
+      ? conflicts
+          .map((c) => {
+            const policyText = POLICY_LABELS[c.policy] || c.policy;
+            const fieldsText = (c.conflicting_fields || []).join(', ') || '版本冲突';
+            const localStr = escapeHtml(JSON.stringify(c.local_payload || {}, null, 2));
+            const serverStr = escapeHtml(JSON.stringify(c.server_record || {}, null, 2));
+            const supportsKeepBoth = ['task', 'project', 'memory'].includes(c.entity_type);
+            return `
+              <div class="atlas-conflict-card" data-conflict-id="${escapeHtml(c.id)}">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;align-items:center;">
+                  <strong>${escapeHtml(c.entity_type.toUpperCase())} · ${escapeHtml(c.entity_id)}</strong>
+                  <span class="atlas-mono-badge" style="font-size:0.7rem;">${escapeHtml(policyText)}</span>
+                </div>
+                <div style="font-size:0.76rem;color:var(--os-muted);">
+                  冲突字段：<code>${escapeHtml(fieldsText)}</code> · 本地基准 v${escapeHtml(c.base_version)} vs 服务端 v${escapeHtml(c.server_version)}
+                </div>
+                <div class="atlas-conflict-diff">
+                  <div class="atlas-conflict-pane">
+                    <strong>本机 (Web) 编辑</strong>
+                    <pre style="margin:0.35rem 0 0;white-space:pre-wrap;font-size:0.72rem;">${localStr}</pre>
+                  </div>
+                  <div class="atlas-conflict-pane">
+                    <strong>服务端权威版本</strong>
+                    <pre style="margin:0.35rem 0 0;white-space:pre-wrap;font-size:0.72rem;">${serverStr}</pre>
+                  </div>
+                </div>
+                <div class="atlas-sync-actions">
+                  ${
+                    supportsKeepBoth
+                      ? `<button type="button" class="atlas-sync-btn is-primary" data-resolve-conflict="${escapeHtml(c.id)}" data-resolution="keep_both">同时保留两份</button>`
+                      : ''
+                  }
+                  <button type="button" class="atlas-sync-btn" data-resolve-conflict="${escapeHtml(c.id)}" data-resolution="keep_local">保留本机覆盖云端</button>
+                  <button type="button" class="atlas-sync-btn" data-resolve-conflict="${escapeHtml(c.id)}" data-resolution="keep_server">采用云端版本</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('')
+      : '<p style="margin:0;font-size:0.8rem;color:var(--os-muted);">当前无未解决的跨端编辑冲突。</p>';
+
+    const opsHtml = pendingOps.length
+      ? pendingOps
+          .map(
+            (op) => `
+              <div style="padding:0.55rem 0.7rem;border:1px solid var(--os-border);border-radius:0.65rem;font-size:0.76rem;display:flex;justify-content:space-between;gap:0.75rem;align-items:center;">
+                <div>
+                  <strong>${escapeHtml(op.entity_type)} · ${escapeHtml(op.operation)}</strong>
+                  <span style="color:var(--os-muted);"> (${escapeHtml(op.entity_id)})</span>
+                  <div style="color:var(--os-muted);font-family:var(--os-mono);font-size:0.68rem;">
+                    key: ${escapeHtml(op.idempotency_key)} · 重试 ${escapeHtml(op.retry_count || 0)} 次
+                    ${op.last_error ? ` · ${escapeHtml(op.last_error)}` : ''}
+                  </div>
+                </div>
+                <span class="atlas-mono-badge" style="font-size:0.68rem;">${escapeHtml(op.status)}</span>
+              </div>
+            `
+          )
+          .join('')
+      : '<p style="margin:0;font-size:0.8rem;color:var(--os-muted);">待同步操作队列为空。</p>';
+
+    body.innerHTML = `
+      <div class="atlas-sync-card">
+        <div class="atlas-sync-grid">
+          <div class="atlas-sync-metric"><small>同步状态</small><strong>${escapeHtml(formatSyncSummaryText(status))}</strong></div>
+          <div class="atlas-sync-metric"><small>增量游标 (seq)</small><strong>#${escapeHtml(status.syncSeq)}</strong></div>
+          <div class="atlas-sync-metric"><small>待上传队列</small><strong>${escapeHtml(status.pendingCount)} 项</strong></div>
+          <div class="atlas-sync-metric"><small>未解决冲突</small><strong>${escapeHtml(status.conflictCount)} 项</strong></div>
+        </div>
+        <p style="margin:0.75rem 0;font-size:0.76rem;color:var(--os-muted);">
+          设备标识：<code>${escapeHtml(status.deviceId)}</code> · 最近同步：${escapeHtml(lastSyncText)}
+          ${status.lastError ? `<br><span style="color:#ef4444;">最近错误：${escapeHtml(status.lastError)}</span>` : ''}
+        </p>
+        <div class="atlas-sync-actions">
+          <button type="button" class="atlas-sync-btn is-primary" data-sync-now>立即增量同步</button>
+          <button type="button" class="atlas-sync-btn" data-sync-retry>重试待上传队列</button>
+          ${
+            status.state === 'auth_expired' || !status.isAuthenticated
+              ? '<a class="atlas-sync-btn" href="login.html" style="text-decoration:none;">登录 / 续期会话</a>'
+              : ''
+          }
+        </div>
+      </div>
+
+      <div class="atlas-sync-card">
+        <h3 style="margin:0 0 0.65rem;font-size:0.9rem;">冲突确认与解决 (${conflicts.length})</h3>
+        <div style="display:grid;gap:0.65rem;">${conflictsHtml}</div>
+      </div>
+
+      <div class="atlas-sync-card">
+        <h3 style="margin:0 0 0.65rem;font-size:0.9rem;">离线待同步操作队列 (${pendingOps.length})</h3>
+        <div style="display:grid;gap:0.5rem;">${opsHtml}</div>
+      </div>
+
+      <div class="atlas-sync-card">
+        <h3 style="margin:0 0 0.45rem;font-size:0.88rem;">离线能力边界说明</h3>
+        <ul style="margin:0;padding-left:1.1rem;font-size:0.76rem;color:var(--os-muted);line-height:1.55;">
+          <li>支持离线：查看缓存的工作台任务、项目、长期记忆与偏好设置，并可离线创建/编辑/删除（自动持久化入队列并幂等重放）。</li>
+          <li>需联网服务端：云端 AI 对话与智能体动作派发/审批执行（<code>/api/agents/actions</code>）依赖服务端鉴权与权限校验，离线时不可执行。</li>
+        </ul>
+      </div>
+    `;
+
+    body.querySelector('[data-sync-now]')?.addEventListener('click', async () => {
+      await window.AtlasOS.syncNow();
+      renderSyncDialogContent();
+    });
+    body.querySelector('[data-sync-retry]')?.addEventListener('click', async () => {
+      await window.AtlasOS.retryFailedOperations();
+      renderSyncDialogContent();
+    });
+    body.querySelectorAll('[data-resolve-conflict]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const conflictId = btn.getAttribute('data-resolve-conflict');
+        const resolution = btn.getAttribute('data-resolution');
+        btn.disabled = true;
+        try {
+          await window.AtlasOS.resolveConflict(conflictId, resolution);
+          notifyToast('已按你的选择完成跨端冲突解决并同步服务端。');
+          renderSyncDialogContent();
+        } catch (err) {
+          notifyToast(err instanceof Error ? err.message : String(err));
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  function openSyncCenter() {
+    if (!syncDialog) {
+      syncDialog = document.createElement('dialog');
+      syncDialog.className = 'atlas-sync-dialog';
+      syncDialog.setAttribute('aria-label', 'ATLAS 跨端同步与冲突中心');
+      syncDialog.innerHTML = `
+        <div class="atlas-sync-shell">
+          <header class="atlas-sync-head">
+            <div>
+              <strong style="font-size:1rem;">跨端同步状态与冲突中心</strong>
+              <div style="font-size:0.74rem;color:var(--os-muted);">iPhone · iPad · Web · 权威数据库增量协同</div>
+            </div>
+            <button type="button" class="atlas-cmdk-close" data-sync-close>ESC</button>
+          </header>
+          <div class="atlas-sync-body" data-sync-dialog-body></div>
+        </div>
+      `;
+      document.body.appendChild(syncDialog);
+      syncDialog.querySelector('[data-sync-close]')?.addEventListener('click', () => syncDialog.close());
+      syncDialog.addEventListener('click', (e) => {
+        if (e.target === syncDialog) syncDialog.close();
+      });
+    }
+    renderSyncDialogContent();
+    if (!syncDialog.open && typeof syncDialog.showModal === 'function') {
+      syncDialog.showModal();
+    }
+  }
+
+  function initSyncStatusCenter() {
+    if (!window.AtlasOS || typeof window.AtlasOS.getSyncStatus !== 'function') return;
+    const navActions = document.querySelector('.atlas-nav-actions');
+    let pill = document.querySelector('.atlas-sync-pill');
+    if (navActions && !pill) {
+      pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'atlas-sync-pill';
+      pill.setAttribute('aria-label', '查看跨端同步状态与冲突中心');
+      pill.innerHTML = '<span class="atlas-sync-pill-dot" aria-hidden="true"></span><span data-sync-pill-label>本地模式</span>';
+      pill.addEventListener('click', openSyncCenter);
+      navActions.insertBefore(pill, navActions.firstChild);
+    }
+
+    function updatePill() {
+      const status = window.AtlasOS.getSyncStatus();
+      if (pill) {
+        pill.setAttribute('data-sync-state', status.state);
+        const labelEl = pill.querySelector('[data-sync-pill-label]');
+        if (labelEl) labelEl.textContent = formatSyncSummaryText(status);
+      }
+      if (syncDialog && syncDialog.open) {
+        renderSyncDialogContent();
+      }
+    }
+
+    updatePill();
+    window.AtlasOS.subscribe(updatePill);
+  }
+
+  /* ------------------------------------------------------------------------
    * Bootstrap & Public API
    * ------------------------------------------------------------------------ */
   window.AtlasHighCraft = {
     toggleTheme,
     getCurrentTheme,
     tagSpotlightCards,
+    openSyncCenter,
     pickHeroVideoPreview: () => {
       if (typeof openHeroVideoPicker === 'function') {
         openHeroVideoPicker();
@@ -1108,6 +1354,7 @@
     initNeuralMemoryStudio();
     initLiveAgentConsole();
     initHeroCinemaVideo();
+    initSyncStatusCenter();
   }
 
   if (document.readyState === 'loading') {

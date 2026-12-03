@@ -7,7 +7,7 @@
     <title>对话与 Agent 工作 - ATLAS</title>
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
     <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261023a">
-    <link rel="stylesheet" href="assets/css/ask.css?v=20261119l">
+    <link rel="stylesheet" href="assets/css/ask.css?v=20261203b">
 </head>
 <body class="has-global-nav" data-auth-required="true">
     <nav class="global-nav"></nav>
@@ -59,9 +59,22 @@
                         </button>
                         <button class="chat-mode-btn" type="button" data-chat-mode="agent" aria-pressed="false">
                             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h12M4 10h7M4 14.5h5"/><path d="m13 13 2 2 3.5-4"/></svg>
-                            <span>Agent 工作</span>
+                            <span>Agent / Work 工程</span>
                         </button>
                     </div>
+                    <select id="personaSelector" class="atlas-ask-persona-select" aria-label="对话角色人格" title="切换 6 大角色人格">
+                        <option value="general">角色：通用助理</option>
+                        <option value="code">角色：代码审查</option>
+                        <option value="architect">角色：架构设计</option>
+                        <option value="editor">角色：表达精炼</option>
+                        <option value="translator">角色：双语互译</option>
+                        <option value="planner">角色：行动拆解</option>
+                    </select>
+                    <select id="workApprovalPolicy" class="atlas-ask-persona-select" aria-label="Work 审批策略" title="设置 Work 模式写入权限" hidden>
+                        <option value="ask_first">策略：Ask First (确认写入)</option>
+                        <option value="read_only">策略：Read-Only (只读审查)</option>
+                        <option value="auto_apply">策略：Auto Apply (自动应用)</option>
+                    </select>
                 </div>
                 <button class="chat-topbar-new" id="newChatTopBtn" type="button" aria-label="新对话" title="新对话">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
@@ -110,49 +123,78 @@
                     <p><strong>Agent 工作流</strong>会将目标交给 ATLAS Planner/Curator，生成待确认建议，不会直接回答或自动执行。你可以在回复卡片中审核并决定。推理深度仅适用于对话模式。</p>
                 </div>
 
-                <details class="reasoning-control" id="reasoningControl" data-level="balanced">
+                <div class="atlas-slash-skill-strip" id="slashSkillStrip" role="group" aria-label="内置斜杠技能捷径 (SKILL.md)">
+                    <button type="button" class="atlas-skill-pill" data-slash-skill="/triage ">/triage 分诊</button>
+                    <button type="button" class="atlas-skill-pill" data-slash-skill="/review ">/review 代码审查</button>
+                    <button type="button" class="atlas-skill-pill" data-slash-skill="/research ">/research 深度调研</button>
+                    <button type="button" class="atlas-skill-pill" data-slash-skill="/architect ">/architect 架构</button>
+                    <button type="button" class="atlas-skill-pill" data-slash-skill="/distill ">/distill 提炼记忆</button>
+                    <button type="button" class="atlas-skill-pill" data-slash-skill="/audit ">/audit 风险审计</button>
+                    <button type="button" class="atlas-skill-pill" data-slash-skill="/brief ">/brief 每日晨报</button>
+                    <button type="button" class="atlas-skill-pill" data-slash-skill="/handoff ">/handoff 交接摘要</button>
+                </div>
+
+                <details class="reasoning-control" id="reasoningControl" data-level="medium">
                     <summary class="reasoning-trigger" aria-label="推理深度">
                         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 1.4 5.2L17 9l-5.6 1.8L10 16l-1.4-5.2L3 9l5.6-1.8L10 2Z"/><path d="m16 13 .7 2.3L19 16l-2.3.7L16 19l-.7-2.3L13 16l2.3-.7L16 13Z"/></svg>
-                        <span class="reasoning-trigger-label">推理深度</span>
-                        <span class="reasoning-current" id="reasoningDepthValue">标准</span>
+                        <span class="reasoning-trigger-label">6 档推理深度</span>
+                        <span class="reasoning-current" id="reasoningDepthValue">Medium · 均衡</span>
                         <svg class="reasoning-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
                     </summary>
                     <div class="reasoning-popover">
                         <div class="reasoning-popover-heading">
                             <div>
-                                <span>回答策略</span>
-                                <strong id="reasoningDepthLabel">标准</strong>
+                                <span>ATLAS 6-Level Reasoning Spectrum</span>
+                                <strong id="reasoningDepthLabel">Medium · 均衡</strong>
                             </div>
-                            <span class="reasoning-popover-badge">回答偏好</span>
+                            <span class="reasoning-popover-badge">与原生端同步</span>
                         </div>
                         <div class="reasoning-slider-wrap">
                             <input
                                 type="range"
                                 id="reasoningDepthSlider"
                                 min="0"
-                                max="3"
+                                max="5"
                                 step="1"
                                 value="1"
                                 aria-label="推理深度"
-                                aria-valuetext="标准"
+                                aria-valuetext="Medium · 均衡"
                                 aria-describedby="reasoningDepthHelp"
                             >
                             <div class="reasoning-slider-markers" aria-hidden="true">
-                                <span></span><span></span><span></span><span></span>
+                                <span></span><span></span><span></span><span></span><span></span><span></span>
                             </div>
                         </div>
                         <div class="reasoning-level-labels" aria-hidden="true">
-                            <span>快速</span>
-                            <span>标准</span>
-                            <span>深入</span>
-                            <span>极高</span>
+                            <span>Fast</span>
+                            <span>Medium</span>
+                            <span>High</span>
+                            <span>Extra</span>
+                            <span>Ultra</span>
+                            <span>Max</span>
                         </div>
-                        <p class="reasoning-help" id="reasoningDepthHelp">调整回答的分析深度和详略；具体效果取决于所选模型。不会展示内部推理内容。</p>
+                        <p class="reasoning-help" id="reasoningDepthHelp">Astryv 上限 High · Kerovi 上限 Extra · Velqor 上限 Ultra · Orvynt 完整解锁 Max 红队深度。</p>
                     </div>
                 </details>
 
                 <!-- Model Selector -->
                 <div class="model-selector" id="modelSelector" role="group" aria-label="AI 模型">
+                    <button class="model-btn active" type="button" data-model="atlas-astryv" title="Atlas Astryv · 128K 轻量极速 (0 云端Token)" aria-pressed="true">
+                        <img class="model-icon-atlas-img" src="assets/img/atlas-astryv-logo.png" alt="">
+                        <span class="model-name">Astryv 128K</span>
+                    </button>
+                    <button class="model-btn" type="button" data-model="atlas-kerovi" title="Atlas Kerovi · 256K 专业推理 (0 云端Token)" aria-pressed="false">
+                        <img class="model-icon-atlas-img" src="assets/img/atlas-kerovi-logo.png" alt="">
+                        <span class="model-name">Kerovi 256K</span>
+                    </button>
+                    <button class="model-btn" type="button" data-model="atlas-velqor" title="Atlas Velqor · 512K 深度智能" aria-pressed="false">
+                        <img class="model-icon-atlas-img" src="assets/img/atlas-velqor-logo.png" alt="">
+                        <span class="model-name">Velqor 512K</span>
+                    </button>
+                    <button class="model-btn" type="button" data-model="atlas-orvynt" title="Atlas Orvynt · 1M 旗舰智能" aria-pressed="false">
+                        <img class="model-icon-atlas-img" src="assets/img/atlas-orvynt-logo.png" alt="">
+                        <span class="model-name">Orvynt 1M</span>
+                    </button>
                     <button class="model-btn" type="button" data-model="gpt-4" title="OpenAI GPT-4" aria-pressed="false">
                         <span class="model-icon model-icon-openai"><i></i></span>
                         <span class="model-name">GPT-4</span>
@@ -165,7 +207,7 @@
                         <span class="model-icon model-icon-gemini"><i></i></span>
                         <span class="model-name">Gemini</span>
                     </button>
-                    <button class="model-btn active" type="button" data-model="deepseek" title="DeepSeek" aria-pressed="true">
+                    <button class="model-btn" type="button" data-model="deepseek" title="DeepSeek" aria-pressed="false">
                         <span class="model-icon model-icon-deepseek"><i></i></span>
                         <span class="model-name">DeepSeek</span>
                     </button>
@@ -180,6 +222,10 @@
                     <button class="model-btn" type="button" data-model="doubao" title="豆包" aria-pressed="false">
                         <span class="model-icon model-icon-doubao"><i></i></span>
                         <span class="model-name">豆包</span>
+                    </button>
+                    <button class="model-btn" type="button" data-model="zhipu" title="智谱清言 GLM" aria-pressed="false">
+                        <span class="model-icon" style="background:linear-gradient(135deg,#6366f1,#38bdf8);"><i></i></span>
+                        <span class="model-name">智谱 GLM</span>
                     </button>
                 </div>
 
@@ -344,6 +390,32 @@
                     <a href="https://ark.volcengine.com/region:cn-beijing/docs/model-list" target="_blank" rel="noopener noreferrer" class="api-link">查看模型列表 →</a>
                 </div>
 
+                <!-- 智谱清言 GLM -->
+                <div class="api-config">
+                    <div class="api-header">
+                        <span class="api-icon" style="background:linear-gradient(135deg,#6366f1,#38bdf8);"><i></i></span>
+                        <h3>智谱清言 (GLM)</h3>
+                        <span class="api-status" id="zhipuStatus">未配置</span>
+                    </div>
+                    <label class="api-field-label" for="zhipuKey">智谱 API Key</label>
+                    <input class="api-input" id="zhipuKey" type="password" placeholder="..." aria-label="智谱 GLM API Key" autocomplete="off">
+                    <label class="api-field-label" for="zhipuModel">模型 ID</label>
+                    <input class="api-input" id="zhipuModel" type="text" placeholder="glm-4-plus" aria-label="智谱模型 ID" autocomplete="off" spellcheck="false">
+                    <a href="https://open.bigmodel.cn/usercenter/apikeys" target="_blank" rel="noopener noreferrer" class="api-link">获取 API Key →</a>
+                </div>
+
+                <!-- ATLAS Distill 本地/混合网关 -->
+                <div class="api-config">
+                    <div class="api-header">
+                        <img class="model-icon-atlas-img" src="assets/img/atlas-brand-logo.png" alt="">
+                        <h3>ATLAS Distill 本地蒸馏网关</h3>
+                        <span class="api-status active" id="atlasGatewayStatus">混合就绪</span>
+                    </div>
+                    <label class="api-field-label" for="atlasGatewayUrl">本地 OpenAI 兼容网关地址 (Apple Silicon MLX / Cloud QLoRA)</label>
+                    <input class="api-input" id="atlasGatewayUrl" type="url" placeholder="http://127.0.0.1:8788/v1/chat/completions" aria-label="ATLAS 本地蒸馏网关地址" autocomplete="url" spellcheck="false">
+                    <p class="api-note">当你在 Mac 运行 AtlasDistill 网关时自动直连 Astryv / Kerovi / Velqor / Orvynt；离线时仍可基于个人 AtlasOS 上下文进行结构化推理预览。</p>
+                </div>
+
             </div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" id="modalCancel" type="button">取消</button>
@@ -357,10 +429,11 @@
     <script src="assets/js/supabase-config.js"></script>
     <script src="assets/js/supabase-auth.js?v=20261009a"></script>
     <script src="assets/js/atlas-ai-config.js?v=20261120a"></script>
-    <script src="assets/js/atlas-os-state.js?v=20261120a"></script>
-    <script src="assets/js/atlas-shell.js?v=20261120a"></script>
+    <script src="assets/js/atlas-sync-core.js?v=20261203b"></script>
+    <script src="assets/js/atlas-os-state.js?v=20261203b"></script>
+    <script src="assets/js/atlas-shell.js?v=20261203b"></script>
     <script src="assets/js/secondary-page-i18n.js"></script>
     <script src="assets/js/secondary-dashboard-i18n.js?v=20261119j"></script>
-    <script src="assets/js/ask.js?v=20261120a"></script>
+    <script src="assets/js/ask.js?v=20261203b"></script>
 </body>
 </html>

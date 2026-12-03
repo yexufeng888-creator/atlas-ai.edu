@@ -299,4 +299,37 @@
       weekday: 'long'
     }).format(now);
   }
+
+  function renderHeatmapSection() {
+    const grid = document.getElementById('atlasHeatmapGrid');
+    if (!grid) return;
+    const isEn = locale === 'en';
+    const summary = window.AtlasOS?.getActivityHeatmapSummary?.(13) || {
+      days: Array.from({ length: 91 }, (_, i) => ({ key: `d-${i}`, tier: 0, focusMinutes: 0, habitsCompleted: 0 })),
+      totalFocusMinutes: 0,
+      totalHabitCheckins: 0,
+      activeDaysCount: 0,
+      longestStreakDays: 0
+    };
+    grid.innerHTML = '';
+    for (const d of summary.days) {
+      const cell = document.createElement('div');
+      cell.className = 'atlas-heatmap-cell';
+      cell.dataset.tier = String(d.tier || 0);
+      cell.title = `${d.key}: ${d.focusMinutes || 0}m focus · ${d.habitsCompleted || 0} habits`;
+      grid.appendChild(cell);
+    }
+    const streakEl = document.getElementById('atlasHeatmapStreak');
+    const focusEl = document.getElementById('atlasHeatmapFocusStat');
+    const habitEl = document.getElementById('atlasHeatmapHabitStat');
+    const daysEl = document.getElementById('atlasHeatmapDaysStat');
+    if (streakEl) streakEl.textContent = isEn ? `Best ${summary.longestStreakDays}d streak` : `连续最高 ${summary.longestStreakDays} 天`;
+    if (focusEl) focusEl.textContent = isEn ? `Focus ${summary.totalFocusMinutes}m` : `90日专注 ${summary.totalFocusMinutes} 分钟`;
+    if (habitEl) habitEl.textContent = isEn ? `Habits ${summary.totalHabitCheckins}` : `习惯打卡 ${summary.totalHabitCheckins} 次`;
+    if (daysEl) daysEl.textContent = isEn ? `Active ${summary.activeDaysCount}d` : `活跃 ${summary.activeDaysCount} 天`;
+  }
+
+  renderHeatmapSection();
+  window.addEventListener('atlas-os-state-changed', renderHeatmapSection);
+  window.setTimeout(renderHeatmapSection, 600);
 })(window, document);

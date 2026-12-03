@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="查看 ATLAS 套餐与价格信息的发布状态。">
-    <title>套餐信息 - ATLAS</title>
+    <meta name="description" content="查看 ATLAS 2.0 七档订阅计划与透明算力配额：Free 到 Enterprise，支持按月/按年、人民币与美元定价，端侧 Apple Silicon 与 BYOK 密钥永远消耗 0 云端 Token。">
+    <title>订阅与算力配额 - ATLAS 2.0</title>
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
     <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261023a">
+    <link rel="stylesheet" href="assets/css/atlas-google-showcase.css?v=20261203b">
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
@@ -340,38 +341,57 @@
 <body class="has-global-nav">
     <nav class="global-nav"></nav>
 
-    <section class="pricing-hero" aria-labelledby="pricing-title">
-        <p class="page-eyebrow">ATLAS / 套餐信息</p>
-        <h1 id="pricing-title">价格信息尚未公开</h1>
-        <p>目前没有已确认并公开的套餐、试用或支付说明。</p>
+    <section class="atlas-g-band atlas-g-band--porcelain" data-atlas-pricing aria-labelledby="pricing-title" style="padding-top:6.5rem;">
+        <div class="atlas-g-container">
+            <header class="atlas-g-header" style="margin-bottom:1.75rem;">
+                <span class="atlas-g-pill"><span class="atlas-g-pill-dot" aria-hidden="true"></span>TRANSPARENT COMPUTE &amp; 7-TIER MEMBERSHIP</span>
+                <h1 class="atlas-g-display" id="pricing-title">为真实推理深度与<span class="atlas-g-gradient-text">长程算力</span>而生</h1>
+                <p class="atlas-g-lead">与 iOS / macOS 端 StoreKit 2 七档体系完全一致。无论选择哪种方案，<strong>Apple Silicon 本机 MLX 模型推理与个人 BYOK API Key 永远不消耗云端 Token 配额。</strong></p>
+            </header>
+
+            <div class="atlas-pricing-controls">
+                <div class="atlas-pricing-switch" role="group" aria-label="计费周期切换">
+                    <button type="button" class="is-active" data-billing-cycle="monthly">按月付费</button>
+                    <button type="button" data-billing-cycle="annual">按年付费 <span class="atlas-save-badge">省 ~17%</span></button>
+                </div>
+                <div class="atlas-pricing-switch" role="group" aria-label="显示币种切换">
+                    <button type="button" class="is-active" data-currency="cny">人民币 CNY (¥)</button>
+                    <button type="button" data-currency="usd">美元 USD ($)</button>
+                </div>
+            </div>
+
+            <div class="atlas-tier-grid" data-tier-grid></div>
+
+            <div style="margin-top:2rem;padding:1.25rem 1.5rem;border-radius:18px;background:var(--g-surface);border:1px solid var(--g-border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
+                <div>
+                    <strong style="display:block;font-size:1rem;">🔒 端侧 Apple Silicon 与 BYOK 自备密钥 · 永久 0 云端 Token 消耗</strong>
+                    <span style="font-size:.86rem;color:var(--g-muted);">运行本机 Astryv / Kerovi（MLX 4-bit）或填写个人 DeepSeek / OpenAI / Claude / Gemini / Kimi / GLM / Qwen / 火山方舟密钥时，不占用 ATLAS 月度配额池。</span>
+                </div>
+                <a href="ask.html" class="atlas-g-btn-primary">立即在 Ask 中配置</a>
+            </div>
+
+            <div class="atlas-quota-table-wrap" aria-label="七档会员配额全参数对比表">
+                <table class="atlas-quota-table">
+                    <thead>
+                        <tr>
+                            <th>会员等级</th>
+                            <th>订阅价格</th>
+                            <th>月度 Token 池</th>
+                            <th>月度对话次数</th>
+                            <th>Agent 执行额度</th>
+                            <th>推理深度上限</th>
+                            <th>记忆 / 文档上限</th>
+                            <th>OCR/语音与多端设备</th>
+                            <th>专属能力与保障</th>
+                        </tr>
+                    </thead>
+                    <tbody data-quota-tbody></tbody>
+                </table>
+            </div>
+        </div>
     </section>
 
-    <main class="pricing-container">
-        <section class="pricing-info-card" aria-labelledby="pricing-status-title">
-            <p class="pricing-info-status">当前状态 · 未发布</p>
-            <h2 id="pricing-status-title">不以未经核实的信息作承诺</h2>
-            <p>本页暂不展示价格、存储额度、功能分层或试用期限。相关信息确认后，会在此处更新；在此之前，请以已发布的产品说明为准。</p>
-
-            <div class="pricing-info-grid">
-                <article>
-                    <h3>套餐与权益</h3>
-                    <p>尚未发布可核实的套餐清单。</p>
-                </article>
-                <article>
-                    <h3>试用与支付</h3>
-                    <p>尚未发布试用规则或支付方式。</p>
-                </article>
-                <article>
-                    <h3>团队方案</h3>
-                    <p>当前没有已确认的团队版信息。</p>
-                </article>
-            </div>
-
-            <div class="pricing-info-actions">
-                <a href="product.html">了解 ATLAS</a>
-                <a href="contact.html">联系 ATLAS</a>
-            </div>
-        </section>
+    <main class="pricing-container" style="margin-top:2rem;">
 
         <section class="atlas-pass-showcase" style="max-width:860px;margin:2.5rem auto 0;border-radius:1.5rem;padding:2.5rem 2rem;" aria-labelledby="pricing-pass-title">
             <div class="atlas-pass-showcase-inner" style="gap:2rem;">
@@ -416,6 +436,7 @@
         </section>
     </main>
 
-    <script src="assets/js/atlas-shell.js?v=20261120a"></script>
+    <script src="assets/js/atlas-shell.js?v=20261203b"></script>
+    <script src="assets/js/atlas-google-showcase.js?v=20261203b" defer></script>
 </body>
 </html>

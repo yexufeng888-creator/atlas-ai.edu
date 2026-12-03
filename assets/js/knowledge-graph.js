@@ -273,4 +273,50 @@
   });
   search.addEventListener('input', applyFilter);
   renderNode('project');
+
+  // Phase 11: When authenticated & synced entities exist in AtlasOS, surface live cross-entity connections
+  function renderLiveSyncedGraphIfAvailable() {
+    const state = window.AtlasOS?.getState?.();
+    const isSignedIn = window.AtlasOS?.getSyncStatus?.()?.isAuthenticated;
+    if (!isSignedIn || !state) return;
+    const memories = Array.isArray(state.memories) ? state.memories : [];
+    const tasks = Array.isArray(state.tasks) ? state.tasks : [];
+    const docs = Array.isArray(state.documents) ? state.documents : [];
+    if (!memories.length && !tasks.length && !docs.length) return;
+
+    graphNote.textContent = locale.startsWith('zh')
+      ? `已接入云端真实知识星图（${memories.length} 记忆 · ${tasks.length} 任务 · ${docs.length} 文档）`
+      : `Live synced knowledge graph (${memories.length} memories · ${tasks.length} tasks · ${docs.length} documents)`;
+
+    const liveItems = [
+      ...memories.slice(0, 6).map((m) => ({
+        kind: locale.startsWith('zh') ? '记忆' : 'Memory',
+        title: m.title || String(m.content || '').slice(0, 24),
+        desc: m.content || '',
+        links: [
+          ...tasks.filter((t) => (m.related_task_ids || []).includes(t.id) || (t.project && m.content?.includes(t.project))).slice(0, 3).map((t) => `Task: ${t.title}`),
+          ...docs.filter((d) => (d.related_memory_ids || []).includes(m.id)).slice(0, 2).map((d) => `Doc: ${d.title}`)
+        ]
+      })),
+      ...docs.slice(0, 4).map((d) => ({
+        kind: locale.startsWith('zh') ? '文档' : 'Doc',
+        title: d.title,
+        desc: d.content_markdown || d.extracted_text || d.category,
+        links: tasks.filter((t) => (d.related_task_ids || []).includes(t.id)).slice(0, 2).map((t) => `Task: ${t.title}`)
+      }))
+    ];
+    if (!liveItems.length) return;
+    const first = liveItems[0];
+    category.textContent = first.kind;
+    title.textContent = first.title;
+    description.textContent = first.desc.slice(0, 240);
+    relations.replaceChildren(...(first.links.length ? first.links : [locale.startsWith('zh') ? '暂无跨实体链接，可在 Native/Web 详情中添加' : 'No cross-entity links yet']).map((txt) => {
+      const li = document.createElement('li');
+      li.textContent = txt;
+      return li;
+    }));
+  }
+
+  window.addEventListener('atlas-os-state-changed', renderLiveSyncedGraphIfAvailable);
+  window.setTimeout(renderLiveSyncedGraphIfAvailable, 500);
 })();

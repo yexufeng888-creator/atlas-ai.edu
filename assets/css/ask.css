@@ -2341,7 +2341,7 @@ body {
     left: .7rem;
     z-index: 2;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     align-items: center;
     pointer-events: none;
 }
@@ -2356,23 +2356,101 @@ body {
 
 .reasoning-level-labels {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: .2rem;
     margin-top: -.5rem;
 }
 
 .reasoning-level-labels span {
     color: #8b8b95;
-    font-size: .63rem;
+    font-size: .62rem;
     text-align: center;
 }
 
 .reasoning-control[data-level="fast"] .reasoning-level-labels span:nth-child(1),
-.reasoning-control[data-level="balanced"] .reasoning-level-labels span:nth-child(2),
-.reasoning-control[data-level="deep"] .reasoning-level-labels span:nth-child(3),
-.reasoning-control[data-level="max"] .reasoning-level-labels span:nth-child(4) {
+.reasoning-control[data-level="medium"] .reasoning-level-labels span:nth-child(2),
+.reasoning-control[data-level="high"] .reasoning-level-labels span:nth-child(3),
+.reasoning-control[data-level="extra"] .reasoning-level-labels span:nth-child(4),
+.reasoning-control[data-level="ultra"] .reasoning-level-labels span:nth-child(5),
+.reasoning-control[data-level="max"] .reasoning-level-labels span:nth-child(6) {
     color: #dbeafe;
     font-weight: 650;
+}
+
+.atlas-ask-persona-select {
+    min-height: 2rem;
+    padding: .3rem .65rem;
+    border-radius: .65rem;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(30, 34, 45, .92);
+    color: #e2e8f0;
+    font-size: .74rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.atlas-slash-skill-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: .38rem;
+    margin: 0 0 .5rem;
+    scrollbar-width: none;
+}
+
+.atlas-slash-skill-strip::-webkit-scrollbar {
+    display: none;
+}
+
+.atlas-skill-pill {
+    flex: 0 0 auto;
+    padding: .28rem .62rem;
+    border-radius: 999px;
+    border: 1px solid rgba(99, 164, 255, .24);
+    background: rgba(37, 99, 235, .12);
+    color: #bfdbfe;
+    font-size: .71rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .16s ease, border-color .16s ease;
+}
+
+.atlas-skill-pill:hover {
+    background: rgba(37, 99, 235, .25);
+    border-color: rgba(56, 189, 248, .5);
+}
+
+.model-icon-atlas-img {
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: .32rem;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.atlas-work-pipeline {
+    margin-bottom: .75rem;
+    padding: .65rem .8rem;
+    border-radius: .72rem;
+    border: 1px solid rgba(56, 189, 248, .26);
+    background: rgba(15, 23, 42, .65);
+    font-size: .74rem;
+}
+
+.atlas-work-pipeline-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    margin-top: .4rem;
+}
+
+.atlas-work-pipeline-steps span {
+    padding: .18rem .5rem;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, .15);
+    color: #93c5fd;
+    font-weight: 600;
 }
 
 .reasoning-help {

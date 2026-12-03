@@ -148,11 +148,13 @@
     const qLower = query.toLowerCase();
 
     if (statusPillsEl) {
+      const syncStatus = typeof window.AtlasOS.getSyncStatus === 'function' ? window.AtlasOS.getSyncStatus() : null;
       statusPillsEl.innerHTML =
         `<span class="atlas-cmdk-pill">记忆 ${state.summary.total_memories}</span>` +
         `<span class="atlas-cmdk-pill">待办 ${state.summary.active_tasks}</span>` +
-        `<span class="atlas-cmdk-pill">收集箱 ${state.summary.pending_inbox}</span>` +
-        `<span class="atlas-cmdk-pill">待确认动作 ${state.summary.pending_actions}</span>`;
+        `<span class="atlas-cmdk-pill">项目 ${state.summary.total_projects || 0}</span>` +
+        `<span class="atlas-cmdk-pill">待确认动作 ${state.summary.pending_actions}</span>` +
+        (syncStatus ? `<span class="atlas-cmdk-pill">同步 seq #${syncStatus.syncSeq || 0} · 待传 ${syncStatus.pendingCount || 0}</span>` : '');
     }
 
     const groups = [];
@@ -161,8 +163,8 @@
     // 1. Dynamic creation commands when user types anything
     if (query) {
       const quickCreate = [];
-      if (qLower.startsWith('task:') || qLower.startsWith('任务:') || qLower.startsWith('任务：')) {
-        const title = query.replace(/^(task:|任务:|任务：)\s*/i, '').trim();
+      if (qLower.startsWith('task:') || qLower.startsWith('/task ') || qLower.startsWith('任务:') || qLower.startsWith('任务：')) {
+        const title = query.replace(/^(task:|\/task\s+|任务:|任务：)\s*/i, '').trim();
         if (title) {
           quickCreate.push({
             badge: '新建任务',
@@ -174,6 +176,21 @@
               showToast(`已创建任务：${title}`);
               inputEl.value = '';
               renderPaletteList();
+            }
+          });
+        }
+      } else if (qLower.startsWith('/ask ')) {
+        const promptText = query.replace(/^\/ask\s+/i, '').trim();
+        if (promptText) {
+          quickCreate.push({
+            badge: '全局直达 Ask',
+            badgeClass: 'is-agent',
+            title: `带上下文提问：「${promptText}」`,
+            meta: '跳转 Ask 载入提问',
+            run() {
+              try { window.sessionStorage.setItem('atlas-prefill-ask', promptText); } catch (_) {}
+              closeCommandPalette();
+              window.location.href = 'ask.html';
             }
           });
         }
@@ -317,6 +334,28 @@
       { badge: '跳转', badgeClass: 'is-memory', title: '浏览个人记忆与知识图谱 (Memory)', meta: 'memory.html', href: 'memory.html' },
       { badge: '跳转', badgeClass: 'is-agent', title: '管理智能体与动作确认队列 (Agents)', meta: 'agents.html', href: 'agents.html' },
       { badge: '跳转', badgeClass: 'is-task', title: '打开生活与日程任务视图 (Life)', meta: 'life.html', href: 'life.html' },
+      {
+        badge: '专注',
+        badgeClass: 'is-task',
+        title: '立即记录或进入 25 分钟深专注舱 (Focus 25m)',
+        meta: 'Focus + Soft Rain',
+        run() {
+          closeCommandPalette();
+          window.location.href = 'home.html#atlas-focus-lab';
+        }
+      },
+      {
+        badge: '同步',
+        badgeClass: 'is-agent',
+        title: '打开跨端同步与冲突中心 (iPhone / iPad / Web)',
+        meta: 'Sync & Conflicts',
+        run() {
+          closeCommandPalette();
+          if (window.AtlasHighCraft && typeof window.AtlasHighCraft.openSyncCenter === 'function') {
+            window.AtlasHighCraft.openSyncCenter();
+          }
+        }
+      },
       {
         badge: '主题',
         badgeClass: 'is-memory',
