@@ -130,19 +130,31 @@
   if (reducedMotion || !('IntersectionObserver' in window)) {
     revealItems.forEach((item) => item.classList.add('is-visible'));
   } else {
+    const revealVisibleItems = () => {
+      const limit = window.innerHeight * 1.12;
+      revealItems.forEach((item) => {
+        if (item.classList.contains('is-visible')) return;
+        if (item.getBoundingClientRect().top <= limit) {
+          item.classList.add('is-visible');
+        }
+      });
+    };
     const revealObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         entry.target.classList.add('is-visible');
         observer.unobserve(entry.target);
       });
-    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
+    }, { rootMargin: '60px 0px 60px 0px', threshold: 0 });
 
     revealItems.forEach((item, index) => {
       item.classList.add('atlas-reveal');
-      item.style.setProperty('--atlas-reveal-delay', `${(index % 4) * 65}ms`);
+      item.style.setProperty('--atlas-reveal-delay', `${(index % 4) * 55}ms`);
       revealObserver.observe(item);
     });
+    revealVisibleItems();
+    window.addEventListener('scroll', revealVisibleItems, { passive: true });
+    window.setTimeout(revealVisibleItems, 350);
   }
 
   document.querySelectorAll('.btn, .btn-primary, .btn-secondary, .quick-action, .new-chat-btn')

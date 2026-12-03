@@ -104,15 +104,30 @@
       if (!this.elements.length) return;
 
       this.elements.forEach((element) => element.classList.add('atlas-section-reveal'));
+      const revealInViewport = () => {
+        const thresholdY = window.innerHeight * 1.15;
+        this.elements.forEach((element) => {
+          if (element.classList.contains('is-visible')) return;
+          const rect = element.getBoundingClientRect();
+          if (rect.top <= thresholdY) {
+            element.classList.add('is-visible');
+            this.observer?.unobserve(element);
+          }
+        });
+      };
+
       this.observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           entry.target.classList.add('is-visible');
           this.observer.unobserve(entry.target);
         });
-      }, { rootMargin: '0px 0px -2% 0px', threshold: 0.01 });
+      }, { rootMargin: '80px 0px 80px 0px', threshold: 0 });
 
       this.elements.forEach((element) => this.observer.observe(element));
+      revealInViewport();
+      window.addEventListener('scroll', revealInViewport, { passive: true });
+      window.setTimeout(revealInViewport, 450);
     }
   }
 

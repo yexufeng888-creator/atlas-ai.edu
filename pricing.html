@@ -6,8 +6,8 @@
     <meta name="description" content="查看 ATLAS 2.0 七档订阅计划与透明算力配额：Free 到 Enterprise，支持按月/按年、人民币与美元定价，端侧 Apple Silicon 与 BYOK 密钥永远消耗 0 云端 Token。">
     <title>订阅与算力配额 - ATLAS 2.0</title>
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
-    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261023a">
-    <link rel="stylesheet" href="assets/css/atlas-google-showcase.css?v=20261203b">
+    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261203f">
+    <link rel="stylesheet" href="assets/css/atlas-google-showcase.css?v=20261203f">
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
@@ -83,10 +83,17 @@
 
         .pricing-container {
             max-width: 1200px;
-            margin: -3rem auto 0;
-            padding: 0 2rem 6rem;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 1.5rem auto 0;
+            padding: 1.5rem 1.5rem 5rem;
             position: relative;
             z-index: 10;
+        }
+
+        html[data-theme="dark"] body {
+            background: #060913;
+            color: #f8fafc;
         }
 
         .pricing-grid {
@@ -365,7 +372,7 @@
             <div style="margin-top:2rem;padding:1.25rem 1.5rem;border-radius:18px;background:var(--g-surface);border:1px solid var(--g-border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
                 <div>
                     <strong style="display:block;font-size:1rem;">🔒 端侧 Apple Silicon 与 BYOK 自备密钥 · 永久 0 云端 Token 消耗</strong>
-                    <span style="font-size:.86rem;color:var(--g-muted);">运行本机 Astryv / Kerovi（MLX 4-bit）或填写个人 DeepSeek / OpenAI / Claude / Gemini / Kimi / GLM / Qwen / 火山方舟密钥时，不占用 ATLAS 月度配额池。</span>
+                    <span style="font-size:.86rem;color:var(--g-muted);">运行本机 Astryv / Kerovi（Apple Silicon MLX 端侧模式）或填写个人 DeepSeek / OpenAI / Claude / Gemini / Kimi / GLM / Qwen / 火山方舟密钥时，不占用 ATLAS 月度配额池。</span>
                 </div>
                 <a href="ask.html" class="atlas-g-btn-primary">立即在 Ask 中配置</a>
             </div>
@@ -391,9 +398,9 @@
         </div>
     </section>
 
-    <main class="pricing-container" style="margin-top:2rem;">
+    <main class="pricing-container">
 
-        <section class="atlas-pass-showcase" style="max-width:860px;margin:2.5rem auto 0;border-radius:1.5rem;padding:2.5rem 2rem;" aria-labelledby="pricing-pass-title">
+        <section class="atlas-pass-showcase" style="max-width:860px;width:100%;box-sizing:border-box;overflow:hidden;margin:1.5rem auto 0;border-radius:1.5rem;padding:clamp(1.25rem,3vw,2.5rem);" aria-labelledby="pricing-pass-title">
             <div class="atlas-pass-showcase-inner" style="gap:2rem;">
                 <div class="atlas-pass-copy">
                     <div class="section-eyebrow">ATLAS PASS · 概念身份预览</div>
@@ -436,7 +443,7 @@
         </section>
     </main>
 
-    <script src="assets/js/atlas-shell.js?v=20261203b"></script>
-    <script src="assets/js/atlas-google-showcase.js?v=20261203b" defer></script>
+    <script src="assets/js/atlas-shell.js?v=20261203f"></script>
+    <script src="assets/js/atlas-google-showcase.js?v=20261203f" defer></script>
 </body>
 </html>

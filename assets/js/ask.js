@@ -11,10 +11,10 @@ const REASONING_LEVELS = [
     { id: 'max', label: 'Max · 极限', instruction: '启用旗舰级红队视角多轮审视、反例核查、可行性评估与可验证摘要。' }
 ];
 const ATLAS_BUILTIN_MODELS = {
-    'atlas-astryv': { name: 'Atlas Astryv', context: '128K', maxDepth: 'high', runtime: 'Apple Silicon MLX (1B)' },
-    'atlas-kerovi': { name: 'Atlas Kerovi', context: '256K', maxDepth: 'extra', runtime: 'Apple Silicon MLX (4B QAT)' },
-    'atlas-velqor': { name: 'Atlas Velqor', context: '512K', maxDepth: 'ultra', runtime: 'Cloud QLoRA (8B)' },
-    'atlas-orvynt': { name: 'Atlas Orvynt', context: '1M', maxDepth: 'max', runtime: 'Cloud QLoRA (70B)' }
+    'atlas-astryv': { name: 'Atlas Astryv', context: '128K', maxDepth: 'high', runtime: 'Apple Silicon 端侧高速引擎' },
+    'atlas-kerovi': { name: 'Atlas Kerovi', context: '256K', maxDepth: 'extra', runtime: 'Apple Silicon 端侧工程引擎' },
+    'atlas-velqor': { name: 'Atlas Velqor', context: '512K', maxDepth: 'ultra', runtime: 'ATLAS 云端深度引擎' },
+    'atlas-orvynt': { name: 'Atlas Orvynt', context: '1M', maxDepth: 'max', runtime: 'ATLAS 云端旗舰引擎' }
 };
 const CHAT_PERSONAS = {
     general: { label: '通用助理', instruction: '以清晰、温和且富有行动导向的个人操作系统助理身份作答。' },
@@ -1650,7 +1650,7 @@ async function callAtlasModel(modelId, messages, reasoningDepth, attachments = [
         '1. 目标拆解：已结合你当前上下文定位关键依赖与执行约束。',
         '2. 风险审校：遵循 PreToolUse 敏感凭据脱敏与最小变更边界。',
         '3. 下一步建议：点击下方按钮可将行动建议直接沉淀至工作台，或在「API 设置」开启本地网关/外部 BYOK 模型获取实时长文本生成。',
-        '\n（注：当前浏览器未检测到运行中的本机 127.0.0.1:8788 Distill 网关，以上为基于你本地 AtlasOS 数据的端侧推理预览。）'
+        '\n（注：当前浏览器未检测到运行中的本机 127.0.0.1:8788 本地模型网关，以上为基于你本地 AtlasOS 数据的端侧推理预览。）'
     ].filter(Boolean).join('\n');
 }
 

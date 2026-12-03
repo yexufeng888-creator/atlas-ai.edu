@@ -11,7 +11,7 @@
       name: 'Atlas Astryv',
       tagline: '轻量极速 · Apple Silicon MLX',
       logo: 'assets/img/atlas-astryv-logo.png',
-      runtime: '端侧 MLX 本地推理 · gemma-3-1b-it-4bit',
+      runtime: 'Apple Silicon 端侧高速引擎 · 零联网延迟',
       context: '128K',
       latency: '~0.4s',
       maxReasoning: 'high',
@@ -21,10 +21,10 @@
       synthesis: 55,
       quotaCost: '0 云端 Token（端侧免费）',
       tags: ['即时问答', '摘要翻译', '收集箱分诊', '轻量代码'],
-      desc: '为 iPhone / Mac Apple Silicon 芯片深度蒸馏的轻量极速模型，0 云端流量、零等待响应日常速记与信息分诊。',
+      desc: '为 iPhone / Mac Apple Silicon 芯片深度优化的端侧轻量极速模型，0 云端流量、零等待响应日常速记与信息分诊。',
       samplePrompt: '将刚才 4 条碎片语音整理为今天可执行的行动清单',
       sampleTrace: [
-        '[MLX Local] 载入 gemma-3-1b-it-4bit 量化权重（内存常驻）',
+        '[MLX Local] 载入端侧高速量化权重（内存常驻）',
         '[NLEmbedding] 检索近 24h 记忆碎片 · 0ms 网络往返',
         '生成结构化优先级任务 3 项，自动附带估计耗时'
       ]
@@ -34,7 +34,7 @@
       name: 'Atlas Kerovi',
       tagline: '专业推理 · 工程均衡首选',
       logo: 'assets/img/atlas-kerovi-logo.png',
-      runtime: '端侧 MLX 本地推理 · gemma-3-4b-it-qat-4bit',
+      runtime: 'Apple Silicon 端侧专业引擎 · 结构化工程推理',
       context: '256K',
       latency: '~0.9s',
       maxReasoning: 'extra',
@@ -47,7 +47,7 @@
       desc: '兼具高速吞吐与代码工程级逻辑链的专业推理模型，256K 上下文覆盖整套工程模块与技术文档分析。',
       samplePrompt: '审查 SyncEngine 冲突合并逻辑并指出潜在并发竞态',
       sampleTrace: [
-        '[MLX QAT-4bit] 开启 Extra 深度链式验证',
+        '[MLX Local Pro] 开启 Extra 深度链式验证',
         '[Work/Code Mode] 扫描 SwiftUI Actor 隔离边界与 #syncSeq 游标',
         '输出 2 处幂等重试修复 Diff 与回滚快照点'
       ]
@@ -57,7 +57,7 @@
       name: 'Atlas Velqor',
       tagline: '深度智能 · 长文档与跨源综合',
       logo: 'assets/img/atlas-velqor-logo.png',
-      runtime: 'Cloud QLoRA 集群 · DeepSeek-R1-Distill-Llama-8B',
+      runtime: 'ATLAS 云端深度智能集群 · 跨文档长程综合',
       context: '512K',
       latency: '~1.8s',
       maxReasoning: 'ultra',
@@ -70,7 +70,7 @@
       desc: '面向长文档精读（最高 40 页 PDF + Vision OCR）、跨项目综合分析与高可读性执行方案打造的深度推理引擎。',
       samplePrompt: '综合 3 份竞品 PDF 报告与我的历史笔记，输出 Q3 产品路线对比',
       sampleTrace: [
-        '[Cloud QLoRA] 注入 512K 上下文 · 启用 Ultra 多跳交叉检索',
+        '[ATLAS Cloud Deep] 注入 512K 上下文 · 启用 Ultra 多跳交叉检索',
         '[PDFKit + Vision OCR] 对齐 40 页图文表格数据与记忆星图实体',
         '输出带来源引用的战略对比矩阵与 4 项可执行里程碑'
       ]
@@ -80,7 +80,7 @@
       name: 'Atlas Orvynt',
       tagline: '旗舰智能 · 1M 上下文多智能体总控',
       logo: 'assets/img/atlas-orvynt-logo.png',
-      runtime: 'Cloud QLoRA 旗舰 · DeepSeek-R1-Distill-Llama-70B',
+      runtime: 'ATLAS 云端旗舰智能核心 · 超长上下文架构推演',
       context: '1M',
       latency: '~2.6s',
       maxReasoning: 'max',
@@ -112,7 +112,7 @@
   const STAGE_TABS = {
     models: {
       kicker: 'FOUR-TIER MODEL MATRIX & 6-LEVEL REASONING',
-      title: '四款自研蒸馏模型，兼顾端侧零延迟与 1M 旗舰深思',
+      title: '四款自研专属模型，兼顾端侧零延迟与 1M 旗舰深思',
       desc: '在 ATLAS 中，模型选择与推理强度解耦。轻量化任务交给本机 Apple Silicon MLX 驱动的 Astryv 与 Kerovi（零联网、不消耗云端 Token），复杂综合与多智能体红队审计无缝路由至 Velqor（512K）与 Orvynt（1M）。',
       bullets: [
         '4 款专属模型：Astryv (128K) · Kerovi (256K) · Velqor (512K) · Orvynt (1M)',
@@ -125,8 +125,8 @@
       windowBadge: '0 云端密钥开箱可用',
       previewCode: `// AtlasModelSettings.swift · 智能混合路由示例
 router.select(task: "审计多端增量同步状态机")
-├─ 本地轻量候选: atlas-kerovi (MLX 4bit · 256K · 0 Cloud Token)
-├─ 深度推演路由: atlas-orvynt (DeepSeek-R1-70B · 1M · Reasoning: Max)
+├─ 本地轻量候选: atlas-kerovi (Apple Silicon MLX · 256K · 0 Cloud Token)
+├─ 深度推演路由: atlas-orvynt (ATLAS Flagship Engine · 1M · Reasoning: Max)
 └─ 安全守卫 PreToolUse: 自动脱敏 Bearer / API Key / Private Token`
     },
     workmode: {
@@ -320,12 +320,12 @@ router.select(task: "审计多端增量同步状态机")
       id: 'ultra',
       name: 'Ultra',
       tagline: '前沿探索者 · VIP 独占高速算力',
-      badge: '旗舰 1B · VIP',
+      badge: '旗舰十亿 · VIP',
       monthlyCNY: '¥1,099',
       annualCNY: '¥10,988',
       monthlyUSD: '$159.99',
       annualUSD: '$1,599.99',
-      tokens: '1B (十亿) Tokens / 月',
+      tokens: '十亿 (1,000M) Tokens / 月',
       chats: '150,000 次对话 / 月',
       agents: '30,000 次 Agent 调度 / 月',
       reasoning: '最高 Max (VIP 通道)',
@@ -333,7 +333,7 @@ router.select(task: "审计多端增量同步状态机")
       ocrLimit: '无限 OCR/语音 · 无限设备',
       extras: 'VIP Compute Lane 独占算力 + 1v1 技术顾问',
       highlights: [
-        '每月 1B Token 旗舰配额 + VIP 低延迟专用通道',
+        '每月十亿 (1,000M) Token 旗舰配额 + VIP 低延迟通道',
         '30,000 次高并发 Agent 工作流与长上下文科研支持',
         '优先体验内测模型与专属 1v1 客户成功支持'
       ]
@@ -347,17 +347,17 @@ router.select(task: "审计多端增量同步状态机")
       annualCNY: '¥29,988 起',
       monthlyUSD: '$399.99+',
       annualUSD: '$3,999.99+',
-      tokens: '3B+ 组织共享池 / 月',
+      tokens: '三十亿+ 组织共享池 / 月',
       chats: '500,000+ 对话 / 月',
       agents: '100,000+ Agent 执行 / 月',
       reasoning: '最高 Max + 组织自定义',
       memoryLimit: '无限组织共享知识空间',
       ocrLimit: '企业定制设备数与私有化网关',
-      extras: 'SSO / RBAC 审计日志 / 专属蒸馏网关与 SLA',
+      extras: 'SSO / RBAC 审计日志 / 专属私有网关与 SLA',
       highlights: [
         '独立部署网关、组织级 Secret 脱敏与全链路审计',
         '团队共享记忆星图、自定义 SKILL.md 与 MCP 目录',
-        '专属 SLA 保障与定制企业蒸馏微调支持'
+        '专属 SLA 保障与定制企业级专属模型微调支持'
       ]
     }
   ];

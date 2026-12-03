@@ -419,13 +419,7 @@
 
     const mount = document.createElement('section');
     mount.id = 'atlasLiveLifeMount';
-    const isDarkDoc = document.documentElement.getAttribute('data-theme') === 'dark' || Boolean(
-      getComputedStyle(document.querySelector('.content-container') || document.body).backgroundColor.match(/\d+/g)?.slice(0, 3).every((n) => Number(n) < 70)
-    );
-    const isLight = !isDarkDoc;
-    mount.style.cssText = isLight
-      ? 'margin:0 0 1.65rem;padding:1.35rem;border-radius:20px;border:1px solid rgba(37,99,235,0.2);background:rgba(255,255,255,0.94);color:#0f172a;backdrop-filter:blur(16px);'
-      : 'margin:0 0 1.65rem;padding:1.35rem;border-radius:20px;border:1px solid rgba(148,184,224,0.2);background:rgba(16,28,45,0.92);color:#eef5ff;backdrop-filter:blur(16px);';
+    mount.className = 'atlas-life-live-card';
     body.prepend(mount);
 
     let viewMode = 'list';
@@ -440,8 +434,8 @@
         mount.innerHTML = `
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem;margin-bottom:.9rem;">
             <div>
-              <span style="font-size:.72rem;font-weight:750;color:#2563eb;letter-spacing:.07em;">DOCUMENT OCR &amp; MEETING NOTES WORKFLOW</span>
-              <h2 style="margin:.2rem 0 0;font-size:1.2rem;">文档解析与会议纪要 → 自动投递待办 (${documents.length} 份已存档)</h2>
+              <span class="atlas-life-eyebrow" style="font-size:.72rem;font-weight:750;letter-spacing:.07em;">DOCUMENT OCR &amp; MEETING NOTES WORKFLOW</span>
+              <h2 class="atlas-life-heading" style="margin:.2rem 0 0;font-size:1.2rem;">文档解析与会议纪要 → 自动投递待办 (${documents.length} 份已存档)</h2>
             </div>
             <label style="padding:.48rem .95rem;border-radius:999px;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;font-size:.82rem;font-weight:700;cursor:pointer;">
               上传文档解析 (.txt/.md/.csv/.json)
@@ -451,17 +445,17 @@
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;">
             <div>
               <label for="atlasMeetingTranscript" style="display:block;font-size:.82rem;font-weight:650;margin-bottom:.4rem;">会议语音转录 / 扫描图文粘贴区</label>
-              <textarea id="atlasMeetingTranscript" rows="4" placeholder="粘贴会议讨论记录或扫描识别文字，例如：本周五前完成设计评审，林峰负责同步接口字段…" style="width:100%;padding:.7rem;border-radius:12px;border:1px solid ${isLight ? 'rgba(15,23,42,0.18)' : 'rgba(148,184,224,0.35)'};background:${isLight ? '#f8fafc' : 'rgba(15,23,42,0.68)'};color:${isLight ? '#0f172a' : '#eef5ff'};font:inherit;box-sizing:border-box;"></textarea>
+              <textarea id="atlasMeetingTranscript" class="atlas-life-doc-input" rows="4" placeholder="粘贴会议讨论记录或扫描识别文字，例如：本周五前完成设计评审，林峰负责同步接口字段…" style="width:100%;padding:.7rem;border-radius:12px;font:inherit;box-sizing:border-box;"></textarea>
               <button type="button" id="atlasSummarizeMeetingBtn" style="margin-top:.55rem;padding:.55rem 1rem;border-radius:10px;border:none;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;">提炼纪要并生成 Agent 行动提案</button>
             </div>
-            <div style="padding:.85rem;border-radius:14px;background:rgba(37,99,235,0.05);border:1px solid rgba(37,99,235,0.14);">
+            <div class="atlas-life-doc-list" style="padding:.85rem;border-radius:14px;">
               <strong style="font-size:.86rem;">已入库文档与纪要</strong>
               <ul style="margin:.5rem 0 0;padding-left:1.1rem;font-size:.82rem;line-height:1.6;">
                 ${documents.length ? documents.slice(0, 5).map((d) => `<li><strong>${esc(d.title || '文档')}</strong> · ${esc((d.summary || d.content || '').slice(0, 52))}</li>`).join('') : '<li>上传文本或提取会议纪要后将在此同步展示，供 Ask 与记忆检索。</li>'}
               </ul>
             </div>
           </div>
-          <p id="atlasLifeDocStatus" style="margin:.6rem 0 0;font-size:.8rem;color:#2563eb;" aria-live="polite"></p>
+          <p id="atlasLifeDocStatus" class="atlas-life-status" style="margin:.6rem 0 0;font-size:.8rem;" aria-live="polite"></p>
         `;
 
         document.getElementById('atlasLifeDocFile')?.addEventListener('change', async (ev) => {
@@ -544,7 +538,7 @@
                     <strong style="${t.status === 'done' ? 'text-decoration:line-through;opacity:.65;' : ''}">${esc(t.title)}</strong>
                     <span style="margin-left:.45rem;font-size:.72rem;opacity:.75;">${esc(t.due_date || '本周')} · ${esc(t.recurrence || '单次')}</span>
                   </div>
-                  <button type="button" data-life-toggle-task="${esc(t.id)}" style="padding:.28rem .68rem;border-radius:999px;border:none;background:${t.status === 'done' ? '#10b981' : 'rgba(37,99,235,0.12)'};color:${t.status === 'done' ? '#fff' : '#2563eb'};font-size:.74rem;font-weight:700;cursor:pointer;">${t.status === 'done' ? '✓ 已完成' : '标记完成'}</button>
+                  <button type="button" data-life-toggle-task="${esc(t.id)}" style="padding:.32rem .75rem;border-radius:999px;border:none;white-space:nowrap;flex-shrink:0;background:${t.status === 'done' ? '#10b981' : '#2563eb'};color:#ffffff;font-size:.74rem;font-weight:700;cursor:pointer;">${t.status === 'done' ? '✓ 已完成' : '标记完成'}</button>
                 </div>
               `).join('') || '<p style="margin:0;font-size:.84rem;opacity:.72;">当前暂无任务，点击“+ 新建任务”立即创建并与 ⌘K / Workspace 实时同步。</p>'}
             </div>

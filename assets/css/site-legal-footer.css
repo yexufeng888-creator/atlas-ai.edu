@@ -183,6 +183,35 @@ body[class*="page-index"] .site-legal-footer {
     color: rgba(255, 255, 255, 0.45) !important;
 }
 
+/* 浅色模式下的二级应用页及团队页合规页脚可读性 */
+html[data-theme="light"] body:not([class*="page-index"]) .site-legal-footer,
+html[data-theme="light"] body:not([class*="page-index"]) .site-legal-footer.site-legal-dark {
+    background: transparent !important;
+    color: #475569 !important;
+}
+
+html[data-theme="light"] body:not([class*="page-index"]) .site-legal-footer .site-legal-inner {
+    border-top: 1px solid rgba(15, 23, 42, 0.1) !important;
+}
+
+html[data-theme="light"] body:not([class*="page-index"]) .site-legal-footer .site-legal-primary p {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] body:not([class*="page-index"]) .site-legal-footer .site-legal-tagline,
+html[data-theme="light"] body:not([class*="page-index"]) .site-legal-footer .site-legal-meta {
+    color: #64748b !important;
+}
+
+html[data-theme="light"] body:not([class*="page-index"]) .site-legal-footer .site-legal-links a {
+    color: #475569 !important;
+    border-left-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+html[data-theme="light"] body:not([class*="page-index"]) .site-legal-footer .site-legal-links a:hover {
+    color: #0f172a !important;
+}
+
 body[class*="page-index"] .site-legal-inner {
     border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
 }

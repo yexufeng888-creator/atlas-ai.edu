@@ -18,9 +18,9 @@ body.page-index .global-nav {
 }
 
 body.page-index .atlas-nav-inner {
-    max-width: 1240px;
-    padding-right: 32px;
-    padding-left: 32px;
+    max-width: 1380px;
+    padding-right: 24px;
+    padding-left: 24px;
 }
 
 body.page-index .atlas-brand {
@@ -39,11 +39,11 @@ body.page-index .atlas-brand-name {
 }
 
 body.page-index .atlas-nav-panel {
-    gap: clamp(1.4rem, 5vw, 4.5rem);
+    gap: clamp(0.9rem, 2vw, 1.8rem);
 }
 
 body.page-index .atlas-nav-links {
-    gap: clamp(1.4rem, 3.2vw, 2.8rem);
+    gap: clamp(0.85rem, 1.5vw, 1.5rem);
 }
 
 body.page-index .atlas-nav-link {
@@ -63,16 +63,20 @@ body.page-index .atlas-nav-link.is-current::after {
 }
 
 body.page-index .atlas-nav-actions {
-    gap: .75rem;
+    gap: .55rem;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
 }
 
 body.page-index .atlas-login-link {
-    gap: .65rem;
-    padding: .68rem 1.1rem;
+    gap: .45rem;
+    padding: .46rem .92rem;
     color: #fff;
     background: #111a29;
     border: 1px solid #111a29;
-    font-size: .76rem;
+    font-size: .78rem;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: background .2s ease, transform .2s ease;
 }
 
@@ -490,9 +494,14 @@ body.page-index .hero-trust-items span {
         color: #172033;
     }
 
-    body.page-index .atlas-menu-lines::before,
-    body.page-index .atlas-menu-lines::after {
+    html:not([data-theme="dark"]) body.page-index .atlas-menu-lines::before,
+    html:not([data-theme="dark"]) body.page-index .atlas-menu-lines::after {
         background: #172033;
+    }
+
+    html[data-theme="dark"] body.page-index .atlas-menu-lines::before,
+    html[data-theme="dark"] body.page-index .atlas-menu-lines::after {
+        background: #f8fafc !important;
     }
 
     body.page-index .hero {

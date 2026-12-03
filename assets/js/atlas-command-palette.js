@@ -39,13 +39,14 @@
     const navActions = document.querySelector('.atlas-nav-actions');
     if (!navActions || navActions.querySelector('.atlas-cmdk-trigger')) return;
 
+    const en = /^en\b/i.test(document.documentElement.lang || '');
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'atlas-cmdk-trigger';
-    btn.setAttribute('aria-label', '打开 ATLAS 全局命令中心 (Command + K)');
+    btn.setAttribute('aria-label', en ? 'Open ATLAS Command Center (Command + K)' : '打开 ATLAS 全局命令中心 (Command + K)');
     btn.innerHTML =
       '<span class="atlas-cmdk-count-dot" aria-hidden="true"></span>' +
-      '<span>命令中心</span>' +
+      `<span>${en ? 'Cmd Center' : '命令中心'}</span>` +
       '<kbd>⌘K</kbd>';
     btn.addEventListener('click', openCommandPalette);
     navActions.insertBefore(btn, navActions.firstChild);

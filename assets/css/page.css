@@ -367,7 +367,8 @@ body {
 .info-item {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
+    gap: 0.75rem;
     padding: 0.75rem;
     background: rgba(255, 255, 255, 0.5);
     border-radius: 0.5rem;
@@ -383,12 +384,16 @@ body {
     font-size: 0.875rem;
     color: var(--color-text-muted);
     font-weight: 500;
+    flex-shrink: 0;
 }
 
 .info-value {
     font-size: 0.875rem;
     color: var(--color-text);
     font-weight: 600;
+    text-align: right;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 /* Tag List */
@@ -977,7 +982,7 @@ body.has-global-nav {
 /* Memory Sections Grid */
 .memory-sections {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
     gap: 1.5rem;
 }
 
@@ -1190,4 +1195,93 @@ h3 .category-icon {
     font-size: 0.75rem;
     color: #10b981;
     font-weight: 600;
+}
+
+/* Explicit Porcelain Light Mode Parity for Secondary Pages */
+html[data-theme="light"] body.has-global-nav,
+html[data-theme="light"] body.atlas-app-page {
+    background: linear-gradient(145deg, #f8fbff 0%, #edf3fa 60%, #e7f0fa 100%) !important;
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] body.has-global-nav .content-container,
+html[data-theme="light"] body.has-global-nav .atlas-agent-console,
+html[data-theme="light"] body.has-global-nav .agent-workflow-demo,
+html[data-theme="light"] body.has-global-nav .action-demo-card,
+html[data-theme="light"] body.has-global-nav .knowledge-graph,
+html[data-theme="light"] body.has-global-nav .knowledge-detail,
+html[data-theme="light"] body.has-global-nav .atlas-neural-studio,
+html[data-theme="light"] body.has-global-nav .atlas-neural-inspector,
+html[data-theme="light"] body.has-global-nav .product-overview-hero,
+html[data-theme="light"] body.has-global-nav .product-overview-section,
+html[data-theme="light"] body.has-global-nav .team-hero,
+html[data-theme="light"] body.has-global-nav .team-page section,
+html[data-theme="light"] body.has-global-nav .section-card,
+html[data-theme="light"] body.has-global-nav .workspace-card,
+html[data-theme="light"] body.has-global-nav .task-column,
+html[data-theme="light"] body.has-global-nav .timeline-item,
+html[data-theme="light"] body.has-global-nav .task-card,
+html[data-theme="light"] body.has-global-nav .event-card {
+    background: rgba(255, 255, 255, 0.94) !important;
+    border-color: rgba(15, 23, 42, 0.12) !important;
+    color: #0f172a !important;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="light"] body.has-global-nav :is(.page-title, .section-card h3, .workspace-card h3, .task-column h3, .task-card h4, .event-title, .info-value, .atlas-agent-console h2, .atlas-agent-console h3, .knowledge-graph-heading h2, .agent-workflow-demo h2, .agent-workflow-demo h3) {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+}
+
+html[data-theme="light"] body.has-global-nav :is(.page-description, .section-card p, .workspace-card p, .task-card p, .event-time, .task-date, .info-label, .atlas-agent-console p, .knowledge-graph p, .agent-workflow-demo p, .atlas-arch-card p, .atlas-arch-detail p) {
+    color: #475569 !important;
+}
+
+html[data-theme="light"] body.has-global-nav .info-item {
+    background: #f1f5f9 !important;
+    border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="light"] body.has-global-nav .tag {
+    background: rgba(37, 99, 235, 0.1) !important;
+    border-color: rgba(37, 99, 235, 0.24) !important;
+    color: #1d4ed8 !important;
+}
+
+html[data-theme="light"] body.has-global-nav .page-eyebrow {
+    color: #1a73e8 !important;
+}
+
+html[data-theme="light"] body.has-global-nav .page-demo-notice {
+    background: rgba(37, 99, 235, 0.08) !important;
+    border-color: rgba(37, 99, 235, 0.2) !important;
+    color: #1e3a5f !important;
+}
+
+html[data-theme="light"] body.has-global-nav .atlas-agent-dispatch-form input {
+    background: #ffffff !important;
+    border-color: rgba(15, 23, 42, 0.2) !important;
+    color: #0f172a !important;
+}
+
+/* Fix single crisp card icon & disable card::after halo collisions */
+.section-card .card-icon {
+    display: inline-grid !important;
+    place-items: center !important;
+    width: 2.8rem !important;
+    height: 2.8rem !important;
+    line-height: 1 !important;
+    font-size: 1.4rem !important;
+    margin-bottom: 1rem !important;
+    overflow: hidden;
+}
+
+.section-card::after {
+    pointer-events: none;
+}
+
+html[data-theme="dark"] .knowledge-canvas,
+html[data-theme="dark"] .knowledge-graph {
+    background: rgba(11, 18, 32, 0.94) !important;
+    border-color: rgba(148, 184, 224, 0.2) !important;
 }

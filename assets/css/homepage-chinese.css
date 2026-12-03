@@ -1262,44 +1262,79 @@ body.atlas-marketing-home a:focus-visible {
     }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
     body.atlas-marketing-home .hero {
-        min-height: 870px;
+        height: auto !important;
+        min-height: auto !important;
+        padding: calc(var(--atlas-nav-total-height, 52px) + 2.2rem) 1.25rem 3.5rem !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 1.5rem !important;
+    }
+
+    body.atlas-marketing-home .hero-content {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 2rem !important;
+        min-height: auto !important;
+        width: 100% !important;
+        position: relative !important;
     }
 
     body.atlas-marketing-home .hero-copy {
-        top: 105px;
-        width: 100%;
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
+        transform: none !important;
+        width: 100% !important;
+        text-align: center !important;
     }
 
     body.atlas-marketing-home .hero-title {
-        max-width: 560px;
-        font-size: clamp(2.45rem, 9.2vw, 3.3rem) !important;
-        line-height: 1.23 !important;
-        letter-spacing: -.035em !important;
+        max-width: 100%;
+        font-size: clamp(2.15rem, 8.6vw, 3.1rem) !important;
+        line-height: 1.2 !important;
+        letter-spacing: -.03em !important;
+        margin-left: auto;
+        margin-right: auto;
     }
 
     body.atlas-marketing-home .hero-subtitle {
-        max-width: 520px;
-        font-size: .96rem;
-        line-height: 1.8;
+        max-width: 100%;
+        font-size: .95rem;
+        line-height: 1.72;
+        margin-left: auto;
+        margin-right: auto;
     }
 
-    body.atlas-marketing-home .hero-demo-link {
-        font-size: .76rem;
+    body.atlas-marketing-home .hero-demo-link,
+    body.atlas-marketing-home .apple-atlas-home-link {
+        display: inline-flex;
+        justify-content: center;
+        margin-left: auto;
+        margin-right: auto;
+        font-size: .8rem;
     }
 
     body.atlas-marketing-home .hero-visual-note {
-        top: -1.5rem;
-        left: .35rem;
+        position: static !important;
+        display: inline-block;
+        margin-bottom: .5rem;
     }
 
     body.atlas-marketing-home .hero-visual {
-        top: 500px;
-        width: min(88%, 390px);
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
+        transform: none !important;
+        width: min(100%, 380px) !important;
+        margin: 0 auto !important;
     }
 
     body.atlas-marketing-home .hero-trust {
+        position: relative !important;
+        bottom: auto !important;
         gap: .55rem;
     }
 
@@ -1391,13 +1426,9 @@ body.atlas-marketing-home a:focus-visible {
     }
 }
 
-@media (max-width: 420px) {
-    body.atlas-marketing-home .hero {
-        min-height: 850px;
-    }
-
+@media (max-width: 480px) {
     body.atlas-marketing-home .hero-title {
-        font-size: 2.4rem !important;
+        font-size: 2.1rem !important;
     }
 
     body.atlas-marketing-home .hero-cta {
@@ -1407,10 +1438,6 @@ body.atlas-marketing-home a:focus-visible {
 
     body.atlas-marketing-home .hero-cta .btn {
         justify-content: center;
-    }
-
-    body.atlas-marketing-home .hero-visual {
-        top: 560px;
     }
 
     body.atlas-marketing-home .workflow-confirmation-actions {

@@ -51,13 +51,14 @@ body {
 }
 
 .atlas-nav-inner {
-  max-width: 1200px;
+  max-width: 1380px;
   margin: 0 auto;
-  padding: 0 calc(24px + var(--atlas-safe-right)) 0 calc(24px + var(--atlas-safe-left));
+  padding: 0 calc(20px + var(--atlas-safe-right)) 0 calc(20px + var(--atlas-safe-left));
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1.25rem;
 }
 
 /* 品牌标志 - 优化版本 */
@@ -65,6 +66,9 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-shrink: 0;
+  margin-right: 4px;
+  white-space: nowrap;
   text-decoration: none;
   transition: opacity 0.2s;
 }
@@ -97,22 +101,30 @@ body {
 /* 导航链接 */
 .atlas-nav-panel {
   display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
   align-items: center;
-  gap: 32px;
+  justify-content: space-between;
+  gap: 1.25rem;
 }
 
 .atlas-nav-links {
   display: flex;
-  gap: 24px;
+  flex-wrap: nowrap;
+  gap: clamp(12px, 1.35vw, 22px);
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
 .atlas-nav-link {
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.86);
   text-decoration: none;
   font-size: 13px;
-  font-weight: 400;
-  letter-spacing: 0.3px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: color 0.2s;
   position: relative;
   padding: 4px 0;
@@ -261,14 +273,16 @@ body {
 /* 移动端菜单按钮 */
 .atlas-menu-toggle {
   display: none;
-  width: 32px;
-  height: 32px;
-  background: none;
-  border: none;
+  width: 36px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: 9px;
   cursor: pointer;
   padding: 0;
   position: relative;
   z-index: 1001;
+  flex-shrink: 0;
 }
 
 .atlas-menu-lines {
@@ -286,7 +300,7 @@ body {
   left: 0;
   width: 100%;
   height: 2px;
-  background: #fff;
+  background: #ffffff;
   border-radius: 1px;
   transition: transform 0.3s, opacity 0.3s;
 }
@@ -311,9 +325,11 @@ body {
    响应式布局 - Responsive
    ============================================================ */
 
-@media (max-width: 768px) {
+@media (max-width: 1080px) {
   .atlas-menu-toggle {
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .atlas-nav-panel {
@@ -323,32 +339,48 @@ body {
     right: 0;
     bottom: 0;
     box-sizing: border-box;
+    width: 100vw;
     height: calc(100vh - var(--atlas-nav-total-height));
     height: calc(100dvh - var(--atlas-nav-total-height));
     padding-bottom: var(--atlas-safe-bottom);
-    background: #1a1a1a;
-    backdrop-filter: blur(40px);
+    background: #0b1120 !important;
+    backdrop-filter: none !important;
     flex-direction: column;
     justify-content: flex-start;
     align-items: stretch;
     padding: 0;
     gap: 0;
-    transform: translateX(calc((var(--atlas-menu-state, 0) - 1) * 100%));
-    transition: transform 0.18s ease-out;
+    transform: translateX(-110%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.22s ease-out, opacity 0.18s ease-out;
     overflow-y: auto;
-    z-index: 999;
+    z-index: 9998;
+  }
+
+  html[data-theme="light"] .atlas-nav-panel {
+    background: #f8fafc !important;
   }
 
   .global-nav.is-open .atlas-nav-panel {
     transform: translateX(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
   }
 
   .atlas-nav-panel[aria-hidden="false"] {
     visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
   }
 
   .atlas-nav-panel[aria-hidden="true"] {
     visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-110%);
   }
 
   .atlas-nav-links {
@@ -455,4 +487,23 @@ body {
 .atlas-blur-bg {
   backdrop-filter: blur(40px) saturate(180%);
   -webkit-backdrop-filter: blur(40px) saturate(180%);
+}
+
+@media (min-width: 1081px) {
+  .global-nav .atlas-nav-links,
+  .global-nav .atlas-nav-actions,
+  .global-nav .atlas-nav-actions > *,
+  .global-nav .atlas-sync-pill,
+  .global-nav .atlas-cmdk-trigger,
+  .global-nav .atlas-theme-toggle,
+  .global-nav .atlas-login-link,
+  .global-nav .region-selector,
+  .global-nav .region-btn {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .global-nav .atlas-nav-actions {
+    flex-wrap: nowrap !important;
+  }
 }

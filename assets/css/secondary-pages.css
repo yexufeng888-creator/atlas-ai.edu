@@ -730,6 +730,20 @@ body.page-agents-actions .page-demo-notice {
     line-height: 1.8;
 }
 
+html[data-theme="light"] body.page-team .team-direction {
+    border-color: rgba(37, 99, 235, 0.18) !important;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(239, 246, 255, 0.92)) !important;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] body.page-team .team-direction h2 {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] body.page-team .team-direction > p:last-child {
+    color: #475569 !important;
+}
+
 body.page-privacy-policy {
     background: #f5f8fc;
 }

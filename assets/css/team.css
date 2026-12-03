@@ -168,3 +168,54 @@ body.has-global-nav {
         min-height: auto;
     }
 }
+
+html[data-theme="light"] .has-global-nav {
+    background:
+        radial-gradient(circle at 18% 18%, rgba(37, 99, 235, 0.08), transparent 32rem),
+        radial-gradient(circle at 82% 70%, rgba(14, 165, 233, 0.08), transparent 30rem),
+        linear-gradient(180deg, #f8fbff 0%, #edf4fc 100%) !important;
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .team-page,
+html[data-theme="light"] .team-hero h1,
+html[data-theme="light"] .team-manifesto p,
+html[data-theme="light"] .principle-card h2,
+html[data-theme="light"] .team-thanks h2 {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .team-kicker,
+html[data-theme="light"] .thanks-label,
+html[data-theme="light"] .principle-number,
+html[data-theme="light"] .team-footer a {
+    color: #1d4ed8 !important;
+}
+
+html[data-theme="light"] .manifesto-mark {
+    color: #2563eb !important;
+}
+
+html[data-theme="light"] .team-intro,
+html[data-theme="light"] .manifesto-caption,
+html[data-theme="light"] .principle-card p,
+html[data-theme="light"] .team-thanks p {
+    color: #475569 !important;
+}
+
+html[data-theme="light"] .team-manifesto {
+    border-color: rgba(37, 99, 235, 0.2) !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(239, 246, 255, 0.9)) !important;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] .principle-card,
+html[data-theme="light"] .team-thanks {
+    border-color: rgba(15, 23, 42, 0.1) !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+}
+
+html[data-theme="light"] .team-footer a:hover {
+    color: #1e40af !important;
+}

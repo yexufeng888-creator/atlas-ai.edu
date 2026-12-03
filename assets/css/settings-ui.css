@@ -136,6 +136,8 @@ body.atlas-app-page[class*="page-settings"] button[aria-pressed="true"]:not(.set
     flex-wrap: nowrap;
     align-items: center;
     gap: .35rem;
+    max-width: 100%;
+    box-sizing: border-box;
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-inline: contain;
@@ -430,8 +432,30 @@ body.atlas-app-page[class*="page-settings"].atlas-settings-light .settings-theme
 }
 
 body.atlas-app-page[class*="page-settings"].atlas-settings-light .settings-nav-link:hover,
-body.atlas-app-page[class*="page-settings"].atlas-settings-light .settings-nav-link[aria-current="page"] {
-    color: #243651;
+body.atlas-app-page[class*="page-settings"].atlas-settings-light .settings-nav-link[aria-current="page"],
+html[data-theme="light"] .settings-nav-link:hover,
+html[data-theme="light"] .settings-nav-link[aria-current="page"] {
+    color: #0c1f38 !important;
+    font-weight: 700;
+    background: rgba(37, 99, 235, 0.14) !important;
+    border-color: rgba(37, 99, 235, 0.34) !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="light"] body.atlas-app-page[class*="page-settings"] .settings-notice,
+body.atlas-app-page[class*="page-settings"].atlas-settings-light .settings-notice {
+    border-color: rgba(26, 43, 70, 0.14) !important;
+    background: #eef4fc !important;
+    color: #17253d !important;
+}
+
+body.atlas-app-page[class*="page-settings"] .settings-sections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+}
+
+body.atlas-app-page[class*="page-settings"] .settings-sections > .section-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
 }
 
 body.atlas-app-page[class*="page-settings"].atlas-settings-compact .memory-sections > .section-card,
@@ -460,4 +484,117 @@ body.atlas-app-page[class*="page-settings"].atlas-settings-spacious .settings-se
     .settings-glass-indicator {
         transition: none;
     }
+}
+
+/* Guarantee html[data-theme="light"] works across all settings subpages & settings hub */
+html[data-theme="light"] body.atlas-app-page[class*="page-settings"] {
+    background: #f2f5fa !important;
+    color: #172033 !important;
+}
+
+html[data-theme="light"] body.atlas-app-page[class*="page-settings"] .page-title {
+    background: linear-gradient(105deg, #14223b, #4773bd);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: #14223b !important;
+    color: #14223b !important;
+}
+
+html[data-theme="light"] body.atlas-app-page[class*="page-settings"] .page-description {
+    color: #64718a !important;
+}
+
+html[data-theme="light"] body.atlas-app-page[class*="page-settings"] .memory-sections > .section-card,
+html[data-theme="light"] body.atlas-app-page[class*="page-settings"] .settings-sections > .section-card {
+    border-color: rgba(26, 43, 70, 0.12) !important;
+    background: linear-gradient(150deg, #ffffff, #f8faff) !important;
+    color: #172033 !important;
+    box-shadow: 0 14px 36px rgba(34, 53, 83, 0.08) !important;
+}
+
+html[data-theme="light"] body.atlas-app-page[class*="page-settings"] .section-card h3 {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] body.atlas-app-page[class*="page-settings"] .section-card p,
+html[data-theme="light"] body.atlas-app-page[class*="page-settings"] .info-label {
+    color: #475569 !important;
+}
+
+html[data-theme="light"] .settings-subnav {
+    border-color: rgba(26, 43, 70, 0.12) !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(241, 246, 255, 0.9)) !important;
+    box-shadow: inset 0 1px 0 #ffffff, 0 12px 32px rgba(34, 53, 83, 0.08) !important;
+}
+
+html[data-theme="light"] .settings-nav-link {
+    color: #475569 !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="light"] .settings-nav-link:hover {
+    color: #0f172a !important;
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+html[data-theme="light"] .settings-nav-link[aria-current="page"] {
+    color: #0f172a !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="light"] .settings-glass-indicator {
+    border: 1px solid rgba(37, 99, 235, 0.28) !important;
+    background: linear-gradient(145deg, #ffffff, rgba(219, 234, 254, 0.86)) !important;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12) !important;
+}
+
+html[data-theme="dark"] .settings-nav-link[aria-current="page"] {
+    color: #f8fafc !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+@media (max-width: 720px) {
+    html[data-theme="light"] .settings-nav-link[aria-current="page"] {
+        background: linear-gradient(145deg, #ffffff, rgba(219, 234, 254, 0.9)) !important;
+        border: 1px solid rgba(37, 99, 235, 0.28) !important;
+    }
+
+    html[data-theme="dark"] .settings-nav-link[aria-current="page"] {
+        background: rgba(37, 99, 235, 0.24) !important;
+        border: 1px solid rgba(96, 165, 250, 0.35) !important;
+    }
+}
+
+html[data-theme="light"] body.atlas-app-page[class*="page-settings"] .content-container,
+html[data-theme="light"] body.atlas-app-page[class*="page-settings"] .content-container.glass-card {
+    background: rgba(255, 255, 255, 0.94) !important;
+    border-color: rgba(15, 23, 42, 0.1) !important;
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] body.atlas-app-page[class*="page-settings"] .page-body > div[style*="rgba(37, 99, 235, 0.05)"] {
+    background: linear-gradient(150deg, #ffffff, #f1f6ff) !important;
+    border: 1px solid rgba(37, 99, 235, 0.18) !important;
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] body.atlas-app-page[class*="page-settings"] .page-body > div[style*="rgba(37, 99, 235, 0.05)"] h3 {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] body.atlas-app-page[class*="page-settings"] .page-body > div[style*="rgba(37, 99, 235, 0.05)"] p {
+    color: #475569 !important;
+}
+
+html[data-theme="light"] body.atlas-app-page[class*="page-settings"] .page-body > div[style*="rgba(37, 99, 235, 0.05)"] button:not([aria-pressed="true"]):not([style*="linear-gradient"]) {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: rgba(15, 23, 42, 0.2) !important;
 }

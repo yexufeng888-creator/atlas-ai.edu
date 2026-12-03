@@ -372,11 +372,30 @@ body.has-atlas-dock .fab {
 }
 
 @media (max-width: 680px) {
+  .atlas-os-dock {
+    max-width: calc(100vw - 16px);
+    width: max-content;
+    padding: 0.34rem 0.4rem;
+    gap: 0.14rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    box-sizing: border-box;
+  }
+  .atlas-os-dock::-webkit-scrollbar {
+    display: none;
+  }
   .atlas-dock-label {
     display: none;
   }
   .atlas-dock-item {
-    padding: 0 0.62rem;
+    padding: 0 0.46rem;
+    height: 34px;
+    flex-shrink: 0;
+  }
+  .atlas-dock-badge {
+    min-width: 14px;
+    height: 14px;
+    font-size: 0.58rem;
   }
 }
 
@@ -590,14 +609,15 @@ body.has-atlas-dock .fab {
 
 .atlas-os-toast {
   position: fixed;
-  right: 1.5rem;
-  bottom: 5.2rem;
+  top: calc(var(--atlas-nav-total-height, 52px) + 12px);
+  right: 1.25rem;
+  bottom: auto;
   z-index: 10000;
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  max-width: 390px;
-  padding: 0.8rem 1.1rem;
+  max-width: min(390px, calc(100vw - 24px));
+  padding: 0.72rem 1.05rem;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 0.9rem;
   background: rgba(19, 36, 58, 0.94);
@@ -607,7 +627,7 @@ body.has-atlas-dock .fab {
   font-weight: 500;
   line-height: 1.45;
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(-10px);
   pointer-events: none;
   transition: opacity 0.22s ease, transform 0.22s ease;
   backdrop-filter: blur(14px);
@@ -2843,13 +2863,86 @@ html:not([data-theme="dark"]) body.atlas-marketing-home a.tech-card p {
 }
 
 /* #cta Banner Crisp Copy */
+#cta,
+body.atlas-marketing-home .cta {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1.1rem;
+  opacity: 1 !important;
+  visibility: visible !important;
+  position: relative;
+  z-index: 2;
+}
+
+#cta h2,
+#cta p,
 body.atlas-marketing-home .cta h2 {
+  opacity: 1 !important;
+  visibility: visible !important;
   color: #f8fbff !important;
   -webkit-text-fill-color: #f8fbff !important;
 }
 
 body.atlas-marketing-home .cta > p {
   color: #d3e2f3 !important;
+  -webkit-text-fill-color: #d3e2f3 !important;
+}
+
+/* Dark Mode Hero Interactive Links & Dock Polish */
+html[data-theme="dark"] body.atlas-marketing-home .hero-demo-link,
+html[data-theme="dark"] body.atlas-marketing-home .apple-atlas-home-link {
+  color: #dbeafe !important;
+  background: rgba(15, 28, 48, 0.85) !important;
+  border: 1px solid rgba(96, 165, 250, 0.35) !important;
+}
+
+html[data-theme="dark"] body.atlas-marketing-home .hero-cta .btn-secondary {
+  color: #e2e8f0 !important;
+  background: rgba(15, 28, 48, 0.78) !important;
+  border: 1px solid rgba(148, 184, 224, 0.38) !important;
+}
+
+html:not([data-theme="dark"]) .atlas-dock-item,
+html:not([data-theme="dark"]) .atlas-dock-item[data-dock-cmdk] {
+  color: #173454 !important;
+}
+
+html:not([data-theme="dark"]) .atlas-dock-item.is-active {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .atlas-os-dock,
+body.has-global-nav:not(.atlas-marketing-home):not(.atlas-settings-light) .atlas-os-dock {
+  background: rgba(12, 22, 38, 0.9) !important;
+  border-color: rgba(148, 184, 224, 0.24) !important;
+}
+
+html[data-theme="dark"] .atlas-dock-item,
+body.has-global-nav:not(.atlas-marketing-home):not(.atlas-settings-light) .atlas-dock-item {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .atlas-dock-item.is-active,
+body.has-global-nav:not(.atlas-marketing-home):not(.atlas-settings-light) .atlas-dock-item.is-active {
+  background: #216db8 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] body.has-global-nav:not(.atlas-marketing-home) .atlas-os-dock {
+  background: rgba(248, 251, 255, 0.92) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+html[data-theme="light"] body.has-global-nav:not(.atlas-marketing-home) .atlas-dock-item {
+  color: #173454 !important;
+}
+
+html[data-theme="light"] body.has-global-nav:not(.atlas-marketing-home) .atlas-dock-item.is-active {
+  background: #173454 !important;
+  color: #ffffff !important;
 }
 
 /* 14D. Obsidian Dark Mode Interactive Module & Tech-Stack Contrast Polish */
@@ -3127,5 +3220,87 @@ html[data-theme="dark"] .atlas-sync-pill {
   font-size: 0.78rem;
   line-height: 1.45;
   overflow-wrap: anywhere;
+}
+
+.atlas-life-live-card {
+  margin: 0 0 1.65rem;
+  padding: 1.35rem;
+  border-radius: 20px;
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(148, 184, 224, 0.22);
+  background: rgba(16, 28, 45, 0.94);
+  color: #eef5ff;
+}
+
+.atlas-life-live-card .atlas-life-eyebrow {
+  color: #67e8f9;
+}
+
+.atlas-life-live-card .atlas-life-heading,
+.atlas-life-live-card h2,
+.atlas-life-live-card h3,
+.atlas-life-live-card label,
+.atlas-life-live-card strong {
+  color: #f8fbff;
+}
+
+.atlas-life-live-card li,
+.atlas-life-live-card p {
+  color: #cbd5e1;
+}
+
+.atlas-life-live-card .atlas-life-doc-input {
+  border: 1px solid rgba(148, 184, 224, 0.35);
+  background: rgba(15, 23, 42, 0.78);
+  color: #eef5ff;
+}
+
+.atlas-life-live-card .atlas-life-doc-input::placeholder {
+  color: #94a3b8;
+}
+
+.atlas-life-live-card .atlas-life-doc-list {
+  background: rgba(30, 58, 138, 0.22);
+  border: 1px solid rgba(96, 165, 250, 0.24);
+}
+
+.atlas-life-live-card .atlas-life-status {
+  color: #67e8f9;
+}
+
+html[data-theme="light"] .atlas-life-live-card {
+  border: 1px solid rgba(37, 99, 235, 0.2) !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #0f172a !important;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] .atlas-life-live-card .atlas-life-eyebrow,
+html[data-theme="light"] .atlas-life-live-card .atlas-life-status {
+  color: #2563eb !important;
+}
+
+html[data-theme="light"] .atlas-life-live-card .atlas-life-heading,
+html[data-theme="light"] .atlas-life-live-card h2,
+html[data-theme="light"] .atlas-life-live-card h3,
+html[data-theme="light"] .atlas-life-live-card label,
+html[data-theme="light"] .atlas-life-live-card strong {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .atlas-life-live-card li,
+html[data-theme="light"] .atlas-life-live-card p {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .atlas-life-live-card .atlas-life-doc-input {
+  border: 1px solid rgba(15, 23, 42, 0.18) !important;
+  background: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .atlas-life-live-card .atlas-life-doc-list {
+  background: rgba(37, 99, 235, 0.05) !important;
+  border: 1px solid rgba(37, 99, 235, 0.16) !important;
 }
 

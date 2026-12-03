@@ -7,12 +7,18 @@ const THEMES = {
 
 class ThemeManager {
     constructor() {
-        this.currentTheme = localStorage.getItem('atlas-theme') || THEMES.SYSTEM;
+        this.currentTheme = localStorage.getItem('atlas-theme') || THEMES.DARK;
         this.init();
     }
 
     init() {
-        this.applyTheme(this.currentTheme);
+        const preset = document.documentElement.getAttribute('data-theme');
+        if (!localStorage.getItem('atlas-theme') && (preset === THEMES.LIGHT || preset === THEMES.DARK)) {
+            this.currentTheme = preset;
+            this.updateThemeClass(preset);
+        } else {
+            this.applyTheme(this.currentTheme, false);
+        }
         this.setupListeners();
     }
 
@@ -25,9 +31,11 @@ class ThemeManager {
         });
     }
 
-    applyTheme(theme) {
+    applyTheme(theme, persist = true) {
         this.currentTheme = theme;
-        localStorage.setItem('atlas-theme', theme);
+        if (persist) {
+            localStorage.setItem('atlas-theme', theme);
+        }
 
         if (theme === THEMES.SYSTEM) {
             const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -41,6 +49,10 @@ class ThemeManager {
         document.documentElement.classList.remove('light-theme', 'dark-theme');
         document.documentElement.classList.add(`${theme}-theme`);
         document.documentElement.setAttribute('data-theme', theme);
+        if (document.body) {
+            document.body.classList.toggle('dark-theme', theme === THEMES.DARK);
+            document.body.classList.toggle('atlas-settings-light', theme === THEMES.LIGHT);
+        }
     }
 
     switchTheme(theme) {

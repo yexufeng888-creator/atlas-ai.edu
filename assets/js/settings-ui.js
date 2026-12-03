@@ -359,6 +359,10 @@
 
     };
     positionActiveIndicator(true);
+    window.requestAnimationFrame(() => positionActiveIndicator(false));
+    document.fonts?.ready?.then(() => positionActiveIndicator(false));
+    window.addEventListener('load', () => positionActiveIndicator(true), { once: true });
+    window.setTimeout(() => positionActiveIndicator(false), 180);
     if ('ResizeObserver' in window) {
       const observer = new ResizeObserver(() => positionActiveIndicator());
       observer.observe(nav);

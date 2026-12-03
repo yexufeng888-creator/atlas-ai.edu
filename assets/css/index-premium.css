@@ -938,18 +938,20 @@
 }
 
 body[class*="page-index"] {
+    --atlas-nav-height: 64px;
+    --atlas-nav-total-height: calc(var(--atlas-nav-height) + var(--atlas-safe-top));
     background: var(--atlas-cloud);
     color: var(--atlas-ink);
 }
 
 body[class*="page-index"] .global-nav {
-    height: 64px;
+    height: var(--atlas-nav-total-height);
     background: rgba(7, 12, 22, .78);
     border-bottom-color: rgba(255, 255, 255, .1);
 }
 
 body[class*="page-index"] .atlas-nav-inner {
-    max-width: 1240px;
+    max-width: 1380px;
 }
 
 .hero {
@@ -1724,4 +1726,109 @@ body[class*="page-index"] {
     .platform-card:hover {
         transform: none;
     }
+}
+
+/* Flush non-sticky product-nav & full Daylight support for localized index pages */
+body[class*="page-index"]:not(.atlas-marketing-home) .product-nav {
+    position: relative !important;
+    top: auto !important;
+    margin-top: 0 !important;
+    z-index: 20 !important;
+}
+
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) {
+    background: #f8fbff !important;
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .global-nav {
+    background: rgba(255, 255, 255, 0.9) !important;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .atlas-brand-name,
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .atlas-nav-link {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .atlas-nav-link:hover,
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .atlas-nav-link.is-current {
+    color: #1d4ed8 !important;
+}
+
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .atlas-menu-lines,
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .atlas-menu-lines::before,
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .atlas-menu-lines::after {
+    background: #0f172a !important;
+}
+
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .atlas-login-link {
+    background: #111a29 !important;
+    color: #ffffff !important;
+    border-color: #111a29 !important;
+}
+
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .atlas-nav-toggle {
+    background: rgba(15, 23, 42, 0.08) !important;
+    border-color: rgba(15, 23, 42, 0.16) !important;
+}
+
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .product-nav {
+    background: rgba(248, 251, 255, 0.94) !important;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .product-nav-links a {
+    color: #475569 !important;
+}
+
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .product-nav-links a:hover,
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .product-nav-links a[aria-current="location"] {
+    color: #1d4ed8 !important;
+}
+
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .hero {
+    background:
+        radial-gradient(ellipse at 78% 36%, rgba(59, 130, 246, 0.14), transparent 36rem),
+        radial-gradient(ellipse at 18% 85%, rgba(14, 165, 233, 0.1), transparent 30rem),
+        linear-gradient(155deg, #f8fbff 0%, #eaf2fd 54%, #eef4fb 100%) !important;
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .hero::after {
+    background: linear-gradient(180deg, transparent, rgba(248, 251, 255, 0.65)) !important;
+}
+
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .hero-eyebrow {
+    color: #1d4ed8 !important;
+}
+
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .hero-title {
+    color: #0f172a !important;
+    background: none !important;
+    -webkit-text-fill-color: #0f172a !important;
+}
+
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .hero-subtitle {
+    color: #475569 !important;
+}
+
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .hero-metrics strong {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .hero-metrics span {
+    color: #475569 !important;
+}
+
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .hero-cta .btn-primary {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+}
+
+html[data-theme="light"] body[class*="page-index"]:not(.atlas-marketing-home) .hero-cta .btn-secondary {
+    background: rgba(255, 255, 255, 0.92) !important;
+    color: #0f172a !important;
+    border-color: rgba(15, 23, 42, 0.22) !important;
 }

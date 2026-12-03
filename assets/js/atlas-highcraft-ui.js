@@ -37,24 +37,33 @@
   const MOON_SVG =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.4A8.5 8.5 0 0 1 9.6 3.5a8.5 8.5 0 1 0 10.9 10.9Z"/></svg>';
 
+  const isEnLocale = () => /^en\b/i.test(document.documentElement.lang || '');
+
   function getCurrentTheme() {
     return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   }
 
   function applyThemeValue(nextTheme) {
     document.documentElement.setAttribute('data-theme', nextTheme);
+    if (document.body) {
+      document.body.classList.toggle('atlas-settings-light', nextTheme === 'light');
+      document.body.classList.toggle('dark-theme', nextTheme === 'dark');
+    }
     try {
       window.localStorage.setItem(THEME_KEY, nextTheme);
     } catch (_) {
       // ignore storage errors
     }
+    const en = isEnLocale();
     document.querySelectorAll('.atlas-theme-toggle').forEach((btn) => {
       const isDark = nextTheme === 'dark';
       btn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
       btn.setAttribute('aria-pressed', String(isDark));
       btn.setAttribute(
         'title',
-        isDark ? '切换至冰川石板浅色模式' : '切换至黑曜石高定深色模式'
+        en
+          ? (isDark ? 'Switch to Light Porcelain Mode' : 'Switch to Obsidian Dark Mode')
+          : (isDark ? '切换至冰川石板浅色模式' : '切换至黑曜石高定深色模式')
       );
     });
   }
@@ -130,10 +139,13 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'atlas-theme-toggle';
-      btn.setAttribute('aria-label', '切换深色或浅色主题');
+      btn.setAttribute('aria-label', isEnLocale() ? 'Toggle dark or light theme' : '切换深色或浅色主题');
       btn.addEventListener('click', (e) => {
         const mode = toggleTheme(e);
-        notifyToast(mode === 'dark' ? '已开启黑曜石高定深色模式' : '已切换至冰川石板浅色模式');
+        const en = isEnLocale();
+        notifyToast(en
+          ? (mode === 'dark' ? 'Switched to Obsidian Dark Mode' : 'Switched to Glacier Light Mode')
+          : (mode === 'dark' ? '已开启黑曜石高定深色模式' : '已切换至冰川石板浅色模式'));
       });
       const cmdkBtn = navActions.querySelector('.atlas-cmdk-trigger');
       if (cmdkBtn && cmdkBtn.nextSibling) {
@@ -161,47 +173,48 @@
     document.body.classList.add('has-atlas-dock');
     const activeGroup = slug.split('-')[0];
 
+    const en = isEnLocale();
     const dock = document.createElement('nav');
     dock.className = 'atlas-os-dock';
-    dock.setAttribute('aria-label', 'ATLAS OS 空间切换栏');
+    dock.setAttribute('aria-label', en ? 'ATLAS OS Workspace Dock' : 'ATLAS OS 空间切换栏');
 
     const items = [
       {
         key: 'index',
-        href: 'index.html',
-        label: '概览',
+        href: en ? 'index-en.html' : 'index.html',
+        label: en ? 'Overview' : '概览',
         icon: '<svg viewBox="0 0 24 24"><path d="M12 3 3.5 9.5V20a1 1 0 0 0 1 1h5.2v-6h4.6v6h5.2a1 1 0 0 0 1-1V9.5L12 3Z"/></svg>'
       },
       {
         key: 'home',
         href: 'home.html',
-        label: '工作台',
+        label: en ? 'Workspace' : '工作台',
         badgeKey: 'active_tasks',
         icon: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="1.8"/><rect x="13.3" y="3.5" width="7.2" height="7.2" rx="1.8"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="1.8"/><rect x="13.3" y="13.3" width="7.2" height="7.2" rx="1.8"/></svg>'
       },
       {
         key: 'ask',
         href: 'ask.html',
-        label: '问询',
+        label: en ? 'Ask' : '问询',
         icon: '<svg viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.3-4.6A8.5 8.5 0 1 1 21 12Z"/><path d="M8.8 11.8h6.4M8.8 15h4.2"/></svg>'
       },
       {
         key: 'memory',
         href: 'memory.html',
-        label: '记忆',
+        label: en ? 'Memory' : '记忆',
         badgeKey: 'total_memories',
         icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6.5" r="2"/><circle cx="19" cy="6.5" r="2"/><circle cx="5.5" cy="18" r="2"/><circle cx="18.5" cy="18" r="2"/><path d="m6.7 7.8 3.2 2.4M17.3 7.8l-3.2 2.4M7.2 16.8l2.8-2.6M16.8 16.8 14 14.2"/></svg>'
       },
       {
         key: 'life',
         href: 'life.html',
-        label: '生活',
+        label: en ? 'Life' : '生活',
         icon: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3.2v3.2M16 3.2v3.2M3.5 9.8h17"/><path d="m9.2 14.8 2 2 3.8-3.8"/></svg>'
       },
       {
         key: 'agents',
         href: 'agents.html',
-        label: '智能体',
+        label: en ? 'Agents' : '智能体',
         badgeKey: 'pending_actions',
         icon: '<svg viewBox="0 0 24 24"><path d="M13 2.8 4.8 13.5h6.4L10.2 21.2 19.2 10.2h-6.5L13 2.8Z"/></svg>'
       }
@@ -1117,14 +1130,29 @@
   };
 
   function formatSyncSummaryText(status) {
-    if (!status) return '本地模式';
-    if (status.conflictCount > 0) return `冲突 ${status.conflictCount} 项`;
-    if (status.state === 'auth_expired') return '会话需续期';
+    const en = isEnLocale();
+    if (!status) return en ? 'Local Mode' : '本地模式';
+    if (status.conflictCount > 0) return en ? `Conflicts (${status.conflictCount})` : `冲突 ${status.conflictCount} 项`;
+    if (status.state === 'auth_expired') return en ? 'Session Expired' : '会话需续期';
     if (!status.isOnline) {
-      return status.pendingCount > 0 ? `离线 · ${status.pendingCount} 待同步` : '离线模式';
+      return status.pendingCount > 0
+        ? (en ? `Offline · ${status.pendingCount} Pending` : `离线 · ${status.pendingCount} 待同步`)
+        : (en ? 'Offline' : '离线模式');
     }
     if (status.pendingCount > 0 && status.state !== 'syncing') {
-      return `待同步 (${status.pendingCount})`;
+      return en ? `Pending (${status.pendingCount})` : `待同步 (${status.pendingCount})`;
+    }
+    if (en) {
+      return {
+        synced: 'Synced',
+        syncing: 'Syncing…',
+        offline: 'Offline',
+        pending_retry: 'Pending',
+        conflict: 'Conflict',
+        auth_expired: 'Sign in',
+        error: 'Sync Blocked',
+        local_only: 'Local Mode'
+      }[status.state] || 'Local Mode';
     }
     return SYNC_LABELS[status.state] || '本地模式';
   }
