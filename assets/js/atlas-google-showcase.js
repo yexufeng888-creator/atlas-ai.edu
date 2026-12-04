@@ -362,6 +362,880 @@ router.select(task: "审计多端增量同步状态机")
     }
   ];
 
+  function resolveShowcaseLocale() {
+    const raw = (document.documentElement.lang || 'zh-CN').toLowerCase();
+    if (raw.startsWith('zh-hk')) return 'zh-HK';
+    if (raw.startsWith('zh-tw')) return 'zh-TW';
+    if (raw.startsWith('en')) return 'en';
+    if (raw.startsWith('ja')) return 'ja';
+    if (raw.startsWith('ko')) return 'ko';
+    return 'zh-CN';
+  }
+
+  const SHOWCASE_TRANSLATIONS = {
+    'zh-HK': {
+      strings: {
+        ctxUnit: '上下文',
+        ceilingWarn: (name, max) => `（現時所選模型 ${name} 推理上限為 ${max}；切換至更強模型即可解鎖此深度）`,
+        traceHeader: (m, l) => `Model: ${m.name} | Reasoning: ${l.label} | Tier: ${l.minTier}`,
+        perMonth: ' / 月',
+        perYear: ' / 年',
+        freeCta: '免費開始使用',
+        enterpriseCta: '聯絡團隊合作',
+        subscribeCta: (n) => `認證並訂閱 ${n}`
+      },
+      models: {
+        'atlas-astryv': {
+          tagline: '輕量極速 · Apple Silicon MLX',
+          runtime: 'Apple Silicon 端側高速引擎 · 零聯網延遲',
+          maxReasoningLabel: 'High (高)',
+          quotaCost: '0 雲端 Token（端側免費）',
+          tags: ['即時問答', '摘要翻譯', '收件匣分診', '輕量程式碼'],
+          desc: '專為 iPhone / Mac Apple Silicon 晶片深度優化的端側輕量極速模型，0 雲端流量、零等待回應日常速記與資訊分診。',
+          samplePrompt: '將剛才 4 條語音碎片整理成今日可執行的行動清單',
+          sampleTrace: [
+            '[MLX Local] 載入端側高速量化權重（記憶體常駐）',
+            '[NLEmbedding] 檢索近 24 小時記憶碎片 · 0ms 網絡往返',
+            '生成結構化優先級任務 3 項，自動附帶預估耗時'
+          ]
+        },
+        'atlas-kerovi': {
+          tagline: '專業推理 · 工程均衡首選',
+          runtime: 'Apple Silicon 端側專業引擎 · 結構化工程推理',
+          maxReasoningLabel: 'Extra (極高)',
+          quotaCost: '0 雲端 Token（端側免費）',
+          tags: ['工程開發', '邏輯拆解', '除錯排查', '結構化規劃'],
+          desc: '兼具高速吞吐與程式碼工程級邏輯鏈的專業推理模型，256K 上下文覆蓋整套工程模組與技術文件分析。',
+          samplePrompt: '審查 SyncEngine 衝突合併邏輯並指出潛在併發競態',
+          sampleTrace: [
+            '[MLX Local Pro] 開啟 Extra 深度鏈式驗證',
+            '[Work/Code Mode] 掃描 SwiftUI Actor 隔離邊界與 #syncSeq 游標',
+            '輸出 2 處冪等重試修復 Diff 與回滾快照點'
+          ]
+        },
+        'atlas-velqor': {
+          tagline: '深度智能 · 長文件與跨源綜合',
+          runtime: 'ATLAS 雲端深度智能叢集 · 跨文件長程綜合',
+          maxReasoningLabel: 'Ultra (超強)',
+          quotaCost: '計入雲端 Token 配額（Pro 起暢享）',
+          tags: ['深度調研', '跨檔案分析', '方案撰寫', '知識綜合'],
+          desc: '面向長文件精讀（最高 40 頁 PDF + Vision OCR）、跨項目綜合分析與高可讀性執行方案打造的深度推理引擎。',
+          samplePrompt: '綜合 3 份競品 PDF 報告與我的歷史筆記，輸出 Q3 產品路線對比',
+          sampleTrace: [
+            '[ATLAS Cloud Deep] 注入 512K 上下文 · 啟用 Ultra 多跳交叉檢索',
+            '[PDFKit + Vision OCR] 對齊 40 頁圖文表格數據與記憶星圖實體',
+            '輸出帶來源引用的戰略對比矩陣與 4 項可執行里程碑'
+          ]
+        },
+        'atlas-orvynt': {
+          tagline: '旗艦智能 · 1M 上下文多智能體總控',
+          runtime: 'ATLAS 雲端旗艦智能核心 · 超長上下文架構推演',
+          maxReasoningLabel: 'Max (極限)',
+          quotaCost: 'VIP 高優先級通道（Max / Ultra / Enterprise 解鎖 Max 深度）',
+          tags: ['旗艦架構', '紅隊審計', '多智能體編排', '科研推演'],
+          desc: 'ATLAS 旗艦模型，支援完整 1M 上下文與最高 Max 級紅隊反思推演，專為多智能體編排、架構審計與複雜研究設計。',
+          samplePrompt: '/architect 設計跨 iOS / macOS / Web 的離線優先協同同步架構並紅隊審查',
+          sampleTrace: [
+            '[Supervisor + Evaluator-Critic] 啟動 1M 上下文與 Max 深度紅隊模式',
+            '[Lifecycle Hooks] PreDispatch 配額校驗 · PreToolUse Secret 脫敏',
+            '完成三階段狀態機設計、邊界壓測清單與回滾保障方案'
+          ]
+        }
+      },
+      levels: {
+        fast: { label: 'Fast · 極速', budget: '低延遲直出', note: '毫秒級觸發，適合 /triage 速記整理與即時改寫。', minTier: 'Free' },
+        medium: { label: 'Medium · 均衡', budget: '輕量校驗鏈', note: '速度與條理兼顧，日常對話、日程排程與常規任務拆解預設檔。', minTier: 'Free' },
+        high: { label: 'High · 高', budget: '多步邏輯推理', note: '顯著提升程式碼、表格及多條件約束任務的準確度。', minTier: 'Free (Astryv 上限)' },
+        extra: { label: 'Extra · 極高', budget: '工程級驗證', note: 'Plus 起解鎖，適合跨檔案除錯與結構化長方案推演。', minTier: 'Plus (Kerovi 上限)' },
+        ultra: { label: 'Ultra · 超強', budget: '深度交叉綜合', note: 'Pro 起解鎖，適合跨文件調研、長期記憶關聯分析與複雜規劃。', minTier: 'Pro (Velqor 上限)' },
+        max: { label: 'Max · 極限', budget: '旗艦紅隊與全域審計', note: 'Max / Ultra / Enterprise 專屬 + Atlas Orvynt，執行 Evaluator-Critic 多輪自檢。', minTier: 'Max / Orvynt' }
+      },
+      tabs: {
+        models: {
+          kicker: 'FOUR-TIER MODEL MATRIX & 6-LEVEL REASONING',
+          title: '四款自研專屬模型，兼顧端側零延遲與 1M 旗艦深思',
+          desc: '在 ATLAS 中，模型選擇與推理強度解耦。輕量化任務交給本機 Apple Silicon MLX 驅動的 Astryv 與 Kerovi（零聯網、不消耗雲端 Token），複雜綜合與多智能體紅隊審計無縫路由至 Velqor（512K）與 Orvynt（1M）。',
+          bullets: [
+            '4 款專屬模型：Astryv (128K) · Kerovi (256K) · Velqor (512K) · Orvynt (1M)',
+            '6 檔推理深度光譜滑桿：Fast / Medium / High / Extra / Ultra / Max',
+            '10 大 AI 渠道自由切換：內置 Apple Silicon 與 ATLAS 模型 + DeepSeek / OpenAI / Claude / Gemini / Kimi / 豆包 / 智譜 GLM / Qwen BYOK'
+          ],
+          ctaLabel: '立即在 Ask 工作台切換模型',
+          windowTitle: 'AtlasModelExperience · 即時路由器',
+          windowBadge: '0 雲端金鑰開箱可用',
+          previewCode: `// AtlasModelSettings.swift · 智能混合路由示例
+router.select(task: "審計多端增量同步狀態機")
+├─ 本機輕量候選: atlas-kerovi (Apple Silicon MLX · 256K · 0 Cloud Token)
+├─ 深度推演路由: atlas-orvynt (ATLAS Flagship Engine · 1M · Reasoning: Max)
+└─ 安全守衛 PreToolUse: 自動脫敏 Bearer / API Key / Private Token`
+        },
+        workmode: {
+          kicker: 'WORK / CODE ENGINEERING MODE & 6 PERSONAS',
+          title: '內置工程級 Work 模式，Plan 清晰、Diff 可審、變更可回滾',
+          desc: '將對話框直接升級為可控的執行工作區。支援 6 種專家角色人格與多階段 Codex 工作流引擎，每一次檔案變更先進入審閱隊列，完全由你拍板生效。',
+          bullets: [
+            '多階段狀態機：Inspecting → Planning → Clarification → Applying → Verified',
+            '3 級審批策略：Read-Only 唯讀分析 / Ask First 確認後寫入 / Auto Apply 自動化流',
+            '6 大專業角色（通用助理 / 程式碼審查 / 架構設計 / 表達精煉 / 雙語互譯 / 行動拆解）與 Context X-Ray 上下文透視'
+          ],
+          ctaLabel: '體驗 Ask 工程模式',
+          windowTitle: 'CodexWorkflowEngine · Work Mode',
+          windowBadge: 'Approval: Ask First',
+          previewCode: `[Stage 1 · Inspecting] 讀取目標模組與相關 Memory Vault 上下文
+[Stage 2 · Planning]   拆解 3 步變更方案，估算風險等級：Low
+[Stage 3 · Diff Queue] PendingFileChange #18 · SyncEngine.swift (+42 / -11)
+  ✓ Git 快照已建立 · 一鍵確認寫入或一鍵回滾至修改前狀態`
+        },
+        skills: {
+          kicker: 'SKILLS (SKILL.MD) · MCP SERVERS · LIFECYCLE HOOKS',
+          title: '對標 Anthropic Agent Skills 與 MCP 的開放智能體架構',
+          desc: '告別單一黑盒問答。ATLAS 智能體核心由 4 種編排拓撲、8 個內置 SKILL.md、6 類安全 MCP 伺服器以及 5 條確定性生命週期 Hook 組成，透明且可自訂擴展。',
+          bullets: [
+            '4 種編排拓撲：ReAct 工具循環 · Plan & Verify · Supervisor 分發 · Evaluator-Critic 互評',
+            '8 個內置斜線技能：/triage /review /research /architect /distill /audit /brief /handoff，支援匯入/匯出 SKILL.md',
+            '6 大 MCP 服務（Workspace / Memory Vault / GitHub Read-Only / Sequential Thinking / Web Fetch / Guardian Policy）與自訂 HTTP/Stdio Bridge'
+          ],
+          ctaLabel: '進入 Agents 生態控制台',
+          windowTitle: 'AtlasAgentArchitectureService · 編排總覽',
+          windowBadge: '4 Topologies · 8 Skills · 6 MCP',
+          previewCode: `> /audit 檢視上週任務完成率與記憶衝突，並觸發 Morning Brief
+[PreDispatch Hook]  校驗配額與模型上限 · Ceiling OK
+[Supervisor]        分派 Planner + Curator + Guardian 並行協作
+[MCP: MemoryVault]  NLEmbedding 餘弦相似度去重完成 (2 條合併建議)
+[Guardian Policy]   待審批外部 Webhook 已排隊至 Approval Queue`
+        },
+        focus: {
+          kicker: 'ORBITAL WORKSPACE · INSIGHTS TELEMETRY · DEEP FOCUS',
+          title: '90 天節律熱力圖、即時算力洞察與沉浸白噪音專注艙',
+          desc: 'Workspace 不只是待辦清單。它將 90 天專注熱力圖、真實 API 延遲與 Token 統計、習慣連續打卡與 Web Audio / AVAudioEngine 沉浸聲景融於一體。',
+          bullets: [
+            'Insights 真實遙測：按模型分佈統計 Token 消耗、平均延遲、調用成功率並支援 CSV 一鍵匯出',
+            'Deep Focus 專注模式：15/25/45/60 分鐘計時器 + 子任務檢查清單 + 柔和細雨 / 專注暖噪白噪音',
+            '全生命週期管理：90 天 Activity Heatmap、Habit 打卡連擊、Morning Brief 每日晨報一鍵歸檔至記憶庫'
+          ],
+          ctaLabel: '前往 Workspace 體驗專注與熱力圖',
+          windowTitle: 'AtlasInsights + AtlasFocusEngine · 即時遙測',
+          windowBadge: 'Heatmap · Telemetry · Audio',
+          previewCode: `25:00 Focus Session 完成 · 聲景: Soft Rain (柔和細雨)
+├─ 今日專注累計: +25 min · 連續打卡 Streak: 14 Days
+├─ Insights Telemetry: 平均回應 0.84s · 端側零消耗佔比 68%
+└─ AtlasOS Sync: 90 天熱力圖已即時點亮 · syncSeq #1428`
+        },
+        life: {
+          kicker: 'VISION OCR · MEETING NOTES · 11-MODULE LIFE OS',
+          title: '40 頁 PDF 與 Vision OCR 解析、語音會議紀要與全景生活中心',
+          desc: '將散落的非結構化資料秒變可執行的知識。支援長達 40 頁 PDF 圖文提取、掃描件 OCR 識別、音訊會議轉錄生成帶行動建議的紀要，與 11 個原生子視圖無縫打通。',
+          bullets: [
+            '文件解析與 OCR：PDFKit（至多 40 頁）+ Apple Vision 圖文識別 + Share Extension 一鍵抓取分享內容',
+            '會議紀要工作流：SFSpeechRecognizer 語音轉錄 → 結構化 Markdown 摘要 → 自動投遞 AgentProposal 行動項',
+            '11 合一生活矩陣：任務看板/列表 · 行事曆 · 統一時間線 · 項目 · 習慣 · 行程 · 收件匣 · 文件 · 歸檔'
+          ],
+          ctaLabel: '瀏覽 11 維生活管理中心',
+          windowTitle: 'LifeSpace + DocumentParser + MeetingNoteService',
+          windowBadge: '40p PDF · OCR · Speech-to-Task',
+          previewCode: `[PDFKit + Vision OCR] 已解析 "Q4產品發佈會資料.pdf" (32 頁)
+[MeetingNoteService] 轉錄 18 分鐘語音紀要 → 生成 4 項可執行任務草案
+  1. [Propose Task] 週五前確認視覺主稿與定價矩陣 (截止: 本週五 18:00)
+  2. [Memory Link]  自動關聯項目 "ATLAS 2.0 發佈" 知識圖譜節點`
+        }
+      }
+    },
+    'zh-TW': {
+      strings: {
+        ctxUnit: '上下文',
+        ceilingWarn: (name, max) => `（目前所選模型 ${name} 推理上限為 ${max}；切換至更強模型即可解鎖此深度）`,
+        traceHeader: (m, l) => `Model: ${m.name} | Reasoning: ${l.label} | Tier: ${l.minTier}`,
+        perMonth: ' / 月',
+        perYear: ' / 年',
+        freeCta: '免費開始使用',
+        enterpriseCta: '聯繫團隊合作',
+        subscribeCta: (n) => `驗證並訂閱 ${n}`
+      },
+      models: {
+        'atlas-astryv': {
+          tagline: '輕量極速 · Apple Silicon MLX',
+          runtime: 'Apple Silicon 端側高速引擎 · 零連網延遲',
+          maxReasoningLabel: 'High (高)',
+          quotaCost: '0 雲端 Token（端側免費）',
+          tags: ['即時問答', '摘要翻譯', '收件匣分診', '輕量程式碼'],
+          desc: '專為 iPhone / Mac Apple Silicon 晶片深度最佳化的端側輕量極速模型，0 雲端流量、零等待回應日常速記與資訊分診。',
+          samplePrompt: '將剛才 4 則語音碎片整理為今天可執行的行動清單',
+          sampleTrace: [
+            '[MLX Local] 載入端側高速量化權重（記憶體常駐）',
+            '[NLEmbedding] 檢索近 24 小時記憶碎片 · 0ms 網路往返',
+            '產生結構化優先順序任務 3 項，自動附帶預估耗時'
+          ]
+        },
+        'atlas-kerovi': {
+          tagline: '專業推理 · 工程均衡首選',
+          runtime: 'Apple Silicon 端側專業引擎 · 結構化工程推理',
+          maxReasoningLabel: 'Extra (極高)',
+          quotaCost: '0 雲端 Token（端側免費）',
+          tags: ['工程開發', '邏輯拆解', '除錯排查', '結構化規劃'],
+          desc: '兼具高速吞吐與程式碼工程級邏輯鏈的專業推理模型，256K 上下文涵蓋整套工程模組與技術文件分析。',
+          samplePrompt: '審查 SyncEngine 衝突合併邏輯並指出潛在併發競態',
+          sampleTrace: [
+            '[MLX Local Pro] 開啟 Extra 深度鏈式驗證',
+            '[Work/Code Mode] 掃描 SwiftUI Actor 隔離邊界與 #syncSeq 游標',
+            '輸出 2 處冪等重試修復 Diff 與回滾快照點'
+          ]
+        },
+        'atlas-velqor': {
+          tagline: '深度智慧 · 長文件與跨來源綜合',
+          runtime: 'ATLAS 雲端深度智慧叢集 · 跨文件長程綜合',
+          maxReasoningLabel: 'Ultra (超強)',
+          quotaCost: '計入雲端 Token 配額（Pro 起暢享）',
+          tags: ['深度調研', '跨檔案分析', '方案撰寫', '知識綜合'],
+          desc: '專為長文件精讀（最高 40 頁 PDF + Vision OCR）、跨專案綜合分析與高可讀性執行方案打造的深度推理引擎。',
+          samplePrompt: '綜合 3 份競品 PDF 報告與我的歷史筆記，輸出 Q3 產品路線對比',
+          sampleTrace: [
+            '[ATLAS Cloud Deep] 注入 512K 上下文 · 啟用 Ultra 多跳交叉檢索',
+            '[PDFKit + Vision OCR] 對齊 40 頁圖文表格資料與記憶星圖實體',
+            '輸出附來源引用的策略對比矩陣與 4 項可執行里程碑'
+          ]
+        },
+        'atlas-orvynt': {
+          tagline: '旗艦智慧 · 1M 上下文多智慧體總控',
+          runtime: 'ATLAS 雲端旗艦智慧核心 · 超長上下文架構推演',
+          maxReasoningLabel: 'Max (極限)',
+          quotaCost: 'VIP 高優先級通道（Max / Ultra / Enterprise 解鎖 Max 深度）',
+          tags: ['旗艦架構', '紅隊審計', '多智慧體編排', '科研推演'],
+          desc: 'ATLAS 旗艦模型，支援完整 1M 上下文與最高 Max 級紅隊反思推演，專為多智慧體編排、架構審計與複雜研究設計。',
+          samplePrompt: '/architect 設計跨 iOS / macOS / Web 的離線優先協同同步架構並紅隊審查',
+          sampleTrace: [
+            '[Supervisor + Evaluator-Critic] 啟動 1M 上下文與 Max 深度紅隊模式',
+            '[Lifecycle Hooks] PreDispatch 配額校驗 · PreToolUse Secret 遮罩',
+            '完成三階段狀態機設計、邊界壓測清單與回滾保障方案'
+          ]
+        }
+      },
+      levels: {
+        fast: { label: 'Fast · 極速', budget: '低延遲直出', note: '毫秒級觸發，適合 /triage 速記整理與即時改寫。', minTier: 'Free' },
+        medium: { label: 'Medium · 均衡', budget: '輕量校驗鏈', note: '速度與條理兼顧，日常對話、日程排程與常規任務拆解預設檔。', minTier: 'Free' },
+        high: { label: 'High · 高', budget: '多步邏輯推理', note: '顯著提升程式碼、表格與多條件約束任務的準確度。', minTier: 'Free (Astryv 上限)' },
+        extra: { label: 'Extra · 極高', budget: '工程級驗證', note: 'Plus 起解鎖，適合跨檔案除錯與結構化長方案推演。', minTier: 'Plus (Kerovi 上限)' },
+        ultra: { label: 'Ultra · 超強', budget: '深度交叉綜合', note: 'Pro 起解鎖，適合跨文件調研、長期記憶關聯分析與複雜規劃。', minTier: 'Pro (Velqor 上限)' },
+        max: { label: 'Max · 極限', budget: '旗艦紅隊與全域審計', note: 'Max / Ultra / Enterprise 專屬 + Atlas Orvynt，執行 Evaluator-Critic 多輪自檢。', minTier: 'Max / Orvynt' }
+      },
+      tabs: {
+        models: {
+          kicker: 'FOUR-TIER MODEL MATRIX & 6-LEVEL REASONING',
+          title: '四款自研專屬模型，兼顧端側零延遲與 1M 旗艦深思',
+          desc: '在 ATLAS 中，模型選擇與推理強度解耦。輕量化任務交由本機 Apple Silicon MLX 驅動的 Astryv 與 Kerovi（零連網、不消耗雲端 Token），複雜綜合與多智慧體紅隊審計無縫路由至 Velqor（512K）與 Orvynt（1M）。',
+          bullets: [
+            '4 款專屬模型：Astryv (128K) · Kerovi (256K) · Velqor (512K) · Orvynt (1M)',
+            '6 檔推理深度光譜滑桿：Fast / Medium / High / Extra / Ultra / Max',
+            '10 大 AI 通道自由切換：內建 Apple Silicon 與 ATLAS 模型 + DeepSeek / OpenAI / Claude / Gemini / Kimi / 豆包 / 智譜 GLM / Qwen BYOK'
+          ],
+          ctaLabel: '立即在 Ask 工作台切換模型',
+          windowTitle: 'AtlasModelExperience · 即時路由器',
+          windowBadge: '0 雲端金鑰開箱可用',
+          previewCode: `// AtlasModelSettings.swift · 智慧混合路由範例
+router.select(task: "審計多端增量同步狀態機")
+├─ 本機輕量候選: atlas-kerovi (Apple Silicon MLX · 256K · 0 Cloud Token)
+├─ 深度推演路由: atlas-orvynt (ATLAS Flagship Engine · 1M · Reasoning: Max)
+└─ 安全守衛 PreToolUse: 自動遮罩 Bearer / API Key / Private Token`
+        },
+        workmode: {
+          kicker: 'WORK / CODE ENGINEERING MODE & 6 PERSONAS',
+          title: '內建工程級 Work 模式，Plan 清晰、Diff 可審、變更可回滾',
+          desc: '將對話視窗直接升級為可控的執行工作區。支援 6 種專家角色人格與多階段 Codex 工作流程引擎，每一次檔案變更先進入審閱佇列，完全由您拍板生效。',
+          bullets: [
+            '多階段狀態機：Inspecting → Planning → Clarification → Applying → Verified',
+            '3 級審批策略：Read-Only 唯讀分析 / Ask First 確認後寫入 / Auto Apply 自動化流',
+            '6 大專業角色（通用助理 / 程式碼審查 / 架構設計 / 表達精煉 / 雙語互譯 / 行動拆解）與 Context X-Ray 上下文透視'
+          ],
+          ctaLabel: '體驗 Ask 工程模式',
+          windowTitle: 'CodexWorkflowEngine · Work Mode',
+          windowBadge: 'Approval: Ask First',
+          previewCode: `[Stage 1 · Inspecting] 讀取目標模組與相關 Memory Vault 上下文
+[Stage 2 · Planning]   拆解 3 步變更方案，估算風險等級：Low
+[Stage 3 · Diff Queue] PendingFileChange #18 · SyncEngine.swift (+42 / -11)
+  ✓ Git 快照已建立 · 一鍵確認寫入或一鍵回滾至修改前狀態`
+        },
+        skills: {
+          kicker: 'SKILLS (SKILL.MD) · MCP SERVERS · LIFECYCLE HOOKS',
+          title: '對標 Anthropic Agent Skills 與 MCP 的開放智慧體架構',
+          desc: '告別單一黑盒問答。ATLAS 智慧體核心由 4 種編排拓撲、8 個內建 SKILL.md、6 類安全 MCP 伺服器以及 5 條確定性生命週期 Hook 組成，透明且可自訂擴充。',
+          bullets: [
+            '4 種編排拓撲：ReAct 工具循環 · Plan & Verify · Supervisor 分發 · Evaluator-Critic 互評',
+            '8 個內建斜線技能：/triage /review /research /architect /distill /audit /brief /handoff，支援匯入/匯出 SKILL.md',
+            '6 大 MCP 服務（Workspace / Memory Vault / GitHub Read-Only / Sequential Thinking / Web Fetch / Guardian Policy）與自訂 HTTP/Stdio Bridge'
+          ],
+          ctaLabel: '進入 Agents 生態控制台',
+          windowTitle: 'AtlasAgentArchitectureService · 編排總覽',
+          windowBadge: '4 Topologies · 8 Skills · 6 MCP',
+          previewCode: `> /audit 檢視上週任務完成率與記憶衝突，並觸發 Morning Brief
+[PreDispatch Hook]  校驗配額與模型上限 · Ceiling OK
+[Supervisor]        分派 Planner + Curator + Guardian 平行協作
+[MCP: MemoryVault]  NLEmbedding 餘弦相似度去重完成 (2 條合併建議)
+[Guardian Policy]   待審批外部 Webhook 已排隊至 Approval Queue`
+        },
+        focus: {
+          kicker: 'ORBITAL WORKSPACE · INSIGHTS TELEMETRY · DEEP FOCUS',
+          title: '90 天節律熱力圖、即時算力洞察與沉浸白噪音專注艙',
+          desc: 'Workspace 不只是待辦清單。它將 90 天專注熱力圖、真實 API 延遲與 Token 統計、習慣連續打卡與 Web Audio / AVAudioEngine 沉浸聲景融於一體。',
+          bullets: [
+            'Insights 真實遙測：依模型分佈統計 Token 消耗、平均延遲、呼叫成功率並支援 CSV 一鍵匯出',
+            'Deep Focus 專注模式：15/25/45/60 分鐘計時器 + 子任務檢查清單 + 柔和細雨 / 專注暖噪白噪音',
+            '全生命週期管理：90 天 Activity Heatmap、Habit 打卡連擊、Morning Brief 每日晨報一鍵歸檔至記憶庫'
+          ],
+          ctaLabel: '前往 Workspace 體驗專注與熱力圖',
+          windowTitle: 'AtlasInsights + AtlasFocusEngine · 即時遙測',
+          windowBadge: 'Heatmap · Telemetry · Audio',
+          previewCode: `25:00 Focus Session 完成 · 聲景: Soft Rain (柔和細雨)
+├─ 今日專注累計: +25 min · 連續打卡 Streak: 14 Days
+├─ Insights Telemetry: 平均回應 0.84s · 端側零消耗佔比 68%
+└─ AtlasOS Sync: 90 天熱力圖已即時點亮 · syncSeq #1428`
+        },
+        life: {
+          kicker: 'VISION OCR · MEETING NOTES · 11-MODULE LIFE OS',
+          title: '40 頁 PDF 與 Vision OCR 解析、語音會議紀要與全景生活中心',
+          desc: '把散落的非結構化資料秒變可執行的知識。支援長達 40 頁 PDF 圖文擷取、掃描件 OCR 辨識、音訊會議轉錄產生帶行動建議的紀要，與 11 個原生子視圖無縫打通。',
+          bullets: [
+            '文件解析與 OCR：PDFKit（至多 40 頁）+ Apple Vision 圖文辨識 + Share Extension 一鍵擷取分享內容',
+            '會議紀要工作流：SFSpeechRecognizer 語音轉錄 → 結構化 Markdown 摘要 → 自動投遞 AgentProposal 行動項',
+            '11 合一生活矩陣：任務看板/列表 · 行事曆 · 統一時間軸 · 專案 · 習慣 · 行程 · 收件匣 · 文件 · 封存'
+          ],
+          ctaLabel: '瀏覽 11 維生活管理中心',
+          windowTitle: 'LifeSpace + DocumentParser + MeetingNoteService',
+          windowBadge: '40p PDF · OCR · Speech-to-Task',
+          previewCode: `[PDFKit + Vision OCR] 已解析 "Q4產品發表會資料.pdf" (32 頁)
+[MeetingNoteService] 轉錄 18 分鐘語音紀要 → 產生 4 項可執行任務草案
+  1. [Propose Task] 週五前確認視覺主稿與定價矩陣 (截止: 本週五 18:00)
+  2. [Memory Link]  自動關聯專案 "ATLAS 2.0 發表" 知識圖譜節點`
+        }
+      }
+    },
+    en: {
+      strings: {
+        ctxUnit: 'Context',
+        ceilingWarn: (name, max) => `(${name} supports up to ${max} reasoning; switch to a higher tier model to unlock deeper reasoning)`,
+        traceHeader: (m, l) => `Model: ${m.name} | Reasoning: ${l.label} | Tier: ${l.minTier}`,
+        perMonth: ' / mo',
+        perYear: ' / yr',
+        freeCta: 'Start Free',
+        enterpriseCta: 'Contact Sales',
+        subscribeCta: (n) => `Sign in & Subscribe ${n}`
+      },
+      models: {
+        'atlas-astryv': {
+          tagline: 'Featherweight · Apple Silicon MLX',
+          runtime: 'On-Device Apple Silicon Engine · Zero Network Latency',
+          maxReasoningLabel: 'High',
+          quotaCost: '0 Cloud Tokens (Free On-Device)',
+          tags: ['Instant Q&A', 'Summaries', 'Inbox Triage', 'Light Code'],
+          desc: 'Hardware-tuned on-device model for iPhone and Mac Apple Silicon. Zero cloud traffic and instant response for capture, summaries, and triage.',
+          samplePrompt: 'Turn these 4 quick voice notes into a prioritized action checklist for today',
+          sampleTrace: [
+            '[MLX Local] Loaded resident on-device quantized weights',
+            '[NLEmbedding] Queried last 24h memory fragments · 0ms network hop',
+            'Generated 3 prioritized tasks with automatic duration estimates'
+          ]
+        },
+        'atlas-kerovi': {
+          tagline: 'Pro Reasoning · Engineering Balance',
+          runtime: 'On-Device Apple Silicon Pro · Structured Logic',
+          maxReasoningLabel: 'Extra',
+          quotaCost: '0 Cloud Tokens (Free On-Device)',
+          tags: ['Engineering', 'Logic Breakdown', 'Debugging', 'Structured Specs'],
+          desc: 'Pairs high throughput with multi-step code & system reasoning. 256K context spans complete engineering modules and technical specs.',
+          samplePrompt: 'Audit SyncEngine conflict merge logic and surface potential race conditions',
+          sampleTrace: [
+            '[MLX Local Pro] Enabled Extra multi-step verification chain',
+            '[Work/Code Mode] Scanned SwiftUI Actor isolation and #syncSeq cursor boundaries',
+            'Prepared 2 idempotent retry Diff patches with clean rollback snapshots'
+          ]
+        },
+        'atlas-velqor': {
+          tagline: 'Deep Intelligence · Cross-Source Synthesis',
+          runtime: 'ATLAS Cloud Deep Cluster · Long-Horizon Synthesis',
+          maxReasoningLabel: 'Ultra',
+          quotaCost: 'Included in Cloud Token Quota (Pro+)',
+          tags: ['Deep Research', 'Cross-Doc', 'Strategy Briefs', 'Synthesis'],
+          desc: 'Engineered for deep reading (up to 40-page PDFs + Vision OCR), cross-project synthesis, and executive-ready roadmaps.',
+          samplePrompt: 'Synthesize 3 competitor PDF briefs with my past notes into a Q3 product matrix',
+          sampleTrace: [
+            '[ATLAS Cloud Deep] Mounted 512K context · Ultra multi-hop retrieval',
+            '[PDFKit + Vision OCR] Aligned 40-page visual tables with Memory Graph entities',
+            'Output cited strategic comparison matrix with 4 actionable milestones'
+          ]
+        },
+        'atlas-orvynt': {
+          tagline: 'Flagship · 1M Context Multi-Agent Core',
+          runtime: 'ATLAS Flagship Cloud Core · Full-Scale Architecture',
+          maxReasoningLabel: 'Max',
+          quotaCost: 'VIP Priority Lane (Max / Ultra / Enterprise)',
+          tags: ['Flagship Arch', 'Red-Team Audit', 'Multi-Agent', 'Deep Research'],
+          desc: 'ATLAS flagship engine with a full 1M context window and Max red-team reflection for multi-agent orchestration, audits, and complex synthesis.',
+          samplePrompt: '/architect Design an offline-first multi-device sync state machine with red-team audit',
+          sampleTrace: [
+            '[Supervisor + Evaluator-Critic] Activated 1M context & Max red-team critique',
+            '[Lifecycle Hooks] PreDispatch quota check · PreToolUse secret scrubbing',
+            'Delivered 3-phase state machine, boundary stress tests, and rollback guarantees'
+          ]
+        }
+      },
+      levels: {
+        fast: { label: 'Fast · Instant', budget: 'Low-latency pass', note: 'Sub-second triggers ideal for /triage captures and crisp rewrites.', minTier: 'Free' },
+        medium: { label: 'Medium · Balanced', budget: 'Lightweight checks', note: 'Balanced speed and clarity for daily chat, scheduling, and task breakdowns.', minTier: 'Free' },
+        high: { label: 'High · Analytical', budget: 'Multi-step logic', note: 'Sharply improves accuracy on code, tables, and constrained decisions.', minTier: 'Free (Astryv cap)' },
+        extra: { label: 'Extra · Engineering', budget: 'Rigorous verification', note: 'Unlocks on Plus; built for multi-file debugging and structured specs.', minTier: 'Plus (Kerovi cap)' },
+        ultra: { label: 'Ultra · Synthesis', budget: 'Cross-source depth', note: 'Unlocks on Pro; links multi-document research with long-term memory.', minTier: 'Pro (Velqor cap)' },
+        max: { label: 'Max · Flagship', budget: 'Red-team & global audit', note: 'Max / Ultra / Enterprise + Atlas Orvynt running Evaluator-Critic reflection loops.', minTier: 'Max / Orvynt' }
+      },
+      tabs: {
+        models: {
+          kicker: 'FOUR-TIER MODEL MATRIX & 6-LEVEL REASONING',
+          title: 'Four purpose-built models, from zero-latency on-device to 1M flagship',
+          desc: 'ATLAS decouples model routing from reasoning depth. Lightweight triage stays on local Apple Silicon MLX (Astryv & Kerovi with zero network calls), while deep synthesis routes seamlessly to Velqor (512K) and Orvynt (1M).',
+          bullets: [
+            '4 dedicated engines: Astryv (128K) · Kerovi (256K) · Velqor (512K) · Orvynt (1M)',
+            '6-level reasoning slider: Fast / Medium / High / Extra / Ultra / Max',
+            '10 AI providers: Native Apple Silicon & ATLAS engines + OpenAI / Claude / Gemini / DeepSeek / Qwen / Kimi BYOK'
+          ],
+          ctaLabel: 'Switch models live in Ask',
+          windowTitle: 'AtlasModelExperience · Live Router',
+          windowBadge: 'Works Out-of-the-Box',
+          previewCode: `// AtlasModelSettings.swift · Hybrid Local-Cloud Router
+router.select(task: "Audit cross-device delta sync state machine")
+├─ On-Device Candidate: atlas-kerovi (Apple Silicon MLX · 256K · 0 Cloud Token)
+├─ Deep Reasoning Route: atlas-orvynt (ATLAS Flagship Engine · 1M · Max)
+└─ Security Hook (PreToolUse): Masks Bearer / API Keys / Private Tokens`
+        },
+        workmode: {
+          kicker: 'WORK / CODE ENGINEERING MODE & 6 PERSONAS',
+          title: 'Controlled Work Mode with inspectable plans, diffs, and instant rollback',
+          desc: 'Upgrade chat into a structured engineering workspace. Includes 6 specialist personas and a multi-stage workflow engine where every file diff waits for your explicit sign-off.',
+          bullets: [
+            'Multi-stage pipeline: Inspecting → Planning → Clarification → Applying → Verified',
+            '3 approval policies: Read-Only / Ask First / Auto Apply',
+            '6 personas (General / Code Review / Architect / Polish / Bilingual / Actionizer) + Context X-Ray'
+          ],
+          ctaLabel: 'Try Ask Work Mode',
+          windowTitle: 'CodexWorkflowEngine · Work Mode',
+          windowBadge: 'Approval: Ask First',
+          previewCode: `[Stage 1 · Inspecting] Reading target modules & linked Memory Vault
+[Stage 2 · Planning]   3-step change plan drafted · Risk level: Low
+[Stage 3 · Diff Queue] PendingFileChange #18 · SyncEngine.swift (+42 / -11)
+  ✓ Snapshot checkpoint saved · Approve write or roll back in 1 click`
+        },
+        skills: {
+          kicker: 'SKILLS (SKILL.MD) · MCP SERVERS · LIFECYCLE HOOKS',
+          title: 'Open Agent architecture aligned with Agent Skills & MCP',
+          desc: 'Move beyond opaque prompts. Built with 4 orchestration topologies, 8 native SKILL.md workflows, 6 sandboxed MCP servers, and 5 deterministic lifecycle hooks.',
+          bullets: [
+            '4 topologies: ReAct Loop · Plan & Verify · Supervisor Dispatch · Evaluator-Critic',
+            '8 built-in slash skills (/triage /review /research /architect /distill /audit /brief /handoff) with SKILL.md import/export',
+            '6 MCP connectors (Workspace / Memory Vault / GitHub Read-Only / Sequential Thinking / Web Fetch / Guardian Policy)'
+          ],
+          ctaLabel: 'Open Agents Console',
+          windowTitle: 'AtlasAgentArchitectureService · Orchestrator',
+          windowBadge: '4 Topologies · 8 Skills · 6 MCP',
+          previewCode: `> /audit Review weekly task velocity & memory conflicts, then build Morning Brief
+[PreDispatch Hook]  Verified quota & ceiling · Ceiling OK
+[Supervisor]        Dispatched Planner + Curator + Guardian in parallel
+[MCP: MemoryVault]  Cosine dedupe completed (2 merge candidates)
+[Guardian Policy]   External Webhook queued in Approval Gate`
+        },
+        focus: {
+          kicker: 'ORBITAL WORKSPACE · INSIGHTS TELEMETRY · DEEP FOCUS',
+          title: '90-day rhythm heatmap, live compute telemetry, and acoustic focus cabin',
+          desc: 'More than a to-do list: combines a 90-day consistency heatmap, real token & latency telemetry, habit streaks, and Web Audio / AVAudioEngine ambient soundscapes.',
+          bullets: [
+            'Real Insights Telemetry: token spend, latency, and success rate by model with 1-click CSV export',
+            'Deep Focus timers (15/25/45/60 min) + subtask checklists + Soft Rain & Warm Focus ambience',
+            'Full rhythm tracking: 90-day Activity Heatmap, Habit streaks, and Morning Brief archiving'
+          ],
+          ctaLabel: 'Explore Workspace & Focus',
+          windowTitle: 'AtlasInsights + AtlasFocusEngine · Live Telemetry',
+          windowBadge: 'Heatmap · Telemetry · Audio',
+          previewCode: `25:00 Focus Session Complete · Soundscape: Soft Rain
+├─ Focused Today: +25 min · Active Habit Streak: 14 Days
+├─ Insights Telemetry: Avg Latency 0.84s · On-Device Savings 68%
+└─ AtlasOS Sync: 90-day heatmap updated · syncSeq #1428`
+        },
+        life: {
+          kicker: 'VISION OCR · MEETING NOTES · 11-MODULE LIFE OS',
+          title: '40-page PDF Vision OCR, voice meeting transcripts, and 11-module Life OS',
+          desc: 'Turn unstructured files and recordings into clean, linked knowledge across 40-page PDF parsing, Apple Vision OCR, meeting notes, and 11 integrated Life views.',
+          bullets: [
+            'Document Intelligence: PDFKit (up to 40 pages) + Apple Vision OCR + iOS Share Extension capture',
+            'Meeting Workflow: SFSpeechRecognizer transcription → Markdown brief → AgentProposal action items',
+            '11-module Life Matrix: Kanban/List · Calendar · Timeline · Projects · Habits · Trips · Inbox · Docs · Archive'
+          ],
+          ctaLabel: 'Explore 11-Module Life OS',
+          windowTitle: 'LifeSpace + DocumentParser + MeetingNoteService',
+          windowBadge: '40p PDF · OCR · Speech-to-Task',
+          previewCode: `[PDFKit + Vision OCR] Parsed "Q4-Launch-Brief.pdf" (32 pages)
+[MeetingNoteService] Transcribed 18m recording → 4 actionable draft tasks
+  1. [Propose Task] Finalize launch visuals & pricing matrix (Due: Fri 18:00)
+  2. [Memory Link]  Linked to Knowledge Graph project "ATLAS 2.0 Launch"`
+        }
+      }
+    },
+    ja: {
+      strings: {
+        ctxUnit: 'コンテキスト',
+        ceilingWarn: (name, max) => `（選択中の ${name} の推論上限は ${max} です。上位モデルに切り替えると解放されます）`,
+        traceHeader: (m, l) => `Model: ${m.name} | Reasoning: ${l.label} | Tier: ${l.minTier}`,
+        perMonth: ' / 月',
+        perYear: ' / 年',
+        freeCta: '無料で始める',
+        enterpriseCta: '法人相談',
+        subscribeCta: (n) => `${n} を契約する`
+      },
+      models: {
+        'atlas-astryv': {
+          tagline: '軽量・超高速 · Apple Silicon MLX',
+          runtime: 'Apple Silicon ローカル高速エンジン · 通信遅延ゼロ',
+          maxReasoningLabel: 'High (高)',
+          quotaCost: 'クラウド Token 消費ゼロ（端末側無料）',
+          tags: ['即時Q&A', '要約翻訳', '受信箱仕分け', '軽量コード'],
+          desc: 'iPhone / Mac の Apple Silicon に最適化した端末内軽量高速モデル。通信なしで日常のメモや情報整理に即応します。',
+          samplePrompt: 'さっきの 4 件の音声メモを今日実行するタスクリストに整理して',
+          sampleTrace: [
+            '[MLX Local] 端末内量子化ウェイトをメモリ展開',
+            '[NLEmbedding] 直近24時間のメモリ断片を検索 · ネットワーク往復 0ms',
+            '推定所要時間つきの優先タスク 3 件を構造化生成'
+          ]
+        },
+        'atlas-kerovi': {
+          tagline: '専門推論 · エンジニアリング最適',
+          runtime: 'Apple Silicon 専門エンジン · 構造化コード推論',
+          maxReasoningLabel: 'Extra (超高)',
+          quotaCost: 'クラウド Token 消費ゼロ（端末側無料）',
+          tags: ['設計開発', '論理分解', 'デバッグ', '構造化プラン'],
+          desc: '高速処理と高度なエンジニアリング推論を両立。256K コンテキストでモジュール全体や仕様書をローカル解析します。',
+          samplePrompt: 'SyncEngine の競合マージ処理を監査し、競合状態の懸念点を抽出して',
+          sampleTrace: [
+            '[MLX Local Pro] Extra 段階的検証チェーンを有効化',
+            '[Work/Code Mode] SwiftUI Actor 境界と #syncSeq カーソルを走査',
+            '冪等リトライ修正 Diff 2 箇所とロールバック基準点を出力'
+          ]
+        },
+        'atlas-velqor': {
+          tagline: 'ディープ知能 · 長文と複数ソース統合',
+          runtime: 'ATLAS クラウド深層クラスタ · 複数文書統合',
+          maxReasoningLabel: 'Ultra (超強)',
+          quotaCost: 'クラウド枠使用（Pro 以上で利用可能）',
+          tags: ['深層調査', '複数文書統合', '企画書作成', '知識統合'],
+          desc: '最大 40 ページの PDF + Vision OCR 読解やプロジェクト横断の分析、実行可能な戦略ブリーフ生成に特化した深層エンジン。',
+          samplePrompt: '競合 PDF 3 本と過去ノートを統合し、Q3 ロードマップ比較表を作成',
+          sampleTrace: [
+            '[ATLAS Cloud Deep] 512K コンテキスト展開 · Ultra マルチホップ検索',
+            '[PDFKit + Vision OCR] 40ページの図表とメモリーノードを照合',
+            '出典リンク付きの戦略比較マトリクスと 4 つのマイルストーンを生成'
+          ]
+        },
+        'atlas-orvynt': {
+          tagline: 'フラッグシップ · 1M 文脈マルチエージェント中枢',
+          runtime: 'ATLAS クラウド最上位コア · 超長文アーキテクチャ推論',
+          maxReasoningLabel: 'Max (極限)',
+          quotaCost: 'VIP 優先レーン（Max / Ultra / Enterprise で Max 解放）',
+          tags: ['最上位設計', 'レッドチーム監査', 'マルチエージェント', '研究開発'],
+          desc: '1M コンテキストと Max レベルのレッドチーム検証に対応したフラッグシップエンジン。自律エージェントオーケストレーションに最適です。',
+          samplePrompt: '/architect iOS/macOS/Web オフライン優先同期の設計とレッドチーム検証を実行',
+          sampleTrace: [
+            '[Supervisor + Evaluator-Critic] 1M 文脈と Max レッドチーム検証を起動',
+            '[Lifecycle Hooks] PreDispatch クォータ検証 · PreToolUse 機密マスク',
+            '3段階ステートマシン、負荷テスト項目、安全なロールバック手順を出力'
+          ]
+        }
+      },
+      levels: {
+        fast: { label: 'Fast · 最速', budget: '低遅延即時', note: 'ミリ秒応答で /triage 仕分けや短い文章整形に最適。', minTier: 'Free' },
+        medium: { label: 'Medium · バランス', budget: '軽量検証', note: '日常会話や予定整理、通常タスク分解の標準バランス。', minTier: 'Free' },
+        high: { label: 'High · 高精度', budget: '多段階論理', note: 'コード、表形式データ、条件分岐タスクの精度を大幅に向上。', minTier: 'Free (Astryv 上限)' },
+        extra: { label: 'Extra · 超高', budget: '設計レベル検証', note: 'Plus 以上で解放。複数ファイルのデバッグや仕様設計向け。', minTier: 'Plus (Kerovi 上限)' },
+        ultra: { label: 'Ultra · 超強', budget: '文書横断統合', note: 'Pro 以上で解放。長期記憶と複数資料を横断して企画立案。', minTier: 'Pro (Velqor 上限)' },
+        max: { label: 'Max · 極限', budget: '最上位レッドチーム監査', note: 'Max / Ultra / Enterprise + Orvynt 専用。多段階自己検証を実行。', minTier: 'Max / Orvynt' }
+      },
+      tabs: {
+        models: {
+          kicker: 'FOUR-TIER MODEL MATRIX & 6-LEVEL REASONING',
+          title: '4つの専用モデルで、端末ゼロ遅延から 1M 最上位推論まで',
+          desc: 'モデル選択と推論深度を分離。日常の軽量タスクは端末内の Apple Silicon MLX（Astryv / Kerovi）で通信ゼロ実行し、高度な統合分析は Velqor (512K) と Orvynt (1M) へシームレスに接続します。',
+          bullets: [
+            '4 専用エンジン：Astryv (128K) · Kerovi (256K) · Velqor (512K) · Orvynt (1M)',
+            '6 段階推論深度スライダー：Fast / Medium / High / Extra / Ultra / Max',
+            '10 種 AI チャネル切替：端末内 MLX + OpenAI / Claude / Gemini / DeepSeek / Qwen / Kimi BYOK'
+          ],
+          ctaLabel: 'Ask ワークスペースでモデルを切替',
+          windowTitle: 'AtlasModelExperience · ルーター',
+          windowBadge: 'API キー不要ですぐ使える',
+          previewCode: `// AtlasModelSettings.swift · ハイブリッドルーティング例
+router.select(task: "マルチ端末差分同期ステートマシンの監査")
+├─ ローカル候補: atlas-kerovi (Apple Silicon MLX · 256K · 0 Cloud Token)
+├─ 深層推論ルート: atlas-orvynt (ATLAS Flagship Engine · 1M · Max)
+└─ 安全フック (PreToolUse): Bearer / API Key / Secret を自動マスク`
+        },
+        workmode: {
+          kicker: 'WORK / CODE ENGINEERING MODE & 6 PERSONAS',
+          title: 'Plan 明快・Diff 事前監査・即時ロールバック対応の Work モード',
+          desc: 'チャット欄を制御可能な開発・作業空間へ拡張。6 種類の専門ペルソナと多段階ワークフローにより、すべてのファイル変更は承認キューで事前確認できます。',
+          bullets: [
+            '多段階ステートマシン：Inspecting → Planning → Clarification → Applying → Verified',
+            '3 段階承認ポリシー：Read-Only（閲覧）/ Ask First（承認後反映）/ Auto Apply',
+            '6 専門ロール（汎用 / コード監査 / 設計 / 文章洗練 / 翻訳 / 行動分解）+ Context X-Ray'
+          ],
+          ctaLabel: 'Ask エンジニアモードを試す',
+          windowTitle: 'CodexWorkflowEngine · Work Mode',
+          windowBadge: 'Approval: Ask First',
+          previewCode: `[Stage 1 · Inspecting] 対象モジュールと関連 Memory Vault を読込
+[Stage 2 · Planning]   3 ステップ変更案を作成 · リスク評価：Low
+[Stage 3 · Diff Queue] PendingFileChange #18 · SyncEngine.swift (+42 / -11)
+  ✓ スナップショット保存済み · ワンクリックで適用または復元`
+        },
+        skills: {
+          kicker: 'SKILLS (SKILL.MD) · MCP SERVERS · LIFECYCLE HOOKS',
+          title: 'Agent Skills と MCP に準拠したオープンなエージェント基盤',
+          desc: 'ブラックボックスな応答から脱却。4 種のオーケストレーション、8 つの内蔵 SKILL.md、6 つの安全な MCP サーバー、5 つの確定フックで構成されます。',
+          bullets: [
+            '4 種トポロジー：ReAct ループ · Plan & Verify · Supervisor 分配 · Evaluator-Critic',
+            '8 内蔵スラッシュスキル（/triage /review /research /architect /distill /audit /brief /handoff）',
+            '6 種 MCP コネクタ（Workspace / Memory Vault / GitHub Read-Only / Sequential Thinking 等）'
+          ],
+          ctaLabel: 'Agents コンソールを開く',
+          windowTitle: 'AtlasAgentArchitectureService · オーケストレーション',
+          windowBadge: '4 Topologies · 8 Skills · 6 MCP',
+          previewCode: `> /audit 先週の完了率とメモリ競合を点検し、Morning Brief を生成
+[PreDispatch Hook]  クォータとモデル上限を検証 · Ceiling OK
+[Supervisor]        Planner + Curator + Guardian を並列ディスパッチ
+[MCP: MemoryVault]  コサイン類似度で重複候補 2 件を整理
+[Guardian Policy]   外部 Webhook を Approval Queue に一時保留`
+        },
+        focus: {
+          kicker: 'ORBITAL WORKSPACE · INSIGHTS TELEMETRY · DEEP FOCUS',
+          title: '90 日リズムヒートマップ、計算統計、没入サウンド集中キャビン',
+          desc: '単なる ToDo 管理ではなく、90 日の活動ヒートマップ、モデル別レイテンシ＆消費可視化、習慣連続記録、環境サウンド集中タイマーを統合。',
+          bullets: [
+            'Insights 実測テレメトリ：モデル別の Token 消費・応答速度・成功率を CSV エクスポート対応',
+            'Deep Focus タイマー（15/25/45/60分）+ サブタスクチェック + 雨音 / ウォームノイズ環境音',
+            '継続リズム管理：90 日ヒートマップ、習慣ストリーク、Morning Brief ワンクリック保存'
+          ],
+          ctaLabel: 'Workspace で集中モードを体験',
+          windowTitle: 'AtlasInsights + AtlasFocusEngine · リアルタイム計測',
+          windowBadge: 'Heatmap · Telemetry · Audio',
+          previewCode: `25:00 Focus Session 完了 · サウンド: Soft Rain
+├─ 本日の集中合計: +25 min · 連続記録 Streak: 14 Days
+├─ Insights Telemetry: 平均応答 0.84s · ローカル実行節約率 68%
+└─ AtlasOS Sync: 90日ヒートマップ即時反映 · syncSeq #1428`
+        },
+        life: {
+          kicker: 'VISION OCR · MEETING NOTES · 11-MODULE LIFE OS',
+          title: '40 ページ PDF + Vision OCR 解析、音声議事録、11 モジュール Life OS',
+          desc: '散在する資料や会議録をそのまま実行可能な知識へ変換。最大 40 ページの PDF 図表解析、OCR 文字認識、音声議事録からタスク提案まで一貫して連携します。',
+          bullets: [
+            'ドキュメント解析：PDFKit（最大40ページ）+ Apple Vision OCR + iOS 共有シート取り込み',
+            '音声議事録フロー：SFSpeechRecognizer 文字起こし → 要約生成 → AgentProposal タスク化',
+            '11-in-1 ライフマトリクス：カンバン · カレンダー · タイムライン · 習慣 · 旅行 · 受信箱 · 文書'
+          ],
+          ctaLabel: '11 次元ライフセンターを見る',
+          windowTitle: 'LifeSpace + DocumentParser + MeetingNoteService',
+          windowBadge: '40p PDF · OCR · Speech-to-Task',
+          previewCode: `[PDFKit + Vision OCR] "Q4製品発表資料.pdf" (32 ページ) を解析完了
+[MeetingNoteService] 18 分の会議音声から 4 件のアクション草案を抽出
+  1. [Propose Task] 金曜までにビジュアル最終案と料金表を確定 (期限: 金曜 18:00)
+  2. [Memory Link]  ナレッジグラフ「ATLAS 2.0 公開」へ自動リンク`
+        }
+      }
+    },
+    ko: {
+      strings: {
+        ctxUnit: '컨텍스트',
+        ceilingWarn: (name, max) => `(현재 ${name} 모델은 최대 ${max} 추론 깊이까지 지원합니다. 상위 모델로 전환해 잠금을 해제하세요)`,
+        traceHeader: (m, l) => `Model: ${m.name} | Reasoning: ${l.label} | Tier: ${l.minTier}`,
+        perMonth: ' / 월',
+        perYear: ' / 년',
+        freeCta: '무료로 시작하기',
+        enterpriseCta: '도입 문의하기',
+        subscribeCta: (n) => `${n} 구독하기`
+      },
+      models: {
+        'atlas-astryv': {
+          tagline: '초경량 · Apple Silicon MLX',
+          runtime: 'Apple Silicon 온디바이스 고속 엔진 · 네트워크 지연 없음',
+          maxReasoningLabel: 'High (높음)',
+          quotaCost: '클라우드 토큰 0 소모 (온디바이스 무료)',
+          tags: ['즉각 응답', '요약 번역', '수신함 분류', '가벼운 코드'],
+          desc: 'iPhone · Mac Apple Silicon 칩에 최적화된 경량 온디바이스 모델입니다. 클라우드 사용량 없이 일상 메모와 분류를 즉시 처리합니다.',
+          samplePrompt: '방금 남긴 4개 음성 메모를 오늘 실행할 체크리스트로 정리해 줘',
+          sampleTrace: [
+            '[MLX Local] 온디바이스 양자화 가중치 상주 로드 완료',
+            '[NLEmbedding] 최근 24시간 기억 파편 조회 · 네트워크 지연 0ms',
+            '예상 소요 시간이 포함된 우선순위 작업 3건 생성'
+          ]
+        },
+        'atlas-kerovi': {
+          tagline: '전문 추론 · 엔지니어링 균형',
+          runtime: 'Apple Silicon 프로 엔진 · 구조화된 코드 추론',
+          maxReasoningLabel: 'Extra (매우 높음)',
+          quotaCost: '클라우드 토큰 0 소모 (온디바이스 무료)',
+          tags: ['개발 엔지니어링', '논리 분해', '디버깅', '구조화 설계'],
+          desc: '빠른 속도와 코드 엔지니어링 수준의 정교한 논리 체인을 결합한 모델로, 256K 컨텍스트로 전체 모듈과 기술 문서를 분석합니다.',
+          samplePrompt: 'SyncEngine 충돌 병합 로직을 감사하고 잠재적 동시성 경합을 찾아줘',
+          sampleTrace: [
+            '[MLX Local Pro] Extra 다단계 검증 체인 활성화',
+            '[Work/Code Mode] SwiftUI Actor 격리 경계 및 #syncSeq 커서 점검',
+            '멱등성 재시도 Diff 패치 2건 및 롤백 스냅샷 제안'
+          ]
+        },
+        'atlas-velqor': {
+          tagline: '딥 인텔리전스 · 장문 & 교차 문서 종합',
+          runtime: 'ATLAS 클라우드 딥 클러스터 · 장문 교차 분석',
+          maxReasoningLabel: 'Ultra (울트라)',
+          quotaCost: '클라우드 토큰 할당량 사용 (Pro 이상)',
+          tags: ['심층 리서치', '교차 문서 분석', '전략 기획', '지식 종합'],
+          desc: '최대 40페이지 PDF + Vision OCR 정독, 프로젝트 간 종합 분석, 실행 가능한 전략 기획서 작성에 최적화된 심층 엔진입니다.',
+          samplePrompt: '경쟁사 PDF 리포트 3건과 내 노트를 종합해 Q3 제품 로드맵 비교표 작성',
+          sampleTrace: [
+            '[ATLAS Cloud Deep] 512K 컨텍스트 로드 · Ultra 다단계 교차 검색',
+            '[PDFKit + Vision OCR] 40페이지 도표 데이터와 기억 그래프 엔티티 정렬',
+            '출처 인용이 포함된 전략 비교 매트릭스 및 4대 마일스톤 생성'
+          ]
+        },
+        'atlas-orvynt': {
+          tagline: '플래그십 · 1M 컨텍스트 멀티 에이전트 총괄',
+          runtime: 'ATLAS 플래그십 클라우드 코어 · 초대형 아키텍처 추론',
+          maxReasoningLabel: 'Max (극한)',
+          quotaCost: 'VIP 우선 레인 (Max / Ultra / Enterprise에서 Max 잠금 해제)',
+          tags: ['플래그십 설계', '레드팀 감사', '멀티 에이전트', '심층 연구'],
+          desc: '전체 1M 컨텍스트와 최고 Max 단계 레드팀 반성 추론을 지원하는 ATLAS 플래그십 모델로 멀티 에이전트 오케스트레이션에 최적화되어 있습니다.',
+          samplePrompt: '/architect iOS · macOS · Web 오프라인 우선 동기화 아키텍처 설계 및 레드팀 감사',
+          sampleTrace: [
+            '[Supervisor + Evaluator-Critic] 1M 컨텍스트 & Max 레드팀 모드 가동',
+            '[Lifecycle Hooks] PreDispatch 할당량 검증 · PreToolUse 시크릿 마스킹',
+            '3단계 상태 머신 설계, 경계 부하 테스트 및 롤백 보장안 완성'
+          ]
+        }
+      },
+      levels: {
+        fast: { label: 'Fast · 초고속', budget: '초저지연 응답', note: '/triage 메모 정리나 즉각적인 문장 다듬기에 적합한 즉시 응답 모드.', minTier: 'Free' },
+        medium: { label: 'Medium · 균형', budget: '경량 검증 체인', note: '속도와 논리를 균형 있게 유지하는 일상 대화·일정 관리 기본 단계.', minTier: 'Free' },
+        high: { label: 'High · 높음', budget: '다단계 논리', note: '코드, 표 데이터, 다중 제약 조건 작업의 정확도를 크게 높입니다.', minTier: 'Free (Astryv 한도)' },
+        extra: { label: 'Extra · 매우 높음', budget: '엔지니어링 검증', note: 'Plus 이상 잠금 해제. 다중 파일 디버깅 및 구조화 기획에 적합합니다.', minTier: 'Plus (Kerovi 한도)' },
+        ultra: { label: 'Ultra · 울트라', budget: '심층 교차 종합', note: 'Pro 이상 잠금 해제. 다중 문서 리서치와 장기 기억 연관 분석을 수행합니다.', minTier: 'Pro (Velqor 한도)' },
+        max: { label: 'Max · 극한', budget: '플래그십 레드팀 감사', note: 'Max / Ultra / Enterprise + Orvynt 전용. 다중 자기 검증 루프를 실행합니다.', minTier: 'Max / Orvynt' }
+      },
+      tabs: {
+        models: {
+          kicker: 'FOUR-TIER MODEL MATRIX & 6-LEVEL REASONING',
+          title: '온디바이스 제로 지연부터 1M 플래그십까지, 4종의 전용 AI 모델',
+          desc: 'ATLAS는 모델 선택과 추론 깊이를 분리합니다. 가벼운 분류는 로컬 Apple Silicon MLX(Astryv · Kerovi)에서 오프라인으로 처리하고, 심층 종합과 레드팀 감사는 Velqor(512K)와 Orvynt(1M)로 자동 라우팅합니다.',
+          bullets: [
+            '4대 전용 모델: Astryv (128K) · Kerovi (256K) · Velqor (512K) · Orvynt (1M)',
+            '6단계 추론 깊이 슬라이더: Fast / Medium / High / Extra / Ultra / Max',
+            '10대 AI 채널 자유 전환: 온디바이스 MLX + OpenAI / Claude / Gemini / DeepSeek / Qwen / Kimi BYOK'
+          ],
+          ctaLabel: 'Ask에서 바로 모델 전환하기',
+          windowTitle: 'AtlasModelExperience · 실시간 라우터',
+          windowBadge: '별도 키 없이 즉시 사용',
+          previewCode: `// AtlasModelSettings.swift · 하이브리드 라우팅 예시
+router.select(task: "멀티 디바이스 증분 동기화 상태 머신 감사")
+├─ 로컬 경량 후보: atlas-kerovi (Apple Silicon MLX · 256K · 0 Cloud Token)
+├─ 심층 추론 경로: atlas-orvynt (ATLAS Flagship Engine · 1M · Max)
+└─ 보안 훅 (PreToolUse): Bearer / API Key / Private Token 자동 마스킹`
+        },
+        workmode: {
+          kicker: 'WORK / CODE ENGINEERING MODE & 6 PERSONAS',
+          title: 'Plan은 명확하게, Diff는 감사 가능하게, 변경은 즉시 롤백 가능',
+          desc: '채팅창을 제어 가능한 실행 워크스페이스로 확장합니다. 6가지 전문가 페르소나와 다단계 워크플로로 모든 파일 변경은 승인 큐를 거쳐 확정됩니다.',
+          bullets: [
+            '다단계 상태 머신: Inspecting → Planning → Clarification → Applying → Verified',
+            '3단계 승인 정책: Read-Only(읽기 전용) / Ask First(확인 후 반영) / Auto Apply',
+            '6대 전문가 역할(범용 / 코드 리뷰 / 아키텍처 / 표현 다듬기 / 번역 / 실행 분해) + Context X-Ray'
+          ],
+          ctaLabel: 'Ask 엔지니어링 모드 체험',
+          windowTitle: 'CodexWorkflowEngine · Work Mode',
+          windowBadge: 'Approval: Ask First',
+          previewCode: `[Stage 1 · Inspecting] 대상 모듈 및 연관 Memory Vault 컨텍스트 로드
+[Stage 2 · Planning]   3단계 변경 계획 수립 · 리스크 등급: Low
+[Stage 3 · Diff Queue] PendingFileChange #18 · SyncEngine.swift (+42 / -11)
+  ✓ 스냅샷 체크포인트 저장됨 · 원클릭 적용 또는 즉시 롤백`
+        },
+        skills: {
+          kicker: 'SKILLS (SKILL.MD) · MCP SERVERS · LIFECYCLE HOOKS',
+          title: 'Anthropic Agent Skills 및 MCP에 맞춘 개방형 에이전트 아키텍처',
+          desc: '불투명한 단일 응답을 넘어 4가지 오케스트레이션 토폴로지, 8개 내장 SKILL.md, 6개 보안 MCP 서버, 5개 결정론적 라이프사이클 훅으로 구성됩니다.',
+          bullets: [
+            '4대 오케스트레이션: ReAct 루프 · Plan & Verify · Supervisor 분배 · Evaluator-Critic',
+            '8대 내장 슬래시 스킬 (/triage /review /research /architect /distill /audit /brief /handoff)',
+            '6대 MCP 커넥터 (Workspace / Memory Vault / GitHub Read-Only / Sequential Thinking 등)'
+          ],
+          ctaLabel: 'Agents 콘솔 열기',
+          windowTitle: 'AtlasAgentArchitectureService · 오케스트레이션',
+          windowBadge: '4 Topologies · 8 Skills · 6 MCP',
+          previewCode: `> /audit 지난주 작업 완료율과 기억 충돌을 점검하고 Morning Brief 생성
+[PreDispatch Hook]  할당량 및 모델 상한 검증 · Ceiling OK
+[Supervisor]        Planner + Curator + Guardian 병렬 협업 실행
+[MCP: MemoryVault]  코사인 유사도 기반 중복 제거 완료 (병합 제안 2건)
+[Guardian Policy]   외부 Webhook 승인을 Approval Queue에 대기 등록`
+        },
+        focus: {
+          kicker: 'ORBITAL WORKSPACE · INSIGHTS TELEMETRY · DEEP FOCUS',
+          title: '90일 리듬 히트맵, 실시간 연산 텔레메트리 및 백색소음 집중 캡슐',
+          desc: '단순 할 일 목록을 넘어 90일 집중 히트맵, 모델별 지연시간과 토큰 통계, 습관 연속 기록, Web Audio 사운드스케이프를 하나로 결합했습니다.',
+          bullets: [
+            'Insights 실측 텔레메트리: 모델별 토큰 소비·평균 지연시간·성공률 통계 및 CSV 내보내기',
+            'Deep Focus 집중 타이머(15/25/45/60분) + 하위 체크리스트 + 빗소리/웜 노이즈 사운드',
+            '전 생애주기 관리: 90일 활동 히트맵, 습관 스트릭, Morning Brief 원클릭 보관'
+          ],
+          ctaLabel: 'Workspace에서 집중 모드 체험',
+          windowTitle: 'AtlasInsights + AtlasFocusEngine · 실시간 텔레메트리',
+          windowBadge: 'Heatmap · Telemetry · Audio',
+          previewCode: `25:00 Focus Session 완료 · 사운드: Soft Rain
+├─ 오늘 집중 누적: +25 min · 연속 습관 Streak: 14 Days
+├─ Insights Telemetry: 평균 응답 0.84s · 온디바이스 절감 비중 68%
+└─ AtlasOS Sync: 90일 히트맵 실시간 반영 · syncSeq #1428`
+        },
+        life: {
+          kicker: 'VISION OCR · MEETING NOTES · 11-MODULE LIFE OS',
+          title: '40페이지 PDF · Vision OCR 분석, 음성 회의록 및 11모듈 라이프 허브',
+          desc: '흩어진 비정형 문서를 즉시 실행 가능한 지식으로 전환합니다. 최대 40페이지 PDF 분석, Vision OCR, 음성 회의록 전사를 11개 라이프 뷰와 연결합니다.',
+          bullets: [
+            '문서 지능: PDFKit(최대 40p) + Apple Vision OCR + iOS 공유 시트 원클릭 저장',
+            '회의록 워크플로: SFSpeechRecognizer 전사 → 마크다운 요약 → AgentProposal 할 일 생성',
+            '11-in-1 라이프 매트릭스: 칸반 · 캘린더 · 타임라인 · 프로젝트 · 습관 · 여정 · 수신함 · 문서'
+          ],
+          ctaLabel: '11차원 라이프 센터 둘러보기',
+          windowTitle: 'LifeSpace + DocumentParser + MeetingNoteService',
+          windowBadge: '40p PDF · OCR · Speech-to-Task',
+          previewCode: `[PDFKit + Vision OCR] "Q4-출시-브리프.pdf" (32페이지) 분석 완료
+[MeetingNoteService] 18분 회의 음성 전사 → 실행 가능한 할 일 초안 4건 생성
+  1. [Propose Task] 금요일까지 메인 비주얼 및 가격표 확정 (마감: 금 18:00)
+  2. [Memory Link]  지식 그래프 프로젝트 "ATLAS 2.0 출시" 노드 자동 연결`
+        }
+      }
+    }
+  };
+
+  const _showcaseLoc = resolveShowcaseLocale();
+  const _tr = SHOWCASE_TRANSLATIONS[_showcaseLoc] || {};
+  const _S = Object.assign({
+    ctxUnit: '上下文',
+    ceilingWarn: (name, max) => `（当前所选模型 ${name} 推理上限为 ${max}；切换到更强模型可解锁此深度）`,
+    traceHeader: (m, l) => `Model: ${m.name} | Reasoning: ${l.label} | Tier: ${l.minTier}`,
+    perMonth: ' / 月',
+    perYear: ' / 年',
+    freeCta: '免费开始使用',
+    enterpriseCta: '联系团队合作',
+    subscribeCta: (n) => `认证并订阅 ${n}`
+  }, _tr.strings || {});
+
+  const LOCALIZED_MODELS = ATLAS_MODELS.map((m) =>
+    (_tr.models && _tr.models[m.id]) ? Object.assign({}, m, _tr.models[m.id]) : m
+  );
+  const LOCALIZED_LEVELS = REASONING_LEVELS.map((r) =>
+    (_tr.levels && _tr.levels[r.id]) ? Object.assign({}, r, _tr.levels[r.id]) : r
+  );
+  const LOCALIZED_TABS = {};
+  Object.keys(STAGE_TABS).forEach((k) => {
+    LOCALIZED_TABS[k] = (_tr.tabs && _tr.tabs[k])
+      ? Object.assign({}, STAGE_TABS[k], _tr.tabs[k])
+      : STAGE_TABS[k];
+  });
+
   function initStageTabs() {
     document.querySelectorAll('[data-atlas-showcase]').forEach((root) => {
       const tabs = Array.from(root.querySelectorAll('[data-stage-tab]'));
@@ -376,7 +1250,7 @@ router.select(task: "审计多端增量同步状态机")
       if (!tabs.length) return;
 
       const renderTab = (key) => {
-        const spec = STAGE_TABS[key] || STAGE_TABS.models;
+        const spec = LOCALIZED_TABS[key] || LOCALIZED_TABS.models;
         tabs.forEach((btn) => {
           const active = btn.dataset.stageTab === key;
           btn.classList.toggle('is-active', active);
@@ -425,11 +1299,11 @@ router.select(task: "审计多端增量同步状态机")
       const traceBox = root.querySelector('[data-reasoning-trace]');
       const reasoningNote = root.querySelector('[data-reasoning-note]');
 
-      let currentModel = ATLAS_MODELS[3];
+      let currentModel = LOCALIZED_MODELS[3];
       let currentReasoning = 'high';
 
       if (cardsWrap) {
-        cardsWrap.innerHTML = ATLAS_MODELS.map((m) => `
+        cardsWrap.innerHTML = LOCALIZED_MODELS.map((m) => `
           <button type="button" class="atlas-g-model-card" data-model-pick="${m.id}">
             <div class="atlas-g-model-head">
               <img class="atlas-g-model-logo" src="${m.logo}" alt="${m.name} Logo" loading="lazy">
@@ -455,7 +1329,7 @@ router.select(task: "审计多端增量同步状态机")
           detailLogo.src = currentModel.logo;
           detailLogo.alt = `${currentModel.name} Logo`;
         }
-        if (detailName) detailName.textContent = `${currentModel.name} · ${currentModel.context} 上下文`;
+        if (detailName) detailName.textContent = `${currentModel.name} · ${currentModel.context} ${_S.ctxUnit}`;
         if (detailRuntime) detailRuntime.textContent = currentModel.runtime;
         if (detailDesc) detailDesc.textContent = currentModel.desc;
         if (detailQuota) detailQuota.textContent = currentModel.quotaCost;
@@ -471,26 +1345,26 @@ router.select(task: "审计多端增量同步状态机")
         if (synthBar) synthBar.style.width = `${currentModel.synthesis}%`;
         if (synthVal) synthVal.textContent = `${currentModel.synthesis}/100`;
 
-        const levelIdx = REASONING_LEVELS.findIndex((r) => r.id === currentReasoning);
-        const maxIdx = REASONING_LEVELS.findIndex((r) => r.id === currentModel.maxReasoning);
-        const level = REASONING_LEVELS[Math.max(0, levelIdx)];
+        const levelIdx = LOCALIZED_LEVELS.findIndex((r) => r.id === currentReasoning);
+        const maxIdx = LOCALIZED_LEVELS.findIndex((r) => r.id === currentModel.maxReasoning);
+        const level = LOCALIZED_LEVELS[Math.max(0, levelIdx)];
 
         reasoningBtns.forEach((btn) => {
-          const idx = REASONING_LEVELS.findIndex((r) => r.id === btn.dataset.reasoningLevel);
+          const idx = LOCALIZED_LEVELS.findIndex((r) => r.id === btn.dataset.reasoningLevel);
           btn.classList.toggle('is-active', btn.dataset.reasoningLevel === currentReasoning);
           btn.classList.toggle('is-locked', idx > maxIdx);
         });
 
         if (reasoningNote) {
           const ceilingWarning = levelIdx > maxIdx
-            ? `（当前所选模型 ${currentModel.name} 推理上限为 ${currentModel.maxReasoningLabel}；切换到更强模型可解锁此深度）`
+            ? _S.ceilingWarn(currentModel.name, currentModel.maxReasoningLabel)
             : '';
-          reasoningNote.textContent = `${level.label} · ${level.budget} — ${level.note} ${ceilingWarning}`;
+          reasoningNote.textContent = `${level.label} · ${level.budget} — ${level.note} ${ceilingWarning}`.trim();
         }
 
         if (traceBox) {
           traceBox.textContent = [
-            `Model: ${currentModel.name} | Reasoning: ${level.label} | Tier: ${level.minTier}`,
+            _S.traceHeader(currentModel, level),
             `Prompt> ${currentModel.samplePrompt}`,
             ...currentModel.sampleTrace
           ].join('\n');
@@ -499,7 +1373,7 @@ router.select(task: "审计多端增量同步状态机")
 
       root.querySelectorAll('[data-model-pick]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const found = ATLAS_MODELS.find((m) => m.id === btn.dataset.modelPick);
+          const found = LOCALIZED_MODELS.find((m) => m.id === btn.dataset.modelPick);
           if (found) {
             currentModel = found;
             renderState();
@@ -539,7 +1413,7 @@ router.select(task: "审计多端增量同步状态机")
               : (currency === 'cny' ? tier.annualCNY : tier.annualUSD);
             const suffix = tier.id === 'free'
               ? ''
-              : (billing === 'monthly' ? ' / 月' : ' / 年');
+              : (billing === 'monthly' ? _S.perMonth : _S.perYear);
             const badgeHtml = tier.badge
               ? `<span class="atlas-tier-badge">${tier.badge}</span>`
               : '';
@@ -552,8 +1426,8 @@ router.select(task: "审计多端增量同步状态机")
                 ? 'signup.html'
                 : `checkout.html?tier=${encodeURIComponent(tier.id)}&billing=${encodeURIComponent(billing)}&currency=${encodeURIComponent(currency)}`);
             const ctaText = tier.id === 'free'
-              ? '免费开始使用'
-              : (tier.id === 'enterprise' ? '联系团队合作' : `认证并订阅 ${tier.name}`);
+              ? _S.freeCta
+              : (tier.id === 'enterprise' ? _S.enterpriseCta : _S.subscribeCta(tier.name));
 
             return `
               <article class="${cardClass}">
@@ -633,8 +1507,8 @@ router.select(task: "审计多端增量同步状态机")
   }
 
   window.AtlasShowcaseSpec = {
-    models: ATLAS_MODELS,
-    reasoningLevels: REASONING_LEVELS,
+    models: LOCALIZED_MODELS,
+    reasoningLevels: LOCALIZED_LEVELS,
     pricingTiers: PRICING_TIERS
   };
 })();

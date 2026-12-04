@@ -8,39 +8,199 @@
     return;
   }
 
+  const LOCALES = {
+    'zh-CN': {
+      duo: {
+        label: '折叠屏示意',
+        alt: '折叠屏设备概念模型，内外屏展示 ATLAS 界面示意',
+        kicker: 'ATLAS · 设备概念演示',
+        headlineFirst: '合上轻装，',
+        headlineSecond: '展开从容。',
+        description: '查看折叠屏形态下的界面布局示意。此模型用于展示概念，不代表正式设备适配。',
+        readyHint: '可拖动旋转查看 · 点击播放折叠演示',
+        loadErrorHint: '3D 模型暂不可用 · 当前显示界面示意'
+      },
+      'iphone-18-pro-max': {
+        label: '手机示意',
+        alt: '手机概念模型，屏幕展示 ATLAS 移动工作台界面示意',
+        kicker: 'ATLAS · 移动体验概念',
+        headlineFirst: '重要的事，',
+        headlineSecond: '随时在手边。',
+        description: '查看移动工作台的界面布局示意。此模型用于展示概念，不代表正式设备适配。',
+        readyHint: '可拖动旋转查看 · 界面为概念示意',
+        textureErrorHint: 'ATLAS 屏幕贴图暂不可用 · 仍可旋转查看'
+      },
+      decompressing: (l) => `正在下载并解压 ${l} 三维模型…`,
+      fallbackRaw: (l) => `压缩模型不可用，正在加载 ${l} 原始模型…`,
+      loading: (l) => `正在加载 ${l} 三维模型…`,
+      progress: (l, p) => `正在加载 ${l} 三维模型 ${p}%…`,
+      retryRaw: (l) => `压缩模型加载失败，正在重试 ${l} 原始模型…`,
+      unavailable: (l) => `${l} 3D 模型暂不可用 · 当前显示静态预览`
+    },
+    'zh-HK': {
+      duo: {
+        label: '摺疊屏概念',
+        alt: '摺疊屏裝置概念模型，內外螢幕展示 ATLAS 介面示意',
+        kicker: 'ATLAS · 裝置概念示範',
+        headlineFirst: '合上輕裝，',
+        headlineSecond: '展開從容。',
+        description: '預覽摺疊屏形態下的介面佈局概念。此模型僅供概念展示，不代表正式硬件適配。',
+        readyHint: '可拖動旋轉預覽 · 點擊播放摺疊示範',
+        loadErrorHint: '3D 模型暫不可用 · 目前顯示靜態介面示意'
+      },
+      'iphone-18-pro-max': {
+        label: '手機概念',
+        alt: '手機概念模型，螢幕展示 ATLAS 流動工作台介面示意',
+        kicker: 'ATLAS · 流動體驗概念',
+        headlineFirst: '重要的事，',
+        headlineSecond: '隨時在手邊。',
+        description: '預覽流動工作台的介面佈局概念。此模型僅供概念展示，不代表正式硬件適配。',
+        readyHint: '可拖動旋轉預覽 · 介面為概念示意',
+        textureErrorHint: 'ATLAS 螢幕貼圖暫不可用 · 仍可旋轉預覽'
+      },
+      decompressing: (l) => `正在下載並解壓 ${l} 3D 模型…`,
+      fallbackRaw: (l) => `壓縮模型暫不可用，正在載入 ${l} 原始模型…`,
+      loading: (l) => `正在載入 ${l} 3D 模型…`,
+      progress: (l, p) => `正在載入 ${l} 3D 模型 ${p}%…`,
+      retryRaw: (l) => `壓縮模型載入失敗，正在重試 ${l} 原始模型…`,
+      unavailable: (l) => `${l} 3D 模型暫不可用 · 目前顯示靜態預覽`
+    },
+    'zh-TW': {
+      duo: {
+        label: '摺疊機概念',
+        alt: '摺疊機裝置概念模型，內外螢幕展示 ATLAS 介面示意',
+        kicker: 'ATLAS · 裝置概念展示',
+        headlineFirst: '闔上輕裝，',
+        headlineSecond: '展開從容。',
+        description: '查看摺疊螢幕形態下的介面佈局示意。此模型用於概念展示，不代表正式硬體適配。',
+        readyHint: '可拖曳旋轉檢視 · 點擊播放摺疊展示',
+        loadErrorHint: '3D 模型暫不可用 · 目前顯示介面示意'
+      },
+      'iphone-18-pro-max': {
+        label: '手機概念',
+        alt: '手機概念模型，螢幕展示 ATLAS 行動工作台介面示意',
+        kicker: 'ATLAS · 行動體驗概念',
+        headlineFirst: '重要的事，',
+        headlineSecond: '隨時在手邊。',
+        description: '查看行動工作台的介面佈局示意。此模型用於概念展示，不代表正式硬體適配。',
+        readyHint: '可拖曳旋轉檢視 · 介面為概念示意',
+        textureErrorHint: 'ATLAS 螢幕貼圖暫不可用 · 仍可旋轉檢視'
+      },
+      decompressing: (l) => `正在下載並解壓縮 ${l} 3D 模型…`,
+      fallbackRaw: (l) => `壓縮模型不可用，正在載入 ${l} 原始模型…`,
+      loading: (l) => `正在載入 ${l} 3D 模型…`,
+      progress: (l, p) => `正在載入 ${l} 3D 模型 ${p}%…`,
+      retryRaw: (l) => `壓縮模型載入失敗，正在重試 ${l} 原始模型…`,
+      unavailable: (l) => `${l} 3D 模型暫不可用 · 目前顯示靜態預覽`
+    },
+    en: {
+      duo: {
+        label: 'Foldable Concept',
+        alt: 'Foldable device concept model showing ATLAS inner and outer screens',
+        kicker: 'ATLAS · DEVICE CONCEPT',
+        headlineFirst: 'Compact when folded,',
+        headlineSecond: 'expansive when open.',
+        description: 'Inspect how ATLAS adapts across foldable outer and inner screens. Concept preview only.',
+        readyHint: 'Drag to orbit · Click to play fold animation',
+        loadErrorHint: '3D model unavailable · Showing static preview'
+      },
+      'iphone-18-pro-max': {
+        label: 'iPhone Concept',
+        alt: 'iPhone concept model displaying the ATLAS mobile workspace screen',
+        kicker: 'ATLAS · MOBILE CONCEPT',
+        headlineFirst: 'Everything essential,',
+        headlineSecond: 'always within reach.',
+        description: 'Inspect how your daily priorities, memory, and agents come together on mobile. Concept preview only.',
+        readyHint: 'Drag to orbit · Concept interface preview',
+        textureErrorHint: 'Screen texture unavailable · Model can still orbit'
+      },
+      decompressing: (l) => `Downloading & decompressing ${l} 3D model…`,
+      fallbackRaw: (l) => `Compressed model unavailable, loading raw ${l} model…`,
+      loading: (l) => `Loading ${l} 3D model…`,
+      progress: (l, p) => `Loading ${l} 3D model ${p}%…`,
+      retryRaw: (l) => `Compressed load failed, retrying raw ${l} model…`,
+      unavailable: (l) => `${l} 3D preview unavailable · Showing static image`
+    },
+    ja: {
+      duo: {
+        label: 'フォルダブル概念',
+        alt: '内外スクリーンに ATLAS 画面を表示するフォルダブル端末コンセプトモデル',
+        kicker: 'ATLAS · デバイスコンセプト展示',
+        headlineFirst: '閉じれば軽快、',
+        headlineSecond: '開けば余裕。',
+        description: 'フォルダブル形態における画面レイアウトのコンセプトを表示します。正式な端末仕様を示すものではありません。',
+        readyHint: 'ドラッグで回転表示 · クリックで開閉アニメ再生',
+        loadErrorHint: '3D モデルを利用できません · 静止プレビューを表示中'
+      },
+      'iphone-18-pro-max': {
+        label: 'スマートフォン概念',
+        alt: 'ATLAS モバイルワークスペースを表示するスマートフォンコンセプトモデル',
+        kicker: 'ATLAS · モバイル体験コンセプト',
+        headlineFirst: '大切なことを、',
+        headlineSecond: 'いつでも手元に。',
+        description: 'モバイルワークスペースのレイアウトコンセプトを表示します。正式な端末仕様を示すものではありません。',
+        readyHint: 'ドラッグで回転表示 · コンセプトUIプレビュー',
+        textureErrorHint: 'スクリーンテクスチャを読み込めません · 回転表示は可能です'
+      },
+      decompressing: (l) => `${l} 3D モデルをダウンロード・展開中…`,
+      fallbackRaw: (l) => `圧縮モデルが利用できないため ${l} 元データを読み込み中…`,
+      loading: (l) => `${l} 3D モデルを読み込み中…`,
+      progress: (l, p) => `${l} 3D モデルを読み込み中 ${p}%…`,
+      retryRaw: (l) => `圧縮モデルの読み込みに失敗したため ${l} 元データを再試行中…`,
+      unavailable: (l) => `${l} 3D モデルを利用できません · 静止プレビューを表示中`
+    },
+    ko: {
+      duo: {
+        label: '폴더블 콘셉트',
+        alt: '내외부 화면에 ATLAS UI를 표시하는 폴더블 기기 콘셉트 모델',
+        kicker: 'ATLAS · 디바이스 콘셉트 시연',
+        headlineFirst: '접으면 가볍게,',
+        headlineSecond: '펼치면 여유롭게.',
+        description: '폴더블 폼팩터의 인터페이스 레이아웃 콘셉트를 확인해 보세요. 정식 기기 사양을 의미하지는 않습니다.',
+        readyHint: '드래그하여 회전 · 클릭해 폴딩 애니메이션 재생',
+        loadErrorHint: '3D 모델을 불러올 수 없습니다 · 정적 프리뷰 표시 중'
+      },
+      'iphone-18-pro-max': {
+        label: '스마트폰 콘셉트',
+        alt: 'ATLAS 모바일 워크스페이스를 표시하는 스마트폰 콘셉트 모델',
+        kicker: 'ATLAS · 모바일 경험 콘셉트',
+        headlineFirst: '중요한 일은,',
+        headlineSecond: '언제나 손끝에.',
+        description: '모바일 워크스페이스 레이아웃 콘셉트를 확인해 보세요. 정식 기기 사양을 의미하지는 않습니다.',
+        readyHint: '드래그하여 회전 · 콘셉트 UI 프리뷰',
+        textureErrorHint: '화면 텍스처를 불러올 수 없지만 회전은 가능합니다'
+      },
+      decompressing: (l) => `${l} 3D 모델 다운로드 및 압축 해제 중…`,
+      fallbackRaw: (l) => `압축 모델을 사용할 수 없어 ${l} 원본 모델을 불러오는 중…`,
+      loading: (l) => `${l} 3D 모델을 불러오는 중…`,
+      progress: (l, p) => `${l} 3D 모델 불러오는 중 ${p}%…`,
+      retryRaw: (l) => `압축 모델 로드 실패로 ${l} 원본 모델을 다시 시도하는 중…`,
+      unavailable: (l) => `${l} 3D 프리뷰를 사용할 수 없습니다 · 정적 이미지 표시 중`
+    }
+  };
+
+  const lang = document.documentElement.lang || 'zh-CN';
+  const loc = LOCALES[lang] || LOCALES[lang.split('-')[0]] || LOCALES['zh-CN'];
+
   const models = {
     duo: {
       id: 'duo',
-      label: '折叠屏示意',
+      ...loc.duo,
       src: 'assets/models/apple-iphone-duo-fold-star-white.glb',
       compressedSrc: 'assets/models/apple-iphone-duo-fold-star-white.glb.gz',
       animationName: 'open-close',
-      alt: '折叠屏设备概念模型，内外屏展示 ATLAS 界面示意',
       cameraOrbit: '0deg 75deg 145%',
-      fieldOfView: '32deg',
-      kicker: 'ATLAS · 设备概念演示',
-      headlineFirst: '合上轻装，',
-      headlineSecond: '展开从容。',
-      description: '查看折叠屏形态下的界面布局示意。此模型用于展示概念，不代表正式设备适配。',
-      readyHint: '可拖动旋转查看 · 点击播放折叠演示',
-      loadErrorHint: '3D 模型暂不可用 · 当前显示界面示意'
+      fieldOfView: '32deg'
     },
     'iphone-18-pro-max': {
       id: 'iphone-18-pro-max',
-      label: '手机示意',
+      ...loc['iphone-18-pro-max'],
       src: 'assets/models/atlas-iphone-18-pro-max-burgundy.glb',
       compressedSrc: 'assets/models/atlas-iphone-18-pro-max-burgundy.glb.gz',
       screenMaterialName: 'COLOUR_Cherry_Screen',
       screenTexture: 'assets/img/atlas-iphone-screen.jpg',
-      alt: '手机概念模型，屏幕展示 ATLAS 移动工作台界面示意',
       cameraOrbit: '0deg 75deg 115%',
-      fieldOfView: '28deg',
-      kicker: 'ATLAS · 移动体验概念',
-      headlineFirst: '重要的事，',
-      headlineSecond: '随时在手边。',
-      description: '查看移动工作台的界面布局示意。此模型用于展示概念，不代表正式设备适配。',
-      readyHint: '可拖动旋转查看 · 界面为概念示意',
-      textureErrorHint: 'ATLAS 屏幕贴图暂不可用 · 仍可旋转查看'
+      fieldOfView: '28deg'
     }
   };
 
@@ -124,7 +284,7 @@
 
     let source = model.src;
     if (typeof window.DecompressionStream === 'function' && model.compressedSrc) {
-      if (hint) hint.textContent = `正在下载并解压 ${model.label} 三维模型…`;
+      if (hint) hint.textContent = loc.decompressing(model.label);
       try {
         const response = await fetch(model.compressedSrc);
         if (!response.ok || !response.body) {
@@ -142,7 +302,7 @@
       } catch (error) {
         if (!isCurrentSelection(model, version)) return;
         console.warn(`Could not load the compressed ${model.label} model; using the original GLB.`, error);
-        if (hint) hint.textContent = `压缩模型不可用，正在加载 ${model.label} 原始模型…`;
+        if (hint) hint.textContent = loc.fallbackRaw(model.label);
       }
     }
 
@@ -241,7 +401,7 @@
     toggle.textContent = activeModel.animationName
       ? toggle.dataset.loadingLabel
       : toggle.dataset.unavailableLabel;
-    if (hint) hint.textContent = `正在加载 ${activeModel.label} 三维模型…`;
+    if (hint) hint.textContent = loc.loading(activeModel.label);
 
     if (customElements.get('model-viewer') && typeof viewer.pause === 'function') {
       viewer.pause();
@@ -281,7 +441,7 @@
       toggle.disabled = true;
       toggle.textContent = toggle.dataset.unavailableLabel;
       console.error('Could not load the 3D viewer; keeping the static phone preview.', event);
-      if (hint) hint.textContent = `${activeModel.label} 3D 模型暂不可用 · 当前显示静态预览`;
+      if (hint) hint.textContent = loc.unavailable(activeModel.label);
     }, { once: true });
     document.head.appendChild(script);
   }
@@ -308,7 +468,7 @@
     if (typeof totalProgress !== 'number' || !Number.isFinite(totalProgress)) return;
 
     const percent = Math.round(Math.min(1, Math.max(0, totalProgress)) * 100);
-    if (hint) hint.textContent = `正在加载 ${activeModel.label} 三维模型 ${percent}%…`;
+    if (hint) hint.textContent = loc.progress(activeModel.label, percent);
   });
   viewer.addEventListener('error', (event) => {
     const model = activeModel;
@@ -323,7 +483,7 @@
       activeModelObjectUrl = null;
       rawFallbackVersion = version;
       viewer.setAttribute('src', model.src);
-      if (hint) hint.textContent = `压缩模型加载失败，正在重试 ${model.label} 原始模型…`;
+      if (hint) hint.textContent = loc.retryRaw(model.label);
       return;
     }
 
@@ -333,7 +493,7 @@
     toggle.disabled = true;
     toggle.textContent = toggle.dataset.unavailableLabel;
     console.error(`Could not load the ${model.label} 3D model.`, event);
-    if (hint) hint.textContent = `${model.label} 3D 模型暂不可用 · 当前显示静态预览`;
+    if (hint) hint.textContent = loc.unavailable(model.label);
   });
   viewer.addEventListener('finished', () => {
     if (isAnimationPlaying) setToggleState(false);

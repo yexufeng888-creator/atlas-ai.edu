@@ -273,41 +273,140 @@
     };
   }
 
+  function getStatePageLocale() {
+    const raw = (document.documentElement.lang || 'zh-CN').toLowerCase();
+    if (raw.startsWith('zh-hk')) return 'zh-HK';
+    if (raw.startsWith('zh-tw')) return 'zh-TW';
+    if (raw.startsWith('en')) return 'en';
+    if (raw.startsWith('ja')) return 'ja';
+    if (raw.startsWith('ko')) return 'ko';
+    return 'zh-CN';
+  }
+
+  const ANALYZE_COPY = {
+    'zh-CN': {
+      defaultDue: '今日待办',
+      projects: { review: '产品评审', memory: '智能记忆', workspace: '个人工作台' },
+      ctxPrefix: '上下文记录：',
+      memTagPref: '个人偏好',
+      memTagTask: '任务上下文',
+      curator: '记忆整理智能体 · Curator',
+      planner: '规划智能体 · Planner',
+      actMem: (s, c) => `将「${s}」归档至长期记忆 (${c})`,
+      actTask: (s, p, d) => `将「${s}」排入「${p}」(${d})`,
+      summary: (d, hi, n) => `已识别时间锚点（${d}）、优先级（${hi ? '高优先级' : '常规推进'}）并关联 ${n} 条已有记忆，确认后立即写入工作台。`,
+      sandboxNotes: '来自 ATLAS 实时上下文沙盒拆解',
+      memContent: (t, d) => `关联任务「${t}」，识别时间节点：${d}。`
+    },
+    'zh-HK': {
+      defaultDue: '今日待辦',
+      projects: { review: '產品評審', memory: '智能記憶', workspace: '個人工作台' },
+      ctxPrefix: '上下文紀錄：',
+      memTagPref: '個人偏好',
+      memTagTask: '任務上下文',
+      curator: '記憶整理智能體 · Curator',
+      planner: '規劃智能體 · Planner',
+      actMem: (s, c) => `將「${s}」歸檔至長期記憶 (${c})`,
+      actTask: (s, p, d) => `將「${s}」排入「${p}」(${d})`,
+      summary: (d, hi, n) => `已識別時間節點（${d}）、優先級（${hi ? '高優先級' : '常規推進'}）並關聯 ${n} 條現有記憶，確認後立即寫入工作台。`,
+      sandboxNotes: '來自 ATLAS 即時上下文沙盒拆解',
+      memContent: (t, d) => `關聯任務「${t}」，識別時間節點：${d}。`
+    },
+    'zh-TW': {
+      defaultDue: '今日待辦',
+      projects: { review: '產品評審', memory: '智慧記憶', workspace: '個人工作台' },
+      ctxPrefix: '上下文紀錄：',
+      memTagPref: '個人偏好',
+      memTagTask: '任務上下文',
+      curator: '記憶整理智慧體 · Curator',
+      planner: '規劃智慧體 · Planner',
+      actMem: (s, c) => `將「${s}」歸檔至長期記憶 (${c})`,
+      actTask: (s, p, d) => `將「${s}」排入「${p}」(${d})`,
+      summary: (d, hi, n) => `已識別時間錨點（${d}）、優先級（${hi ? '高優先級' : '常規推進'}）並關聯 ${n} 條既有記憶，確認後立即寫入工作台。`,
+      sandboxNotes: '來自 ATLAS 即時上下文沙盒拆解',
+      memContent: (t, d) => `關聯任務「${t}」，識別時間節點：${d}。`
+    },
+    en: {
+      defaultDue: 'Today',
+      projects: { review: 'Product Review', memory: 'Memory Graph', workspace: 'Personal Workspace' },
+      ctxPrefix: 'Context: ',
+      memTagPref: 'Preference',
+      memTagTask: 'Task Context',
+      curator: 'Memory Curator Agent',
+      planner: 'Task Planner Agent',
+      actMem: (s, c) => `Archive "${s}" to Long-Term Memory (${c})`,
+      actTask: (s, p, d) => `Schedule "${s}" under "${p}" (${d})`,
+      summary: (d, hi, n) => `Detected time anchor (${d}), priority (${hi ? 'High Priority' : 'Normal'}), and linked ${n} related memories ready for Workspace commit.`,
+      sandboxNotes: 'Captured from ATLAS Live Context Sandbox',
+      memContent: (t, d) => `Linked to task "${t}" with target window: ${d}.`
+    },
+    ja: {
+      defaultDue: '今日中',
+      projects: { review: '製品レビュー', memory: 'メモリグラフ', workspace: '個人ワークスペース' },
+      ctxPrefix: 'コンテキスト記録：',
+      memTagPref: '個人設定',
+      memTagTask: 'タスク文脈',
+      curator: 'メモリ整理エージェント · Curator',
+      planner: '計画エージェント · Planner',
+      actMem: (s, c) => `「${s}」を長期メモリへ保存 (${c})`,
+      actTask: (s, p, d) => `「${s}」を「${p}」に追加 (${d})`,
+      summary: (d, hi, n) => `時間アンカー（${d}）と優先度（${hi ? '高優先' : '通常'}）を抽出し、関連メモリ ${n} 件を紐付けました。承認後に即座に反映されます。`,
+      sandboxNotes: 'ATLAS ライブ・コンテキストサンドボックスから生成',
+      memContent: (t, d) => `タスク「${t}」に紐付け（目標期限：${d}）。`
+    },
+    ko: {
+      defaultDue: '오늘',
+      projects: { review: '제품 리뷰', memory: '기억 그래프', workspace: '개인 워크스페이스' },
+      ctxPrefix: '컨텍스트 기록: ',
+      memTagPref: '개인 선호',
+      memTagTask: '작업 문맥',
+      curator: '기억 정리 에이전트 · Curator',
+      planner: '플래너 에이전트 · Planner',
+      actMem: (s, c) => `"${s}" 내용을 장기 기억에 보관 (${c})`,
+      actTask: (s, p, d) => `"${s}" 작업을 "${p}"에 배정 (${d})`,
+      summary: (d, hi, n) => `시간 기준(${d})과 우선순위(${hi ? '높음' : '보통'})를 파악하고 관련 기억 ${n}건과 연결했습니다. 승인 시 즉시 저장됩니다.`,
+      sandboxNotes: 'ATLAS 실시간 컨텍스트 샌드박스에서 분해됨',
+      memContent: (t, d) => `작업 "${t}"와(과) 연결됨 · 목표 시점: ${d}.`
+    }
+  };
+
   function analyzeNaturalInputLocal(rawText, memories) {
     const text = String(rawText || '').trim();
     if (!text) return null;
+    const locKey = getStatePageLocale();
+    const copy = ANALYZE_COPY[locKey] || ANALYZE_COPY['zh-CN'];
 
     const scheduleMatch = text.match(
-      /(今天|明天|后天|本周[一二三四五六日天]?|下周[一二三四五六日天]?|周[一二三四五六日天]|\d{1,2}月\d{1,2}日|\d{1,2}:\d{2}|(?:上午|下午|晚上)\s*\d{1,2}\s*[点:：]\d{0,2})/
+      /(今天|明天|后天|今週|来週|今月|明日|今日|明後日|오늘|내일|모레|이번\s?주\s?[월화수목금토일]?요일?|다음\s?주\s?[월화수목금토일]?요일?|[월화수목금토일]요일|今週[月火水木金土日]|来週[月火水木金土日]|[月火水木金土日]曜|本周[一二三四五六日天]?|下周[一二三四五六日天]?|週[一二三四五六日天]|下週[一二三四五六日天]?|周[一二三四五六日天]|\d{1,2}月\d{1,2}[日号]|\d{1,2}:\d{2}|(?:上午|下午|晚上|午前|午後|오전|오후)\s*\d{1,2}\s*(?:[点時시:：]\d{0,2})?|\b(?:today|tomorrow|tonight|this week|next (?:mon|tue|wed|thu|fri|sat|sun)\w*|(?:mon|tue|wed|thu|fri|sat|sun)\w*(?:\s+at\s+\d{1,2}(?::\d{2})?\s*(?:am|pm)?)?)\b)/i
     );
-    const dueDate = scheduleMatch ? scheduleMatch[0] : '今日待办';
+    const dueDate = scheduleMatch ? scheduleMatch[0] : copy.defaultDue;
 
-    const isHigh = /(紧急|高优|评审|截止|马上|立刻|重要|上线|終稿|终稿)/.test(text);
+    const isHigh = /(紧急|緊急|高优|高優|评审|評審|截止|马上|立刻|重要|上线|終稿|终稿|urgent|priority|review|deadline|release|launch|asap|レビュー|締切|重要|緊急|리뷰|마감|긴급|중요)/i.test(text);
     const priority = isHigh ? 'high' : 'medium';
 
     let intent = 'task';
     let category = 'work';
-    if (/(偏好|习惯|喜欢|原则|记住|风格)/.test(text)) {
+    if (/(偏好|习惯|習慣|喜欢|喜歡|原则|原則|记住|記住|风格|風格|prefer|habit|deep work|always|principle|remember|好み|習慣|原則|深掘り|선호|습관|원칙|집중)/i.test(text)) {
       intent = 'memory';
       category = 'preferences';
-    } else if (/(会议|评审|约|讨论|同步|林峰|陈晨|团队|访谈)/.test(text)) {
+    } else if (/(会议|會議|评审|評審|约|約|讨论|討論|同步|林峰|陈晨|陳晨|团队|團隊|访谈|訪談|meeting|review|sync|interview|team|call|discuss|レビュー|会議|ミーティング|同期|インタビュー|미팅|회의|리뷰|동기화|인터뷰)/i.test(text)) {
       intent = 'collaborative_task';
       category = 'work';
     }
 
-    const project = /(评审|V2|v2|原型)/.test(text)
-      ? '产品评审'
-      : /(记忆|图谱|知识)/.test(text)
-        ? '智能记忆'
-        : '个人工作台';
+    const project = /(评审|評審|V2|v2|原型|review|prototype|onboarding|レビュー|プロトタイプ|리뷰|프로토타입)/i.test(text)
+      ? copy.projects.review
+      : /(记忆|記憶|图谱|圖譜|知识|知識|memory|knowledge|graph|privacy|audit|メモリ|記憶|プライバシー|기억|프라이버시|그래프)/i.test(text)
+        ? copy.projects.memory
+        : copy.projects.workspace;
 
     const memList = Array.isArray(memories) ? memories : [];
     const matchedMemories = memList.filter((m) => {
       const tags = Array.isArray(m.tags) ? m.tags : [];
       return (
         tags.some((t) => text.includes(t)) ||
-        ['评审', '林峰', '陈晨', '访谈', '架构', '偏好', '沟通'].some(
-          (kw) => text.includes(kw) && ((m.title || '').includes(kw) || (m.content || '').includes(kw))
+        ['评审', '林峰', '陈晨', '访谈', '架构', '偏好', '沟通', 'review', 'interview', 'architecture', 'deep work', 'sync', 'レビュー', 'リサーチ', '리뷰', '인터뷰'].some(
+          (kw) => text.toLowerCase().includes(kw) && (((m.title || '').toLowerCase().includes(kw)) || ((m.content || '').toLowerCase().includes(kw)))
         )
       );
     });
@@ -316,6 +415,7 @@
       .slice(0, 3)
       .map((m) => ({ id: m.id, title: m.title, category: m.category }));
 
+    const snippet = text.slice(0, 22);
     return {
       raw_text: text,
       intent: intent,
@@ -327,20 +427,18 @@
       },
       extracted_memory: {
         category: category,
-        title: (intent === 'memory' ? text : '上下文记录：' + text).slice(0, 48),
+        title: (intent === 'memory' ? text : copy.ctxPrefix + text).slice(0, 48),
         content: text,
-        tags: [project, dueDate, intent === 'memory' ? '个人偏好' : '任务上下文']
+        tags: [project, dueDate, intent === 'memory' ? copy.memTagPref : copy.memTagTask]
       },
       related_memories: related,
       suggested_action: {
-        agent_name: intent === 'memory' ? '记忆整理智能体 · Curator' : '规划智能体 · Planner',
+        agent_name: intent === 'memory' ? copy.curator : copy.planner,
         title:
           intent === 'memory'
-            ? `将「${text.slice(0, 22)}」归档至长期记忆 (${category})`
-            : `将「${text.slice(0, 22)}」排入「${project}」(${dueDate})`,
-        summary: `已识别时间锚点（${dueDate}）、优先级（${
-          priority === 'high' ? '高优先级' : '常规推进'
-        }）并关联 ${related.length} 条已有记忆，确认后立即写入工作台。`
+            ? copy.actMem(snippet, category)
+            : copy.actTask(snippet, project, dueDate),
+        summary: copy.summary(dueDate, priority === 'high', related.length)
       }
     };
   }
@@ -1930,9 +2028,10 @@
     commitSandboxAnalysis(rawText) {
       const analysis = analyzeNaturalInputLocal(rawText, currentState.memories);
       if (!analysis) return null;
+      const copy = ANALYZE_COPY[getStatePageLocale()] || ANALYZE_COPY['zh-CN'];
       const createdTask = this.addTask({
         title: analysis.extracted_task.title,
-        notes: '来自 ATLAS 实时上下文沙盒拆解',
+        notes: copy.sandboxNotes,
         priority: analysis.extracted_task.priority,
         due_date: analysis.extracted_task.due_date,
         project: analysis.extracted_task.project,
@@ -1942,7 +2041,7 @@
       const createdMemory = this.addMemory({
         category: analysis.extracted_memory.category,
         title: analysis.extracted_memory.title,
-        content: `关联任务「${createdTask.title}」，识别时间节点：${analysis.extracted_task.due_date}。`,
+        content: copy.memContent(createdTask.title, analysis.extracted_task.due_date),
         tags: analysis.extracted_memory.tags
       });
       return { analysis, createdTask, createdMemory };

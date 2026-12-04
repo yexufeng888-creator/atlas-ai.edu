@@ -37,7 +37,127 @@
   const MOON_SVG =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.4A8.5 8.5 0 0 1 9.6 3.5a8.5 8.5 0 1 0 10.9 10.9Z"/></svg>';
 
-  const isEnLocale = () => /^en\b/i.test(document.documentElement.lang || '');
+  const getPageLocale = () => {
+    const raw = (document.documentElement.lang || 'zh-CN').toLowerCase();
+    if (raw.startsWith('zh-hk')) return 'zh-HK';
+    if (raw.startsWith('zh-tw')) return 'zh-TW';
+    if (raw.startsWith('en')) return 'en';
+    if (raw.startsWith('ja')) return 'ja';
+    if (raw.startsWith('ko')) return 'ko';
+    return 'zh-CN';
+  };
+  const isEnLocale = () => getPageLocale() === 'en';
+  const UI_I18N = {
+    'zh-CN': {
+      toLight: '切换至冰川石板浅色模式',
+      toDark: '切换至黑曜石高定深色模式',
+      toggleAria: '切换深色或浅色主题',
+      darkToast: '已开启黑曜石高定深色模式',
+      lightToast: '已切换至冰川石板浅色模式',
+      dockAria: 'ATLAS OS 空间切换栏',
+      dockIndex: 'index.html',
+      dock: ['概览', '工作台', '问询', '记忆', '生活', '智能体'],
+      cmdkAria: '打开全局命令中心 (⌘K)',
+      stageBadges: ['聚焦重点任务', '关联长期记忆', '等待确认执行'],
+      pauseLight: '暂停光影',
+      playLight: '播放光影',
+      softOff: '柔焦护眼：关',
+      softOn: '柔焦护眼：开',
+      softTitle: '对背景视频施加光学浅景深柔焦，突出前景文字与工作台界面',
+      videoToast: (n) => `已加载预览视频「${n}」（自动以 0.68x 电影慢速播放）`
+    },
+    'zh-HK': {
+      toLight: '切換至冰川石板淺色模式',
+      toDark: '切換至黑曜石高定深色模式',
+      toggleAria: '切換深色或淺色主題',
+      darkToast: '已開啟黑曜石高定深色模式',
+      lightToast: '已切換至冰川石板淺色模式',
+      dockAria: 'ATLAS OS 空間切換列',
+      dockIndex: 'index-hk.html',
+      dock: ['概覽', '工作台', '問詢', '記憶', '生活', '智能體'],
+      cmdkAria: '開啟全域命令中心 (⌘K)',
+      stageBadges: ['聚焦重點任務', '關聯長期記憶', '等待確認執行'],
+      pauseLight: '暫停光影',
+      playLight: '播放光影',
+      softOff: '柔焦護眼：關',
+      softOn: '柔焦護眼：開',
+      softTitle: '為背景影片加上光學淺景深柔焦，突出前景文字與工作台介面',
+      videoToast: (n) => `已載入預覽影片「${n}」（自動以 0.68x 電影慢速播放）`
+    },
+    'zh-TW': {
+      toLight: '切換至冰川石板淺色模式',
+      toDark: '切換至黑曜石高定深色模式',
+      toggleAria: '切換深色或淺色主題',
+      darkToast: '已開啟黑曜石高定深色模式',
+      lightToast: '已切換至冰川石板淺色模式',
+      dockAria: 'ATLAS OS 空間切換列',
+      dockIndex: 'index-tw.html',
+      dock: ['概覽', '工作台', '問詢', '記憶', '生活', '智能體'],
+      cmdkAria: '開啟全域命令中心 (⌘K)',
+      stageBadges: ['聚焦重點任務', '關聯長期記憶', '等待確認執行'],
+      pauseLight: '暫停光影',
+      playLight: '播放光影',
+      softOff: '柔焦護眼：關',
+      softOn: '柔焦護眼：開',
+      softTitle: '為背景影片套用光學淺景深柔焦，凸顯前景文字與工作台介面',
+      videoToast: (n) => `已載入預覽影片「${n}」（自動以 0.68x 電影慢速播放）`
+    },
+    en: {
+      toLight: 'Switch to Light Porcelain Mode',
+      toDark: 'Switch to Obsidian Dark Mode',
+      toggleAria: 'Toggle dark or light theme',
+      darkToast: 'Obsidian Dark Mode enabled',
+      lightToast: 'Light Porcelain Mode enabled',
+      dockAria: 'ATLAS OS Workspace Dock',
+      dockIndex: 'index-en.html',
+      dock: ['Overview', 'Workspace', 'Ask', 'Memory', 'Life', 'Agents'],
+      cmdkAria: 'Open Command Center (⌘K)',
+      stageBadges: ['Focus Priority Tasks', 'Link Long-Term Memory', 'Approve Before Acting'],
+      pauseLight: 'Pause Motion',
+      playLight: 'Play Motion',
+      softOff: 'Soft Focus: Off',
+      softOn: 'Soft Focus: On',
+      softTitle: 'Apply subtle optical depth-of-field blur to the backdrop video',
+      videoToast: (n) => `Loaded preview "${n}" at 0.68x cinema cadence`
+    },
+    ja: {
+      toLight: 'ポーセリンライトモードに切替',
+      toDark: 'オブシディアンダークモードに切替',
+      toggleAria: 'ダーク・ライトテーマを切替',
+      darkToast: 'オブシディアンダークモードをオンにしました',
+      lightToast: 'ライトモードに切り替えました',
+      dockAria: 'ATLAS OS ワークスペースドック',
+      dockIndex: 'index-ja.html',
+      dock: ['概要', 'ワークスペース', '質問', 'メモリ', 'ライフ', 'エージェント'],
+      cmdkAria: 'コマンドセンターを開く (⌘K)',
+      stageBadges: ['重要タスクに集中', '長期メモリと連携', '確認後に実行'],
+      pauseLight: '映像を一時停止',
+      playLight: '映像を再生',
+      softOff: 'ソフトフォーカス：オフ',
+      softOn: 'ソフトフォーカス：オン',
+      softTitle: '背景映像に被写界深度ぼかしを適用して前面の視認性を高めます',
+      videoToast: (n) => `プレビュー映像「${n}」を 0.68x シネマ速度で読み込みました`
+    },
+    ko: {
+      toLight: '라이트 포슬린 모드로 전환',
+      toDark: '옵시디언 다크 모드로 전환',
+      toggleAria: '다크 또는 라이트 테마 전환',
+      darkToast: '옵시디언 다크 모드가 켜졌습니다',
+      lightToast: '라이트 모드로 전환했습니다',
+      dockAria: 'ATLAS OS 워크스페이스 독',
+      dockIndex: 'index-ko.html',
+      dock: ['개요', '워크스페이스', '질문', '기억', '라이프', '에이전트'],
+      cmdkAria: '명령 센터 열기 (⌘K)',
+      stageBadges: ['핵심 작업 집중', '장기 기억 연결', '승인 후 실행'],
+      pauseLight: '배경 모션 일시정지',
+      playLight: '배경 모션 재생',
+      softOff: '소프트 포커스: 끔',
+      softOn: '소프트 포커스: 켬',
+      softTitle: '배경 영상에 은은한 광학 심도 블러를 적용해 텍스트 가독성을 높입니다',
+      videoToast: (n) => `미리보기 영상 "${n}"을(를) 0.68x 시네마 속도로 불러왔습니다`
+    }
+  };
+  const uiCopy = () => UI_I18N[getPageLocale()] || UI_I18N['zh-CN'];
 
   function getCurrentTheme() {
     return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
@@ -54,17 +174,12 @@
     } catch (_) {
       // ignore storage errors
     }
-    const en = isEnLocale();
+    const copy = uiCopy();
     document.querySelectorAll('.atlas-theme-toggle').forEach((btn) => {
       const isDark = nextTheme === 'dark';
       btn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
       btn.setAttribute('aria-pressed', String(isDark));
-      btn.setAttribute(
-        'title',
-        en
-          ? (isDark ? 'Switch to Light Porcelain Mode' : 'Switch to Obsidian Dark Mode')
-          : (isDark ? '切换至冰川石板浅色模式' : '切换至黑曜石高定深色模式')
-      );
+      btn.setAttribute('title', isDark ? copy.toLight : copy.toDark);
     });
   }
 
@@ -139,13 +254,11 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'atlas-theme-toggle';
-      btn.setAttribute('aria-label', isEnLocale() ? 'Toggle dark or light theme' : '切换深色或浅色主题');
+      btn.setAttribute('aria-label', uiCopy().toggleAria);
       btn.addEventListener('click', (e) => {
         const mode = toggleTheme(e);
-        const en = isEnLocale();
-        notifyToast(en
-          ? (mode === 'dark' ? 'Switched to Obsidian Dark Mode' : 'Switched to Glacier Light Mode')
-          : (mode === 'dark' ? '已开启黑曜石高定深色模式' : '已切换至冰川石板浅色模式'));
+        const copy = uiCopy();
+        notifyToast(mode === 'dark' ? copy.darkToast : copy.lightToast);
       });
       const cmdkBtn = navActions.querySelector('.atlas-cmdk-trigger');
       if (cmdkBtn && cmdkBtn.nextSibling) {
@@ -173,48 +286,48 @@
     document.body.classList.add('has-atlas-dock');
     const activeGroup = slug.split('-')[0];
 
-    const en = isEnLocale();
+    const copy = uiCopy();
     const dock = document.createElement('nav');
     dock.className = 'atlas-os-dock';
-    dock.setAttribute('aria-label', en ? 'ATLAS OS Workspace Dock' : 'ATLAS OS 空间切换栏');
+    dock.setAttribute('aria-label', copy.dockAria);
 
     const items = [
       {
         key: 'index',
-        href: en ? 'index-en.html' : 'index.html',
-        label: en ? 'Overview' : '概览',
+        href: copy.dockIndex,
+        label: copy.dock[0],
         icon: '<svg viewBox="0 0 24 24"><path d="M12 3 3.5 9.5V20a1 1 0 0 0 1 1h5.2v-6h4.6v6h5.2a1 1 0 0 0 1-1V9.5L12 3Z"/></svg>'
       },
       {
         key: 'home',
         href: 'home.html',
-        label: en ? 'Workspace' : '工作台',
+        label: copy.dock[1],
         badgeKey: 'active_tasks',
         icon: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="1.8"/><rect x="13.3" y="3.5" width="7.2" height="7.2" rx="1.8"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="1.8"/><rect x="13.3" y="13.3" width="7.2" height="7.2" rx="1.8"/></svg>'
       },
       {
         key: 'ask',
         href: 'ask.html',
-        label: en ? 'Ask' : '问询',
+        label: copy.dock[2],
         icon: '<svg viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.3-4.6A8.5 8.5 0 1 1 21 12Z"/><path d="M8.8 11.8h6.4M8.8 15h4.2"/></svg>'
       },
       {
         key: 'memory',
         href: 'memory.html',
-        label: en ? 'Memory' : '记忆',
+        label: copy.dock[3],
         badgeKey: 'total_memories',
         icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6.5" r="2"/><circle cx="19" cy="6.5" r="2"/><circle cx="5.5" cy="18" r="2"/><circle cx="18.5" cy="18" r="2"/><path d="m6.7 7.8 3.2 2.4M17.3 7.8l-3.2 2.4M7.2 16.8l2.8-2.6M16.8 16.8 14 14.2"/></svg>'
       },
       {
         key: 'life',
         href: 'life.html',
-        label: en ? 'Life' : '生活',
+        label: copy.dock[4],
         icon: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3.2v3.2M16 3.2v3.2M3.5 9.8h17"/><path d="m9.2 14.8 2 2 3.8-3.8"/></svg>'
       },
       {
         key: 'agents',
         href: 'agents.html',
-        label: en ? 'Agents' : '智能体',
+        label: copy.dock[5],
         badgeKey: 'pending_actions',
         icon: '<svg viewBox="0 0 24 24"><path d="M13 2.8 4.8 13.5h6.4L10.2 21.2 19.2 10.2h-6.5L13 2.8Z"/></svg>'
       }
@@ -239,7 +352,7 @@
         })
         .join('') +
       `<span class="atlas-dock-divider" aria-hidden="true"></span>` +
-      `<button type="button" class="atlas-dock-item" data-dock-cmdk aria-label="打开全局命令中心 (⌘K)">
+      `<button type="button" class="atlas-dock-item" data-dock-cmdk aria-label="${escapeHtml(copy.cmdkAria)}">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.8"/><path d="m19.5 19.5-3.4-3.4"/></svg>
         <span class="atlas-dock-label">⌘K</span>
       </button>`;
@@ -351,7 +464,7 @@
       const features = Array.from(productSection.querySelectorAll('.stage-feature'));
       const stageVisual = productSection.querySelector('.product-stage-visual');
       const focusBadge = productSection.querySelector('.stage-badge-focus');
-      const badgeLabels = ['聚焦重点任务', '关联长期记忆', '等待确认执行'];
+      const badgeLabels = uiCopy().stageBadges;
 
       const setStageFocus = (idx) => {
         features.forEach((feat, i) => {
@@ -982,7 +1095,8 @@
       toggleBtn.classList.toggle('is-paused', !playing);
       toggleBtn.setAttribute('aria-pressed', String(!playing));
       if (toggleLabel) {
-        toggleLabel.textContent = playing ? '暂停光影' : '播放光影';
+        const copy = uiCopy();
+        toggleLabel.textContent = playing ? copy.pauseLight : copy.playLight;
       }
     }
 
@@ -1041,14 +1155,16 @@
     let blurBtn = null;
     function ensureBlurToggle() {
       if (!controls || blurBtn) return;
+      const copy = uiCopy();
       blurBtn = document.createElement('button');
       blurBtn.type = 'button';
       blurBtn.className = 'hero-cinema-btn';
-      blurBtn.textContent = '柔焦护眼：关';
-      blurBtn.title = '对背景视频施加光学浅景深柔焦，突出前景文字与工作台界面';
+      blurBtn.textContent = copy.softOff;
+      blurBtn.title = copy.softTitle;
       blurBtn.addEventListener('click', () => {
         const soft = stage.classList.toggle('is-soft-focus');
-        blurBtn.textContent = soft ? '柔焦护眼：开' : '柔焦护眼：关';
+        const c = uiCopy();
+        blurBtn.textContent = soft ? c.softOn : c.softOff;
       });
       controls.insertBefore(blurBtn, pickBtn || null);
     }
@@ -1081,7 +1197,7 @@
         userPaused = false;
         activateVideoPlayback();
         ensureBlurToggle();
-        notifyToast(`已加载预览视频「${file.name}」（自动以 0.68x 电影慢速播放）`);
+        notifyToast(uiCopy().videoToast(file.name));
       });
     }
 
@@ -1129,32 +1245,96 @@
     per_field_merge_and_prompt: '用户偏好 · 按键合并 / 同键冲突确认'
   };
 
+  const SYNC_LOCALE_MAPS = {
+    'zh-CN': SYNC_LABELS,
+    'zh-HK': {
+      synced: '已同步',
+      syncing: '同步中…',
+      offline: '離線隊列',
+      pending_retry: '待同步',
+      conflict: '同步衝突',
+      auth_expired: '需重新登入',
+      error: '同步受阻',
+      local_only: '本機模式'
+    },
+    'zh-TW': {
+      synced: '已同步',
+      syncing: '同步中…',
+      offline: '離線佇列',
+      pending_retry: '待同步',
+      conflict: '同步衝突',
+      auth_expired: '需重新登入',
+      error: '同步受阻',
+      local_only: '本機模式'
+    },
+    en: {
+      synced: 'Synced',
+      syncing: 'Syncing…',
+      offline: 'Offline',
+      pending_retry: 'Pending',
+      conflict: 'Conflict',
+      auth_expired: 'Sign in',
+      error: 'Sync Blocked',
+      local_only: 'Local Mode'
+    },
+    ja: {
+      synced: '同期済み',
+      syncing: '同期中…',
+      offline: 'オフライン',
+      pending_retry: '同期待ち',
+      conflict: '同期競合',
+      auth_expired: '再ログイン',
+      error: '同期停止',
+      local_only: 'ローカル'
+    },
+    ko: {
+      synced: '동기화됨',
+      syncing: '동기화 중…',
+      offline: '오프라인',
+      pending_retry: '대기 중',
+      conflict: '충돌',
+      auth_expired: '다시 로그인',
+      error: '동기화 오류',
+      local_only: '로컬 모드'
+    }
+  };
+
   function formatSyncSummaryText(status) {
-    const en = isEnLocale();
-    if (!status) return en ? 'Local Mode' : '本地模式';
-    if (status.conflictCount > 0) return en ? `Conflicts (${status.conflictCount})` : `冲突 ${status.conflictCount} 项`;
-    if (status.state === 'auth_expired') return en ? 'Session Expired' : '会话需续期';
+    const locKey = getPageLocale();
+    const map = SYNC_LOCALE_MAPS[locKey] || SYNC_LABELS;
+    if (!status) return map.local_only;
+    if (status.conflictCount > 0) {
+      return {
+        en: `Conflicts (${status.conflictCount})`,
+        ja: `競合 ${status.conflictCount} 件`,
+        ko: `충돌 ${status.conflictCount}건`,
+        'zh-HK': `衝突 ${status.conflictCount} 項`,
+        'zh-TW': `衝突 ${status.conflictCount} 項`
+      }[locKey] || `冲突 ${status.conflictCount} 项`;
+    }
+    if (status.state === 'auth_expired') return map.auth_expired;
     if (!status.isOnline) {
-      return status.pendingCount > 0
-        ? (en ? `Offline · ${status.pendingCount} Pending` : `离线 · ${status.pendingCount} 待同步`)
-        : (en ? 'Offline' : '离线模式');
+      if (status.pendingCount > 0) {
+        return {
+          en: `Offline · ${status.pendingCount} Pending`,
+          ja: `オフライン · 待機 ${status.pendingCount}`,
+          ko: `오프라인 · 대기 ${status.pendingCount}`,
+          'zh-HK': `離線 · ${status.pendingCount} 待同步`,
+          'zh-TW': `離線 · ${status.pendingCount} 待同步`
+        }[locKey] || `离线 · ${status.pendingCount} 待同步`;
+      }
+      return map.offline;
     }
     if (status.pendingCount > 0 && status.state !== 'syncing') {
-      return en ? `Pending (${status.pendingCount})` : `待同步 (${status.pendingCount})`;
-    }
-    if (en) {
       return {
-        synced: 'Synced',
-        syncing: 'Syncing…',
-        offline: 'Offline',
-        pending_retry: 'Pending',
-        conflict: 'Conflict',
-        auth_expired: 'Sign in',
-        error: 'Sync Blocked',
-        local_only: 'Local Mode'
-      }[status.state] || 'Local Mode';
+        en: `Pending (${status.pendingCount})`,
+        ja: `同期待ち (${status.pendingCount})`,
+        ko: `대기 (${status.pendingCount})`,
+        'zh-HK': `待同步 (${status.pendingCount})`,
+        'zh-TW': `待同步 (${status.pendingCount})`
+      }[locKey] || `待同步 (${status.pendingCount})`;
     }
-    return SYNC_LABELS[status.state] || '本地模式';
+    return map[status.state] || map.local_only;
   }
 
   function renderSyncDialogContent() {

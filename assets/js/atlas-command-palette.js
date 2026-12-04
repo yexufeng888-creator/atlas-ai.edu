@@ -35,18 +35,166 @@
       .replace(/"/g, '&quot;');
   }
 
+  function getPaletteLocale() {
+    const raw = (document.documentElement.lang || 'zh-CN').toLowerCase();
+    if (raw.startsWith('zh-hk')) return 'zh-HK';
+    if (raw.startsWith('zh-tw')) return 'zh-TW';
+    if (raw.startsWith('en')) return 'en';
+    if (raw.startsWith('ja')) return 'ja';
+    if (raw.startsWith('ko')) return 'ko';
+    return 'zh-CN';
+  }
+
+  const PALETTE_I18N = {
+    'zh-CN': {
+      cmdLabel: '命令中心',
+      cmdAria: '打开 ATLAS 全局命令中心 (Command + K)',
+      defaultPrompt: '下周五 14:00 和林峰评审 ATLAS V2 原型终稿，提前整理最近 3 次用户访谈结论',
+      projLabel: '项目：',
+      timeLabel: '时间：',
+      prioLabel: '优先级：',
+      prioHigh: '高优',
+      prioMed: '常规',
+      counts: (s) => `当前工作台实时状态：记忆 ${s.total_memories} 条 · 待办任务 ${s.active_tasks} 项 · 待确认动作 ${s.pending_actions} 项`,
+      savedToast: (t) => `已写入工作台任务「${t}…」并关联长期记忆！`,
+      focusMeta: (p, d, c) => `${p} · ${d} · 共 ${c} 项进行中`,
+      memMeta: (c, tags) => `已归档 ${c} 条长期记忆 · 标签：${tags}`,
+      actMeta: (a, pending) => `${a} · ${pending ? '等待你的确认' : '已确认执行'}`,
+      seeds: {}
+    },
+    'zh-HK': {
+      cmdLabel: '命令中心',
+      cmdAria: '開啟 ATLAS 全域命令中心 (Command + K)',
+      defaultPrompt: '下週五 14:00 與林峰評審 ATLAS V2 原型終稿，提前整理最近 3 次用戶訪談結論',
+      projLabel: '項目：',
+      timeLabel: '時間：',
+      prioLabel: '優先級：',
+      prioHigh: '高優',
+      prioMed: '常規',
+      counts: (s) => `目前工作台即時狀態：記憶 ${s.total_memories} 條 · 待辦任務 ${s.active_tasks} 項 · 待確認動作 ${s.pending_actions} 項`,
+      savedToast: (t) => `已寫入工作台任務「${t}…」並關聯長期記憶！`,
+      focusMeta: (p, d, c) => `${p} · ${d} · 共 ${c} 項進行中`,
+      memMeta: (c, tags) => `已歸檔 ${c} 條長期記憶 · 標籤：${tags}`,
+      actMeta: (a, pending) => `${a} · ${pending ? '等待你的確認' : '已確認執行'}`,
+      seeds: {
+        'task-seed-1': { title: '確認 ATLAS V2 用戶核心流程與評審材料', project: '產品評審', due_date: '週五 14:00' },
+        'mem-seed-1': { title: '正在推進 ATLAS V2 產品架構評審', category: 'work', tags: ['產品評審', '架構', 'V2'] },
+        'mem-seed-2': { title: '偏好結構化、結論先行的溝通方式', category: 'preferences', tags: ['溝通偏好', '效率'] },
+        'mem-seed-3': { title: '產品評審核心協作人：林峰（設計）、陳晨（研發）', category: 'relationships', tags: ['團隊協作', '設計'] },
+        'mem-seed-4': { title: '深度工作時段集中於上午 09:30 – 11:30', category: 'personal', tags: ['時間管理', '習慣'] },
+        'act-seed-1': { title: '生成週五產品評審會前準備清單', agent_name: '規劃智能體 · Planner' }
+      }
+    },
+    'zh-TW': {
+      cmdLabel: '命令中心',
+      cmdAria: '開啟 ATLAS 全域命令中心 (Command + K)',
+      defaultPrompt: '下週五 14:00 與林峰評審 ATLAS V2 原型終稿，提前整理最近 3 次使用者訪談結論',
+      projLabel: '專案：',
+      timeLabel: '時間：',
+      prioLabel: '優先級：',
+      prioHigh: '高優',
+      prioMed: '常規',
+      counts: (s) => `目前工作台即時狀態：記憶 ${s.total_memories} 條 · 待辦任務 ${s.active_tasks} 項 · 待確認動作 ${s.pending_actions} 項`,
+      savedToast: (t) => `已寫入工作台任務「${t}…」並關聯長期記憶！`,
+      focusMeta: (p, d, c) => `${p} · ${d} · 共 ${c} 項進行中`,
+      memMeta: (c, tags) => `已歸檔 ${c} 條長期記憶 · 標籤：${tags}`,
+      actMeta: (a, pending) => `${a} · ${pending ? '等待您的確認' : '已確認執行'}`,
+      seeds: {
+        'task-seed-1': { title: '確認 ATLAS V2 使用者核心流程與評審材料', project: '產品評審', due_date: '週五 14:00' },
+        'mem-seed-1': { title: '正在推進 ATLAS V2 產品架構評審', category: 'work', tags: ['產品評審', '架構', 'V2'] },
+        'mem-seed-2': { title: '偏好結構化、結論先行的溝通方式', category: 'preferences', tags: ['溝通偏好', '效率'] },
+        'mem-seed-3': { title: '產品評審核心協作人：林峰（設計）、陳晨（研發）', category: 'relationships', tags: ['團隊協作', '設計'] },
+        'mem-seed-4': { title: '深度工作時段集中於上午 09:30 – 11:30', category: 'personal', tags: ['時間管理', '習慣'] },
+        'act-seed-1': { title: '產生週五產品評審會前準備清單', agent_name: '規劃智慧體 · Planner' }
+      }
+    },
+    en: {
+      cmdLabel: 'Cmd Center',
+      cmdAria: 'Open ATLAS Command Center (Command + K)',
+      defaultPrompt: 'Review ATLAS V2 prototype with Alex next Friday 14:00 and distill the latest 3 user interviews',
+      projLabel: 'Project: ',
+      timeLabel: 'Time: ',
+      prioLabel: 'Priority: ',
+      prioHigh: 'High',
+      prioMed: 'Normal',
+      counts: (s) => `Live Workspace state: ${s.total_memories} memories · ${s.active_tasks} active tasks · ${s.pending_actions} pending approvals`,
+      savedToast: (t) => `Committed "${t}…" to Workspace & linked Memory!`,
+      focusMeta: (p, d, c) => `${p} · ${d} · ${c} in progress`,
+      memMeta: (c, tags) => `${c} long-term memories · Tags: ${tags}`,
+      actMeta: (a, pending) => `${a} · ${pending ? 'Awaiting your approval' : 'Approved'}`,
+      seeds: {
+        'task-seed-1': { title: 'Finalize ATLAS V2 core flows and review deck', project: 'Product Review', due_date: 'Fri 14:00' },
+        'mem-seed-1': { title: 'Active focus: ATLAS V2 architecture review', category: 'work', tags: ['Product Review', 'Architecture', 'V2'] },
+        'mem-seed-2': { title: 'Prefers structured, conclusion-first briefs', category: 'preferences', tags: ['Communication', 'Workflow'] },
+        'mem-seed-3': { title: 'Key collaborators: Alex (Design) & Chen (Eng)', category: 'relationships', tags: ['Teamwork', 'Design'] },
+        'mem-seed-4': { title: 'Deep work window: 09:30 – 11:30 daily', category: 'personal', tags: ['Focus', 'Habit'] },
+        'act-seed-1': { title: 'Prepare Friday product review pre-read checklist', agent_name: 'Task Planner Agent' }
+      }
+    },
+    ja: {
+      cmdLabel: 'コマンド',
+      cmdAria: 'ATLAS コマンドセンターを開く (Command + K)',
+      defaultPrompt: '来週金曜 14:00 に ATLAS V2 最終プロトタイプをレビューし、直近 3 回のインタビュー要点を整理',
+      projLabel: 'プロジェクト：',
+      timeLabel: '期限：',
+      prioLabel: '優先度：',
+      prioHigh: '高',
+      prioMed: '通常',
+      counts: (s) => `現在のワークスペース：メモリ ${s.total_memories} 件 · 進行中タスク ${s.active_tasks} 件 · 承認待ち ${s.pending_actions} 件`,
+      savedToast: (t) => `タスク「${t}…」をワークスペースとメモリに保存しました！`,
+      focusMeta: (p, d, c) => `${p} · ${d} · 進行中 ${c} 件`,
+      memMeta: (c, tags) => `長期メモリ ${c} 件保存 · タグ：${tags}`,
+      actMeta: (a, pending) => `${a} · ${pending ? '承認待ち' : '承認済み'}`,
+      seeds: {
+        'task-seed-1': { title: 'ATLAS V2 コアユーザーフローとレビュー資料の確定', project: '製品レビュー', due_date: '金曜 14:00' },
+        'mem-seed-1': { title: 'ATLAS V2 製品アーキテクチャレビュー推進中', category: 'work', tags: ['製品レビュー', '設計', 'V2'] },
+        'mem-seed-2': { title: '結論ファースト・構造化されたブリーフを好む', category: 'preferences', tags: ['コミュニケーション', '効率'] },
+        'mem-seed-3': { title: '主要メンバー：デザイン・開発チーム', category: 'relationships', tags: ['連携', '設計'] },
+        'mem-seed-4': { title: 'ディープワーク時間帯：午前 09:30 – 11:30', category: 'personal', tags: ['時間管理', '習慣'] },
+        'act-seed-1': { title: '金曜レビュー前の事前準備チェックリスト作成', agent_name: '計画エージェント · Planner' }
+      }
+    },
+    ko: {
+      cmdLabel: '명령 센터',
+      cmdAria: 'ATLAS 명령 센터 열기 (Command + K)',
+      defaultPrompt: '다음 주 금요일 14:00 ATLAS V2 최종 프로토타입 리뷰 및 최근 사용자 인터뷰 3건 요약 정리',
+      projLabel: '프로젝트: ',
+      timeLabel: '일정: ',
+      prioLabel: '우선순위: ',
+      prioHigh: '높음',
+      prioMed: '보통',
+      counts: (s) => `실시간 워크스페이스: 장기 기억 ${s.total_memories}개 · 진행 중 작업 ${s.active_tasks}개 · 승인 대기 ${s.pending_actions}개`,
+      savedToast: (t) => `"${t}…" 작업을 워크스페이스에 저장하고 기억과 연결했습니다!`,
+      focusMeta: (p, d, c) => `${p} · ${d} · 진행 중 ${c}건`,
+      memMeta: (c, tags) => `장기 기억 ${c}개 보관 · 태그: ${tags}`,
+      actMeta: (a, pending) => `${a} · ${pending ? '사용자 승인 대기' : '승인 완료'}`,
+      seeds: {
+        'task-seed-1': { title: 'ATLAS V2 핵심 사용자 흐름 및 리뷰 자료 확정', project: '제품 리뷰', due_date: '금요일 14:00' },
+        'mem-seed-1': { title: 'ATLAS V2 제품 아키텍처 리뷰 진행 중', category: 'work', tags: ['제품 리뷰', '아키텍처', 'V2'] },
+        'mem-seed-2': { title: '결론 우선 및 구조화된 브리핑 방식 선호', category: 'preferences', tags: ['커뮤니케이션', '효율'] },
+        'mem-seed-3': { title: '핵심 협업 파트너: 디자인 · 엔지니어링 팀', category: 'relationships', tags: ['협업', '디자인'] },
+        'mem-seed-4': { title: '딥워크 집중 시간대: 매일 오전 09:30 – 11:30', category: 'personal', tags: ['시간 관리', '습관'] },
+        'act-seed-1': { title: '금요일 제품 리뷰 사전 체크리스트 자동 생성', agent_name: '플래너 에이전트 · Planner' }
+      }
+    }
+  };
+
+  function getPaletteCopy() {
+    return PALETTE_I18N[getPaletteLocale()] || PALETTE_I18N['zh-CN'];
+  }
+
   function injectNavTrigger() {
     const navActions = document.querySelector('.atlas-nav-actions');
     if (!navActions || navActions.querySelector('.atlas-cmdk-trigger')) return;
 
-    const en = /^en\b/i.test(document.documentElement.lang || '');
+    const copy = getPaletteCopy();
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'atlas-cmdk-trigger';
-    btn.setAttribute('aria-label', en ? 'Open ATLAS Command Center (Command + K)' : '打开 ATLAS 全局命令中心 (Command + K)');
+    btn.setAttribute('aria-label', copy.cmdAria);
     btn.innerHTML =
       '<span class="atlas-cmdk-count-dot" aria-hidden="true"></span>' +
-      `<span>${en ? 'Cmd Center' : '命令中心'}</span>` +
+      `<span>${copy.cmdLabel}</span>` +
       '<kbd>⌘K</kbd>';
     btn.addEventListener('click', openCommandPalette);
     navActions.insertBefore(btn, navActions.firstChild);
@@ -499,27 +647,30 @@
       const commitBtn = sandboxRoot.querySelector('[data-sandbox-commit]');
       const counterEl = sandboxRoot.querySelector('[data-sandbox-live-counts]');
 
+      const copy = getPaletteCopy();
+      const seedDisplay = (item) => (item && copy.seeds[item.id] ? { ...item, ...copy.seeds[item.id] } : item);
+
       function renderAnalysis() {
         const raw = textarea ? textarea.value.trim() : '';
         const analysis = window.AtlasOS.analyzeInput(
-          raw || '下周五 14:00 和林峰评审 ATLAS V2 原型终稿，提前整理最近 3 次用户访谈结论'
+          raw || copy.defaultPrompt
         );
         if (!analysis) return;
         if (taskTitleEl) taskTitleEl.textContent = analysis.extracted_task.title;
         if (taskMetaEl) {
           taskMetaEl.innerHTML =
-            `<span class="atlas-sandbox-tag">项目：${escapeHtml(analysis.extracted_task.project)}</span>` +
-            `<span class="atlas-sandbox-tag">时间：${escapeHtml(analysis.extracted_task.due_date)}</span>` +
-            `<span class="atlas-sandbox-tag">优先级：${
-              analysis.extracted_task.priority === 'high' ? '高优' : '常规'
+            `<span class="atlas-sandbox-tag">${copy.projLabel}${escapeHtml(analysis.extracted_task.project)}</span>` +
+            `<span class="atlas-sandbox-tag">${copy.timeLabel}${escapeHtml(analysis.extracted_task.due_date)}</span>` +
+            `<span class="atlas-sandbox-tag">${copy.prioLabel}${
+              analysis.extracted_task.priority === 'high' ? copy.prioHigh : copy.prioMed
             }</span>`;
         }
         if (memListEl) {
           memListEl.innerHTML = (analysis.related_memories || [])
-            .map(
-              (m) =>
-                `<span class="atlas-sandbox-tag">[${escapeHtml(m.category)}] ${escapeHtml(m.title)}</span>`
-            )
+            .map((rawMem) => {
+              const m = seedDisplay(rawMem);
+              return `<span class="atlas-sandbox-tag">[${escapeHtml(m.category)}] ${escapeHtml(m.title)}</span>`;
+            })
             .join('');
         }
         if (actionTitleEl) actionTitleEl.textContent = analysis.suggested_action.title;
@@ -529,7 +680,7 @@
       function renderCounts() {
         if (!counterEl) return;
         const st = window.AtlasOS.getState();
-        counterEl.textContent = `当前工作台实时状态：记忆 ${st.summary.total_memories} 条 · 待办任务 ${st.summary.active_tasks} 项 · 待确认动作 ${st.summary.pending_actions} 项`;
+        counterEl.textContent = copy.counts(st.summary);
       }
 
       if (textarea) {
@@ -548,11 +699,10 @@
       if (commitBtn) {
         commitBtn.addEventListener('click', () => {
           const text =
-            (textarea && textarea.value.trim()) ||
-            '下周五 14:00 和林峰评审 ATLAS V2 原型终稿，提前整理最近 3 次用户访谈结论';
+            (textarea && textarea.value.trim()) || copy.defaultPrompt;
           const res = window.AtlasOS.commitSandboxAnalysis(text);
           if (res) {
-            showToast(`已写入工作台任务「${res.createdTask.title.slice(0, 20)}…」并关联长期记忆！`);
+            showToast(copy.savedToast(res.createdTask.title.slice(0, 20)));
             renderCounts();
             syncHomepageOverviewPanel();
           }
@@ -573,6 +723,8 @@
   function syncHomepageOverviewPanel() {
     if (!window.AtlasOS) return;
     const state = window.AtlasOS.getState();
+    const copy = getPaletteCopy();
+    const seedDisplay = (item) => (item && copy.seeds[item.id] ? { ...item, ...copy.seeds[item.id] } : item);
     const focusTitle = document.querySelector('[data-live-focus-title]');
     const focusMeta = document.querySelector('[data-live-focus-meta]');
     const memTitle = document.querySelector('[data-live-memory-title]');
@@ -580,23 +732,21 @@
     const actTitle = document.querySelector('[data-live-action-title]');
     const actMeta = document.querySelector('[data-live-action-meta]');
 
-    const topTask = state.tasks.find((t) => t.status !== 'done') || state.tasks[0];
-    const topMem = state.memories[0];
-    const topAct = state.agent_actions.find((a) => a.status === 'pending') || state.agent_actions[0];
+    const topTask = seedDisplay(state.tasks.find((t) => t.status !== 'done') || state.tasks[0]);
+    const topMem = seedDisplay(state.memories[0]);
+    const topAct = seedDisplay(state.agent_actions.find((a) => a.status === 'pending') || state.agent_actions[0]);
 
     if (focusTitle && topTask) focusTitle.textContent = topTask.title;
     if (focusMeta && topTask) {
-      focusMeta.textContent = `${topTask.project} · ${topTask.due_date} · 共 ${state.summary.active_tasks} 项进行中`;
+      focusMeta.textContent = copy.focusMeta(topTask.project, topTask.due_date, state.summary.active_tasks);
     }
     if (memTitle && topMem) memTitle.textContent = topMem.title;
     if (memMeta && topMem) {
-      memMeta.textContent = `已归档 ${state.summary.total_memories} 条长期记忆 · 标签：${(topMem.tags || []).join(' / ')}`;
+      memMeta.textContent = copy.memMeta(state.summary.total_memories, (topMem.tags || []).join(' / '));
     }
     if (actTitle && topAct) actTitle.textContent = topAct.title;
     if (actMeta && topAct) {
-      actMeta.textContent = `${topAct.agent_name} · ${
-        topAct.status === 'pending' ? '等待你的确认' : '已确认执行'
-      }`;
+      actMeta.textContent = copy.actMeta(topAct.agent_name, topAct.status === 'pending');
     }
   }
 

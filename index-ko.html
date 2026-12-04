@@ -3,16 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="ATLAS - 개인 지능 운영 체제. 작업, 기억, 행동을 하나로 연결해 일상을 더 명확하게 만듭니다.">
+    <meta name="description" content="ATLAS는 정보를 이해하고 맥락을 연결하며 지식을 구조화해 명확한 다음 단계를 제시하는 개인 지능 운영 체제입니다.">
     <link rel="canonical" href="https://wwwatlasai.com/index-ko.html">
-    <title>ATLAS - 개인 지능 운영 체제</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <meta property="og:url" content="https://wwwatlasai.com/index-ko.html">
+    <title>ATLAS — 개인 지능 운영 체제</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preload" as="image" href="assets/img/atlas-hero-lightveil-poster.jpg">
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
     <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261203f">
-    <link rel="stylesheet" href="assets/css/atlas-google-showcase.css?v=20261203f">
     <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261203f">
     <link rel="stylesheet" href="assets/css/site-legal-footer.css?v=20261203f">
+    <link rel="stylesheet" href="assets/css/device-model.css?v=20261203f">
     <style>
         * {
             margin: 0;
@@ -27,7 +28,7 @@
             --color-text-secondary: #86868b;
             --color-bg: #fbfbfd;
             --color-surface: #ffffff;
-            --font-system: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            --font-system: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
         }
 
         body {
@@ -91,11 +92,7 @@
             line-height: 1.05;
             letter-spacing: -0.03em;
             margin-bottom: 1.5rem;
-            background: linear-gradient(135deg, #ffffff 0%, #a0c4ff 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            animation: fadeInUp 0.8s ease-out 0.2s both;
+            color: #172940;
         }
 
         .hero-subtitle {
@@ -203,7 +200,7 @@
 
         .feature-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
             gap: 2rem;
             max-width: 1200px;
             margin: 0 auto;
@@ -242,7 +239,8 @@
         .feature-icon {
             font-size: 3rem;
             margin-bottom: 1.5rem;
-            display: block;
+            display: grid;
+            place-items: center;
         }
 
         .feature-title {
@@ -427,42 +425,670 @@
         }
     </style>
     <link rel="stylesheet" href="assets/css/index-premium.css?v=20261203f">
+    <link rel="stylesheet" href="assets/css/product-film.css?v=20261203f">
+    <link rel="stylesheet" href="assets/css/homepage-reference.css?v=20261203f">
+    <link rel="stylesheet" href="assets/css/homepage-chinese.css?v=20261203f">
+    <link rel="stylesheet" href="assets/css/apple-atlas-showcase.css?v=20261203f">
+    <link rel="stylesheet" href="assets/css/atlas-dynamic-os.css?v=20261203f">
+    <link rel="stylesheet" href="assets/css/chip-performance-slider.css?v=20261203f">
+    <link rel="stylesheet" href="assets/css/atlas-google-showcase.css?v=20261203f">
 </head>
-<body class="has-global-nav">
+<body class="has-global-nav atlas-marketing-home">
 <nav class="global-nav"></nav>
-<nav class="product-nav" aria-label="홈 제품 탐색">
-    <div class="product-nav-links">
-        <a href="#top" aria-current="location">개요</a>
-        <a href="#features">주요 기능</a>
-        <a href="#showcase">제품 경험</a>
-        <a href="#cta">시작하기</a>
-    </div>
-</nav>
 
     <!-- Hero Section -->
-    <section class="hero" id="top">
+    <section class="hero has-cinema-stage" id="top">
+        <div class="hero-cinema-stage" data-hero-cinema aria-hidden="true">
+            <img
+                class="hero-cinema-poster"
+                src="assets/img/atlas-hero-lightveil-poster.jpg"
+                alt=""
+                fetchpriority="high"
+                decoding="async"
+            >
+            <video
+                class="hero-cinema-video"
+                data-hero-cinema-video
+                poster="assets/img/atlas-hero-lightveil-poster.jpg"
+                muted
+                loop
+                playsinline
+                webkit-playsinline
+                preload="metadata"
+                tabindex="-1"
+            >
+                <source src="assets/video/atlas-hero-background.mp4" type="video/mp4">
+            </video>
+            <div class="hero-cinema-caustics"></div>
+            <div class="hero-cinema-scrim"></div>
+        </div>
+        <div class="hero-cinema-controls" data-hero-cinema-controls>
+            <button
+                type="button"
+                class="hero-cinema-btn"
+                data-hero-video-toggle
+                hidden
+                aria-pressed="false"
+                aria-label="배경 모션 영상 일시정지"
+                title="배경 영상 일시정지 / 재생"
+            >
+                <span class="hero-cinema-btn-dot"></span>
+                <span data-hero-video-toggle-label>모션 일시정지</span>
+            </button>
+            <button
+                type="button"
+                class="hero-cinema-btn hero-cinema-btn--preview"
+                data-hero-video-pick
+                hidden
+                title="Gemini로 생성한 MP4 영상을 홈 배경에서 바로 미리보기"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <span>Gemini 영상 미리보기</span>
+            </button>
+            <input type="file" accept="video/mp4,video/webm,video/*" data-hero-video-file hidden>
+        </div>
         <div class="hero-content">
-            <div class="hero-eyebrow">개인 지능 운영 체제</div>
-            <h1 class="hero-title">당신의 삶을<br>지능적으로 관리</h1>
-            <p class="hero-subtitle">
-                정보를 지능으로, 결정을 행동으로 바꿉니다. ATLAS는 AI 기반 개인 생활 운영 체제입니다.
-            </p>
-            <div class="hero-cta">
-                <a href="signup.html" class="btn btn-primary">
-                    <span>무료 시작</span>
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                        <path d="M8 0L6.59 1.41 12.17 7H0V9H12.17L6.59 14.59 8 16 16 8z"/>
-                    </svg>
+            <div class="hero-copy">
+                <div class="hero-eyebrow">ATLAS 2.0 · 온디바이스·클라우드 결합 개인 지능 운영 체제</div>
+                <h1 class="hero-title">당신의 디지털 일상에<br>진정한 질서를 더하세요.</h1>
+                <p class="hero-subtitle">
+                    자체 개발 4대 전용 모델(Astryv · Kerovi · Velqor · Orvynt), 6단계 추론 깊이, Work 엔지니어링 모드, Skills / MCP 멀티 에이전트 아키텍처를 하나로 결합해 오프라인 온디바이스 프라이버시와 1M 컨텍스트 클라우드 심층 추론을 매끄럽게 연결합니다.
+                </p>
+                <div class="hero-cta">
+                    <a href="home.html" class="btn btn-primary">
+                        <span>ATLAS 살펴보기</span>
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                            <path d="M8 0L6.59 1.41 12.17 7H0V9H12.17L6.59 14.59 8 16 16 8z"/>
+                        </svg>
+                    </a>
+                    <a class="btn btn-secondary" href="#atlas-2-showcase">2.0 핵심 기능 보기</a>
+                    <a class="btn btn-secondary" href="pricing.html">요금제 및 연산 할당량</a>
+                </div>
+                <button class="hero-demo-link" type="button" data-open-product-film>
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                            <path d="M5 3.5a.75.75 0 0 1 1.14-.64l6 3.75a.75.75 0 0 1 0 1.28l-6 3.75A.75.75 0 0 1 5 11V3.5Z"/>
+                        </svg>
+                        <span>인터랙티브 제품 데모 보기</span>
+                </button>
+                <a class="apple-atlas-home-link" href="#apple-intelligence-atlas">
+                    <span>Apple Intelligence + ATLAS</span>
+                    <span aria-hidden="true">→</span>
                 </a>
-                <a href="#features" class="btn btn-secondary">자세히 보기</a>
             </div>
-            <div class="hero-metrics" aria-label="ATLAS의 작업 흐름">
-                <div><strong>이해</strong><span>관련 맥락 연결</span></div>
-                <div><strong>정리</strong><span>흩어진 정보 구조화</span></div>
-                <div><strong>실행</strong><span>다음 단계 구체화</span></div>
+            <div class="hero-mantra" aria-label="이해, 구조화, 결정, 실행">
+                <a href="ask.html">이해</a>
+                <a href="memory.html">구조화</a>
+                <a href="home.html">결정</a>
+                <a href="agents.html">실행</a>
             </div>
-            <div class="hero-visual" aria-label="ATLAS 지능형 워크스페이스 미리보기">
-                <img src="assets/img/atlas-command-center.svg" alt="ATLAS 지능형 워크스페이스 화면 미리보기">
+            <div class="hero-visual" aria-label="ATLAS 워크스페이스 화면 미리보기">
+                <span class="hero-visual-note">인터페이스 미리보기 · 클릭해 워크스페이스 열기</span>
+                <a class="hero-device-laptop" href="home.html" aria-label="ATLAS 데스크톱 워크스페이스 열기">
+                    <img src="assets/img/atlas-dashboard-preview.svg" alt="ATLAS 개인 워크스페이스 데스크톱 화면 미리보기">
+                </a>
+                <a class="hero-device-phone" href="life.html" aria-label="ATLAS 라이프 및 캘린더 공간 열기">
+                    <img src="assets/img/atlas-iphone-screen.svg" alt="ATLAS 모바일 워크스페이스 화면 미리보기">
+                </a>
+            </div>
+        </div>
+        <div class="hero-trust">
+            <span class="hero-trust-label">AI가 맥락을 이해하고 디지털 일상을 체계적으로 돕습니다</span>
+            <nav class="hero-trust-items" aria-label="핵심 모듈 바로가기: 작업, 일정, 기억, 문서, 에이전트">
+                <a href="life-tasks.html">작업</a>
+                <a href="life-calendar.html">일정</a>
+                <a href="memory.html">기억</a>
+                <a href="life-documents.html">문서</a>
+                <a href="agents.html">에이전트</a>
+            </nav>
+        </div>
+    </section>
+
+    <section class="homepage-capabilities atlas-no-reveal" aria-label="ATLAS 핵심 역량">
+        <div class="homepage-capabilities-inner">
+            <a class="homepage-capability" href="memory.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 13.8 10l6.7 2-6.7 2-1.8 6.5L10.2 14l-6.7-2 6.7-2L12 3.5Z"/><path d="m19 3 .7 2.3L22 6l-2.3.7L19 9l-.7-2.3L16 6l2.3-.7L19 3Z"/></svg>
+                <div><h2>장기 기억</h2><p>중요한 사실과 선호, 맥락을 축적합니다.</p></div>
+            </a>
+            <a class="homepage-capability" href="ask.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg>
+                <div><h2>컨텍스트 이해</h2><p>작업, 목표, 자료를 하나로 연결합니다.</p></div>
+            </a>
+            <a class="homepage-capability" href="agents.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/></svg>
+                <div><h2>AI 에이전트</h2><p>계획을 제안하고 사용자 승인 후 실행합니다.</p></div>
+            </a>
+            <a class="homepage-capability" href="home.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+                <div><h2>통합 워크스페이스</h2><p>정보와 할 일을 한 공간에서 통합 관리합니다.</p></div>
+            </a>
+            <a class="homepage-capabilities-aside" href="life.html">
+                <span>매일의 흐름을</span>
+                <strong>더 여유롭게 →</strong>
+            </a>
+        </div>
+    </section>
+
+    <dialog class="product-film" data-product-film aria-labelledby="product-film-title">
+        <div class="product-film-shell">
+            <header class="product-film-header">
+                <div>
+                    <p class="product-film-kicker">ATLAS 제품 필름 · 01—03</p>
+                    <h2 id="product-film-title">중요한 일이 자연스럽게 이어집니다.</h2>
+                </div>
+                <button class="product-film-close" type="button" data-film-close aria-label="제품 필름 닫기">×</button>
+            </header>
+
+            <div class="product-film-stage" aria-live="polite" aria-atomic="true">
+                <article class="film-scene is-active" data-film-scene="0">
+                    <div class="film-scene-copy">
+                        <span class="film-scene-index">01 / 캡처</span>
+                        <h3>흩어진 생각과 자료가<br>한곳에 모입니다.</h3>
+                        <p>짧은 메모, 문서 파일, 회의 기록 모두 하나의 연결된 컨텍스트로 들어옵니다.</p>
+                    </div>
+                    <div class="film-scene-visual film-capture" aria-hidden="true">
+                        <span class="film-orbit film-orbit-one"></span>
+                        <span class="film-orbit film-orbit-two"></span>
+                        <div class="film-note">“다음 주 제품 리뷰 준비”</div>
+                        <div class="film-chips"><span>작업</span><span>일정</span><span>기억</span></div>
+                        <div class="film-signal"><i></i> 예시: 컨텍스트에 추가됨</div>
+                    </div>
+                </article>
+                <article class="film-scene" data-film-scene="1">
+                    <div class="film-scene-copy">
+                        <span class="film-scene-index">02 / 이해</span>
+                        <h3>연결 고리를 보고<br>핵심을 파악합니다.</h3>
+                        <p>ATLAS가 관련 기억, 일정, 미결 안건을 연결해 우선순위를 정리해 줍니다.</p>
+                    </div>
+                    <div class="film-scene-visual film-understand" aria-hidden="true">
+                        <span class="film-orbit film-orbit-one"></span>
+                        <span class="film-orbit film-orbit-two"></span>
+                        <div class="film-memory-node node-main">제품 리뷰</div>
+                        <div class="film-memory-node node-a">사용자 인터뷰</div>
+                        <div class="film-memory-node node-b">설계 원칙</div>
+                        <div class="film-memory-node node-c">금요일 14:00</div>
+                        <div class="film-connection connection-a"></div>
+                        <div class="film-connection connection-b"></div>
+                        <div class="film-connection connection-c"></div>
+                        <div class="film-signal"><i></i> 예시: 관련 정보 연결됨</div>
+                    </div>
+                </article>
+                <article class="film-scene" data-film-scene="2">
+                    <div class="film-scene-copy">
+                        <span class="film-scene-index">03 / 실행</span>
+                        <h3>다음 단계를 정해<br>계획을 실행으로 옮깁니다.</h3>
+                        <p>명확한 실행 제안을 직접 승인하고 진행해 중요한 일이 목록에만 머무르지 않습니다.</p>
+                    </div>
+                    <div class="film-scene-visual film-action" aria-hidden="true">
+                        <span class="film-orbit film-orbit-one"></span>
+                        <span class="film-orbit film-orbit-two"></span>
+                        <div class="film-action-card">
+                            <span>ATLAS 다음 단계 제안</span>
+                            <strong>사용자 흐름 점검</strong>
+                            <small>예시 제안 · 관련 자료를 먼저 확인하세요</small>
+                            <div class="film-action-status"><i></i> 사용자 승인 대기 중</div>
+                        </div>
+                        <span class="film-action-spark">…</span>
+                    </div>
+                </article>
+            </div>
+
+            <footer class="product-film-controls">
+                <div class="film-progress" role="group" aria-label="제품 필름 챕터">
+                    <button class="is-active" type="button" data-film-go="0" aria-label="1막: 캡처" aria-current="step"></button>
+                    <button type="button" data-film-go="1" aria-label="2막: 이해"></button>
+                    <button type="button" data-film-go="2" aria-label="3막: 실행"></button>
+                </div>
+                <div class="film-control-actions">
+                    <span class="film-time" data-film-time>01 / 03</span>
+                    <button class="film-play-toggle" type="button" data-film-toggle data-pause-label="일시정지" data-play-label="재생" aria-pressed="false">일시정지</button>
+                    <a class="film-start-link" href="signup.html">시작하기 <span aria-hidden="true">→</span></a>
+                </div>
+            </footer>
+        </div>
+    </dialog>
+
+    <section class="platform-showcase" id="platforms" aria-labelledby="platforms-title">
+        <div class="platform-showcase-inner">
+            <header class="platform-heading">
+                <p class="platform-eyebrow">ATLAS · 인터페이스 프리뷰</p>
+                <h2 id="platforms-title">데스크톱의 정리부터 <span>이동 중 즉시 기록까지.</span></h2>
+                <p class="platform-intro">하나의 개인 컨텍스트로 자료 구조화와 순간 기록을 매끄럽게 이어줍니다.</p>
+            </header>
+            <div class="phone-device-stage" data-phone-stage>
+                <div class="phone-device-copy">
+                    <p class="phone-device-kicker" data-phone-kicker>ATLAS · 디바이스 콘셉트 시연</p>
+                    <h3><span data-phone-headline-first>접으면 가볍게,</span><br><span data-phone-headline-second>펼치면 여유롭게.</span></h3>
+                    <p class="phone-device-description" data-phone-description>닫혔을 때는 빠르게 확인하고, 펼치면 복잡한 작업을 처리합니다. 폴딩 데모로 두 화면 전환을 살펴보세요.</p>
+                    <a class="phone-device-link" href="home.html">ATLAS 워크스페이스 열기 <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="phone-model-column">
+                    <div class="phone-model-selector" role="group" aria-label="디바이스 콘셉트 선택">
+                        <button class="phone-model-selector__button" type="button" data-phone-choice="duo" aria-pressed="true">폴더블 콘셉트</button>
+                        <button class="phone-model-selector__button" type="button" data-phone-choice="iphone-18-pro-max" aria-pressed="false">스마트폰 콘셉트</button>
+                    </div>
+                    <div class="phone-model-stage">
+                        <div class="phone-model-glow" aria-hidden="true"></div>
+                        <div class="phone-static-fallback phone-static-fallback--duo" data-phone-fallback="duo" aria-hidden="true">
+                            <div class="phone-duo-screen phone-duo-screen--inner">
+                                <img src="assets/img/iphone-duo-screen-inner.jpeg" alt="">
+                            </div>
+                            <div class="phone-duo-screen phone-duo-screen--outer">
+                                <img src="assets/img/iphone-duo-screen-outer.jpeg" alt="">
+                            </div>
+                        </div>
+                        <div class="phone-static-fallback" data-phone-fallback="iphone-18-pro-max" aria-hidden="true" hidden>
+                            <div class="phone-static-frame">
+                                <img src="assets/img/atlas-iphone-screen.jpg" alt="">
+                            </div>
+                        </div>
+                        <model-viewer
+                            class="phone-model-viewer"
+                            data-phone-model
+                            data-model-kind="duo"
+                            data-model-src="assets/models/apple-iphone-duo-fold-star-white.glb"
+                            data-animation-name="open-close"
+                            alt="내외부 화면에 ATLAS UI를 표시하는 폴더블 기기 콘셉트 모델"
+                            camera-controls
+                            disable-zoom
+                            interaction-prompt="none"
+                            camera-orbit="0deg 75deg 145%"
+                            field-of-view="32deg"
+                            exposure="1.1"
+                            shadow-intensity="0.85"
+                            environment-image="neutral"
+                            loading="eager"
+                            reveal="auto">
+                        </model-viewer>
+                    </div>
+                    <button
+                        class="phone-model-toggle"
+                        type="button"
+                        data-phone-animation-toggle
+                        data-play-label="폴딩 데모 재생"
+                        data-pause-label="일시정지"
+                        data-loading-label="3D 폴딩 데모 불러오는 중…"
+                        data-unavailable-label="데모 사용 불가"
+                        aria-pressed="false"
+                        disabled>3D 폴딩 데모 불러오는 중…</button>
+                    <p class="phone-model-hint" data-phone-hint role="status" aria-live="polite">디바이스 콘셉트 모델을 불러오는 중…</p>
+                </div>
+            </div>
+            <div class="platform-grid">
+                <a class="platform-card" href="home.html">
+                    <p class="platform-device">데스크톱 워크스페이스</p>
+                    <h3>집중</h3>
+                    <p class="platform-promise">지금 가장 중요한 일부터 한눈에</p>
+                    <p class="platform-detail">자료, 작업, 일정을 한 화면에서 확인합니다.</p>
+                    <span class="atlas-card-jump">워크스페이스 열기 →</span>
+                </a>
+                <a class="platform-card" href="life-projects.html">
+                    <p class="platform-device">프로젝트 자료</p>
+                    <h3>연결</h3>
+                    <p class="platform-promise">여러 자료를 하나로 잇는 추진력</p>
+                    <p class="platform-detail">회의록, 문서, 프로젝트 배경을 나란히 정리합니다.</p>
+                    <span class="atlas-card-jump">프로젝트 공간 보기 →</span>
+                </a>
+                <a class="platform-card" href="memory.html">
+                    <p class="platform-device">지식 구조화</p>
+                    <h3>구조화</h3>
+                    <p class="platform-promise">복잡한 주제를 체계적으로 정리</p>
+                    <p class="platform-detail">단서 간의 연결을 찾아 확장 가능한 지식 구조를 만듭니다.</p>
+                    <span class="atlas-card-jump">지식 그래프 열기 →</span>
+                </a>
+                <a class="platform-card platform-card-phone" href="life.html">
+                    <p class="platform-device">모바일 경험</p>
+                    <h3>기록</h3>
+                    <p class="platform-promise">떠오른 생각을 즉시 포착하세요</p>
+                    <p class="platform-detail">이동 중에 가볍게 남기고 워크스페이스에서 깔끔하게 다듬으세요.</p>
+                    <span class="atlas-card-jump">라이프 허브 열기 →</span>
+                </a>
+            </div>
+            <p class="platform-disclaimer">기기 외관 및 화면은 콘셉트 시연용이며 정식 하드웨어 지원 목록을 의미하지 않습니다. 실제 기능과 응답 속도는 환경에 따라 달라집니다.</p>
+        </div>
+    </section>
+
+    <section class="apple-atlas-showcase atlas-no-reveal" id="apple-intelligence-atlas" aria-labelledby="apple-atlas-title">
+        <div class="apple-atlas-showcase__inner">
+            <div class="apple-atlas-showcase__copy">
+                <p class="apple-atlas-showcase__eyebrow">
+                    <span>APPLE INTELLIGENCE + ATLAS</span>
+                    <span class="apple-atlas-showcase__concept">경험 콘셉트</span>
+                </p>
+                <h2 id="apple-atlas-title">한 번의 이해를<br><span>장기 컨텍스트로 이어줍니다.</span></h2>
+                <p class="apple-atlas-showcase__intro">
+                    텍스트나 웹페이지를 공유하면 지원되는 온디바이스 지능이 핵심을 추출하고 ATLAS가 기억·프로젝트·할 일로 연결합니다. 모든 단계는 투명하게 확인 후 반영됩니다.
+                </p>
+
+                <ol class="apple-atlas-showcase__steps">
+                    <li>
+                        <span class="apple-atlas-showcase__step-number">01</span>
+                        <span><strong>선택적 공유</strong><small>직접 전달한 내용만 안전하게 처리</small></span>
+                    </li>
+                    <li>
+                        <span class="apple-atlas-showcase__step-number">02</span>
+                        <span><strong>온디바이스 이해</strong><small>지원 기기에서 요약·인물·날짜 로컬 추출</small></span>
+                    </li>
+                    <li>
+                        <span class="apple-atlas-showcase__step-number">03</span>
+                        <span><strong>ATLAS 연결</strong><small>기억·프로젝트·할 일을 자동으로 매핑</small></span>
+                    </li>
+                    <li>
+                        <span class="apple-atlas-showcase__step-number">04</span>
+                        <span><strong>사용자 승인</strong><small>제안을 검토한 뒤 저장 여부 결정</small></span>
+                    </li>
+                </ol>
+
+                <div class="apple-atlas-showcase__actions">
+                    <a class="apple-atlas-showcase__primary" href="home.html">ATLAS 살펴보기 <span aria-hidden="true">→</span></a>
+                    <a class="apple-atlas-showcase__secondary" href="https://www.apple.com.cn/apple-intelligence/" target="_blank" rel="noopener noreferrer">
+                        Apple Intelligence 공식 안내
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11 5m0 0H5.5M11 5v5.5"/></svg>
+                    </a>
+                </div>
+                <p class="apple-atlas-showcase__note">
+                    이 섹션은 제품 경험 비전을 소개하는 것으로 Apple Intelligence 시스템 통합 완료 또는 Apple의 공식 보증을 의미하지 않습니다. 실제 지원 여부는 기기, OS 및 지역에 따라 다릅니다.
+                </p>
+            </div>
+
+            <div class="apple-atlas-showcase__visual" aria-hidden="true">
+                <div class="apple-atlas-showcase__visual-frame">
+                    <video
+                        class="apple-atlas-showcase__video"
+                        data-apple-atlas-video
+                        tabindex="-1"
+                        poster="assets/img/atlas-apple-intelligence-poster.jpg"
+                        muted
+                        playsinline
+                        webkit-playsinline
+                        preload="metadata">
+                        <source src="assets/video/atlas-apple-intelligence.mp4" type="video/mp4">
+                    </video>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="chip-performance atlas-no-reveal" id="chip-performance" data-chip-story aria-labelledby="chip-performance-title">
+        <div class="chip-performance__inner">
+            <header class="chip-performance__heading">
+                <p class="chip-performance__eyebrow"><span aria-hidden="true"></span>APPLE SILICON · PERFORMANCE</p>
+                <h2 id="chip-performance-title">칩의 압도적 성능에서<br><span>ATLAS의 AI 응답까지.</span></h2>
+                <p>Apple Silicon 라인업별 성능 특성과 ATLAS가 개인 맥락을 다음 실행 단계로 바꾸는 과정을 살펴보세요.</p>
+            </header>
+
+            <div class="chip-performance__story">
+                <aside class="chip-performance__stage" data-chip-stage data-active-chip="m5-pro" aria-label="현재 칩 또는 ATLAS AI 표시">
+                    <nav class="chip-performance__stage-progress" role="group" aria-label="칩 챕터">
+                        <button type="button" data-chip-go="0" aria-controls="chip-performance-chapter-m5-pro" aria-pressed="true" aria-label="M5 Pro로 스크롤">
+                            <span class="chip-performance__progress-index">01</span><span class="chip-performance__progress-name">M5 Pro</span>
+                        </button>
+                        <button type="button" data-chip-go="1" aria-controls="chip-performance-chapter-m5-max" aria-pressed="false" aria-label="M5 Max로 스크롤">
+                            <span class="chip-performance__progress-index">02</span><span class="chip-performance__progress-name">M5 Max</span>
+                        </button>
+                        <button type="button" data-chip-go="2" aria-controls="chip-performance-chapter-m5-ultra" aria-pressed="false" aria-label="M5 Ultra로 스크롤">
+                            <span class="chip-performance__progress-index">03</span><span class="chip-performance__progress-name">M5 Ultra</span>
+                        </button>
+                        <button type="button" data-chip-go="3" aria-controls="chip-performance-chapter-m6" aria-pressed="false" aria-label="M6로 스크롤">
+                            <span class="chip-performance__progress-index">04</span><span class="chip-performance__progress-name">M6</span>
+                        </button>
+                        <button type="button" data-chip-go="4" aria-controls="chip-performance-chapter-atlas-ai" aria-pressed="false" aria-label="ATLAS AI로 스크롤">
+                            <span class="chip-performance__progress-index">05</span><span class="chip-performance__progress-name">ATLAS AI</span>
+                        </button>
+                    </nav>
+
+                    <div class="chip-performance__visual-stack" aria-hidden="true">
+                        <figure class="chip-performance__visual is-active" data-chip-visual="m5-pro">
+                            <img src="assets/img/chip-m5-pro-cutout.webp" alt="" width="1493" height="1493" decoding="async">
+                        </figure>
+                        <figure class="chip-performance__visual" data-chip-visual="m5-max">
+                            <img src="assets/img/chip-m5-max-cutout.webp" alt="" width="1493" height="1493" decoding="async">
+                        </figure>
+                        <figure class="chip-performance__visual" data-chip-visual="m5-ultra">
+                            <img src="assets/img/chip-m5-ultra-cutout.webp" alt="" width="1520" height="1520" decoding="async">
+                        </figure>
+                        <figure class="chip-performance__visual" data-chip-visual="m6">
+                            <img src="assets/img/chip-m6-cutout.webp" alt="" width="2024" height="2024" decoding="async">
+                        </figure>
+                        <figure class="chip-performance__visual chip-performance__visual--atlas-ai" data-chip-visual="atlas-ai">
+                            <div class="chip-performance__response-preview">
+                                <div class="chip-performance__response-top">
+                                    <span class="chip-performance__response-brand"><i aria-hidden="true"></i>ATLAS AI</span>
+                                    <small>RESPONSE PREVIEW</small>
+                                </div>
+                                <div class="chip-performance__response-prompt">
+                                    <small>질문 입력</small>
+                                    <p>내일 일정과 우선순위를 정리해 줘.</p>
+                                </div>
+                                <div class="chip-performance__response-answer">
+                                    <small>예시 응답 · 프리뷰 화면</small>
+                                    <p>일정과 할 일을 종합하여 3가지 핵심 우선순위를 정리했습니다.</p>
+                                    <div class="chip-performance__response-next">
+                                        <span>다음 단계 제안</span>
+                                        <strong>제품 기획서 확정 후 리뷰 자료 준비</strong>
+                                        <i>승인 대기 중</i>
+                                    </div>
+                                </div>
+                                <div class="chip-performance__response-foot">
+                                    <span>컨텍스트 연결됨</span>
+                                    <span>저장 전 사용자 승인</span>
+                                </div>
+                            </div>
+                        </figure>
+                    </div>
+
+                    <div class="chip-performance__stage-caption">
+                        <div>
+                            <span class="chip-performance__stage-caption-label">PERFORMANCE STORY</span>
+                            <strong data-chip-active-name aria-live="polite" aria-atomic="true">M5 PRO</strong>
+                        </div>
+                        <span class="chip-performance__stage-count"><span data-chip-current>01</span><i> / 05</i></span>
+                    </div>
+                </aside>
+
+                <div class="chip-performance__chapters" data-chip-chapters>
+                    <article class="chip-performance__chapter is-active" id="chip-performance-chapter-m5-pro" data-chip-chapter data-chip-id="m5-pro" data-chip-label="M5 PRO">
+                        <div class="chip-performance__copy">
+                            <div class="chip-performance__chapter-index"><span>01</span><span>PRO WORKFLOWS</span></div>
+                            <h3>M5 <span>Pro</span></h3>
+                            <p class="chip-performance__description">전문 멀티스레드 작업과 GPU 연산을 가속해 데이터 처리, 창작 및 온디바이스 AI 워크플로를 지원합니다.</p>
+
+                            <div class="chip-performance__metrics">
+                                <div class="chip-performance__metric">
+                                    <span>멀티스레드 CPU</span>
+                                    <strong>최대 +30%</strong>
+                                    <small>M4 Pro 대비 · 전문 작업</small>
+                                </div>
+                                <div class="chip-performance__metric">
+                                    <span>GPU AI 피크 연산력</span>
+                                    <strong>4배 이상</strong>
+                                    <small>M4 Pro 대비 · 피크 연산</small>
+                                </div>
+                            </div>
+
+                            <a class="chip-performance__source" href="https://www.apple.com/newsroom/2026/03/apple-debuts-m5-pro-and-m5-max-to-supercharge-the-most-demanding-pro-workflows/" target="_blank" rel="noopener noreferrer">
+                                Apple Newsroom · M5 Pro
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11 5m0 0H5.5M11 5v5.5"/></svg>
+                            </a>
+                        </div>
+
+                    </article>
+
+                    <article class="chip-performance__chapter" id="chip-performance-chapter-m5-max" data-chip-chapter data-chip-id="m5-max" data-chip-label="M5 MAX">
+                        <div class="chip-performance__copy">
+                            <div class="chip-performance__chapter-index"><span>02</span><span>CREATIVE &amp; AI</span></div>
+                            <h3>M5 <span>Max</span></h3>
+                            <p class="chip-performance__description">더욱 강력한 GPU와 최대 614 GB/s 통합 메모리 대역폭으로 실시간 3D와 온디바이스 대형 모델을 실행합니다.</p>
+
+                            <div class="chip-performance__metrics">
+                                <div class="chip-performance__metric">
+                                    <span>GPU 그래픽 성능</span>
+                                    <strong>최대 +50%</strong>
+                                    <small>Mac Studio · 이전 M4 Max 대비</small>
+                                </div>
+                                <div class="chip-performance__metric">
+                                    <span>LLM 프롬프트 처리</span>
+                                    <strong>최대 3.9배</strong>
+                                    <small>LM Studio · M4 Max 대비</small>
+                                </div>
+                            </div>
+
+                            <a class="chip-performance__source" href="https://www.apple.com/newsroom/2026/08/apple-introduces-new-mac-studio-with-m5-max-and-m5-ultra/" target="_blank" rel="noopener noreferrer">
+                                Apple Newsroom · M5 Max
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11 5m0 0H5.5M11 5v5.5"/></svg>
+                            </a>
+                        </div>
+
+                    </article>
+
+                    <article class="chip-performance__chapter" id="chip-performance-chapter-m5-ultra" data-chip-chapter data-chip-id="m5-ultra" data-chip-label="M5 ULTRA">
+                        <div class="chip-performance__copy">
+                            <div class="chip-performance__chapter-index"><span>03</span><span>EXTREME PERFORMANCE</span></div>
+                            <h3>M5 <span>Ultra</span></h3>
+                            <p class="chip-performance__description">고난도 렌더링, 과학 연산 및 초대형 로컬 모델용으로 UltraFusion 기반 1.2 TB/s 통합 메모리 대역폭을 제공합니다.</p>
+
+                            <div class="chip-performance__metrics">
+                                <div class="chip-performance__metric">
+                                    <span>멀티스레드 CPU</span>
+                                    <strong>최대 1.3배</strong>
+                                    <small>M3 Ultra 대비</small>
+                                </div>
+                                <div class="chip-performance__metric">
+                                    <span>GPU AI 피크 연산력</span>
+                                    <strong>최대 4.5배</strong>
+                                    <small>M3 Ultra 대비</small>
+                                </div>
+                            </div>
+
+                            <a class="chip-performance__source" href="https://www.apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-for-a-big-leap-in-performance-and-ai-compute/" target="_blank" rel="noopener noreferrer">
+                                Apple Newsroom · M5 Ultra
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11 5m0 0H5.5M11 5v5.5"/></svg>
+                            </a>
+                        </div>
+
+                    </article>
+
+                    <article class="chip-performance__chapter" id="chip-performance-chapter-m6" data-chip-chapter data-chip-id="m6" data-chip-label="M6">
+                        <div class="chip-performance__copy">
+                            <div class="chip-performance__chapter-index"><span>04</span><span>NEXT-GENERATION EFFICIENCY</span></div>
+                            <h3>M6</h3>
+                            <p class="chip-performance__description">최초의 2nm 공정 Apple 칩으로 멀티스레드, 그래픽 AI, 전력 효율의 균형과 170 GB/s 메모리 대역폭을 갖췄습니다.</p>
+
+                            <div class="chip-performance__metrics">
+                                <div class="chip-performance__metric">
+                                    <span>멀티스레드 CPU</span>
+                                    <strong>최대 1.2배</strong>
+                                    <small>M5 대비</small>
+                                </div>
+                                <div class="chip-performance__metric">
+                                    <span>GPU AI 피크 연산력</span>
+                                    <strong>약 +30%</strong>
+                                    <small>M5 대비</small>
+                                </div>
+                            </div>
+
+                            <a class="chip-performance__source" href="https://www.apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-for-a-big-leap-in-performance-and-ai-compute/" target="_blank" rel="noopener noreferrer">
+                                Apple Newsroom · M6
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11 5m0 0H5.5M11 5v5.5"/></svg>
+                            </a>
+                        </div>
+
+                    </article>
+
+                    <article class="chip-performance__chapter" id="chip-performance-chapter-atlas-ai" data-chip-chapter data-chip-id="atlas-ai" data-chip-label="ATLAS AI">
+                        <div class="chip-performance__copy">
+                            <div class="chip-performance__chapter-index"><span>05</span><span>PERSONAL AI RESPONSE</span></div>
+                            <h3>ATLAS <span>AI</span></h3>
+                            <p class="chip-performance__description">ATLAS는 최근 대화와 승인된 개인 컨텍스트를 결합해 검토 가능한 다음 단계를 제안하며, 사용자 확인 후에만 워크스페이스에 저장됩니다.</p>
+
+                            <div class="chip-performance__metrics">
+                                <div class="chip-performance__metric">
+                                    <span>대화 컨텍스트</span>
+                                    <strong>최근 6개 대화</strong>
+                                    <small>연관 기억 및 진행 작업 연동</small>
+                                </div>
+                                <div class="chip-performance__metric">
+                                    <span>모델 런타임</span>
+                                    <strong>Ollama</strong>
+                                    <small>보안 API 및 로컬 엔진으로 호출</small>
+                                </div>
+                            </div>
+
+                            <a class="chip-performance__source" href="ask.html">
+                                ATLAS AI 체험하기
+                                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11 5m0 0H5.5M11 5v5.5"/></svg>
+                            </a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <div class="chip-performance__controls">
+                <p class="chip-performance__hint"><span aria-hidden="true">↓</span> 아래로 스크롤하여 칩과 AI 응답 비교</p>
+            </div>
+
+            <p class="chip-performance__disclaimer">Apple Silicon 수치는 특정 테스트 조건의 공식 발표를 기준으로 하며, ATLAS 응답 카드는 실시간 지연 시간 벤치마크가 아닌 워크플로 예시입니다.</p>
+        </div>
+    </section>
+
+    <section class="atlas-live-sandbox" id="live-sandbox" data-atlas-live-sandbox aria-labelledby="live-sandbox-title">
+        <div class="atlas-live-sandbox-inner">
+            <div class="section-header">
+                <div class="section-eyebrow">실시간 인터랙티브 샌드박스 · LIVE PERSONAL OS</div>
+                <h2 class="section-title" id="live-sandbox-title">지금 바로 체험해 보세요:<br>한 문장을 입력하면 ATLAS가 즉시 구조화합니다</h2>
+                <p class="section-description">정적인 스크린샷이 아닙니다. 할 일, 회의 또는 개인 선호를 입력해 의도 분해, 장기 기억 연결, 원클릭 저장을 바로 체험하세요.</p>
+            </div>
+            <div class="atlas-sandbox-shell">
+                <div class="atlas-sandbox-input-pane">
+                    <span class="atlas-sandbox-kicker"><i></i> 실시간 컨텍스트 분석 엔진 · 워크스페이스 즉시 반영</span>
+                    <div class="atlas-sandbox-presets" role="group" aria-label="빠른 체험 프리셋">
+                        <button type="button" class="atlas-sandbox-preset is-active" data-sandbox-preset="다음 주 금요일 14:00 ATLAS V2 최종 프로토타입 리뷰 및 최근 사용자 인터뷰 3건 요약 정리">예시 1: 제품 리뷰 및 협업</button>
+                        <button type="button" class="atlas-sandbox-preset" data-sandbox-preset="평소 결론 우선의 구조화된 기술 브리핑 스타일을 선호한다는 점을 기억해 줘">예시 2: 개인 선호 기록</button>
+                        <button type="button" class="atlas-sandbox-preset" data-sandbox-preset="내일 오전 10:00 긴급으로 기억 그래프 프라이버시 경계 및 API 할당량 정책 점검">예시 3: 고우선순위 작업 예약</button>
+                    </div>
+                    <label for="atlas-sandbox-textarea" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">아이디어 또는 할 일 한 문장 입력</label>
+                    <textarea
+                        id="atlas-sandbox-textarea"
+                        class="atlas-sandbox-textarea"
+                        data-sandbox-input
+                        rows="3"
+                        placeholder="생각, 일정 또는 선호를 입력하세요 (예: 다음 주 금요일 14:00 V2 프로토타입 리뷰…)"
+                    >다음 주 금요일 14:00 ATLAS V2 최종 프로토타입 리뷰 및 최근 사용자 인터뷰 3건 요약 정리</textarea>
+                    <div class="atlas-sandbox-actions">
+                        <button type="button" class="atlas-sandbox-commit-btn" data-sandbox-commit>
+                            <span>분석 후 워크스페이스에 저장</span>
+                            <span aria-hidden="true">→</span>
+                        </button>
+                        <div class="atlas-sandbox-meta-links">
+                            <span class="atlas-sandbox-live-counts" data-sandbox-live-counts>실시간 워크스페이스 상태 동기화 중…</span>
+                            <a class="atlas-sandbox-goto" href="home.html">워크스페이스에서 확인 →</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="atlas-sandbox-output-pane" aria-live="polite">
+                    <div class="atlas-sandbox-card">
+                        <div class="atlas-sandbox-card-head">
+                            <span>01 / 구조화된 작업 분해</span>
+                            <span>TASK &amp; SCHEDULE</span>
+                        </div>
+                        <div class="atlas-sandbox-card-body" data-sandbox-task-title>ATLAS V2 핵심 사용자 흐름 및 리뷰 자료 확정</div>
+                        <div class="atlas-sandbox-tags" data-sandbox-task-meta></div>
+                    </div>
+                    <div class="atlas-sandbox-card">
+                        <div class="atlas-sandbox-card-head">
+                            <span>02 / 연결된 장기 기억 컨텍스트</span>
+                            <span>MEMORY GRAPH</span>
+                        </div>
+                        <div class="atlas-sandbox-tags" data-sandbox-memories></div>
+                    </div>
+                    <div class="atlas-sandbox-card">
+                        <div class="atlas-sandbox-card-head">
+                            <span>03 / 에이전트 다음 단계 제안</span>
+                            <span>AGENT PROPOSAL</span>
+                        </div>
+                        <div class="atlas-sandbox-card-body" data-sandbox-action-title>사전 동기화 체크리스트 생성</div>
+                        <p style="margin:0.35rem 0 0;font-size:0.78rem;color:#5c7087;line-height:1.6;" data-sandbox-action-summary></p>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -470,40 +1096,40 @@
     <section class="command-overview" id="overview" aria-labelledby="command-overview-title">
         <div class="command-overview-inner">
             <div class="command-intro">
-                <div class="section-eyebrow">오늘의 대시보드 · 09:41</div>
-                <h2 id="command-overview-title">복잡한 하루를<br><span>다음 단계로 정리합니다.</span></h2>
-                <p>ATLAS가 할 일, 일정, 장기 기억에서 중요한 맥락을 찾아 명확한 실행 순서를 제안합니다.</p>
-                <a class="command-link" href="home.html">워크스페이스 열기 <span aria-hidden="true">→</span></a>
+                <div class="section-eyebrow">실시간 워크스페이스 미리보기</div>
+                <h2 id="command-overview-title">복잡한 하루를<br><span>명확한 다음 단계로.</span></h2>
+                <p>아래 카드는 실시간 워크스페이스 상태와 동기화됩니다. 위 샌드박스 또는 <kbd style="padding:0.1rem 0.4rem;border:1px solid #cbd8e6;border-radius:5px;font-size:0.85em;">⌘K</kbd>로 새 항목을 저장하면 즉시 반영됩니다.</p>
+                <a class="command-link" href="home.html">전체 워크스페이스 열기 <span aria-hidden="true">→</span></a>
             </div>
             <div class="command-panel" aria-label="ATLAS 오늘의 워크스페이스 미리보기">
                 <div class="command-panel-top">
-                    <span class="panel-kicker">TODAY / PERSONAL OS</span>
-                    <span class="panel-live"><i></i> 동기화됨</span>
+                    <span class="panel-kicker">워크스페이스 / 실시간 상태 동기화</span>
+                    <span class="panel-live"><i></i> 실시간 데이터 연결됨</span>
                 </div>
                 <div class="command-grid">
-                    <div class="command-card command-card-focus">
-                        <span class="command-card-label">오늘의 집중</span>
-                        <strong>제품 기획안 v2 완성</strong>
+                    <a class="command-card command-card-focus" href="life-tasks.html">
+                        <span class="command-card-label">현재 핵심 · 작업 보기</span>
+                        <strong data-live-focus-title>ATLAS V2 핵심 사용자 흐름 및 리뷰 자료 확정</strong>
                         <span class="command-progress"><b></b></span>
-                        <small>약 48분 · 높은 우선순위</small>
-                    </div>
-                    <div class="command-card">
-                        <span class="command-card-label">관련 기억</span>
-                        <strong>관련 맥락 3개</strong>
-                        <small>지난 회의 · 사용자 인터뷰 · 디자인 원칙</small>
-                    </div>
-                    <div class="command-card">
-                        <span class="command-card-label">다음 단계 제안</span>
-                        <strong>사용자 흐름 확인</strong>
-                        <small>미결정 사항 2개를 바탕으로 제안</small>
-                    </div>
+                        <small data-live-focus-meta>제품 리뷰 · 금요일 14:00 · 높음</small>
+                    </a>
+                    <a class="command-card" href="memory.html">
+                        <span class="command-card-label">스마트 기억 · 그래프 탐색</span>
+                        <strong data-live-memory-title>ATLAS V2 제품 아키텍처 리뷰 진행 중</strong>
+                        <small data-live-memory-meta>이전 회의 · 인터뷰 · 설계 원칙</small>
+                    </a>
+                    <a class="command-card" href="agents.html">
+                        <span class="command-card-label">다음 제안 · 클릭해 승인</span>
+                        <strong data-live-action-title>금요일 제품 리뷰 사전 체크리스트 자동 생성</strong>
+                        <small data-live-action-meta>플래너 에이전트 · 승인 대기 중</small>
+                    </a>
                 </div>
                 <div class="command-timeline">
-                    <span class="timeline-dot is-done"></span><span>맥락 정리</span>
+                    <span class="timeline-dot is-done"></span><span>컨텍스트 정리</span>
                     <span class="timeline-line"></span>
-                    <span class="timeline-dot is-active"></span><span>실행에 집중</span>
+                    <span class="timeline-dot is-active"></span><span>핵심 집중</span>
                     <span class="timeline-line"></span>
-                    <span class="timeline-dot"></span><span>후속 진행</span>
+                    <span class="timeline-dot"></span><span>승인 대기</span>
                 </div>
             </div>
         </div>
@@ -511,31 +1137,31 @@
 
     <section class="atlas-story" id="story" aria-labelledby="story-title">
         <div class="story-sticky">
-            <div class="section-eyebrow">ATLAS SYSTEM / 01—03</div>
-            <h2 id="story-title">도구는 더 적게.<br><span>마찰도 더 적게.</span></h2>
-            <p>아이디어에서 완료까지, ATLAS가 필요한 맥락을 연결합니다.</p>
-            <div class="story-progress" aria-label="제품 스토리 진행 상황">
+            <div class="section-eyebrow">ATLAS 작동 방식 / 01—03</div>
+            <h2 id="story-title">더 많은 도구가 아니라,<br><span>더 적은 마찰입니다.</span></h2>
+            <p>정보 수집부터 연관성 파악, 다음 단계 제안까지 하나로 이어집니다.</p>
+            <div class="story-progress" aria-label="제품 스토리 진행률">
                 <span class="is-active"></span><span></span><span></span>
             </div>
         </div>
         <div class="story-steps">
             <article class="story-step is-active" data-story-step="0">
-                <div class="story-step-index">01 / 수집</div>
-                <h3>모든 입력에<br>알맞은 자리를.</h3>
-                <p>메모, 파일, 회의 내용을 ATLAS가 하나의 활용 가능한 맥락으로 정리합니다.</p>
-                <div class="story-visual story-visual-capture"><span>“다음 주 제품 리뷰 준비하기”</span><i>작업 · 일정 · 기억</i></div>
+                <div class="story-step-index">01 / 캡처</div>
+                <h3>모든 입력이<br>제자리를 찾습니다.</h3>
+                <p>아이디어, 작업, 자료를 한곳에 모아 이후 정리를 위한 출발점으로 삼습니다.</p>
+                <a class="story-visual story-visual-capture" href="life-tasks.html"><span>“다음 주 제품 리뷰 준비”</span><i>작업 · 일정 · 기억 열기 →</i></a>
             </article>
             <article class="story-step" data-story-step="1">
                 <div class="story-step-index">02 / 이해</div>
-                <h3>맥락이<br>판단으로 이어집니다.</h3>
-                <p>우선순위, 마감일, 미결정 사항을 연결해 지금 중요한 일을 알려줍니다.</p>
-                <div class="story-visual story-visual-understand"><b>제품 리뷰</b><span>관련 기억 3개</span><i>높은 우선순위</i></div>
+                <h3>컨텍스트가<br>명확한 판단이 됩니다.</h3>
+                <p>관련 자료와 작업 배경을 함께 살펴 핵심 우선순위와 미결 과제를 짚어냅니다.</p>
+                <a class="story-visual story-visual-understand" href="memory.html"><b>제품 리뷰</b><span>연관 정보 예시</span><i>연결된 기억 보기 →</i></a>
             </article>
             <article class="story-step" data-story-step="2">
                 <div class="story-step-index">03 / 실행</div>
-                <h3>다음 단계에서<br>완료까지.</h3>
-                <p>명확한 제안부터 시작하고 에이전트와 함께 계획을 계속 진행하세요.</p>
-                <div class="story-visual story-visual-action"><strong>사용자 흐름 확인</strong><span>오늘의 집중 항목에 추가됨</span><i>다음 단계 →</i></div>
+                <h3>제안에서 출발해<br>계획을 실행합니다.</h3>
+                <p>먼저 제안을 검토한 뒤 실행 여부를 직접 확정하며, 데모는 외부 작업을 실행하지 않습니다.</p>
+                <a class="story-visual story-visual-action" href="agents.html"><strong>사용자 흐름 점검</strong><span>승인 대기</span><i>에이전트 콘솔에서 확인 →</i></a>
             </article>
         </div>
     </section>
@@ -543,20 +1169,20 @@
     <section class="product-stage" id="product" aria-labelledby="product-stage-title">
         <div class="product-stage-inner">
             <div class="product-stage-copy">
-                <div class="section-eyebrow">THE ATLAS LAYER</div>
-                <h2 id="product-stage-title">당신의 세계를<br><span>하나로 연결합니다.</span></h2>
-                <p>작업, 기억, 일정, 에이전트가 하나의 공간에서 함께 작동합니다.</p>
+                <div class="section-eyebrow">ATLAS 워크플로</div>
+                <h2 id="product-stage-title">정보가 서로 이어질 때,<br><span>다음 단계가 선명해집니다.</span></h2>
+                <p>작업, 기억, 일정, 에이전트를 하나의 흐름에 담아 필요한 맥락을 즉시 확인하세요.</p>
                 <div class="stage-feature-list">
-                    <div class="stage-feature is-active" role="button" tabindex="0" aria-expanded="true"><b>01</b><span><strong>중요한 일 파악</strong><small>매일 우선순위를 자동으로 정리</small></span><i aria-hidden="true">+</i></div>
-                    <div class="stage-feature" role="button" tabindex="0" aria-expanded="false"><b>02</b><span><strong>맥락 유지</strong><small>중요한 정보를 작업과 함께 기억</small></span><i aria-hidden="true">+</i></div>
-                    <div class="stage-feature" role="button" tabindex="0" aria-expanded="false"><b>03</b><span><strong>실행 지원</strong><small>제안에서 완료까지 이어가기</small></span><i aria-hidden="true">+</i></div>
+                    <div class="stage-feature is-active" role="button" tabindex="0" aria-expanded="true"><b>01</b><span><strong>핵심 파악</strong><small>작업과 일정 속 우선순위 확인</small></span><i aria-hidden="true">+</i></div>
+                    <div class="stage-feature" role="button" tabindex="0" aria-expanded="false"><b>02</b><span><strong>컨텍스트 유지</strong><small>현재 작업과 연결된 배경 즉시 조회</small></span><i aria-hidden="true">+</i></div>
+                    <div class="stage-feature" role="button" tabindex="0" aria-expanded="false"><b>03</b><span><strong>실행 추진</strong><small>제안을 검토하고 승인 후 진행</small></span><i aria-hidden="true">+</i></div>
                 </div>
             </div>
             <div class="product-stage-visual">
                 <div class="stage-orbit" aria-hidden="true"></div>
-                <img src="assets/img/atlas-command-center.svg" alt="ATLAS 통합 지능형 워크스페이스">
-                <span class="stage-badge stage-badge-focus">FOCUS / 84</span>
-                <span class="stage-badge stage-badge-memory">MEMORY / 03</span>
+                <img src="assets/img/atlas-dashboard-preview.svg" alt="ATLAS 개인 워크스페이스 화면 예시">
+                <span class="stage-badge stage-badge-focus">화면 미리보기</span>
+                <span class="stage-badge stage-badge-memory">데모 프리뷰</span>
             </div>
         </div>
     </section>
@@ -564,192 +1190,754 @@
     <!-- Features Section -->
     <section class="features" id="features">
         <div class="section-header">
-            <div class="section-eyebrow">기능</div>
-            <h2 class="section-title">성공을 위해 설계됨</h2>
-            <p class="section-description">
-                정리되고 효율적이며 통제력을 유지하는 데 필요한 모든 것.
-            </p>
+            <div class="section-eyebrow">핵심 기능</div>
+            <h2 class="section-title">하나의 컨텍스트로 연결되는 네 가지 핵심 역량</h2>
+            <p class="section-description">기억, 이해, 에이전트, 워크스페이스가 자연스럽게 이어져 정보가 실행으로 바뀝니다.</p>
         </div>
 
         <div class="feature-grid">
-            <div class="feature-card">
-                <span class="feature-icon">🧠</span>
-                <h3 class="feature-title">지능형 메모리</h3>
-                <p class="feature-description">
-                    필요할 때 필요한 모든 것을 기억합니다. 개인 지식 그래프가 함께 성장합니다.
-                </p>
-            </div>
+            <a class="feature-card feature-memory" href="memory.html">
+                <div class="feature-visual-memory" aria-hidden="true">
+                    <span class="memory-node memory-node-main">개인 기억</span>
+                    <span class="memory-node memory-node-a">선호</span>
+                    <span class="memory-node memory-node-b">프로젝트</span>
+                    <span class="memory-node memory-node-c">기록</span>
+                    <i class="memory-link memory-link-a"></i><i class="memory-link memory-link-b"></i><i class="memory-link memory-link-c"></i>
+                </div>
+                <div class="feature-card-copy">
+                    <span class="feature-kicker">MEMORY</span>
+                    <h3 class="feature-title">장기 기억</h3>
+                    <p class="feature-description">기록해 둔 사실, 선호, 경험을 체계화해 현재 작업과 관련된 맥락을 즉시 되짚어 볼 수 있습니다.</p>
+                    <span class="feature-more">개인 지식 베이스 탐색 <span aria-hidden="true">→</span></span>
+                </div>
+            </a>
 
-            <div class="feature-card">
-                <span class="feature-icon">⚡</span>
-                <h3 class="feature-title">스마트 작업 관리</h3>
-                <p class="feature-description">
-                    AI 기반 우선순위 지정으로 작업 스타일에 적응하고 중요한 일에 집중할 수 있도록 지원합니다.
-                </p>
-            </div>
+            <a class="feature-card feature-context" href="#workflow">
+                <div class="feature-visual-context" aria-hidden="true">
+                    <span class="context-window context-window-back">회의록 · 리뷰 준비</span>
+                    <span class="context-window context-window-mid">사용자 인터뷰 · 발췌 3건</span>
+                    <span class="context-window context-window-front"><i></i> 진행 중 · 사용자 흐름 정리</span>
+                </div>
+                <div class="feature-card-copy">
+                    <span class="feature-kicker">CONTEXT</span>
+                    <h3 class="feature-title">컨텍스트 이해</h3>
+                    <p class="feature-description">작업, 목표, 관련 자료를 한데 모아 전체 배경과 핵심을 훨씬 빠르게 파악하도록 돕습니다.</p>
+                    <span class="feature-more">질문 워크스페이스 보기 <span aria-hidden="true">→</span></span>
+                </div>
+            </a>
 
-            <div class="feature-card">
-                <span class="feature-icon">🤖</span>
-                <h3 class="feature-title">AI 에이전트</h3>
-                <p class="feature-description">
-                    여행 계획부터 이메일 관리까지 모든 것을 자동으로 처리하는 전문 에이전트.
-                </p>
-            </div>
+            <a class="feature-card feature-agents" href="agents.html">
+                <div class="feature-visual-agents" aria-hidden="true">
+                    <span class="agent-step is-complete"><i>✓</i>목표 이해</span>
+                    <span class="agent-step is-complete"><i>✓</i>계획 수립</span>
+                    <span class="agent-step is-current"><i>3</i>승인 대기</span>
+                </div>
+                <div class="feature-card-copy">
+                    <span class="feature-kicker">AI AGENTS</span>
+                    <h3 class="feature-title">AI 에이전트</h3>
+                    <p class="feature-description">목표에 맞춰 계획을 세우고 진행 상황을 보여주며, 모든 실행은 명시적 승인 절차를 따릅니다.</p>
+                    <span class="feature-more">에이전트 허브 보기 <span aria-hidden="true">→</span></span>
+                </div>
+            </a>
 
-            <div class="feature-card">
-                <span class="feature-icon">📊</span>
-                <h3 class="feature-title">라이프 분석</h3>
-                <p class="feature-description">
-                    아름다운 대시보드로 생산성, 건강, 습관을 시각화합니다.
-                </p>
-            </div>
-
-            <div class="feature-card">
-                <span class="feature-icon">🔒</span>
-                <h3 class="feature-title">프라이버시 우선</h3>
-                <p class="feature-description">
-                    데이터는 당신의 것입니다. 엔드투엔드 암호화 및 투명한 AI 작업.
-                </p>
-            </div>
-
-            <div class="feature-card">
-                <span class="feature-icon">⚡</span>
-                <h3 class="feature-title">초고속</h3>
-                <p class="feature-description">
-                    네이티브 성능, 즉시 검색 및 장치 간 실시간 동기화.
-                </p>
-            </div>
+            <a class="feature-card feature-workspace" href="home.html">
+                <div class="feature-visual-workspace" aria-hidden="true">
+                    <div class="workspace-topline"><i></i><i></i><i></i><span>오늘의 워크스페이스</span></div>
+                    <div class="workspace-row"><b>핵심</b><span>프로젝트 리뷰 준비</span><i></i></div>
+                    <div class="workspace-row"><b>자료</b><span>회의록 · 인터뷰 기록</span><i></i></div>
+                    <div class="workspace-row"><b>제안</b><span>승인 대기 항목 먼저 점검</span><i></i></div>
+                </div>
+                <div class="feature-card-copy">
+                    <span class="feature-kicker">ONE WORKSPACE</span>
+                    <h3 class="feature-title">일관된 통합 경험</h3>
+                    <p class="feature-description">일관된 워크스페이스 안에서 개인 정보, 작업, 에이전트 제안을 한눈에 보고 원하는 속도로 진행하세요.</p>
+                    <span class="feature-more">워크스페이스 체험 <span aria-hidden="true">→</span></span>
+                </div>
+            </a>
         </div>
     </section>
 
-    <!-- ATLAS 2.0 Highlights -->
-    <section class="atlas-g-band atlas-g-band--porcelain" id="atlas-2-highlights" aria-label="ATLAS 2.0 핵심 기능">
+    <!-- ATLAS 2.0 Google-Style Interactive Feature Showcase -->
+    <section class="atlas-g-band atlas-g-band--porcelain" id="atlas-2-showcase" data-atlas-showcase aria-labelledby="atlas2-showcase-title">
         <div class="atlas-g-container">
             <header class="atlas-g-header">
-                <span class="atlas-g-pill"><span class="atlas-g-pill-dot" aria-hidden="true"></span>NEW IN ATLAS 2.0</span>
-                <h2 class="atlas-g-display">온디바이스 제로 지연 × <span class="atlas-g-gradient-text">1M 컨텍스트</span> 플래그십 추론</h2>
-                <p class="atlas-g-lead">4종 전용 코어 모델(Astryv · Kerovi · Velqor · Orvynt), 6단계 추론 스펙트럼, Work 코드 모드, SKILL.md &amp; MCP 아키텍처, 90일 리듬 히트맵 및 7단계 멤버십을 제공합니다.</p>
+                <span class="atlas-g-pill"><span class="atlas-g-pill-dot" aria-hidden="true"></span>NEW IN ATLAS 2.0 · GOOGLE STYLE FEATURE TOUR</span>
+                <h2 class="atlas-g-display" id="atlas2-showcase-title">개인 지능을 재정의하는 <span class="atlas-g-gradient-text">5대 핵심 진화</span></h2>
+                <p class="atlas-g-lead">4모델 하이브리드 라우팅과 엔지니어링 Work 모드, 개방형 Skills · MCP 오케스트레이션, 90일 집중 텔레메트리, Vision OCR까지 아래 탭에서 직접 확인하세요.</p>
             </header>
-            <div class="atlas-g-model-grid">
-                <a href="ask.html" class="atlas-g-model-card" style="text-decoration:none;color:inherit;"><div class="atlas-g-model-head"><img class="atlas-g-model-logo" src="assets/img/atlas-astryv-logo.png" alt="Atlas Astryv"><div><h3 class="atlas-g-model-name">Atlas Astryv</h3><span class="atlas-g-model-tagline">128K · 온디바이스 MLX</span></div></div><p style="margin:0;font-size:.84rem;color:var(--g-muted);">클라우드 토큰 소모 없이 ~0.4초로 즉각 요약과 인박스 분류 수행.</p></a>
-                <a href="ask.html" class="atlas-g-model-card" style="text-decoration:none;color:inherit;"><div class="atlas-g-model-head"><img class="atlas-g-model-logo" src="assets/img/atlas-kerovi-logo.png" alt="Atlas Kerovi"><div><h3 class="atlas-g-model-name">Atlas Kerovi</h3><span class="atlas-g-model-tagline">256K · 엔지니어링 추론</span></div></div><p style="margin:0;font-size:.84rem;color:var(--g-muted);">디버깅, 구조 설계 및 단계별 계획 수립을 위한 균형 잡힌 로컬 모델.</p></a>
-                <a href="ask.html" class="atlas-g-model-card" style="text-decoration:none;color:inherit;"><div class="atlas-g-model-head"><img class="atlas-g-model-logo" src="assets/img/atlas-velqor-logo.png" alt="Atlas Velqor"><div><h3 class="atlas-g-model-name">Atlas Velqor</h3><span class="atlas-g-model-tagline">512K · 심층 분석</span></div></div><p style="margin:0;font-size:.84rem;color:var(--g-muted);">40페이지 PDF 및 OCR 문서 통합 분석과 심층 리서치 지원.</p></a>
-                <a href="ask.html" class="atlas-g-model-card" style="text-decoration:none;color:inherit;"><div class="atlas-g-model-head"><img class="atlas-g-model-logo" src="assets/img/atlas-orvynt-logo.png" alt="Atlas Orvynt"><div><h3 class="atlas-g-model-name">Atlas Orvynt</h3><span class="atlas-g-model-tagline">1M · 플래그십 지능</span></div></div><p style="margin:0;font-size:.84rem;color:var(--g-muted);">Max 추론 깊이, 멀티 에이전트 오케스트레이션 및 아키텍처 검증.</p></a>
+
+            <div class="atlas-g-tabs-wrap">
+                <div class="atlas-g-tabs" role="tablist" aria-label="ATLAS 2.0 핵심 기능 탭">
+                    <button type="button" class="atlas-g-tab is-active" role="tab" aria-selected="true" data-stage-tab="models">4대 전용 모델 · 6단계 추론</button>
+                    <button type="button" class="atlas-g-tab" role="tab" aria-selected="false" data-stage-tab="workmode">Work 모드 · 6 페르소나</button>
+                    <button type="button" class="atlas-g-tab" role="tab" aria-selected="false" data-stage-tab="skills">Skills · MCP · 라이프사이클 Hooks</button>
+                    <button type="button" class="atlas-g-tab" role="tab" aria-selected="false" data-stage-tab="focus">Insights 텔레메트리 · 딥 포커스</button>
+                    <button type="button" class="atlas-g-tab" role="tab" aria-selected="false" data-stage-tab="life">Vision OCR · 회의록 · 11차원 라이프</button>
+                </div>
             </div>
-            <div style="display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;">
-                <a href="pricing.html" class="atlas-g-btn-primary">7단계 요금제 및 할당량 보기 →</a>
-                <a href="agents.html" class="atlas-g-btn-secondary">Skills &amp; MCP 콘솔</a>
+
+            <div class="atlas-g-stage" role="tabpanel">
+                <div class="atlas-g-stage-copy">
+                    <div>
+                        <span class="atlas-g-stage-kicker" data-stage-kicker>FOUR-TIER MODEL MATRIX</span>
+                        <h3 class="atlas-g-stage-title" data-stage-title>온디바이스 제로 지연부터 1M 플래그십까지, 4종의 전용 AI 모델</h3>
+                        <p class="atlas-g-stage-desc" data-stage-desc></p>
+                        <ul class="atlas-g-bullet-list" data-stage-bullets></ul>
+                    </div>
+                    <div class="atlas-g-stage-actions">
+                        <a href="ask.html" class="atlas-g-btn-primary" data-stage-cta>지금 바로 체험 →</a>
+                        <a href="product.html" class="atlas-g-btn-secondary">전체 기술 아키텍처 보기</a>
+                    </div>
+                </div>
+                <div class="atlas-g-window" aria-label="ATLAS 2.0 기능 미리보기 창">
+                    <div class="atlas-g-window-bar">
+                        <div class="atlas-g-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                        <strong data-stage-win-title>AtlasModelExperience</strong>
+                        <span class="atlas-g-chip atlas-g-chip--accent" data-stage-win-badge>Live Spec</span>
+                    </div>
+                    <div class="atlas-g-window-body">
+                        <pre class="atlas-g-code-block" data-stage-win-code></pre>
+                        <div class="atlas-g-chip-row">
+                            <span class="atlas-g-chip">Apple Silicon MLX</span>
+                            <span class="atlas-g-chip">ATLAS Neural Engine</span>
+                            <span class="atlas-g-chip">Zero-Secret Redactor</span>
+                            <span class="atlas-g-chip">iOS · macOS · Web 동기화</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- Product flow -->
-    <section class="stats" aria-label="ATLAS의 작업 흐름">
-        <div class="stats-grid">
-            <div>
-                <div class="stat-number">01</div>
-                <div class="stat-label">이해</div>
+    <!-- ATLAS 4-Model Matrix & 6-Level Reasoning Depth Playground -->
+    <section class="atlas-g-band atlas-g-band--obsidian" id="atlas-models" data-atlas-model-matrix aria-labelledby="atlas-models-title">
+        <div class="atlas-g-container">
+            <header class="atlas-g-header">
+                <span class="atlas-g-pill"><span class="atlas-g-pill-dot" aria-hidden="true"></span>ATLAS MODELS · FOUR-TIER ARCHITECTURE & 10 CHANNELS</span>
+                <h2 class="atlas-g-display" id="atlas-models-title">온디바이스 0 소모 초고속부터 <span class="atlas-g-gradient-text">1M 컨텍스트</span> 플래그십까지</h2>
+                <p class="atlas-g-lead">아래 4종의 ATLAS 전용 모델과 6단계 추론 깊이(Fast → Max)를 선택해 처리량, 추론 한계 및 로컬 MLX · 클라우드 실행 궤적을 실시간 비교하세요.</p>
+            </header>
+
+            <div class="atlas-g-model-grid" data-model-cards></div>
+
+            <div class="atlas-g-model-detail">
+                <div>
+                    <div style="display:flex;align-items:center;gap:.9rem;margin-bottom:1rem;">
+                        <img class="atlas-g-model-logo" data-detail-logo src="assets/img/atlas-orvynt-logo.png" alt="Atlas Orvynt Logo" style="width:54px;height:54px;">
+                        <div>
+                            <h3 data-detail-name style="margin:0;font-size:1.3rem;">Atlas Orvynt</h3>
+                            <p data-detail-runtime style="margin:.2rem 0 0;font-size:.82rem;color:var(--g-primary);font-family:var(--g-mono);"></p>
+                        </div>
+                    </div>
+                    <p data-detail-desc style="color:var(--g-muted);font-size:.94rem;line-height:1.68;margin:0 0 1rem;"></p>
+                    <p style="font-size:.82rem;color:var(--g-subtle);margin:0 0 1rem;"><strong>할당량 규칙: </strong><span data-detail-quota></span></p>
+                    <div class="atlas-g-chip-row" data-detail-tags style="margin-bottom:1.25rem;"></div>
+                    <div class="atlas-g-meter-list">
+                        <div class="atlas-g-meter-row">
+                            <div class="atlas-g-meter-label"><span>응답 속도 Speed</span><span data-val-speed>54/100</span></div>
+                            <div class="atlas-g-meter-track"><div class="atlas-g-meter-fill" data-meter-speed style="width:54%;"></div></div>
+                        </div>
+                        <div class="atlas-g-meter-row">
+                            <div class="atlas-g-meter-label"><span>심층 추론 Reasoning</span><span data-val-reasoning>100/100</span></div>
+                            <div class="atlas-g-meter-track"><div class="atlas-g-meter-fill" data-meter-reasoning style="width:100%;"></div></div>
+                        </div>
+                        <div class="atlas-g-meter-row">
+                            <div class="atlas-g-meter-label"><span>지식 종합 Synthesis</span><span data-val-synthesis>100/100</span></div>
+                            <div class="atlas-g-meter-track"><div class="atlas-g-meter-fill" data-meter-synthesis style="width:100%;"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="atlas-g-reasoning-box">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;">
+                        <strong style="font-size:.92rem;">6단계 추론 깊이 스펙트럼 슬라이더</strong>
+                        <span class="atlas-g-badge-mini">Fast → Medium → High → Extra → Ultra → Max</span>
+                    </div>
+                    <div class="atlas-g-reasoning-steps" role="group" aria-label="6단계 추론 깊이 선택">
+                        <button type="button" class="atlas-g-reasoning-step" data-reasoning-level="fast">Fast</button>
+                        <button type="button" class="atlas-g-reasoning-step" data-reasoning-level="medium">Medium</button>
+                        <button type="button" class="atlas-g-reasoning-step is-active" data-reasoning-level="high">High</button>
+                        <button type="button" class="atlas-g-reasoning-step" data-reasoning-level="extra">Extra</button>
+                        <button type="button" class="atlas-g-reasoning-step" data-reasoning-level="ultra">Ultra</button>
+                        <button type="button" class="atlas-g-reasoning-step" data-reasoning-level="max">Max</button>
+                    </div>
+                    <p data-reasoning-note style="margin:0;font-size:.82rem;color:var(--g-muted);line-height:1.55;"></p>
+                    <pre class="atlas-g-code-block" data-reasoning-trace></pre>
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;">
+                        <span style="font-size:.76rem;color:var(--g-subtle);">로컬 127.0.0.1:8788 게이트웨이 및 10대 AI 채널 BYOK 지원</span>
+                        <a href="ask.html" class="atlas-g-btn-primary" style="padding:.52rem 1rem;font-size:.82rem;">Ask에서 바로 선택하기 →</a>
+                    </div>
+                </div>
             </div>
-            <div>
-                <div class="stat-number">02</div>
-                <div class="stat-label">정리</div>
-            </div>
-            <div>
-                <div class="stat-number">03</div>
-                <div class="stat-label">판단</div>
-            </div>
-            <div>
-                <div class="stat-number">04</div>
-                <div class="stat-label">실행</div>
+
+            <div class="atlas-g-channel-grid" aria-label="ATLAS가 지원하는 10대 AI 엔진 채널">
+                <div class="atlas-g-channel-card"><span class="atlas-g-channel-dot" style="background:#38bdf8;"></span><div><strong>Apple Silicon</strong><br><small style="color:var(--g-subtle);">온디바이스 오프라인 · 0 토큰</small></div></div>
+                <div class="atlas-g-channel-card"><span class="atlas-g-channel-dot" style="background:#2563eb;"></span><div><strong>ATLAS Models</strong><br><small style="color:var(--g-subtle);">Astryv · Kerovi · Velqor · Orvynt</small></div></div>
+                <div class="atlas-g-channel-card"><span class="atlas-g-channel-dot" style="background:#4f46e5;"></span><div><strong>DeepSeek</strong><br><small style="color:var(--g-subtle);">심층 추론 · BYOK</small></div></div>
+                <div class="atlas-g-channel-card"><span class="atlas-g-channel-dot" style="background:#10b981;"></span><div><strong>OpenAI (GPT)</strong><br><small style="color:var(--g-subtle);">범용 플래그십 · BYOK</small></div></div>
+                <div class="atlas-g-channel-card"><span class="atlas-g-channel-dot" style="background:#f97316;"></span><div><strong>Anthropic Claude</strong><br><small style="color:var(--g-subtle);">코드 및 장문 · BYOK</small></div></div>
+                <div class="atlas-g-channel-card"><span class="atlas-g-channel-dot" style="background:#0ea5e9;"></span><div><strong>Google Gemini</strong><br><small style="color:var(--g-subtle);">멀티모달 장문 · BYOK</small></div></div>
+                <div class="atlas-g-channel-card"><span class="atlas-g-channel-dot" style="background:#06b6d4;"></span><div><strong>Kimi (Moonshot)</strong><br><small style="color:var(--g-subtle);">초장문 정독 · BYOK</small></div></div>
+                <div class="atlas-g-channel-card"><span class="atlas-g-channel-dot" style="background:#ec4899;"></span><div><strong>Doubao · Volcengine</strong><br><small style="color:var(--g-subtle);">고동시성 처리 · BYOK</small></div></div>
+                <div class="atlas-g-channel-card"><span class="atlas-g-channel-dot" style="background:#8b5cf6;"></span><div><strong>Zhipu GLM</strong><br><small style="color:var(--g-subtle);">이중언어 리서치 · BYOK</small></div></div>
+                <div class="atlas-g-channel-card"><span class="atlas-g-channel-dot" style="background:#6366f1;"></span><div><strong>Alibaba Qwen</strong><br><small style="color:var(--g-subtle);">DashScope · BYOK</small></div></div>
             </div>
         </div>
     </section>
 
-    <!-- Showcase Section -->
-    <section class="showcase" id="showcase">
-        <div class="showcase-content">
-            <div class="showcase-text">
-                <h2>지능을,<br>일상 속으로</h2>
+    <!-- Google Pixel / Workspace Style Bento Ecosystem Grid -->
+    <section class="atlas-g-band atlas-g-band--porcelain" id="atlas-ecosystem-bento" aria-labelledby="atlas-bento-title">
+        <div class="atlas-g-container">
+            <header class="atlas-g-header">
+                <span class="atlas-g-pill"><span class="atlas-g-pill-dot" aria-hidden="true"></span>ECOSYSTEM & APPLE INTEGRATION</span>
+                <h2 class="atlas-g-display" id="atlas-bento-title"><span class="atlas-g-gradient-text">Dynamic Island</span>부터 기업용 데이터 주권까지 시스템 깊숙이</h2>
+                <p class="atlas-g-lead">단순한 웹이나 앱을 넘어 iPhone, Mac, Web 워크스페이스를 하나로 잇는 개인 운영 체제 인프라입니다.</p>
+            </header>
+
+            <div class="atlas-g-bento">
+                <article class="atlas-g-bento-card atlas-g-bento-card--hero">
+                    <div>
+                        <span class="atlas-g-bento-eyebrow">AGENT ARCHITECTURE · 개방형 프로그래밍 프로토콜</span>
+                        <h3 class="atlas-g-bento-title">6대 오픈소스 표준 정렬: Skills (SKILL.md) + MCP + Hooks + 4 토폴로지</h3>
+                        <p class="atlas-g-bento-desc">Anthropic Agent Skills, MCP, LangGraph, OpenAI Swarm, Claude Code, CrewAI 패턴을 결합하고 Planner/Curator/Guardian 역할과 PreToolUse 시크릿 마스킹, 승인 게이트를 내장했습니다.</p>
+                    </div>
+                    <div class="atlas-g-bento-preview">
+                        <div class="atlas-g-chip-row">
+                            <span class="atlas-g-chip atlas-g-chip--accent">/triage 분류</span>
+                            <span class="atlas-g-chip atlas-g-chip--accent">/review 코드 리뷰</span>
+                            <span class="atlas-g-chip atlas-g-chip--accent">/architect 아키텍처</span>
+                            <span class="atlas-g-chip">MCP: Memory Vault</span>
+                            <span class="atlas-g-chip">MCP: GitHub Read-Only</span>
+                            <span class="atlas-g-chip">ReAct · Plan &amp; Verify · Evaluator-Critic</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="atlas-g-bento-card">
+                    <div>
+                        <span class="atlas-g-bento-eyebrow">TRANSPARENT COMPUTE</span>
+                        <h3 class="atlas-g-bento-title">7단계 투명한 요금제 · 온디바이스 영구 0 소모</h3>
+                        <p class="atlas-g-bento-desc">Free (1M)부터 Plus ($4.99), Pro ($11.99), Pro+ ($24.99), Max ($69.99), Ultra (10억 토큰 · VIP), Enterprise ($399.99+)까지 제공하며, 온디바이스 Apple Silicon과 BYOK 키는 클라우드 할당량을 소모하지 않습니다.</p>
+                    </div>
+                    <a href="pricing.html" class="atlas-g-btn-primary" style="justify-content:center;">7단계 요금제 및 할당량 보기 →</a>
+                </article>
+
+                <article class="atlas-g-bento-card">
+                    <div>
+                        <span class="atlas-g-bento-eyebrow">APPLE HARDWARE NATIVE</span>
+                        <h3 class="atlas-g-bento-title">Dynamic Island · 위젯 · Siri 단축어</h3>
+                        <p class="atlas-g-bento-desc">ActivityKit으로 Dynamic Island에서 25분 집중 타이머를 실시간 표시하고, WidgetKit 잠금 화면 위젯과 Siri 음성 명령으로 집중 및 일일 브리핑을 즉시 실행합니다.</p>
+                    </div>
+                    <div class="atlas-g-bento-preview">ActivityKit · WidgetKit · AppIntents</div>
+                </article>
+
+                <article class="atlas-g-bento-card">
+                    <div>
+                        <span class="atlas-g-bento-eyebrow">SYSTEM ENTRYPOINTS</span>
+                        <h3 class="atlas-g-bento-title">macOS 전역 플로팅 HUD · Share OCR · Spotlight</h3>
+                        <p class="atlas-g-bento-desc">Mac 단축키로 Spotlight급 플로팅 HUD(/task, /ask, 집중 시작)를 호출하고, iOS 공유 시트에서 Apple Vision OCR로 텍스트를 추출하며 CoreSpotlight로 시스템 전체를 검색합니다.</p>
+                    </div>
+                    <div class="atlas-g-bento-preview">⌘⇧Space HUD · Vision OCR · CoreSpotlight</div>
+                </article>
+
+                <article class="atlas-g-bento-card">
+                    <div>
+                        <span class="atlas-g-bento-eyebrow">9-ENTITY SYNC &amp; PORTABILITY</span>
+                        <h3 class="atlas-g-bento-title">증분 커서 동기화 및 4종 포맷 완전 내보내기</h3>
+                        <p class="atlas-g-bento-desc">#syncSeq와 Tombstone 기반으로 작업, 프로젝트, 기억, 습관, 집중, 문서, 여정, 대화, 설정 9대 엔티티를 동기화하며 언제든 JSON / Markdown / CSV / ICS로 전체 내보내기가 가능합니다.</p>
+                    </div>
+                    <div class="atlas-g-bento-preview">syncSeq Delta Sync · JSON / MD / CSV / ICS</div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Showcase Section: WebGL2 Physical Planar-Reflection Metal Pass -->
+    <section class="showcase atlas-pass-showcase" id="showcase" aria-labelledby="pass-showcase-title">
+        <div class="atlas-pass-showcase-inner">
+            <div class="showcase-text atlas-pass-copy">
+                <div class="section-eyebrow">WEBGL2 REAL-TIME OPTICS · 전용 컨텍스트 패스</div>
+                <h2 id="pass-showcase-title">단순한 도구가 아닌,<br>오직 당신만의 개인 컨텍스트 패스입니다.</h2>
                 <p>
-                    작업, 기억, 행동을 연결해 기술이 실제 일상에 도움이 되도록 합니다.
+                    ATLAS는 장기 기억, 워크스페이스 상태, 제어 가능한 에이전트를 하나의 독립된 컨텍스트 신원으로 통합합니다. 오른쪽 메탈 패스에 포인터를 올려 실시간 WebGL2 2-Pass 가우시안 반사와 120/16 스프링 물리를 경험해 보세요.
                 </p>
-                <a href="team.html" class="btn btn-primary">팀 만나기</a>
+                <div class="atlas-pass-specs" aria-label="실시간 물리 렌더링 사양">
+                    <span class="atlas-pass-spec-pill">WebGL2 2-Pass Blur</span>
+                    <span class="atlas-pass-spec-pill">R = reflect(I, N)</span>
+                    <span class="atlas-pass-spec-pill">Spring 120 / 16 · ±12°</span>
+                    <span class="atlas-pass-spec-pill">320 × 500 · R24</span>
+                </div>
+                <a href="home.html" class="btn btn-primary">내 워크스페이스로 들어가기</a>
             </div>
-            <div class="showcase-image" style="overflow: hidden; padding: 0;">
-                <img src="assets/img/atlas-command-center.svg" alt="ATLAS 통합 지능형 워크스페이스 미리보기" style="width: 100%; height: 100%; object-fit: cover; border-radius: 2rem;">
+            <div class="atlas-pass-stage">
+                <div class="atlas-reflective-pass" data-atlas-reflective-pass role="img" aria-label="ATLAS 리플렉티브 패스 320×500 WebGL2 물리 금속 반사 카드 번호 0001 2345 6789">
+                    <canvas class="atlas-reflective-pass__canvas" data-pass-canvas aria-hidden="true"></canvas>
+                    <div class="atlas-reflective-pass__hud">
+                        <div class="atlas-reflective-pass__top">
+                            <div>
+                                <span class="atlas-reflective-pass__kicker">ATLAS PERSONAL OS</span>
+                                <h3 class="atlas-reflective-pass__title">리플렉티브 패스</h3>
+                            </div>
+                            <span class="atlas-reflective-pass__chip" aria-hidden="true"></span>
+                        </div>
+                        <div class="atlas-reflective-pass__emblem" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <polygon points="12 3 20 19 4 19"/>
+                                <circle cx="12" cy="13.5" r="2.2"/>
+                            </svg>
+                        </div>
+                        <div class="atlas-reflective-pass__bottom">
+                            <div class="atlas-reflective-pass__number">0001  2345  6789</div>
+                            <div class="atlas-reflective-pass__meta">
+                                <span>LOCAL-FIRST IDENTITY</span>
+                                <span data-pass-live-telemetry>MEM 04 · TASK 02</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="atlas-reflective-pass__border" aria-hidden="true"></div>
+                </div>
+                <span class="atlas-pass-caption">커서 이동 시 ±12° 기울기 · 벗어나면 스프링 복원</span>
             </div>
         </div>
     </section>
+    <!-- Use Cases Section -->
+    <section class="use-cases" id="use-cases">
+        <div class="section-header">
+            <div class="section-eyebrow">활용 사례</div>
+            <h2 class="section-title">서로 다른 일들을 하나의 컨텍스트로</h2>
+            <p class="section-description">학업부터 프로젝트, 개인 계획까지 나만의 방식으로 정보를 정리하고 다음 단계를 결정하세요.</p>
+        </div>
 
+        <div class="scene-grid">
+            <a class="scene-card" href="life-tasks.html">
+                <div class="scene-visual scene-study" aria-hidden="true"><span></span><i></i><b></b></div>
+                <div class="scene-content">
+                    <h3>학생 · 연구자</h3>
+                    <p>강의 자료, 과제 일정, 학습 목표를 한곳에 모아 나만의 속도로 체계적으로 학습하세요.</p>
+                    <ul>
+                        <li>✓ 강의 자료 및 노트 정리</li>
+                        <li>✓ 과제 및 마감 일정 확인</li>
+                        <li>✓ 장기 목표를 다음 단계로 분해</li>
+                    </ul>
+                    <span class="atlas-card-jump">작업 및 학습 공간 열기 →</span>
+                </div>
+            </a>
+
+            <a class="scene-card" href="life-projects.html">
+                <div class="scene-visual scene-work" aria-hidden="true"><span></span><i></i><b></b></div>
+                <div class="scene-content">
+                    <h3>직장인 · 전문가</h3>
+                    <p>프로젝트 자료, 회의록, 할 일을 서로 연결해 불필요한 재검색과 정리 시간을 줄입니다.</p>
+                    <ul>
+                        <li>✓ 프로젝트 연관 정보 조회</li>
+                        <li>✓ 논의 필요 안건 자동 요약</li>
+                        <li>✓ 명확한 후속 조치 도출</li>
+                    </ul>
+                    <span class="atlas-card-jump">프로젝트 및 일정 열기 →</span>
+                </div>
+            </a>
+
+            <a class="scene-card" href="home.html">
+                <div class="scene-visual scene-build" aria-hidden="true"><span></span><i></i><b></b></div>
+                <div class="scene-content">
+                    <h3>창업가 · 빌더</h3>
+                    <p>아이디어, 프로젝트 배경, 핵심 실행 과제를 한곳에서 정리해 복잡한 업무 속에서도 선명함을 유지하세요.</p>
+                    <ul>
+                        <li>✓ 프로젝트 전체 맥락 구조화</li>
+                        <li>✓ 다양한 대안 및 트레이드오프 비교</li>
+                        <li>✓ 검증 가능한 실행 계획 수립</li>
+                    </ul>
+                    <span class="atlas-card-jump">개인 지능 워크스페이스 열기 →</span>
+                </div>
+            </a>
+        </div>
+    </section>
+    <section class="workflow-demo" id="workflow" aria-labelledby="workflow-title">
+        <div class="workflow-heading">
+            <p class="section-eyebrow">정보에서 실행까지</p>
+            <h2 class="section-title" id="workflow-title">흩어진 프로젝트 자료가 어떻게 다음 단계로 바뀔까요?</h2>
+            <p class="section-description">제품 리뷰 준비 과정을 예시로, 정보가 검증 가능한 실행 제안으로 정리되는 흐름을 확인하세요.</p>
+        </div>
+        <div class="workflow-layout">
+            <div class="workflow-steps" role="group" aria-label="워크플로 단계 선택">
+                <button class="workflow-step is-active" type="button" data-workflow-step="0" aria-controls="workflow-panel-0" aria-pressed="true"><span>01</span>자료 수집</button>
+                <button class="workflow-step" type="button" data-workflow-step="1" aria-controls="workflow-panel-1" aria-pressed="false"><span>02</span>컨텍스트 파악</button>
+                <button class="workflow-step" type="button" data-workflow-step="2" aria-controls="workflow-panel-2" aria-pressed="false"><span>03</span>지능형 구조화</button>
+                <button class="workflow-step" type="button" data-workflow-step="3" aria-controls="workflow-panel-3" aria-pressed="false"><span>04</span>실행 제안</button>
+                <button class="workflow-step" type="button" data-workflow-step="4" aria-controls="workflow-panel-4" aria-pressed="false"><span>05</span>승인 후 실행</button>
+            </div>
+            <div class="workflow-panels" aria-live="polite" aria-atomic="true">
+                <article class="workflow-panel is-active" id="workflow-panel-0" data-workflow-panel="0">
+                    <p class="workflow-panel-kicker">01 / 자료 수집</p>
+                    <h3>먼저 관련 자료를 한곳에 모읍니다.</h3>
+                    <p>사용자 인터뷰 발췌본, 요구사항 문서, 지난 회의록이 이번 리뷰의 출발점이 됩니다.</p>
+                    <div class="workflow-artifact-list" aria-label="예시 프로젝트 자료">
+                        <span><i aria-hidden="true">문</i>요구사항 문서 · 리뷰 범위</span>
+                        <span><i aria-hidden="true">기</i>사용자 인터뷰 · 핵심 피드백</span>
+                        <span><i aria-hidden="true">회</i>회의록 · 미확인 이슈</span>
+                    </div>
+                </article>
+                <article class="workflow-panel" id="workflow-panel-1" data-workflow-panel="1" hidden>
+                    <p class="workflow-panel-kicker">02 / 컨텍스트 파악</p>
+                    <h3>자료를 프로젝트 맥락 속에 배치합니다.</h3>
+                    <p>현재 리뷰 목표와 관련 기록을 나란히 배치해 주목해야 할 신호를 빠르게 확인합니다.</p>
+                    <div class="workflow-context-map" aria-label="예시 컨텍스트 연결">
+                        <span class="workflow-context-main">제품 리뷰</span>
+                        <span>사용자 피드백</span><span>목표 사용자</span><span>미확인 이슈</span>
+                    </div>
+                </article>
+                <article class="workflow-panel" id="workflow-panel-2" data-workflow-panel="2" hidden>
+                    <p class="workflow-panel-kicker">03 / 지능형 구조화</p>
+                    <h3>자료에서 선명한 구조를 도출합니다.</h3>
+                    <p>내용을 리뷰 목표, 확보된 정보, 미확인 항목으로 구조화하며 원본 출처도 즉시 검증할 수 있습니다.</p>
+                    <div class="workflow-organized">
+                        <div><b>리뷰 목표</b><span>신규 사용자 흐름 확정</span></div>
+                        <div><b>확보 정보</b><span>인터뷰에서 발견된 주요 병목</span></div>
+                        <div><b>미확인</b><span>적용 범위 및 담당자</span></div>
+                    </div>
+                </article>
+                <article class="workflow-panel" id="workflow-panel-3" data-workflow-panel="3" hidden>
+                    <p class="workflow-panel-kicker">04 / 실행 제안</p>
+                    <h3>검토 가능한 다음 단계를 제시합니다.</h3>
+                    <p>정리된 배경을 바탕으로, 리뷰 미팅 전에 사용자 흐름과 미확인 이슈를 먼저 점검할 것을 제안합니다.</p>
+                    <div class="workflow-suggestion">
+                        <span>다음 단계 제안</span>
+                        <strong>사용자 흐름 및 미확인 이슈 점검</strong>
+                        <small>예시 제안 · 인용된 출처를 먼저 확인하세요</small>
+                    </div>
+                </article>
+                <article class="workflow-panel" id="workflow-panel-4" data-workflow-panel="4" hidden>
+                    <p class="workflow-panel-kicker">05 / 승인 후 실행</p>
+                    <h3>당신의 최종 승인 후 다음으로 나아갑니다.</h3>
+                    <p>제안과 실행 범위를 검토한 뒤 로컬 워크스페이스에 반영할지 결정하세요. 외부 작업은 실행되지 않습니다.</p>
+                    <div class="workflow-confirmation">
+                        <span class="workflow-confirmation-status" role="status" aria-live="polite"><i aria-hidden="true"></i><span data-workflow-status>승인 대기 중</span></span>
+                        <div class="workflow-confirmation-actions">
+                            <button type="button" class="workflow-confirm-button" data-workflow-confirm>제안 승인</button>
+                            <button type="button" class="workflow-defer-button" data-workflow-defer>나중에</button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+        <p class="workflow-disclaimer">인터랙티브 데모 · 프로젝트명과 자료는 예시이며 브라우저 로컬 상태만 업데이트되고 외부 작업은 실행되지 않습니다.</p>
+    </section>
+    <!-- Comparison Section -->
+    <section class="comparison" id="comparison" aria-labelledby="comparison-title">
+        <div class="section-header">
+            <div class="section-eyebrow">ATLAS의 차별점</div>
+            <h2 class="section-title" id="comparison-title">일반 AI 채팅과는 무엇이 다를까요?</h2>
+            <p class="section-description">일반 챗봇은 일회성 문답에 적합하지만, ATLAS는 작업과 기억을 넘나들며 개인 컨텍스트를 지속적으로 조직합니다.</p>
+        </div>
+
+        <div class="comparison-grid">
+            <article class="comparison-col comparison-col--baseline">
+                <div class="comparison-col-header">
+                    <span class="comparison-tag">SESSION-BASED</span>
+                    <h3>일반 AI 챗봇</h3>
+                </div>
+                <ul class="comparison-list">
+                    <li><span class="comparison-dot" aria-hidden="true"></span><span>일회성 채팅 창 단위로 정보가 흩어짐</span></li>
+                    <li><span class="comparison-dot" aria-hidden="true"></span><span>작업을 바꿀 때마다 프로젝트 배경을 다시 설명해야 함</span></li>
+                    <li><span class="comparison-dot" aria-hidden="true"></span><span>대화 내역과 장기 작업·일정을 별도로 수동 정리해야 함</span></li>
+                    <li><span class="comparison-dot" aria-hidden="true"></span><span>즉각적인 질의응답이나 단발성 텍스트 생성에 적합</span></li>
+                    <li><span class="comparison-dot" aria-hidden="true"></span><span>세션이 끝나면 컨텍스트가 여러 기록으로 흩어짐</span></li>
+                </ul>
+            </article>
+
+            <article class="comparison-col comparison-col--atlas">
+                <div class="comparison-col-header">
+                    <span class="comparison-tag comparison-tag--accent">CONTEXT-FIRST OS</span>
+                    <h3>ATLAS의 방식</h3>
+                </div>
+                <ul class="comparison-list">
+                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>개인 작업, 장기 기억, 자료를 중심으로 컨텍스트를 지속 유지</span></li>
+                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>통합 워크스페이스에서 연관 기억, 일정, 할 일을 함께 조회</span></li>
+                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>자연어 입력을 추적 가능한 다음 단계 제안으로 즉시 분해</span></li>
+                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>에이전트 동작은 승인 대기열을 거쳐 사용자 검토 후 실행</span></li>
+                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>어느 화면에서나 <kbd>⌘K</kbd> 명령 센터로 통합 검색 및 실행 가능</span></li>
+                </ul>
+            </article>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+        <div class="section-header">
+            <div class="section-eyebrow">자주 묻는 질문</div>
+            <h2 class="section-title" id="faq-title">ATLAS에 대해</h2>
+            <p class="section-description">제품의 범위와 원칙을 먼저 살펴보고 나에게 맞는 활용 방식을 선택하세요.</p>
+        </div>
+        <div class="faq-list">
+            <details class="faq-item">
+                <summary>ATLAS는 무엇인가요?</summary>
+                <p>ATLAS는 개인의 정보를 이해하고 구조화하여 복잡한 업무를 명확한 다음 단계로 전환해 주는 개인 지능 운영 체제입니다.</p>
+            </details>
+            <details class="faq-item">
+                <summary>일반 AI 채팅 도구와 무엇이 다른가요?</summary>
+                <p>일반 채팅 도구는 단발성 문답에 적합하지만 ATLAS는 작업, 자료, 장기 컨텍스트의 지속적 연결과 승인 기반 실행에 집중합니다.</p>
+            </details>
+            <details class="faq-item">
+                <summary>ATLAS가 사용자 확인 없이 자동으로 작업을 실행하나요?</summary>
+                <p>임의로 실행하지 않습니다. 에이전트가 생성한 제안은 먼저 승인 대기열에 등록되며 사용자가 직접 검토하고 승인한 후에만 반영됩니다.</p>
+            </details>
+            <details class="faq-item">
+                <summary>내 정보는 어떻게 저장되고 삭제되나요?</summary>
+                <p>비로그인 게스트의 샌드박스 데이터는 브라우저 로컬 스토리지에만 보관됩니다(<kbd>⌘K</kbd>에서 언제든 초기화 가능). 로그인 사용자 동기화 방식은 <a href="privacy-policy.html">개인정보 처리방침</a>을 참고하세요.</p>
+            </details>
+            <details class="faq-item">
+                <summary>어떻게 체험을 시작할 수 있나요?</summary>
+                <p>위 실시간 샌드박스에 바로 문장을 입력해 보거나 <a href="home.html">워크스페이스</a>, <a href="agents.html">에이전트 허브</a>, <a href="memory.html">기억 그래프</a>로 이동해 전체 흐름을 체험하세요.</p>
+            </details>
+        </div>
+    </section>
+
+    <!-- Tech Stack Section -->
+    <section class="tech-stack" aria-labelledby="tech-stack-title">
+        <div class="section-header">
+            <div class="section-eyebrow">투명한 원칙</div>
+            <h2 class="section-title" id="tech-stack-title">투명하게 공개된 역량과 경계</h2>
+            <p class="section-description">모델, 데이터 처리 및 실행 권한은 현재 배포 환경 및 안내 문서를 기준으로 명확히 적용됩니다.</p>
+        </div>
+
+        <div class="tech-grid">
+            <a class="tech-card" href="ask.html">
+                <div class="tech-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M8 12h.01M16 12h.01"/></svg></div>
+                <h3>모델 서비스</h3>
+                <p>보호된 백엔드 API와 온디바이스 엔진을 통해 승인된 개인 기억 및 할 일 컨텍스트를 안전하게 연결합니다.</p>
+                <span class="atlas-card-jump">AI 질문 체험 →</span>
+            </a>
+
+            <a class="tech-card" href="privacy-policy.html">
+                <div class="tech-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+                <h3>데이터 처리</h3>
+                <p>로컬 우선 즉시 응답과 안전한 클라우드 동기화를 지원하며 저장·전송·보관 정책을 투명하게 공개합니다.</p>
+                <span class="atlas-card-jump">개인정보 처리방침 보기 →</span>
+            </a>
+
+            <a class="tech-card" href="agents-actions.html">
+                <div class="tech-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 9-12h-7l1-8Z"/></svg></div>
+                <h3>실행 승인</h3>
+                <p>에이전트가 계획한 모든 동작은 출처 근거와 대기 상태를 명확히 표시하며 사용자가 최종 결정권을 갖습니다.</p>
+                <span class="atlas-card-jump">승인 대기 작업 확인 →</span>
+            </a>
+
+            <a class="tech-card" href="memory.html">
+                <div class="tech-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="7" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="19" cy="18" r="2"/><path d="m7 8 2 2m6 0 2-2m-2 5 2 2"/></svg></div>
+                <h3>지식 구조화</h3>
+                <p>흩어진 기록을 필터링하고 연결할 수 있는 구조화된 기억 노드로 전환해 모든 질문에 근거를 더합니다.</p>
+                <span class="atlas-card-jump">기억 그래프 탐색 →</span>
+            </a>
+        </div>
+    </section>
     <!-- CTA Section -->
     <section class="cta" id="cta">
-        <h2>인생을 바꿀 준비가 되셨나요?</h2>
-        <p>정리되고 효율적으로 지내기 위해 ATLAS를 사용하는 수천 명의 사용자와 함께하세요.</p>
+        <h2>복잡함은 선명함으로, 모든 발걸음에 확신을.</h2>
+        <p>하나의 할 일, 한 장의 자료, 또는 작은 아이디어에서 시작해 보세요.</p>
         <div class="hero-cta">
-            <a href="signup.html" class="btn btn-primary" style="background: white; color: var(--color-primary);">
-                무료 체험 시작
+            <a href="home.html" class="btn btn-primary">
+                ATLAS 시작하기
             </a>
-            <a href="pricing.html" class="btn btn-secondary" style="border-color: white; color: white;">
-                가격 보기
+            <a href="#features" class="btn btn-secondary">
+                제품 사양 보기
             </a>
         </div>
     </section>
 
     <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-grid">
-            <div class="footer-section">
-                <h4>제품</h4>
-                <div class="footer-links">
-                    <a href="#features" class="footer-link">기능</a>
-                    <a href="pricing.html" class="footer-link">가격</a>
-                    <a href="home.html" class="footer-link">대시보드</a>
+    <footer class="footer" style="background: #0b111d; color: #b8c7d9; padding: 6rem 2rem 2rem; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+        <div style="max-width: 1400px; margin: 0 auto;">
+            <!-- 页脚主要内容 -->
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 4rem; margin-bottom: 4rem;">
+                <!-- 品牌栏 -->
+                <div>
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;">
+                        <img src="assets/img/atlas-logo.jpg" alt="ATLAS" style="width: 40px; height: 40px; border-radius: 10px;">
+                        <span style="font-size: 1.5rem; font-weight: 700; color: white;">ATLAS</span>
+                    </div>
+                    <p style="font-size: 0.9375rem; line-height: 1.6; color: #a3b2c5; margin-bottom: 2rem; max-width: 320px;">
+                        개인 지능 운영 체제<br>
+                        AI가 맥락을 이해하고 디지털 일상을 체계적으로 관리합니다
+                    </p>
+                    <!-- 中国区社交入口 -->
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+                        <a href="https://www.xiaohongshu.com/" target="_blank" rel="noopener noreferrer" aria-label="샤오홍슈 열기" title="Xiaohongshu" style="width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 13px; background: #e94359; color: white; text-decoration: none; transition: transform 0.2s, filter 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.filter='brightness(1.1)';" onmouseout="this.style.transform='none'; this.style.filter='none';">
+                            <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M5.2 8.2a2.2 2.2 0 0 1 2.2-2.2h9.2a2.2 2.2 0 0 1 2.2 2.2v8a2.2 2.2 0 0 1-2.2 2.2H7.4a2.2 2.2 0 0 1-2.2-2.2v-8Z" stroke="currentColor" stroke-width="1.7"/>
+                                <circle cx="12" cy="12.2" r="3.1" stroke="currentColor" stroke-width="1.7"/>
+                                <circle cx="16.7" cy="8.7" r=".9" fill="currentColor"/>
+                                <path d="M8 4.2 9.1 2.8M12 4.2V2.5M16 4.2l1.1-1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                        </a>
+                        <a href="https://mp.weixin.qq.com/s/JrW2Bgv7KmOAFQwi9pBNBw" target="_blank" rel="noopener noreferrer" aria-label="ATLAS 위챗 공식 아티클 열기" title="WeChat" style="width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 13px; background: #08a85e; color: white; text-decoration: none; transition: transform 0.2s, filter 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.filter='brightness(1.1)';" onmouseout="this.style.transform='none'; this.style.filter='none';">
+                            <svg width="27" height="27" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+                                <path d="M13.3 5C6.9 5 1.7 9.1 1.7 14.2c0 2.9 1.6 5.5 4.3 7.2l-1.1 3.4 4-2.1c1.4.4 2.9.7 4.4.7-.4-.9-.6-1.8-.6-2.8 0-4.8 4.7-8.6 10.5-8.6h.7C22.8 8 18.5 5 13.3 5Zm-3.8 8.1a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm7.4 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Z"/>
+                                <path d="M30.3 20.5c0-4-4.1-7.2-9.1-7.2s-9.1 3.2-9.1 7.2 4.1 7.2 9.1 7.2c1.2 0 2.4-.2 3.4-.6l3.1 1.6-.8-2.7c2.1-1.3 3.4-3.3 3.4-5.5Zm-11.9-1.2a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2Zm5.7 0a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2Z"/>
+                            </svg>
+                        </a>
+                        <a href="https://im.qq.com/" target="_blank" rel="noopener noreferrer" aria-label="QQ 열기" title="QQ" style="width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 13px; background: #12a8f5; color: white; text-decoration: none; transition: transform 0.2s, filter 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.filter='brightness(1.1)';" onmouseout="this.style.transform='none'; this.style.filter='none';">
+                            <svg width="27" height="27" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+                                <path d="M16 3.1c-5.1 0-8.6 4.7-8.6 11.5 0 1.2.1 2.4.4 3.5-1.5 2.3-3 5.9-2.2 7.2.5.8 1.7.2 3-1.2.7 1.3 1.7 2.4 3 3.1-.5.7-1.7 1.2-3.2 1.3-.5 0-.6.6 0 .8 1.3.6 3.4.5 5.1-.3.8.2 1.7.3 2.6.3s1.8-.1 2.6-.3c1.7.8 3.8.9 5.1.3.6-.2.5-.8 0-.8-1.5-.1-2.7-.6-3.2-1.3 1.3-.7 2.3-1.8 3-3.1 1.3 1.4 2.5 2 3 1.2.8-1.3-.7-4.9-2.2-7.2.3-1.1.4-2.3.4-3.5C24.6 7.8 21.1 3.1 16 3.1Z"/>
+                                <ellipse cx="12.7" cy="13.2" rx="1.15" ry="1.5" fill="#12a8f5"/>
+                                <ellipse cx="19.3" cy="13.2" rx="1.15" ry="1.5" fill="#12a8f5"/>
+                                <path d="M13.5 18.2c1.5 1.1 3.5 1.1 5 0" fill="none" stroke="#12a8f5" stroke-width="1.1" stroke-linecap="round"/>
+                            </svg>
+                        </a>
+                        <a href="https://github.com/yexufeng888-creator/atlas-ai.edu" target="_blank" rel="noopener noreferrer" aria-label="ATLAS GitHub 저장소 열기" title="GitHub" style="width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 13px; background: rgba(255, 255, 255, 0.08); color: white; text-decoration: none; transition: transform 0.2s, background 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.background='rgba(255, 255, 255, 0.16)';" onmouseout="this.style.transform='none'; this.style.background='rgba(255, 255, 255, 0.08)';">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 产品 -->
+                <div>
+                    <h4 style="font-size: 0.875rem; font-weight: 600; color: white; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 0.05em;">제품</h4>
+                    <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <li><a href="product.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">제품 기능</a></li>
+                        <li><a href="pricing.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">요금제</a></li>
+                        <li><a href="home.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">워크스페이스</a></li>
+                        <li><a href="ask.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">AI 질문</a></li>
+                        <li><a href="memory.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">기억 그래프</a></li>
+                        <li><a href="agents.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">AI 에이전트</a></li>
+                    </ul>
+                </div>
+
+                <!-- 资源 -->
+                <div>
+                    <h4 style="font-size: 0.875rem; font-weight: 600; color: white; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 0.05em;">리소스</h4>
+                    <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <li><a href="blog.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">블로그</a></li>
+                        <li><a href="help-center.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">도움말 센터</a></li>
+                        <li><a href="developers.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">개발자 센터</a></li>
+                        <li><a href="life.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">라이프 허브</a></li>
+                        <li><a href="api.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">API 문서</a></li>
+                        <li><a href="community.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">커뮤니티</a></li>
+                        <li><a href="changelog.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">업데이트 내역</a></li>
+                    </ul>
+                </div>
+
+                <!-- 公司 -->
+                <div>
+                    <h4 style="font-size: 0.875rem; font-weight: 600; color: white; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 0.05em;">회사</h4>
+                    <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <li><a href="team.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">회사 소개</a></li>
+                        <li><a href="careers.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">채용 정보</a></li>
+                        <li><a href="news.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">새 소식</a></li>
+                        <li><a href="partners.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">파트너</a></li>
+                        <li><a href="contact.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">문의하기</a></li>
+                    </ul>
+                </div>
+
+                <!-- 法律 -->
+                <div>
+                    <h4 style="font-size: 0.875rem; font-weight: 600; color: white; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 0.05em;">법률</h4>
+                    <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <li><a href="privacy-policy.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">개인정보 처리방침</a></li>
+                        <li><a href="terms.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">이용약관</a></li>
+                        <li><a href="cookies.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">Cookie 정책</a></li>
+                        <li><a href="copyright.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">저작권 안내</a></li>
+                    </ul>
                 </div>
             </div>
-            <div class="footer-section">
-                <h4>회사</h4>
-                <div class="footer-links">
-                    <a href="team.html" class="footer-link">소개</a>
-                    <a href="blog.html" class="footer-link">블로그</a>
-                </div>
-            </div>
-            <div class="footer-section">
-                <h4>리소스</h4>
-                <div class="footer-links">
-                    <a href="developers.html" class="footer-link">개발자 센터</a>
-                    <a href="agents.html" class="footer-link">AI 에이전트</a>
-                    <a href="api.html" class="footer-link">API</a>
-                </div>
-            </div>
-            <div class="footer-section">
-                <h4>법률</h4>
-                <div class="footer-links">
-                    <a href="privacy-policy.html" class="footer-link">개인정보</a>
-                    <a href="terms.html" class="footer-link">약관</a>
-                </div>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <div class="lang-switch-footer">
-                <a href="index-en.html">🌐 Switch to English</a>
+
+            <!-- 页脚底部 -->
+            <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <a href="index-en.html" style="display: flex; align-items: center; gap: 0.5rem; color: #06b6d4; text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: color 0.2s;" onmouseover="this.style.color='#0891b2'" onmouseout="this.style.color='#06b6d4'">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="2" y1="12" x2="22" y2="12"/>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                    </svg>
+                    Switch to English (영어로 전환)
+                </a>
             </div>
         </div>
     </footer>
-    <section class="site-legal-footer" aria-label="저작권 및 등록 정보">
+    <section class="site-legal-footer atlas-no-reveal" aria-label="저작권 및 등록 정보">
         <div class="site-legal-inner">
             <div class="site-legal-primary">
-                <p>© 2026 ATLAS. All rights reserved.</p>
+                <p>© 2026 Atlas Intelligence (Shanghai) Inc. All rights reserved.</p>
                 <nav class="site-legal-links" aria-label="법률 정보">
                     <a href="privacy-policy.html">개인정보 처리방침</a>
                     <a href="terms.html">이용약관</a>
-                    <a href="copyright.html">저작권</a>
+                    <a href="copyright.html">저작권 안내</a>
                 </nav>
             </div>
             <p class="site-legal-meta">沪ICP备20267238号-2 · wwwatlasai.com</p>
         </div>
     </section>
 
-    <script src="assets/js/atlas-shell.js?v=20261203f"></script>
+    <!-- 响应式样式 -->
+    <style>
+        @media (max-width: 1024px) {
+            .footer > div > div:first-child {
+                grid-template-columns: repeat(3, 1fr) !important;
+            }
+
+            .footer > div > div:first-child > div:first-child {
+                grid-column: 1 / -1 !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .footer > div > div:first-child {
+                grid-template-columns: 1fr !important;
+            }
+
+            .footer > div > div:last-child {
+                flex-direction: column !important;
+                align-items: flex-start !important;
+            }
+        }
+    </style>
+
+    <script src="assets/js/atlas-shell.js?v=20261204b"></script>
     <script src="assets/js/atlas-scroll.js?v=20261203f"></script>
+    <script src="assets/js/product-film.js?v=20261204b"></script>
+    <script src="assets/js/homepage-workflow.js?v=20261204b"></script>
+    <script src="assets/js/device-model.js?v=20261204b"></script>
+    <script src="assets/js/apple-atlas-video.js?v=20261203f"></script>
+    <script src="assets/js/chip-performance-slider.js?v=20261203f" defer></script>
+    <script src="assets/js/atlas-google-showcase.js?v=20261204b" defer></script>
+
+    <style>
+        /* 3D 卡片效果 */
+        .card-3d {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .card-3d:hover {
+            transform: translateY(-10px) rotateX(5deg);
+        }
+
+        /* 增强的卡片 3D 效果 */
+        .feature-card,
+        .use-cases > .scene-grid > .scene-card,
+        .faq > div > div {
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px) translateZ(20px);
+        }
+
+        /* 优化动画性能 */
+        @media (prefers-reduced-motion: reduce) {
+            .card-3d,
+            .feature-card {
+                transition: none;
+                transform: none !important;
+            }
+        }
+    </style>
+
+    <script>
+    </script>
+
 </body>
 </html>

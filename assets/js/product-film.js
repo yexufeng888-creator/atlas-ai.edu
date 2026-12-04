@@ -29,8 +29,27 @@
     timer = undefined;
   };
 
+  const FILM_LABELS = {
+    'zh-CN': { pause: '暂停', play: '继续' },
+    'zh-HK': { pause: '暫停', play: '繼續' },
+    'zh-TW': { pause: '暫停', play: '繼續' },
+    en: { pause: 'Pause', play: 'Play' },
+    ja: { pause: '一時停止', play: '再開' },
+    ko: { pause: '일시정지', play: '재생' }
+  };
+
+  const getFilmLabels = () => {
+    const lang = document.documentElement.lang || 'zh-CN';
+    const base = FILM_LABELS[lang] || FILM_LABELS[lang.split('-')[0]] || FILM_LABELS['zh-CN'];
+    return {
+      pause: toggleButton.dataset.pauseLabel || base.pause,
+      play: toggleButton.dataset.playLabel || base.play
+    };
+  };
+
   const updatePlaybackControl = () => {
-    toggleButton.textContent = isPlaying ? '暂停' : '继续';
+    const labels = getFilmLabels();
+    toggleButton.textContent = isPlaying ? labels.pause : labels.play;
     toggleButton.removeAttribute('aria-pressed');
     dialog.classList.toggle('is-paused', !isPlaying);
   };
