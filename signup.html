@@ -150,6 +150,11 @@
                     </div>
                 </div>
 
+                <div class="turnstile-gate" id="authTurnstileGate">
+                    <span class="turnstile-label">人机安全验证（Cloudflare Turnstile）</span>
+                    <div id="turnstileWidget" class="turnstile-widget-slot" aria-live="polite"></div>
+                </div>
+
                 <div class="form-options">
                     <label class="checkbox-label">
                         <input type="checkbox" class="form-checkbox" required>
@@ -185,7 +190,8 @@
     <script src="assets/js/theme.js?v=20261203f"></script>
     <script src="assets/js/3d-effects.js?v=20261203f"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-    <script src="assets/js/supabase-config.js?v=20261203f"></script>
-    <script src="assets/js/supabase-auth.js?v=20261203f"></script>
+    <script src="assets/js/supabase-config.js?v=20261204a"></script>
+    <script src="assets/js/atlas-turnstile.js?v=20261204a"></script>
+    <script src="assets/js/supabase-auth.js?v=20261204a"></script>
 </body>
 </html>

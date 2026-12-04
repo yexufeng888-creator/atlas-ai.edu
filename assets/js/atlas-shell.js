@@ -920,6 +920,54 @@
     }
   }
 
+  // 加载全站人机安全门禁（Turnstile，每次新打开站点会话生效）
+  if (!/^(test|debug)-/.test(slug)) {
+    const bootSiteHumanGate = () => {
+      const ensureScript = (readyFn, selector, src, next) => {
+        if (readyFn()) {
+          next();
+          return;
+        }
+        const existing = document.querySelector(selector);
+        if (existing) {
+          existing.addEventListener('load', next, { once: true });
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = next;
+        document.body.appendChild(s);
+      };
+
+      ensureScript(
+        () => Boolean(window.ATLAS_SUPABASE_CONFIG),
+        'script[src*="supabase-config.js"]',
+        'assets/js/supabase-config.js?v=20261204a',
+        () => {
+          ensureScript(
+            () => Boolean(window.AtlasTurnstile),
+            'script[src*="atlas-turnstile.js"]',
+            'assets/js/atlas-turnstile.js?v=20261204a',
+            () => {
+              ensureScript(
+                () => Boolean(window.AtlasSiteGate),
+                'script[src*="atlas-site-gate.js"]',
+                'assets/js/atlas-site-gate.js?v=20261204a',
+                () => {}
+              );
+            }
+          );
+        }
+      );
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootSiteHumanGate);
+    } else {
+      bootSiteHumanGate();
+    }
+  }
+
   console.log('✅ ATLAS Shell initialized');
 
 })(window, document);

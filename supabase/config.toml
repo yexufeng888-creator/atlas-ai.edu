@@ -3,3 +3,6 @@ verify_jwt = false
 
 [functions.atlas-os-api]
 verify_jwt = false
+
+[functions.billing-webhook]
+verify_jwt = false

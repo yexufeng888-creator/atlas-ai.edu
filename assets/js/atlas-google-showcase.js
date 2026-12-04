@@ -546,10 +546,14 @@ router.select(task: "审计多端增量同步状态机")
             const cardClass = tier.featured
               ? 'atlas-tier-card atlas-tier-card--featured'
               : 'atlas-tier-card';
-            const href = tier.id === 'enterprise' ? 'team.html' : 'signup.html';
+            const href = tier.id === 'enterprise'
+              ? 'contact.html?topic=team'
+              : (tier.id === 'free'
+                ? 'signup.html'
+                : `checkout.html?tier=${encodeURIComponent(tier.id)}&billing=${encodeURIComponent(billing)}&currency=${encodeURIComponent(currency)}`);
             const ctaText = tier.id === 'free'
               ? '免费开始使用'
-              : (tier.id === 'enterprise' ? '联系团队合作' : `选择 ${tier.name}`);
+              : (tier.id === 'enterprise' ? '联系团队合作' : `认证并订阅 ${tier.name}`);
 
             return `
               <article class="${cardClass}">

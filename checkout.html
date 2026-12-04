@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="ATLAS 2.0 会员安全认证结账页：Supabase 登录态、OTP 二次身份确认、Cloudflare Turnstile 人机验证与 Creem / Lemon Squeezy 加密结账。">
+    <title>安全认证与订阅结账 - ATLAS 2.0</title>
+    <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
+    <link rel="stylesheet" href="assets/css/main.css?v=20261204a">
+    <link rel="stylesheet" href="assets/css/3d-effects.css?v=20261204a">
+    <link rel="stylesheet" href="assets/css/auth.css?v=20261204a">
+    <link rel="stylesheet" href="assets/css/dark-theme.css?v=20261204a">
+    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261204a">
+    <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261204a">
+</head>
+<body class="has-global-nav auth-login-page">
+    <nav class="global-nav"></nav>
+
+    <div class="animated-background">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <main class="auth-container">
+        <a href="pricing.html" class="auth-logo">
+            <span class="logo-text">ATLAS PAY</span>
+        </a>
+
+        <div class="auth-card glass-card elevation-4 checkout-card">
+            <div class="auth-header" style="margin-bottom:1.5rem;">
+                <h1 class="auth-title">高安全订阅结账认证</h1>
+                <p class="auth-subtitle">必须完成账户登录、OTP 二次身份确认与 Cloudflare Turnstile 人机校验后，才会向支付网关请求加密结账链接。</p>
+            </div>
+
+            <div id="checkoutStatus" class="auth-status" role="status" aria-live="polite"></div>
+
+            <!-- 订单返回状态面板（仅从 Creem / Lemon Squeezy 跳回且带 order_id 时展示） -->
+            <section class="checkout-step-card" id="orderReturnPanel" hidden style="margin-bottom:1.25rem;">
+                <div class="checkout-step-head">
+                    <h2 class="checkout-step-title">订单服务端核验结果</h2>
+                    <span class="step-badge" id="orderStatusBadge">核验中…</span>
+                </div>
+                <p id="orderStatusDetail" class="auth-help-text" style="margin:0 0 .85rem;">正在向后端查询 Webhook 签名入库状态（不以浏览器回调参数作为支付凭据）。</p>
+                <div class="checkout-inline-actions">
+                    <button type="button" class="btn-secondary-inline" id="refreshOrderStatusBtn">重新查询后端状态</button>
+                    <a href="home.html" class="link">返回工作台</a>
+                </div>
+            </section>
+
+            <!-- 套餐选择与价格摘要 -->
+            <section class="checkout-summary-box" aria-labelledby="checkout-plan-summary-title">
+                <div class="checkout-summary-top">
+                    <div>
+                        <div class="turnstile-label" id="checkout-plan-summary-title">已选会员方案（后端权威核价）</div>
+                        <h2 id="summaryTierHeading" style="margin:.2rem 0 0;font-size:1.35rem;">ATLAS Pro</h2>
+                    </div>
+                    <div class="checkout-price-tag" id="summaryPriceTag">¥79 / 月</div>
+                </div>
+                <p id="summaryEntitlementMeta" class="auth-help-text" style="margin:0;">30M Tokens / 月 · 最高 Ultra · 支持 iOS / macOS / Web 全端权益同步</p>
+
+                <div class="checkout-controls-row">
+                    <select id="checkoutTierSelect" class="form-input" aria-label="选择付费套餐">
+                        <option value="plus">Plus · 轻量高效 (8M Tokens/月)</option>
+                        <option value="pro" selected>Pro · 全栈智能中枢 (30M Tokens/月)</option>
+                        <option value="pro_plus">Pro+ · 重度开发者 (100M Tokens/月)</option>
+                        <option value="max">Max · 多智库红队推演 (300M Tokens/月)</option>
+                        <option value="ultra">Ultra · 十亿旗舰 VIP (1,000M Tokens/月)</option>
+                    </select>
+                    <select id="checkoutBillingSelect" class="form-input" aria-label="选择计费周期">
+                        <option value="monthly" selected>按月计费</option>
+                        <option value="annual">按年计费（省 ~17%）</option>
+                    </select>
+                    <select id="checkoutCurrencySelect" class="form-input" aria-label="选择结算币种">
+                        <option value="cny" selected>人民币参考 (CNY)</option>
+                        <option value="usd">美元结算 (USD)</option>
+                    </select>
+                    <select id="checkoutProviderSelect" class="form-input" aria-label="选择收款平台">
+                        <option value="creem" selected>Creem 全球结账（推荐）</option>
+                        <option value="lemonsqueezy">Lemon Squeezy 全球结账</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- 三重认证步骤 -->
+            <div class="checkout-steps">
+                <!-- 第 1 步：登录态认证 -->
+                <section class="checkout-step-card" aria-labelledby="step1Title">
+                    <div class="checkout-step-head">
+                        <h2 class="checkout-step-title" id="step1Title">1. 账户身份认证（Supabase 会话）</h2>
+                        <span class="step-badge" id="step1Badge">检查中…</span>
+                    </div>
+                    <p id="step1Desc" class="auth-help-text" style="margin:0 0 .75rem;">正在检查当前登录会话…</p>
+                    <div id="step1Actions" class="checkout-inline-actions" hidden>
+                        <a id="checkoutLoginLink" href="login.html" class="btn-submit btn-3d" style="width:auto;padding:.75rem 1.35rem;text-decoration:none;">
+                            <span>登录并继续结账</span>
+                        </a>
+                        <a id="checkoutSignupLink" href="signup.html" class="link">注册新账户</a>
+                    </div>
+                </section>
+
+                <!-- 第 2 步：支付前 OTP 二次确认 -->
+                <section class="checkout-step-card" aria-labelledby="step2Title">
+                    <div class="checkout-step-head">
+                        <h2 class="checkout-step-title" id="step2Title">2. 支付前 OTP 二次验证（10 分钟有效期）</h2>
+                        <span class="step-badge" id="step2Badge">待验证</span>
+                    </div>
+                    <p id="step2Desc" class="auth-help-text" style="margin:0 0 .85rem;">为防止账号被盗刷订阅，发起付费订单前必须确认最近 10 分钟内通过了邮箱或短信 6 位 OTP 验证（写入 Supabase JWT `amr.otp`）。</p>
+
+                    <div id="step2FormBox" hidden>
+                        <div class="checkout-inline-actions" style="margin-bottom:.75rem;">
+                            <button type="button" class="btn-secondary-inline" id="sendStepUpOtpBtn">向当前账户发送 6 位安全验证码</button>
+                        </div>
+                        <div id="stepUpVerifyGroup" hidden>
+                            <div class="checkout-inline-actions">
+                                <input type="text" id="stepUpOtpInput" class="form-input" style="max-width:200px;" placeholder="输入 6-8 位验证码" inputmode="numeric" autocomplete="one-time-code" maxlength="8">
+                                <button type="button" class="btn-submit btn-3d" id="verifyStepUpOtpBtn" style="width:auto;padding:.75rem 1.25rem;">
+                                    <span>核验二次验证码</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 第 3 步：Cloudflare Turnstile + 发起支付 -->
+                <section class="checkout-step-card" aria-labelledby="step3Title">
+                    <div class="checkout-step-head">
+                        <h2 class="checkout-step-title" id="step3Title">3. Cloudflare Turnstile 人机校验 &amp; 发起支付</h2>
+                        <span class="step-badge" id="step3Badge">待完成</span>
+                    </div>
+
+                    <div class="turnstile-gate" style="margin-bottom:1rem;">
+                        <span class="turnstile-label">请先通过 Turnstile 人机验证（发送二次 OTP 与点击“前往支付”均需持有新凭证）</span>
+                        <div id="checkoutTurnstileWidget" class="turnstile-widget-slot" aria-live="polite"></div>
+                    </div>
+
+                    <label class="checkbox-label auth-consent-label" style="margin-bottom:1rem;">
+                        <input type="checkbox" id="checkoutConsent" class="form-checkbox" required>
+                        <span>我已核对所选会员方案、周期与价格，并同意 <a href="terms.html" class="link">服务条款</a> 与 <a href="privacy-policy.html" class="link">隐私政策</a>（实际扣款及权益生效均以支付平台异步 Webhook 验签入库为准）</span>
+                    </label>
+
+                    <button type="button" class="btn-submit btn-3d" id="submitCheckoutBtn">
+                        <span>完成双重认证并前往安全支付</span>
+                        <svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20">
+                            <path fill="currentColor" d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+                        </svg>
+                    </button>
+                </section>
+            </div>
+
+            <div class="auth-footer" style="margin-top:1.5rem;">
+                <a href="pricing.html" class="link">返回七档会员对比页</a>
+                <span> · </span>
+                <a href="contact.html?topic=team" class="link">Enterprise 企业合作</a>
+            </div>
+        </div>
+    </main>
+
+    <script src="assets/js/atlas-shell.js?v=20261204a"></script>
+    <script src="assets/js/atlas-scroll.js?v=20261204a"></script>
+    <script src="assets/js/theme.js?v=20261204a"></script>
+    <script src="assets/js/3d-effects.js?v=20261204a"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script src="assets/js/supabase-config.js?v=20261204a"></script>
+    <script src="assets/js/atlas-turnstile.js?v=20261204a"></script>
+    <script src="assets/js/atlas-checkout.js?v=20261204a"></script>
+</body>
+</html>

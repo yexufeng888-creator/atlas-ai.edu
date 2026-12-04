@@ -74,3 +74,24 @@
 导航栏登录状态使用 Supabase Auth session；昵称和头像 URL 保存到当前用户的 Auth metadata，不依赖额外的 `profiles` 表。头像文件存储在公开读取的 `atlas-avatars` bucket 中，因此请勿上传敏感图片。
 
 首次启用头像文件上传前，在 Supabase SQL Editor 运行 `supabase/migrations/20261119140000_atlas_avatar_storage.sql`。迁移限制文件类型为 JPG、PNG、WebP，最大 5 MB，并只允许登录用户在自己的用户 ID 目录下上传或删除对象。迁移应用前，用户仍可用个人资料页填写 HTTPS 头像 URL 和修改昵称；文件上传会提示存储尚未启用。
+
+## 7. Cloudflare Turnstile 人机验证与安全支付结账（Creem / Lemon Squeezy）
+
+1. **开启 Cloudflare Turnstile 与每次访问人机门禁**：
+   - 前往 Cloudflare Dashboard 创建 Turnstile 小组件（域名添加 `wwwatlasai.com` 与本地调试所需的 `localhost`），获取 **Site Key** 与 **Secret Key**。
+   - 将 **Site Key** 填入 `assets/js/supabase-config.js` 的 `turnstileSiteKey`。
+   - 填写后，`assets/js/atlas-shell.js` 加载的 `assets/js/atlas-site-gate.js` 会自动在每次打开站点时弹出毛玻璃人机验证门禁，并向 `POST /functions/v1/atlas-os-api`（`/api/security/verify-turnstile`）提交服务端验签与签发 HMAC 会话凭据：
+     - `siteGateMode: 'session'`（默认）：每次新打开网站标签页或重启浏览器都需要人机验证，同一标签页内点击导航跳转不再重复打断；
+     - `siteGateMode: 'always'`：每次打开/刷新任何页面都强制重新人机验证。
+     - 本地可用 `?preview_gate=1` 提前预览门禁弹窗 UI。
+   - 若还希望在爬虫下载 HTML 前就完成真正的网络边缘拦截（推荐叠加），可在 Cloudflare DNS 开启橙云代理并添加一条 WAF Custom Rule（Action 选择 `Managed Challenge`）。
+   - 将 **Secret Key** 同时填入：
+     1) Supabase Dashboard → **Authentication → Attack Protection / Bot and Abuse Protection**（选择 Cloudflare Turnstile）；
+     2) Supabase Edge Functions Secrets 中的 `TURNSTILE_SECRET_KEY`（以及可选 `TURNSTILE_ALLOWED_HOSTNAMES=wwwatlasai.com`、`ATLAS_SITE_GATE_SECRET`）。
+   - 注意：务必先在前端填好 `turnstileSiteKey` 并部署上线后，再在 Supabase Auth Dashboard 强制开启 Turnstile，避免影响已有登录请求。
+
+2. **部署支付数据库迁移与 Webhook**：
+   - 运行迁移 `supabase/migrations/20261204100000_atlas_billing_and_security.sql`（创建 `atlas_billing_orders`、`atlas_user_entitlements`、`atlas_payment_webhook_events`）。
+   - 部署 `atlas-os-api` 与 `billing-webhook` 两个 Edge Functions（`--no-verify-jwt`，各自内部完成 JWT / OTP `amr` / Turnstile / HMAC 签名核验）：
+     - 若使用 **Creem**：配置 Secrets：`ATLAS_BILLING_PROVIDER=creem`、`CREEM_API_KEY`、`CREEM_WEBHOOK_SECRET`、`CREEM_PRODUCT_MAP_JSON`（例如 `{"pro:monthly":"prod_xxx","pro:annual":"prod_yyy"}`），并将 Webhook 地址设为 `https://qyxsknignotmouyrhqqw.supabase.co/functions/v1/billing-webhook?provider=creem`。
+     - 若使用 **Lemon Squeezy**：配置 Secrets：`ATLAS_BILLING_PROVIDER=lemonsqueezy`、`LEMON_SQUEEZY_API_KEY`、`LEMON_SQUEEZY_STORE_ID`、`LEMON_SQUEEZY_WEBHOOK_SECRET`、`LEMON_VARIANT_MAP_JSON`，并将 Webhook 地址设为 `https://qyxsknignotmouyrhqqw.supabase.co/functions/v1/billing-webhook?provider=lemonsqueezy`。

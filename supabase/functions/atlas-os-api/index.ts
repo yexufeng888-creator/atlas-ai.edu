@@ -1,4 +1,5 @@
 import { APIError, createAuthoritativeHandler, objectPayload } from "./server-handler.mjs";
+import { decodeVerifiedJwtClaims } from "./billing.mjs";
 
 const MAX_REQUEST_BYTES = 5 * 1024 * 1024;
 const ALLOWED_ORIGINS = new Set([
@@ -123,10 +124,19 @@ async function authenticatedUserId(request) {
         throw new APIError(503, "Supabase authentication returned an invalid response.");
     }
     const userId = user?.id;
-    return typeof userId === "string" &&
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)
-        ? userId
-        : null;
+    if (
+        typeof userId !== "string" ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)
+    ) {
+        return null;
+    }
+    const claims = decodeVerifiedJwtClaims(match[1]);
+    return {
+        userId,
+        email: typeof user?.email === "string" ? user.email : null,
+        phone: typeof user?.phone === "string" ? user.phone : null,
+        amr: Array.isArray(claims?.amr) ? claims.amr : [],
+    };
 }
 
 function serviceHeaders(prefer) {
@@ -336,9 +346,49 @@ const postgrestAdapter = {
             body: { p_user_id: userId, p_action_id: actionId, p_decision: decision },
         });
     },
+
+    async findEntitlement(userId) {
+        const rows = await databaseRequest(tablePath("atlas_user_entitlements", userId, { limit: "1" }));
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async listBillingOrders(userId, limit = 10) {
+        const rows = await databaseRequest(
+            tablePath("atlas_billing_orders", userId, {
+                order: "created_at.desc",
+                limit: String(limit),
+            })
+        );
+        return Array.isArray(rows) ? rows : [];
+    },
+
+    async findBillingOrder(userId, orderId) {
+        const rows = await databaseRequest(
+            tablePath("atlas_billing_orders", userId, {
+                id: `eq.${orderId}`,
+                limit: "1",
+            })
+        );
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async insertBillingOrder(orderRow) {
+        const rows = await databaseRequest("atlas_billing_orders", {
+            method: "POST",
+            body: orderRow,
+            prefer: "return=representation",
+        });
+        if (!Array.isArray(rows) || !rows[0]) {
+            throw new APIError(503, "Supabase did not return saved billing order.");
+        }
+        return rows[0];
+    },
 };
 
-const { dispatch } = createAuthoritativeHandler(postgrestAdapter);
+const { dispatch } = createAuthoritativeHandler(postgrestAdapter, {
+    getEnv: (name) => Deno.env.get(name),
+    fetchFn: fetch,
+});
 
 Deno.serve(async (request) => {
     const origin = request.headers.get("Origin");

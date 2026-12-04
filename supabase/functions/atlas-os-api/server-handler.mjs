@@ -22,6 +22,16 @@ import {
     runReadOnlyConnectorQuery,
     sanitizeConnectorInput
 } from './connectors.mjs';
+import {
+    BILLING_PLANS,
+    BillingError,
+    createExternalCheckout,
+    issueSiteGatePass,
+    resolvePlanPricing,
+    verifySiteGatePass,
+    verifyStepUpOtpClaim,
+    verifyTurnstileToken
+} from './billing.mjs';
 
 export class APIError extends Error {
     constructor(status, message, details = null) {
@@ -176,7 +186,13 @@ function buildSummary({ memories, projects, tasks, inbox, actions, habits = [], 
     };
 }
 
-export function createAuthoritativeHandler(db) {
+export function createAuthoritativeHandler(db, runtimeDeps = {}) {
+    const getEnv = typeof runtimeDeps.getEnv === 'function'
+        ? runtimeDeps.getEnv
+        : ((name) => globalThis.Deno?.env?.get?.(name) || '');
+    const fetchFn = typeof runtimeDeps.fetchFn === 'function'
+        ? runtimeDeps.fetchFn
+        : globalThis.fetch;
     async function executeIdempotent({
         userId,
         idempotencyKey,
@@ -2018,8 +2034,54 @@ export function createAuthoritativeHandler(db) {
         if (path === '/api/chat' || path === '/api/usage') {
             throw new APIError(410, 'ATLAS server chat was replaced; choose a configured browser model provider.');
         }
+        if (path === '/api/security/verify-turnstile' && method === 'POST') {
+            try {
+                const secretKey = String(getEnv('TURNSTILE_SECRET_KEY') || '').trim();
+                const allowedHosts = String(getEnv('TURNSTILE_ALLOWED_HOSTNAMES') || '')
+                    .split(',')
+                    .map((item) => item.trim())
+                    .filter(Boolean);
+                const verified = await verifyTurnstileToken({
+                    secretKey,
+                    token: payload.turnstile_token,
+                    remoteIp: request.headers?.get?.('cf-connecting-ip') || '',
+                    allowedHostnames: allowedHosts,
+                    fetchFn
+                });
+                const signingSecret = String(getEnv('ATLAS_SITE_GATE_SECRET') || secretKey).trim();
+                const pass = await issueSiteGatePass({
+                    secretKey: signingSecret,
+                    hostname: verified.hostname || allowedHosts[0] || 'wwwatlasai.com',
+                    ttlSeconds: 3600
+                });
+                return {
+                    status: 200,
+                    body: {
+                        verified: true,
+                        ...pass
+                    }
+                };
+            } catch (err) {
+                if (err instanceof BillingError) {
+                    throw new APIError(err.status, err.message, err.details);
+                }
+                throw err;
+            }
+        }
+        if (path === '/api/security/verify-gate-pass' && method === 'POST') {
+            const signingSecret = String(getEnv('ATLAS_SITE_GATE_SECRET') || getEnv('TURNSTILE_SECRET_KEY') || '').trim();
+            const check = await verifySiteGatePass(payload.gate_token, signingSecret);
+            return {
+                status: 200,
+                body: check
+            };
+        }
 
-        const userId = await authenticateUser(request);
+        const authResult = await authenticateUser(request);
+        const authSession = typeof authResult === 'string'
+            ? { userId: authResult, email: null, phone: null, amr: [] }
+            : authResult;
+        const userId = authSession?.userId;
         if (!userId) throw new APIError(401, 'Please sign in to use ATLAS.');
 
         if (path === '/api/state' && method === 'GET') {
@@ -2367,6 +2429,109 @@ export function createAuthoritativeHandler(db) {
                 version: Number(existing.version || 1) + 1
             });
             return { status: 200, body: { deleted: true, id: connectorMatch[1] } };
+        }
+
+        if (path === '/api/billing/status' && method === 'GET') {
+            const [entitlement, orders] = await Promise.all([
+                typeof db.findEntitlement === 'function' ? db.findEntitlement(userId) : Promise.resolve(null),
+                typeof db.listBillingOrders === 'function' ? db.listBillingOrders(userId, 10) : Promise.resolve([])
+            ]);
+            const configuredProvider = String(getEnv('ATLAS_BILLING_PROVIDER') || 'creem').trim().toLowerCase();
+            return {
+                status: 200,
+                body: {
+                    entitlement: entitlement ? withoutUserId(entitlement) : { tier_id: 'free', status: 'inactive' },
+                    orders: (orders || []).map(withoutUserId),
+                    provider: configuredProvider === 'lemonsqueezy' ? 'lemonsqueezy' : 'creem',
+                    plans: Object.values(BILLING_PLANS)
+                }
+            };
+        }
+        if (path === '/api/billing/order' && method === 'GET') {
+            const orderId = validId(query.get('id') || payload.id || '', 'orderId');
+            if (typeof db.findBillingOrder !== 'function') {
+                throw new APIError(503, 'Billing ledger storage is not enabled.');
+            }
+            const order = await db.findBillingOrder(userId, orderId);
+            if (!order) throw new APIError(404, 'Billing order not found.');
+            return { status: 200, body: { order: withoutUserId(order) } };
+        }
+        if (path === '/api/billing/checkout' && method === 'POST') {
+            if (typeof db.insertBillingOrder !== 'function') {
+                throw new APIError(503, 'Billing ledger storage is not enabled.');
+            }
+            try {
+                const stepUpVerifiedAt = verifyStepUpOtpClaim(authSession);
+                const allowedHosts = String(getEnv('TURNSTILE_ALLOWED_HOSTNAMES') || '')
+                    .split(',')
+                    .map((item) => item.trim())
+                    .filter(Boolean);
+                const turnstileRes = await verifyTurnstileToken({
+                    secretKey: getEnv('TURNSTILE_SECRET_KEY'),
+                    token: payload.turnstile_token,
+                    remoteIp: request.headers?.get?.('cf-connecting-ip') || '',
+                    allowedHostnames: allowedHosts,
+                    fetchFn
+                });
+
+                const { tierId, billingCycle, currency, expectedAmountMinor } = resolvePlanPricing(
+                    payload.tier_id,
+                    payload.billing_cycle,
+                    payload.currency
+                );
+                const provider = String(payload.provider || getEnv('ATLAS_BILLING_PROVIDER') || 'creem').trim().toLowerCase();
+                if (provider !== 'creem' && provider !== 'lemonsqueezy') {
+                    throw new APIError(400, 'Unsupported payment provider.');
+                }
+
+                const orderId = makeId('ord');
+                const checkout = await createExternalCheckout({
+                    provider,
+                    orderId,
+                    userId,
+                    email: authSession.email,
+                    tierId,
+                    billingCycle,
+                    currency,
+                    successUrl: payload.success_url,
+                    getEnv,
+                    fetchFn
+                });
+
+                const ts = new Date().toISOString();
+                const savedOrder = await db.insertBillingOrder({
+                    id: orderId,
+                    user_id: userId,
+                    provider,
+                    tier_id: tierId,
+                    billing_cycle: billingCycle,
+                    currency,
+                    expected_amount_minor: expectedAmountMinor,
+                    provider_checkout_id: checkout.providerCheckoutId || null,
+                    provider_order_id: null,
+                    checkout_url: checkout.checkoutUrl,
+                    status: 'pending',
+                    turnstile_verified_at: turnstileRes.verifiedAt,
+                    step_up_verified_at: stepUpVerifiedAt,
+                    paid_at: null,
+                    metadata: { hostname: turnstileRes.hostname || null },
+                    created_at: ts,
+                    updated_at: ts
+                });
+
+                return {
+                    status: 201,
+                    body: {
+                        order: withoutUserId(savedOrder),
+                        checkout_url: checkout.checkoutUrl
+                    }
+                };
+            } catch (err) {
+                if (err instanceof BillingError) {
+                    throw new APIError(err.status, err.message, err.details);
+                }
+                throw err;
+            }
         }
 
         throw new APIError(404, 'Not found.');

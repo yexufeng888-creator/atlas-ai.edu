@@ -162,6 +162,11 @@
                 </button>
             </form>
 
+            <div class="turnstile-gate" id="authTurnstileGate">
+                <span class="turnstile-label">人机安全验证（Cloudflare Turnstile）</span>
+                <div id="turnstileWidget" class="turnstile-widget-slot" aria-live="polite"></div>
+            </div>
+
             <section class="auth-privacy-notice" aria-labelledby="login-privacy-title">
                 <h2 id="login-privacy-title">登录时的信息与权限</h2>
                 <p>ATLAS 使用 Supabase Auth 处理账户验证。使用手机号时，手机号及验证码请求会发送至认证服务；短信发送服务由部署配置决定。请勿将验证码告知他人。</p>
@@ -199,7 +204,8 @@
     <script src="assets/js/theme.js?v=20261203f"></script>
     <script src="assets/js/3d-effects.js?v=20261203f"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-    <script src="assets/js/supabase-config.js?v=20261203f"></script>
-    <script src="assets/js/supabase-auth.js?v=20261203f"></script>
+    <script src="assets/js/supabase-config.js?v=20261204a"></script>
+    <script src="assets/js/atlas-turnstile.js?v=20261204a"></script>
+    <script src="assets/js/supabase-auth.js?v=20261204a"></script>
 </body>
 </html>

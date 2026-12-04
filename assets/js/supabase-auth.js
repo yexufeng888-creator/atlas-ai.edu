@@ -144,7 +144,62 @@
     window.atlasSupabase = client;
 
     function goToDashboard() {
+        const rawRedirect = new URLSearchParams(window.location.search).get('redirect');
+        if (rawRedirect) {
+            try {
+                const candidate = new URL(rawRedirect, window.location.href);
+                if (candidate.origin === window.location.origin && !candidate.pathname.endsWith('login.html') && !candidate.pathname.endsWith('signup.html')) {
+                    window.location.assign(candidate.pathname + candidate.search + candidate.hash);
+                    return;
+                }
+            } catch (_) {}
+        }
         window.location.assign('home.html');
+    }
+
+    (function preserveRedirectAcrossAuthLinks() {
+        const rawRedirect = new URLSearchParams(window.location.search).get('redirect');
+        if (!rawRedirect) return;
+        document.querySelectorAll('.auth-footer a[href="signup.html"], .auth-footer a[href="login.html"]').forEach((anchor) => {
+            const href = anchor.getAttribute('href');
+            if (href) {
+                anchor.setAttribute('href', `${href}?redirect=${encodeURIComponent(rawRedirect)}`);
+            }
+        });
+    })();
+
+    const turnstileEl = document.getElementById('turnstileWidget');
+    const turnstileApi = window.AtlasTurnstile;
+    if (turnstileEl && turnstileApi) {
+        const action = document.getElementById('signupForm')
+            ? 'atlas_signup'
+            : (document.getElementById('resetPasswordForm') ? 'atlas_reset_password' : 'atlas_login');
+        turnstileApi.mount(turnstileEl, {
+            action,
+            unconfiguredHint: '人机验证待启用：在 assets/js/supabase-config.js 填写 turnstileSiteKey 并在 Supabase Auth 开启 Turnstile 后自动激活。',
+            onError(errMsg) {
+                showStatus(`人机验证异常：${typeof errMsg === 'string' ? errMsg : '请刷新重试'}`, 'error');
+            }
+        });
+    }
+
+    function readCaptchaForAuthRequest() {
+        if (!turnstileApi || !turnstileApi.isConfigured()) {
+            return { ok: true, token: undefined };
+        }
+        const token = turnstileApi.getToken();
+        if (!token) {
+            showStatus('请先完成人机安全验证。', 'error');
+            turnstileEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return { ok: false, token: undefined };
+        }
+        return { ok: true, token };
+    }
+
+    function resetTurnstileIfActive() {
+        if (turnstileApi && turnstileApi.isConfigured()) {
+            turnstileApi.reset();
+        }
     }
 
     function normalizeMainlandPhone(value) {
@@ -160,12 +215,17 @@
                 return;
             }
 
+            const captcha = readCaptchaForAuthRequest();
+            if (!captcha.ok) return;
+
             const button = loginForm.querySelector('[type="submit"]');
             setBusy(button, true);
             try {
+                const authOptions = captcha.token ? { captchaToken: captcha.token } : undefined;
                 const { error } = await client.auth.signInWithPassword({
                     email: document.getElementById('loginEmail').value.trim(),
-                    password: document.getElementById('loginPassword').value
+                    password: document.getElementById('loginPassword').value,
+                    ...(authOptions ? { options: authOptions } : {})
                 });
                 if (error) throw error;
                 showStatus('登录成功，正在进入工作台…', 'success');
@@ -173,6 +233,7 @@
             } catch (error) {
                 showStatus(getErrorMessage(error), 'error');
             } finally {
+                resetTurnstileIfActive();
                 setBusy(button, false);
             }
         });
@@ -193,6 +254,8 @@
                 return;
             }
             if (!otpEmail.reportValidity()) return;
+            const captcha = readCaptchaForAuthRequest();
+            if (!captcha.ok) return;
             const email = otpEmail.value.trim();
 
             setBusy(sendEmailButton, true, '正在发送…');
@@ -200,7 +263,10 @@
             try {
                 const { error } = await client.auth.signInWithOtp({
                     email,
-                    options: { shouldCreateUser: true }
+                    options: {
+                        shouldCreateUser: true,
+                        ...(captcha.token ? { captchaToken: captcha.token } : {})
+                    }
                 });
                 if (error) throw error;
                 pendingEmail = email;
@@ -229,6 +295,7 @@
             } catch (error) {
                 showStatus(getErrorMessage(error), 'error');
             } finally {
+                resetTurnstileIfActive();
                 if (!cooldown) setBusy(sendEmailButton, false, '发送验证码');
                 else sendEmailButton.classList.remove('loading');
             }
@@ -305,12 +372,17 @@
                 phoneInput.focus();
                 return;
             }
+            const captcha = readCaptchaForAuthRequest();
+            if (!captcha.ok) return;
 
             setBusy(sendButton, true, '正在发送…');
             try {
                 const { error } = await client.auth.signInWithOtp({
                     phone,
-                    options: { shouldCreateUser: true }
+                    options: {
+                        shouldCreateUser: true,
+                        ...(captcha.token ? { captchaToken: captcha.token } : {})
+                    }
                 });
                 if (error) throw error;
                 if (normalizeMainlandPhone(phoneInput.value) !== phone) {
@@ -327,6 +399,7 @@
             } catch (error) {
                 showStatus(getErrorMessage(error), 'error');
             } finally {
+                resetTurnstileIfActive();
                 if (resendSeconds === 0) setBusy(sendButton, false, '发送验证码');
             }
         });
@@ -390,6 +463,8 @@
                 consent?.focus();
                 return;
             }
+            const captcha = readCaptchaForAuthRequest();
+            if (!captcha.ok) return;
 
             const button = signupForm.querySelector('[type="submit"]');
             setBusy(button, true);
@@ -399,7 +474,8 @@
                     password,
                     options: {
                         data: { name: document.getElementById('signupName').value.trim() },
-                        emailRedirectTo: new URL('login.html', window.location.href).href
+                        emailRedirectTo: new URL('login.html', window.location.href).href,
+                        ...(captcha.token ? { captchaToken: captcha.token } : {})
                     }
                 });
                 if (error) throw error;
@@ -412,6 +488,7 @@
             } catch (error) {
                 showStatus(getErrorMessage(error), 'error');
             } finally {
+                resetTurnstileIfActive();
                 setBusy(button, false);
             }
         });
@@ -452,18 +529,25 @@
                 return;
             }
 
+            const captcha = readCaptchaForAuthRequest();
+            if (!captcha.ok) return;
+
             const button = resetForm.querySelector('[type="submit"]');
             setBusy(button, true);
             try {
                 const { error } = await client.auth.resetPasswordForEmail(
                     document.getElementById('resetEmail').value.trim(),
-                    { redirectTo: `${window.location.origin}${window.location.pathname}?recovery=1` }
+                    {
+                        redirectTo: `${window.location.origin}${window.location.pathname}?recovery=1`,
+                        ...(captcha.token ? { captchaToken: captcha.token } : {})
+                    }
                 );
                 if (error) throw error;
                 showStatus('如果该邮箱已注册，系统会发送密码重置邮件，请检查收件箱及垃圾邮件。', 'success');
             } catch (error) {
                 showStatus(getErrorMessage(error), 'error');
             } finally {
+                resetTurnstileIfActive();
                 setBusy(button, false);
             }
         });
