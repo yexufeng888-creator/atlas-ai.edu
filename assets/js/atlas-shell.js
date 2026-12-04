@@ -54,21 +54,44 @@
     document.head.appendChild(secondaryPageStyles);
   }
 
-  const localeFromPage = page.includes('-en.html') ? 'en' :
-    page.includes('-hk.html') ? 'zh-hk' :
-    page.includes('-tw.html') ? 'zh-tw' :
-    page.includes('-ja.html') ? 'ja' :
-    page.includes('-ko.html') ? 'ko' : 'zh-cn';
+  const LOCALE_SUFFIX = {
+    'zh-hk': 'hk',
+    'zh-tw': 'tw',
+    en: 'en',
+    ja: 'ja',
+    ko: 'ko'
+  };
+  const SUFFIX_LOCALE = {
+    hk: 'zh-hk',
+    tw: 'zh-tw',
+    en: 'en',
+    ja: 'ja',
+    ko: 'ko'
+  };
+  const explicitFileMatch = page.match(/-(hk|tw|en|ja|ko)\.html$/i);
+  const localeFromPage = explicitFileMatch
+    ? (SUFFIX_LOCALE[explicitFileMatch[1].toLowerCase()] || 'zh-cn')
+    : 'zh-cn';
+  const hasExplicitLocaleInFilename = Boolean(explicitFileMatch);
+  const legalDocMatch = page.match(/^(privacy-policy|terms|cookies|copyright)(?:-(?:hk|tw|en|ja|ko))?\.html$/i);
+  const isLegalPage = Boolean(legalDocMatch);
   const supportedLocales = ['zh-cn', 'zh-hk', 'zh-tw', 'en', 'ja', 'ko'];
-  const requestedLocale = new URLSearchParams(window.location.search).get('lang');
+  const rawRequestedLocale = (new URLSearchParams(window.location.search).get('lang') || '').toLowerCase();
+  const requestedLocale = supportedLocales.includes(rawRequestedLocale) ? rawRequestedLocale : null;
   let storedLocale = null;
   try {
-    storedLocale = window.localStorage.getItem('atlas-locale');
+    const rawStored = (window.localStorage.getItem('atlas-locale') || '').toLowerCase();
+    storedLocale = supportedLocales.includes(rawStored) ? rawStored : null;
   } catch (error) {
     console.warn('Cannot read saved locale preference:', error);
   }
   const isLocalizedLandingPage = isLandingPage;
-  const currentLang = supportedLocales.includes(requestedLocale) ? requestedLocale : localeFromPage;
+  // Preserve explicit ?lang= override, explicit regional filenames (*-en/hk/tw/ja/ko.html),
+  // and saved cross-page locale preference across all generic secondary/auth/pricing/checkout/legal pages.
+  const currentLang = requestedLocale
+    || (hasExplicitLocaleInFilename ? localeFromPage : null)
+    || (!isLandingPage ? storedLocale : null)
+    || localeFromPage;
   try {
     window.localStorage.setItem('atlas-locale', currentLang);
   } catch (error) {
@@ -106,12 +129,13 @@
     ja: ['ホーム', '製品の特長', 'エージェント', 'パーソナルナレッジ', '製品体験', 'ATLASについて'],
     ko: ['홈', '제품 역량', '에이전트', '개인 지식 기반', '제품 체험', 'ATLAS 소개']
   };
+  const localizedLegalFile = (docName, locale = currentLang) => {
+    const sfx = LOCALE_SUFFIX[locale];
+    return sfx ? `${docName}-${sfx}.html` : `${docName}.html`;
+  };
   const marketingLinks = [
     { href: navHrefs[0], label: marketingNavLabels[currentLang][0] },
-    {
-      href: currentLang === 'zh-cn' ? 'product.html' : `${navHrefs[0]}#features`,
-      label: marketingNavLabels[currentLang][1]
-    },
+    { href: 'product.html', label: marketingNavLabels[currentLang][1] },
     { href: 'agents.html', label: marketingNavLabels[currentLang][2] },
     { href: 'memory.html', label: marketingNavLabels[currentLang][3] },
     { href: 'home.html', label: marketingNavLabels[currentLang][4] },
@@ -395,18 +419,22 @@
 
   if (regionBtn && regionDropdown) {
     const regionLocales = ['zh-cn', 'zh-hk', 'zh-tw', 'zh-cn', 'zh-cn', 'ja', 'ko', 'en', 'en', 'en'];
+    const legalDocBase = legalDocMatch ? legalDocMatch[1].toLowerCase() : null;
     regionDropdown.querySelectorAll('a.region-item').forEach((item, index) => {
       const targetLocale = regionLocales[index] || 'en';
       if (isLocalizedLandingPage) {
-        const targetLanding = targetLocale === 'en' ? 'index-en.html' :
-          targetLocale === 'zh-hk' ? 'index-hk.html' :
-          targetLocale === 'zh-tw' ? 'index-tw.html' :
-          targetLocale === 'ja' ? 'index-ja.html' :
-          targetLocale === 'ko' ? 'index-ko.html' : 'index.html';
+        const targetLanding = localizedLandingPages[targetLocale] || 'index.html';
         item.href = `${targetLanding}?lang=${targetLocale}`;
+      } else if (legalDocBase) {
+        item.href = `${localizedLegalFile(legalDocBase, targetLocale)}?lang=${targetLocale}`;
       } else {
         item.href = `${page}?lang=${targetLocale}`;
       }
+      item.addEventListener('click', () => {
+        try {
+          window.localStorage.setItem('atlas-locale', targetLocale);
+        } catch (_) {}
+      });
     });
 
     regionBtn.addEventListener('click', (e) => {
@@ -809,9 +837,9 @@
     legalLinks.className = 'site-legal-links';
     legalLinks.setAttribute('aria-label', legalFooterCopy.nav);
     [
-      ['privacy-policy.html', legalFooterCopy.privacy],
-      ['terms.html', legalFooterCopy.terms],
-      ['copyright.html', legalFooterCopy.copyright]
+      [localizedLegalFile('privacy-policy'), legalFooterCopy.privacy],
+      [localizedLegalFile('terms'), legalFooterCopy.terms],
+      [localizedLegalFile('copyright'), legalFooterCopy.copyright]
     ].forEach(([href, label]) => {
       const link = document.createElement('a');
       link.href = href;
@@ -835,11 +863,81 @@
     }
   }
 
+  // Rewrite static in-page home & legal links to keep users within their active language/jurisdiction
+  const legalHrefNames = ['privacy-policy', 'terms', 'cookies', 'copyright'];
+  function localizePageLinks(root = document) {
+    if (!root || typeof root.querySelectorAll !== 'function') return;
+    const localizedHome = localizedLandingPages[currentLang] || 'index.html';
+    root.querySelectorAll('a[href]').forEach((anchor) => {
+      if (anchor.closest('.region-dropdown') || anchor.dataset.skipLocaleRewrite === 'true') return;
+      const rawHref = anchor.getAttribute('href') || '';
+      if (!rawHref || /^(https?:|mailto:|tel:|#|javascript:)/i.test(rawHref)) return;
+      const [pathPart, hashPart] = rawHref.split('#');
+      const [filePart, queryPart] = pathPart.split('?');
+      const hash = hashPart ? `#${hashPart}` : '';
+      const query = queryPart ? `?${queryPart}` : '';
+      if (currentLang !== 'zh-cn' && filePart === 'index.html') {
+        anchor.setAttribute('href', `${localizedHome}${query}${hash}`);
+        return;
+      }
+      if (currentLang !== 'zh-cn') {
+        const legalMatch = filePart.match(/^(privacy-policy|terms|cookies|copyright)\.html$/i);
+        if (legalMatch) {
+          anchor.setAttribute('href', `${localizedLegalFile(legalMatch[1].toLowerCase())}${query}${hash}`);
+        }
+      }
+    });
+  }
+  localizePageLinks(document);
+
+  // Sync static .site-legal-meta notices so Mainland ICP only shows on zh-cn while keeping regional compliance links accurate
+  document.querySelectorAll('.site-legal-meta').forEach((el) => {
+    if (currentLang !== 'zh-cn' && /沪ICP备/.test(el.textContent || '')) {
+      el.textContent = currentLang === 'ja' ? 'wwwatlasai.com · ATLAS Personal Intelligence OS（日本）' :
+        currentLang === 'ko' ? 'wwwatlasai.com · ATLAS Personal Intelligence OS (대한민국)' :
+        (currentLang === 'zh-hk' || currentLang === 'zh-tw') ? 'wwwatlasai.com · ATLAS 個人智能操作系統' :
+        'wwwatlasai.com · Global Jurisdiction Terms';
+    }
+  });
+
+  // Wire auth/header language buttons to persistent localStorage + query reload
+  document.querySelectorAll('.lang-switch[data-lang]').forEach((btn) => {
+    const targetRaw = (btn.getAttribute('data-lang') || '').toLowerCase();
+    const mapped = targetRaw === 'zh' ? 'zh-cn' : targetRaw;
+    if (supportedLocales.includes(mapped)) {
+      btn.classList.toggle('active', mapped === currentLang);
+      btn.addEventListener('click', (event) => {
+        event.preventDefault();
+        try { window.localStorage.setItem('atlas-locale', mapped); } catch (_) {}
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('lang', mapped);
+        window.location.assign(nextUrl.toString());
+      });
+    }
+  });
+
   // 导出 ATLAS Shell API
   window.ATLAS = window.ATLAS || {};
   window.ATLAS.Shell = {
     currentPage: page,
     currentLang: currentLang,
+    localizedLandingPage: localizedLandingPages[currentLang] || 'index.html',
+    localizedLegalFile: localizedLegalFile,
+    localizePageLinks: localizePageLinks,
+    setLang: (nextLocale, targetUrl) => {
+      const normalized = String(nextLocale || 'zh-cn').toLowerCase();
+      const valid = supportedLocales.includes(normalized) ? normalized : 'zh-cn';
+      try { window.localStorage.setItem('atlas-locale', valid); } catch (_) {}
+      if (targetUrl) {
+        const dest = new URL(targetUrl, window.location.href);
+        dest.searchParams.set('lang', valid);
+        window.location.assign(dest.toString());
+        return;
+      }
+      const next = new URL(window.location.href);
+      next.searchParams.set('lang', valid);
+      window.location.assign(next.toString());
+    },
     closeMenu: () => setMenu(false),
     openMenu: () => setMenu(true),
     toggleMenu: () => setMenu(!nav.classList.contains('is-open'))
@@ -876,31 +974,52 @@
       document.head.appendChild(osStyles);
     }
     const loadInteractiveModules = () => {
-      if (!document.querySelector('script[src*="atlas-command-palette.js"]')) {
-        const cmdkScript = document.createElement('script');
-        cmdkScript.src = 'assets/js/atlas-command-palette.js?v=20261204b';
-        document.body.appendChild(cmdkScript);
-      }
-      if (!document.querySelector('script[src*="atlas-highcraft-ui.js"]')) {
-        const hcScript = document.createElement('script');
-        hcScript.src = 'assets/js/atlas-highcraft-ui.js?v=20261204b';
-        document.body.appendChild(hcScript);
-      }
+      const bootRemaining = () => {
+        if (!document.querySelector('script[src*="atlas-command-palette.js"]')) {
+          const cmdkScript = document.createElement('script');
+          cmdkScript.src = 'assets/js/atlas-command-palette.js?v=20261204e';
+          document.body.appendChild(cmdkScript);
+        }
+        if (!document.querySelector('script[src*="atlas-highcraft-ui.js"]')) {
+          const hcScript = document.createElement('script');
+          hcScript.src = 'assets/js/atlas-highcraft-ui.js?v=20261204e';
+          document.body.appendChild(hcScript);
+        }
+        if (
+          document.querySelector('[data-atlas-reflective-pass]') &&
+          !document.querySelector('script[src*="atlas-reflective-pass.js"]')
+        ) {
+          const passScript = document.createElement('script');
+          passScript.src = 'assets/js/atlas-reflective-pass.js?v=20261204e';
+          document.body.appendChild(passScript);
+        }
+        if (
+          /^(home|life|life-.*|settings-privacy|settings-profile|settings-execution)$/.test(slug) &&
+          !document.querySelector('script[src*="atlas-workspace-hub.js"]')
+        ) {
+          const hubScript = document.createElement('script');
+          hubScript.src = 'assets/js/atlas-workspace-hub.js?v=20261204e';
+          document.body.appendChild(hubScript);
+        }
+      };
+
       if (
-        document.querySelector('[data-atlas-reflective-pass]') &&
-        !document.querySelector('script[src*="atlas-reflective-pass.js"]')
+        /^(pricing|checkout|index(?:-(?:hk|tw|en|ja|ko))?)$/.test(slug) &&
+        !document.querySelector('script[src*="atlas-fx.js"]')
       ) {
-        const passScript = document.createElement('script');
-        passScript.src = 'assets/js/atlas-reflective-pass.js?v=20261203f';
-        document.body.appendChild(passScript);
+        const fxScript = document.createElement('script');
+        fxScript.src = 'assets/js/atlas-fx.js?v=20261204e';
+        fxScript.async = false;
+        document.body.appendChild(fxScript);
       }
-      if (
-        /^(home|life|life-.*|settings-privacy|settings-profile|settings-execution)$/.test(slug) &&
-        !document.querySelector('script[src*="atlas-workspace-hub.js"]')
-      ) {
-        const hubScript = document.createElement('script');
-        hubScript.src = 'assets/js/atlas-workspace-hub.js?v=20261203f';
-        document.body.appendChild(hubScript);
+      if (!window.ATLAS_I18N && !document.querySelector('script[src*="atlas-site-i18n.js"]')) {
+        const siteI18nScript = document.createElement('script');
+        siteI18nScript.src = 'assets/js/atlas-site-i18n.js?v=20261204e';
+        siteI18nScript.onload = bootRemaining;
+        siteI18nScript.onerror = bootRemaining;
+        document.body.appendChild(siteI18nScript);
+      } else {
+        bootRemaining();
       }
     };
     const loadStateEngine = () => {

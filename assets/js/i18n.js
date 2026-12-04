@@ -63,35 +63,29 @@
             'stats.rating': 'Act',
 
             
-            // Stats
-            'stats.users': '理解',
-            'stats.tasks': '组织',
-            'stats.uptime': '决策',
-            'stats.rating': '行动',
-
             // Showcase
-            'showcase.title': '让智能，<br>真正融入日常',
-            'showcase.description': '将任务、记忆与行动连接起来，让技术在真实生活中发挥作用。',
-            'showcase.cta': '认识团队',
+            'showcase.title': 'Let Intelligence<br>Flow Through Daily Life',
+            'showcase.description': 'Connect tasks, memories, and actions so technology works seamlessly in everyday life.',
+            'showcase.cta': 'Meet the Team',
 
             // CTA
-            'cta.title': '准备好改变你的生活了吗？',
-            'cta.subtitle': '加入数千名使用 ATLAS 保持井井有条和高效的用户。',
-            'cta.start': '开始免费试用',
-            'cta.pricing': '查看定价',
+            'cta.title': 'Ready to elevate your workflow?',
+            'cta.subtitle': 'Join builders and teams organizing work and life with ATLAS.',
+            'cta.start': 'Start Free',
+            'cta.pricing': 'View Pricing',
 
             // Footer
-            'footer.product': '产品',
-            'footer.features': '功能',
-            'footer.pricing': '定价',
-            'footer.dashboard': '工作台',
-            'footer.company': '公司',
-            'footer.about': '关于',
-            'footer.blog': '博客',
-            'footer.legal': '法律',
-            'footer.privacy': '隐私',
-            'footer.terms': '条款',
-            'footer.copyright': '© 2026 Atlas Intelligence (Shanghai) Inc. 保留所有权利。',
+            'footer.product': 'Product',
+            'footer.features': 'Features',
+            'footer.pricing': 'Pricing',
+            'footer.dashboard': 'Dashboard',
+            'footer.company': 'Company',
+            'footer.about': 'About',
+            'footer.blog': 'Blog',
+            'footer.legal': 'Legal',
+            'footer.privacy': 'Privacy',
+            'footer.terms': 'Terms',
+            'footer.copyright': '© 2026 Atlas Intelligence (Shanghai) Inc. All rights reserved.',
 
             // Team
             'team.badge': 'Our Team',

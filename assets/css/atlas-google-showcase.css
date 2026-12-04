@@ -690,6 +690,9 @@ button.atlas-g-btn-secondary:hover,
 
 .atlas-pricing-switch {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
   padding: 0.32rem;
   border-radius: 999px;
   background: var(--g-surface-muted);

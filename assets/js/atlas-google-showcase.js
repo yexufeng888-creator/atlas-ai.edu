@@ -1223,6 +1223,59 @@ router.select(task: "멀티 디바이스 증분 동기화 상태 머신 감사")
     subscribeCta: (n) => `认证并订阅 ${n}`
   }, _tr.strings || {});
 
+  const PRICING_TIER_OVERRIDES = {
+    'zh-HK': {
+      free: { tagline: '輕度個人助手與體驗端側私隱 AI', tokens: '1M Tokens / 月', chats: '150 次對話 / 月', agents: '30 次 Agent 調度 / 月', reasoning: '最高 High (高)', memoryLimit: '500 條記憶 · 120 份文件', ocrLimit: '每日 30 次 OCR/語音 · 3 部裝置', extras: '端側 Apple Silicon & BYOK 零雲端消耗', highlights: ['Apple Silicon 本機推論 & 4 模型體驗', '每月 1M 雲端 Token（免費即享高質回答）', '最多 3 部裝置即時增量同步'] },
+      plus: { tagline: '高頻生產力與全能效率工具', tokens: '8M Tokens / 月', chats: '1,000 次對話 / 月', agents: '180 次 Agent 調度 / 月', reasoning: '最高 Extra (極高)', memoryLimit: '5,000 條記憶 · 1,200 份文件', ocrLimit: '每日 200 次 OCR/語音 · 6 部裝置', extras: '解鎖 Work 工程模式與語音/OCR 解析', highlights: ['8M 雲端 Token + 180 次 Agent 自動任務', '解鎖 Extra 級工程推論與 Work 程式碼 Diff', '開放語音會議紀要與每日 200 次視覺 OCR'] },
+      pro: { tagline: '全棧個人智能中樞（推薦首選）', badge: '最受歡迎', tokens: '30M Tokens / 月', chats: '4,000 次對話 / 月', agents: '800 次 Agent 調度 / 月', reasoning: '最高 Ultra (超強)', memoryLimit: '25,000 條記憶 · 6,000 份文件', ocrLimit: '無限 OCR/語音 · 15 部裝置', extras: '完整 Work 模式 · 自動簡報 · 外部連接器', highlights: ['30M 雲端 Token + 解鎖 Ultra 長程推演', '每日晨報自動生成 + GitHub / Webhook 連接器', '無限 OCR 辨識、語音轉錄與 15 部裝置同步'] },
+      pro_plus: { tagline: '重度開發者、設計師與創作者', badge: '3.3x Pro 算力', tokens: '100M Tokens / 月', chats: '12,000 次對話 / 月', agents: '3,000 次 Agent 調度 / 月', reasoning: '最高 Ultra (超強)', memoryLimit: '100,000 條記憶 · 30,000 份文件', ocrLimit: '無限 OCR/語音 · 無限裝置', extras: '大規模知識庫檢索與高併發智能體隊列', highlights: ['100M 月度 Token 池（Pro 之 3.3 倍）', '3,000 次自主 Agent 執行與不限裝置數量', '100,000 條知識星圖實體容量'] },
+      max: { tagline: '研究專家與大型複雜工程工作流', badge: '解鎖 Max 推理', tokens: '300M Tokens / 月', chats: '40,000 次對話 / 月', agents: '10,000 次 Agent 調度 / 月', reasoning: '最高 Max (極限)', memoryLimit: '無限記憶 · 無限文件', ocrLimit: '無限 OCR/語音 · 無限裝置', extras: '解鎖 Pro Studio 多維紅隊研判與並行編排', highlights: ['完整解鎖 Max 級深度推演與 Atlas Orvynt (1M)', 'Pro Studio：多智能體並行編排與紅隊驗證', '無限記憶、無限文件與高優先級併發隊列'] },
+      ultra: { tagline: '前沿探索者 · VIP 獨佔高速算力', badge: '旗艦十億 · VIP', tokens: '十億 (1,000M) Tokens / 月', chats: '150,000 次對話 / 月', agents: '30,000 次 Agent 調度 / 月', reasoning: '最高 Max (VIP 通道)', memoryLimit: '無限記憶 · 無限文件', ocrLimit: '無限 OCR/語音 · 無限裝置', extras: 'VIP Compute Lane 獨佔算力 + 1v1 顧問', highlights: ['每月 1,000M Token 旗艦配額 + VIP 低延遲通道', '30,000 次高併發工作流與長上下文科研支援', '搶先體驗內測模型與專屬 1v1 支援'] },
+      enterprise: { tagline: '企業組織協作 · 私有部署與審計合規', badge: '組織合作', tokens: '3B+ 組織共享池 / 月', chats: '500,000+ 對話 / 月', agents: '100,000+ Agent 執行 / 月', reasoning: '最高 Max + 組織自訂', memoryLimit: '無限組織共享知識空間', ocrLimit: '企業客製裝置數與私有化閘道', extras: 'SSO / RBAC 審計日誌 / 專屬 SLA', highlights: ['獨立部署閘道、組織級脫敏與全鏈路審計', '團隊共享記憶星圖、自訂 SKILL.md 與 MCP', '專屬 SLA 保障與企業級模型微調支援'] }
+    },
+    'zh-TW': {
+      free: { tagline: '輕度個人助手與體驗端側隱私 AI', tokens: '1M Tokens / 月', chats: '150 次對話 / 月', agents: '30 次 Agent 排程 / 月', reasoning: '最高 High (高)', memoryLimit: '500 條記憶 · 120 份文件', ocrLimit: '每日 30 次 OCR/語音 · 3 部裝置', extras: '端側 Apple Silicon & BYOK 零雲端消耗', highlights: ['Apple Silicon 本機推論 & 4 模型體驗', '每月 1M 雲端 Token（免費即享高質回答）', '最多 3 部裝置即時增量同步'] },
+      plus: { tagline: '高頻生產力與全能效率工具', tokens: '8M Tokens / 月', chats: '1,000 次對話 / 月', agents: '180 次 Agent 排程 / 月', reasoning: '最高 Extra (極高)', memoryLimit: '5,000 條記憶 · 1,200 份文件', ocrLimit: '每日 200 次 OCR/語音 · 6 部裝置', extras: '解鎖 Work 工程模式與語音/OCR 解析', highlights: ['8M 雲端 Token + 180 次 Agent 自動任務', '解鎖 Extra 級工程推論與 Work 程式碼 Diff', '開放語音會議紀要與每日 200 次視覺 OCR'] },
+      pro: { tagline: '全棧個人智慧中樞（推薦首選）', badge: '最受歡迎', tokens: '30M Tokens / 月', chats: '4,000 次對話 / 月', agents: '800 次 Agent 排程 / 月', reasoning: '最高 Ultra (超強)', memoryLimit: '25,000 條記憶 · 6,000 份文件', ocrLimit: '無限 OCR/語音 · 15 部裝置', extras: '完整 Work 模式 · 自動晨報 · 外部連接器', highlights: ['30M 雲端 Token + 解鎖 Ultra 長程推演', '每日晨報自動產生 + GitHub / Webhook 連接器', '無限 OCR 辨識、語音轉錄與 15 部裝置同步'] },
+      pro_plus: { tagline: '重度開發者、設計師與創作者', badge: '3.3x Pro 算力', tokens: '100M Tokens / 月', chats: '12,000 次對話 / 月', agents: '3,000 次 Agent 排程 / 月', reasoning: '最高 Ultra (超強)', memoryLimit: '100,000 條記憶 · 30,000 份文件', ocrLimit: '無限 OCR/語音 · 無限裝置', extras: '大規模知識庫檢索與高併發智慧體佇列', highlights: ['100M 月度 Token 池（Pro 之 3.3 倍）', '3,000 次自主 Agent 執行與不限裝置數量', '100,000 條知識星圖實體容量'] },
+      max: { tagline: '研究專家與大型複雜工程工作流', badge: '解鎖 Max 推論', tokens: '300M Tokens / 月', chats: '40,000 次對話 / 月', agents: '10,000 次 Agent 排程 / 月', reasoning: '最高 Max (極限)', memoryLimit: '無限記憶 · 無限文件', ocrLimit: '無限 OCR/語音 · 無限裝置', extras: '解鎖 Pro Studio 多維紅隊研判與平行編排', highlights: ['完整解鎖 Max 級深度推演與 Atlas Orvynt (1M)', 'Pro Studio：多智慧體平行編排與紅隊驗證', '無限記憶、無限文件與高優先級併發佇列'] },
+      ultra: { tagline: '前沿探索者 · VIP 獨佔高速算力', badge: '旗艦十億 · VIP', tokens: '十億 (1,000M) Tokens / 月', chats: '150,000 次對話 / 月', agents: '30,000 次 Agent 排程 / 月', reasoning: '最高 Max (VIP 通道)', memoryLimit: '無限記憶 · 無限文件', ocrLimit: '無限 OCR/語音 · 無限裝置', extras: 'VIP Compute Lane 獨佔算力 + 1v1 顧問', highlights: ['每月 1,000M Token 旗艦配額 + VIP 低延遲通道', '30,000 次高併發工作流與長上下文科研支援', '搶先體驗內測模型與專屬 1v1 支援'] },
+      enterprise: { tagline: '企業組織協作 · 私有部署與稽核合規', badge: '組織合作', tokens: '3B+ 組織共享池 / 月', chats: '500,000+ 對話 / 月', agents: '100,000+ Agent 執行 / 月', reasoning: '最高 Max + 組織自訂', memoryLimit: '無限組織共享知識空間', ocrLimit: '企業客製裝置數與私有化閘道', extras: 'SSO / RBAC 稽核日誌 / 專屬 SLA', highlights: ['獨立部署閘道、組織級脫敏與全鏈路稽核', '團隊共享記憶星圖、自訂 SKILL.md 與 MCP', '專屬 SLA 保障與企業級模型微調支援'] }
+    },
+    en: {
+      free: { tagline: 'Everyday assistant & private on-device AI', tokens: '1M Tokens / mo', chats: '150 Chats / mo', agents: '30 Agent Runs / mo', reasoning: 'Up to High', memoryLimit: '500 Memories · 120 Docs', ocrLimit: '30 OCR/Voice per day · 3 Devices', extras: '0 cloud quota for local MLX & BYOK', highlights: ['Apple Silicon local MLX inference & 4 models', '1M monthly cloud tokens included free', 'Incremental sync across up to 3 devices'] },
+      plus: { tagline: 'Daily productivity & power tools', tokens: '8M Tokens / mo', chats: '1,000 Chats / mo', agents: '180 Agent Runs / mo', reasoning: 'Up to Extra', memoryLimit: '5,000 Memories · 1,200 Docs', ocrLimit: '200 OCR/Voice per day · 6 Devices', extras: 'Unlocks Work engineering & OCR/Voice', highlights: ['8M cloud tokens + 180 autonomous agent runs', 'Extra engineering reasoning & Work diff review', 'Voice meeting notes & 200 daily Vision OCR'] },
+      pro: { tagline: 'Full-stack Personal Intelligence OS (Recommended)', badge: 'Most Popular', tokens: '30M Tokens / mo', chats: '4,000 Chats / mo', agents: '800 Agent Runs / mo', reasoning: 'Up to Ultra', memoryLimit: '25,000 Memories · 6,000 Docs', ocrLimit: 'Unlimited OCR/Voice · 15 Devices', extras: 'Full Work Mode · Briefings · Connectors', highlights: ['30M cloud tokens + Ultra deep synthesis', 'Automated Daily Briefs + GitHub & Webhooks', 'Unlimited OCR/voice & 15-device sync'] },
+      pro_plus: { tagline: 'Heavy builders, designers & researchers', badge: '3.3x Pro Compute', tokens: '100M Tokens / mo', chats: '12,000 Chats / mo', agents: '3,000 Agent Runs / mo', reasoning: 'Up to Ultra', memoryLimit: '100,000 Memories · 30,000 Docs', ocrLimit: 'Unlimited OCR/Voice · Unlimited Devices', extras: 'Large vault retrieval & high-concurrency queue', highlights: ['100M monthly token pool (3.3x Pro quota)', '3,000 agent workflows & unlimited devices', '100,000 knowledge graph nodes capacity'] },
+      max: { tagline: 'Deep research & large engineering systems', badge: 'Unlocks Max Depth', tokens: '300M Tokens / mo', chats: '40,000 Chats / mo', agents: '10,000 Agent Runs / mo', reasoning: 'Full Max (1M Orvynt)', memoryLimit: 'Unlimited Memories · Unlimited Docs', ocrLimit: 'Unlimited OCR/Voice · Unlimited Devices', extras: 'Pro Studio multi-agent red-team orchestration', highlights: ['Full Max red-team reasoning & 1M Orvynt access', 'Pro Studio parallel Supervisor & Critic loops', 'Unlimited knowledge graph + priority lane'] },
+      ultra: { tagline: 'Frontier builders · Dedicated VIP compute lane', badge: '1B Tokens · VIP', tokens: '1B (1,000M) Tokens / mo', chats: '150,000 Chats / mo', agents: '30,000 Agent Runs / mo', reasoning: 'Max Priority VIP Lane', memoryLimit: 'Unlimited Memories · Unlimited Docs', ocrLimit: 'Unlimited OCR/Voice · Unlimited Devices', extras: 'VIP Compute Lane + 1-on-1 Advisory', highlights: ['1 Billion monthly tokens + low-latency VIP lane', '30,000 concurrent agent runs & long-context', 'Early preview access + dedicated 1:1 onboarding'] },
+      enterprise: { tagline: 'Teams & orgs · Private gateway & audit logs', badge: 'Enterprise', tokens: '3B+ Shared Pool / mo', chats: '500,000+ Chats / mo', agents: '100,000+ Runs / mo', reasoning: 'Max + Custom Org Policies', memoryLimit: 'Unlimited Org Knowledge Vault', ocrLimit: 'Custom Device Fleets & Private Gateway', extras: 'SSO / RBAC Audit Logs / Dedicated SLA', highlights: ['Private deployment, org-wide secret redaction & audit', 'Shared Memory Graph, custom SKILL.md & MCP', 'Contractual SLA & custom model fine-tuning'] }
+    },
+    ja: {
+      free: { tagline: '日常のアシスタントとローカル完結 AI を体験', tokens: '1M トークン / 月', chats: '月間 150 回対話', agents: '月間 30 回 Agent 実行', reasoning: '最大 High', memoryLimit: '記憶 500件 · 書類 120件', ocrLimit: 'OCR・音声 30回/日 · 3台', extras: 'ローカル MLX・BYOK は枠消費ゼロ', highlights: ['Apple Silicon 端末推論・4モデル利用', '月 1M クラウドトークン無料付与', '最大 3 台のデバイス間で差分同期'] },
+      plus: { tagline: '毎日の生産性向上と実務ワークフロー向け', tokens: '8M トークン / 月', chats: '月間 1,000 回対話', agents: '月間 180 回 Agent 実行', reasoning: '最大 Extra', memoryLimit: '記憶 5,000件 · 書類 1,200件', ocrLimit: 'OCR・音声 200回/日 · 6台', extras: 'Work モード・音声・OCR 解析を解放', highlights: ['8M トークン + 180 回自動タスク実行', 'Extra エンジニア推論・コード Diff 審査', '音声議事録と毎日 200 回 Vision OCR'] },
+      pro: { tagline: 'フル機能パーソナル OS（一番人気）', badge: '一番人気', tokens: '30M トークン / 月', chats: '月間 4,000 回対話', agents: '月間 800 回 Agent 実行', reasoning: '最大 Ultra', memoryLimit: '記憶 25,000件 · 書類 6,000件', ocrLimit: 'OCR・音声 無制限 · 15台', extras: 'Work 完全版・自動ブリーフ・外部連携', highlights: ['30M トークン + Ultra 深層統合を解放', '毎朝の自動ブリーフィング + GitHub 連携', 'OCR 無制限・15 台デバイス完全同期'] },
+      pro_plus: { tagline: 'ヘビー開発者・デザイナー・クリエイター向け', badge: 'Pro 比 3.3 倍', tokens: '100M トークン / 月', chats: '月間 12,000 回対話', agents: '月間 3,000 回 Agent 実行', reasoning: '最大 Ultra', memoryLimit: '記憶 100,000件 · 書類 30,000件', ocrLimit: 'OCR・音声 無制限 · 台数無制限', extras: '大規模ナレッジ検索・高並列エージェント', highlights: ['月 100M トークン（Pro の 3.3 倍）', '3,000 回自律エージェント実行・台数無制限', '10万ノードのナレッジグラフ容量'] },
+      max: { tagline: '高度リサーチと大規模エンジニアリングに最適', badge: 'Max 推論を解放', tokens: '300M トークン / 月', chats: '月間 40,000 回対話', agents: '月間 10,000 回 Agent 実行', reasoning: '最大 Max (1M Orvynt)', memoryLimit: '記憶 無制限 · 書類 無制限', ocrLimit: 'OCR・音声 無制限 · 台数無制限', extras: 'Pro Studio マルチエージェント並列オーケストレーション', highlights: ['Max レッドチーム推論と Orvynt (1M) 完全解放', '並列 Supervisor・Critic 自己検証ループ', '無制限ナレッジ + 高優先キュー'] },
+      ultra: { tagline: '先端研究者・VIP 専有ハイスピード演算レーン', badge: '10億トークン · VIP', tokens: '10億 (1,000M) / 月', chats: '月間 150,000 回対話', agents: '月間 30,000 回 Agent 実行', reasoning: 'Max VIP 専有レーン', memoryLimit: '記憶 無制限 · 書類 無制限', ocrLimit: 'OCR・音声 無制限 · 台数無制限', extras: 'VIP 専有レーン + 1対1 技術アドバイザリー', highlights: ['月間 10 億トークン枠 + VIP 低遅延レーン', '30,000 回高並列ワークフロー実行', '先行モデル体験と専任サポート'] },
+      enterprise: { tagline: '法人・チーム協働 · 専用環境と監査ログ', badge: '法人向け', tokens: '30億+ 共有プール / 月', chats: '月間 500,000 回以上', agents: '月間 100,000 回以上', reasoning: 'Max + 法人カスタム規約', memoryLimit: '組織共有ナレッジ無制限', ocrLimit: '法人端末管理・専用ゲートウェイ', extras: 'SSO / RBAC 監査ログ・専任 SLA', highlights: ['専用ゲートウェイ・機密保護と完全監査ログ', 'チーム共有記憶グラフ・カスタム MCP 対応', 'SLA 保証・法人専用モデル調整'] }
+    },
+    ko: {
+      free: { tagline: '일상 어시스턴트 및 온디바이스 프라이버시 체험', tokens: '월 1M 토큰', chats: '월 150회 대화', agents: '월 30회 에이전트 실행', reasoning: '최대 High', memoryLimit: '기억 500건 · 문서 120건', ocrLimit: '일 30회 OCR/음성 · 기기 3대', extras: '로컬 MLX & BYOK 토큰 0 소모', highlights: ['Apple Silicon 온디바이스 추론 & 4종 모델', '매월 1M 클라우드 토큰 무료 제공', '최대 3대 기기 실시간 증분 동기화'] },
+      plus: { tagline: '고빈도 생산성 및 올인원 워크플로 도구', tokens: '월 8M 토큰', chats: '월 1,000회 대화', agents: '월 180회 에이전트 실행', reasoning: '최대 Extra', memoryLimit: '기억 5,000건 · 문서 1,200건', ocrLimit: '일 200회 OCR/음성 · 기기 6대', extras: 'Work 코드 모드 & 음성·OCR 잠금 해제', highlights: ['8M 클라우드 토큰 + 180회 에이전트 실행', 'Extra 엔지니어링 추론 및 Diff 검토', '음성 회의록 요약 및 일 200회 Vision OCR'] },
+      pro: { tagline: '풀스택 개인 인텔리전스 허브 (가장 추천)', badge: '인기 플랜', tokens: '월 30M 토큰', chats: '월 4,000회 대화', agents: '월 800회 에이전트 실행', reasoning: '최대 Ultra', memoryLimit: '기억 25,000건 · 문서 6,000건', ocrLimit: 'OCR/음성 무제한 · 기기 15대', extras: '전체 Work 모드 · 자동 브리핑 · 외부 커넥터', highlights: ['30M 토큰 + Ultra 심층 장기 추론 해제', '매일 아침 자동 브리핑 + GitHub/Webhook', '무제한 OCR/전사 & 최대 15대 기기 동기화'] },
+      pro_plus: { tagline: '전문 개발자, 디자이너 및 크리에이터용', badge: 'Pro 대비 3.3배', tokens: '월 100M 토큰', chats: '월 12,000회 대화', agents: '월 3,000회 에이전트 실행', reasoning: '최대 Ultra', memoryLimit: '기억 100,000건 · 문서 30,000건', ocrLimit: 'OCR/음성 무제한 · 기기 무제한', extras: '대규모 지식 검색 및 고성능 에이전트 큐', highlights: ['월 100M 토큰 풀 (Pro의 3.3배)', '3,000회 자율 에이전트 및 무제한 기기', '10만 개 지식 성좌 노드 저장'] },
+      max: { tagline: '심층 연구 및 대규모 복잡 엔지니어링 워크플로', badge: 'Max 추론 해제', tokens: '월 300M 토큰', chats: '월 40,000회 대화', agents: '월 10,000회 에이전트 실행', reasoning: '완전한 Max (1M Orvynt)', memoryLimit: '기억 무제한 · 문서 무제한', ocrLimit: 'OCR/음성 무제한 · 기기 무제한', extras: 'Pro Studio 멀티 에이전트 레드팀 병렬 오케스트레이션', highlights: ['Max 레드팀 심층 추론 및 Orvynt (1M) 해제', 'Pro Studio 병렬 Supervisor & Critic 루프', '무제한 저장공간 + 우선 처리 큐'] },
+      ultra: { tagline: '프론티어 빌더 · VIP 전용 초고속 연산 레인', badge: '10억 토큰 · VIP', tokens: '월 10억 (1,000M) 토큰', chats: '월 150,000회 대화', agents: '월 30,000회 에이전트 실행', reasoning: 'Max VIP 전용 레인', memoryLimit: '기억 무제한 · 문서 무제한', ocrLimit: 'OCR/음성 무제한 · 기기 무제한', extras: 'VIP 전용 연산 + 1:1 전담 자문', highlights: ['월 10억 토큰 + VIP 저지연 전용 레인', '30,000회 고동시성 에이전트 워크플로', '신규 모델 우선 체험 및 1:1 전담 지원'] },
+      enterprise: { tagline: '기업 팀 협업 · 프라이빗 게이트웨이 & 감사 로그', badge: '기업용', tokens: '월 30억+ 조직 공유 풀', chats: '월 500,000회 이상', agents: '월 100,000회 이상', reasoning: 'Max + 기업 맞춤형 정책', memoryLimit: '무제한 조직 지식 공간', ocrLimit: '맞춤형 기기 정책 및 사설 게이트웨이', extras: 'SSO / RBAC 감사 로그 / 전담 SLA', highlights: ['독립 게이트웨이, 키 자동 마스킹 및 감사 로그', '팀 공유 지식 그래프·커스텀 MCP 디렉터리', '전담 SLA 보장 및 기업 전용 미세조정'] }
+    }
+  };
+
+  const tierOverrides = PRICING_TIER_OVERRIDES[_showcaseLoc] || {};
+  const LOCALIZED_PRICING_TIERS = PRICING_TIERS.map((t) =>
+    tierOverrides[t.id] ? Object.assign({}, t, tierOverrides[t.id]) : t
+  );
+
   const LOCALIZED_MODELS = ATLAS_MODELS.map((m) =>
     (_tr.models && _tr.models[m.id]) ? Object.assign({}, m, _tr.models[m.id]) : m
   );
@@ -1393,38 +1446,69 @@ router.select(task: "멀티 디바이스 증분 동기화 상태 머신 감사")
   }
 
   function initPricingMatrix() {
+    const fxApi = window.ATLASCurrencyFX;
+    if (fxApi && typeof fxApi.refreshRates === 'function') {
+      fxApi.refreshRates().catch(() => {});
+    }
+    const defaultCurrency = fxApi
+      ? fxApi.getPreferredCurrency(_showcaseLoc)
+      : (_showcaseLoc === 'zh-CN' ? 'cny' : 'usd');
+
     document.querySelectorAll('[data-atlas-pricing]').forEach((root) => {
       let billing = 'monthly';
-      let currency = 'cny';
+      let currency = defaultCurrency;
 
       const gridEl = root.querySelector('[data-tier-grid]');
       const tableBodyEl = root.querySelector('[data-quota-tbody]');
+      const fxStatusEl = root.querySelector('[data-fx-status-line]');
       const billingBtns = Array.from(root.querySelectorAll('[data-billing-cycle]'));
       const currencyBtns = Array.from(root.querySelectorAll('[data-currency]'));
+
+      const settleCaption = (fx) => {
+        if (!fx || fx.usdAmount === 0) return '';
+        if (fx.displayCurrency === 'cny' || fx.displayCurrency === 'usd') return '';
+        return {
+          en: `≈ ${fx.settlementFormatted} USD billed at checkout`,
+          ja: `約 ${fx.settlementFormatted} USD 精算（現地通貨換算目安）`,
+          ko: `약 ${fx.settlementFormatted} USD 청구 (실시간 환산 예상가)`,
+          'zh-HK': `結帳約以 ${fx.settlementFormatted} USD 等值安全結算`,
+          'zh-TW': `結帳約以 ${fx.settlementFormatted} USD 等值安全結算`,
+          'zh-CN': `结账按约 ${fx.settlementFormatted} USD 等值安全结算`
+        }[_showcaseLoc] || `≈ ${fx.settlementFormatted} USD`;
+      };
 
       const render = () => {
         billingBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.billingCycle === billing));
         currencyBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.currency === currency));
 
+        if (fxStatusEl && fxApi) {
+          fxStatusEl.textContent = fxApi.formatRateLine(currency, _showcaseLoc);
+        }
+
         if (gridEl) {
-          gridEl.innerHTML = PRICING_TIERS.map((tier) => {
-            const price = billing === 'monthly'
-              ? (currency === 'cny' ? tier.monthlyCNY : tier.monthlyUSD)
-              : (currency === 'cny' ? tier.annualCNY : tier.annualUSD);
+          gridEl.innerHTML = LOCALIZED_PRICING_TIERS.map((tier) => {
+            const fx = fxApi ? fxApi.convertPlan(tier.id, billing, currency) : null;
+            const price = fx
+              ? fx.formatted
+              : (billing === 'monthly'
+                ? (currency === 'cny' ? tier.monthlyCNY : tier.monthlyUSD)
+                : (currency === 'cny' ? tier.annualCNY : tier.annualUSD));
             const suffix = tier.id === 'free'
               ? ''
               : (billing === 'monthly' ? _S.perMonth : _S.perYear);
+            const equivText = fx ? settleCaption(fx) : '';
             const badgeHtml = tier.badge
               ? `<span class="atlas-tier-badge">${tier.badge}</span>`
               : '';
             const cardClass = tier.featured
               ? 'atlas-tier-card atlas-tier-card--featured'
               : 'atlas-tier-card';
+            const settleCur = fx ? fx.settlementCurrency : (currency === 'cny' ? 'cny' : 'usd');
             const href = tier.id === 'enterprise'
               ? 'contact.html?topic=team'
               : (tier.id === 'free'
                 ? 'signup.html'
-                : `checkout.html?tier=${encodeURIComponent(tier.id)}&billing=${encodeURIComponent(billing)}&currency=${encodeURIComponent(currency)}`);
+                : `checkout.html?tier=${encodeURIComponent(tier.id)}&billing=${encodeURIComponent(billing)}&currency=${encodeURIComponent(settleCur)}&display_currency=${encodeURIComponent(currency)}`);
             const ctaText = tier.id === 'free'
               ? _S.freeCta
               : (tier.id === 'enterprise' ? _S.enterpriseCta : _S.subscribeCta(tier.name));
@@ -1436,6 +1520,7 @@ router.select(task: "멀티 디바이스 증분 동기화 상태 머신 감사")
                   <h3 style="margin:0 0 .25rem;font-size:1.18rem;font-weight:750;">${tier.name}</h3>
                   <p style="margin:0 0 .9rem;font-size:.82rem;color:var(--g-subtle);min-height:2.4em;">${tier.tagline}</p>
                   <div class="atlas-tier-price">${price}<small>${suffix}</small></div>
+                  ${equivText ? `<div style="margin-top:.2rem;font-size:.73rem;color:var(--g-subtle);font-weight:500;">${equivText}</div>` : ''}
                   <div style="margin:.7rem 0;padding:.45rem .65rem;border-radius:10px;background:var(--g-surface-muted);font-size:.78rem;font-weight:650;color:var(--g-primary);">
                     ${tier.tokens} · ${tier.reasoning}
                   </div>
@@ -1456,10 +1541,13 @@ router.select(task: "멀티 디바이스 증분 동기화 상태 머신 감사")
         }
 
         if (tableBodyEl) {
-          tableBodyEl.innerHTML = PRICING_TIERS.map((tier) => {
-            const price = billing === 'monthly'
-              ? (currency === 'cny' ? tier.monthlyCNY : tier.monthlyUSD)
-              : (currency === 'cny' ? tier.annualCNY : tier.annualUSD);
+          tableBodyEl.innerHTML = LOCALIZED_PRICING_TIERS.map((tier) => {
+            const fx = fxApi ? fxApi.convertPlan(tier.id, billing, currency) : null;
+            const price = fx
+              ? fx.formatted
+              : (billing === 'monthly'
+                ? (currency === 'cny' ? tier.monthlyCNY : tier.monthlyUSD)
+                : (currency === 'cny' ? tier.annualCNY : tier.annualUSD));
             return `
               <tr>
                 <td><strong>${tier.name}</strong></td>
@@ -1485,10 +1573,15 @@ router.select(task: "멀티 디바이스 증분 동기화 상태 머신 감사")
       });
       currencyBtns.forEach((b) => {
         b.addEventListener('click', () => {
-          currency = b.dataset.currency || 'cny';
+          currency = b.dataset.currency || 'usd';
+          if (fxApi) fxApi.setPreferredCurrency(currency);
           render();
         });
       });
+
+      if (fxApi && typeof fxApi.subscribe === 'function') {
+        fxApi.subscribe(() => render());
+      }
 
       render();
     });
@@ -1509,6 +1602,6 @@ router.select(task: "멀티 디바이스 증분 동기화 상태 머신 감사")
   window.AtlasShowcaseSpec = {
     models: LOCALIZED_MODELS,
     reasoningLevels: LOCALIZED_LEVELS,
-    pricingTiers: PRICING_TIERS
+    pricingTiers: LOCALIZED_PRICING_TIERS
   };
 })();

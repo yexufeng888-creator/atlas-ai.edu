@@ -6,16 +6,18 @@
     const sdk = window.supabase;
     const authRequired = document.body.dataset.authRequired === 'true';
 
+    const tAuth = (msg) => (window.ATLAS_I18N && typeof window.ATLAS_I18N.t === 'function' ? window.ATLAS_I18N.t(msg) : msg);
+
     function showStatus(message, state = 'info') {
         if (!status) return;
-        status.textContent = message;
+        status.textContent = tAuth(message);
         status.dataset.state = state;
     }
 
     function getErrorMessage(error) {
         return error && typeof error.message === 'string'
-            ? error.message
-            : '请求未能完成，请稍后重试。';
+            ? tAuth(error.message)
+            : tAuth('请求未能完成，请稍后重试。');
     }
 
     function setBusy(button, busy, label) {
@@ -24,7 +26,7 @@
         button.classList.toggle('loading', busy);
         if (label) {
             const text = button.querySelector('span');
-            if (text) text.textContent = label;
+            if (text) text.textContent = tAuth(label);
         }
     }
 

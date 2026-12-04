@@ -122,14 +122,26 @@ function getInitialModel() {
 let chatSequence = 0;
 
 const pageTranslations = window.ATLASSecondaryDashboardI18n?.translations || {};
-const pageLocale = window.ATLASPageI18n?.locale || 'zh-cn';
-const translateUI = (text) => window.ATLASPageI18n
-    ? window.ATLASPageI18n.translate(text, pageTranslations)
-    : text;
+const pageLocale = (
+    (window.ATLAS && window.ATLAS.Shell && window.ATLAS.Shell.currentLang) ||
+    window.ATLASPageI18n?.locale ||
+    document.documentElement.lang ||
+    'zh-cn'
+).toLowerCase();
+const translateUI = (text) => {
+    if (typeof text !== 'string') return text;
+    let out = window.ATLASPageI18n
+        ? window.ATLASPageI18n.translate(text, pageTranslations)
+        : text;
+    if (out === text && window.ATLAS_I18N && typeof window.ATLAS_I18N.t === 'function') {
+        out = window.ATLAS_I18N.t(text);
+    }
+    return out;
+};
 
 function formatMessageCount(count) {
     const unit = translateUI('条消息');
-    return `${count}${['en'].includes(pageLocale) ? ' ' : ''}${unit}`;
+    return `${count}${['en', 'ko'].some((l) => pageLocale.startsWith(l)) ? ' ' : ''}${unit}`;
 }
 
 // DOM 元素
@@ -204,21 +216,21 @@ function syncContextXrayBar() {
     if (!bar || !summaryText || !chipsEl) return;
 
     if (!isAtlasModelId(state.currentModel)) {
-        summaryText.textContent = `当前使用直连外部模型 (${state.currentModel.toUpperCase()}) · 本地个人记忆未发送至第三方`;
-        chipsEl.innerHTML = '<span class="atlas-sandbox-tag">隐私保护：仅 ATLAS 模型自动挂载个人上下文</span>';
+        summaryText.textContent = translateUI(`当前使用直连外部模型 (${state.currentModel.toUpperCase()}) · 本地个人记忆未发送至第三方`);
+        chipsEl.innerHTML = `<span class="atlas-sandbox-tag">${escapeAskHtml(translateUI('隐私保护：仅 ATLAS 模型自动挂载个人上下文'))}</span>`;
         return;
     }
 
     const spec = ATLAS_BUILTIN_MODELS[state.currentModel];
     if (!window.AtlasOS || typeof window.AtlasOS.buildPromptContextSummary !== 'function') {
-        summaryText.textContent = `Context X-Ray (${spec ? spec.name : 'ATLAS'}) · 正在连接个人长期记忆与工作台任务…`;
+        summaryText.textContent = translateUI(`Context X-Ray (${spec ? spec.name : 'ATLAS'}) · 正在连接个人长期记忆与工作台任务…`);
         return;
     }
 
     const ctx = window.AtlasOS.buildPromptContextSummary();
-    summaryText.textContent = `Context X-Ray (${spec ? `${spec.name} · ${spec.context}` : 'ATLAS'}) · 已挂载 ${ctx.memoryCount} 条记忆与 ${ctx.taskCount} 项任务`;
+    summaryText.textContent = translateUI(`Context X-Ray (${spec ? `${spec.name} · ${spec.context}` : 'ATLAS'}) · 已挂载 ${ctx.memoryCount} 条记忆与 ${ctx.taskCount} 项任务`);
     chipsEl.innerHTML = (ctx.refs || [])
-        .map((r) => `<span class="atlas-sandbox-tag">[${escapeAskHtml(r.type)}] ${escapeAskHtml(r.title)}</span>`)
+        .map((r) => `<span class="atlas-sandbox-tag">[${escapeAskHtml(translateUI(r.type))}] ${escapeAskHtml(translateUI(r.title))}</span>`)
         .join('');
 }
 

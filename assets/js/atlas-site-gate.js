@@ -44,8 +44,13 @@
         'checkout.html',
     ]);
 
+    const REGIONAL_LEGAL_RE = /^(privacy-policy|terms|cookies|copyright)(?:-(?:hk|tw|en|ja|ko))?\.html$/i;
+    function isPublicAccessPage(page) {
+        return PUBLIC_ACCESS_PAGES.has(page) || REGIONAL_LEGAL_RE.test(page);
+    }
+
     const COPY = {
-        zh: {
+        'zh-cn': {
             kicker: 'ATLAS SECURITY GATE',
             title: '请先完成人机安全验证',
             subtitle: '为保护网站算力与账户接口免受自动化爬虫和恶意刷量侵扰，每次打开站点需通过一次快速验证。',
@@ -59,10 +64,38 @@
             previewUnlock: '关闭预览',
             footer: '由 Cloudflare Turnstile + Supabase Edge 联合验签保护',
         },
+        'zh-hk': {
+            kicker: 'ATLAS SECURITY GATE',
+            title: '請先完成人機安全驗證',
+            subtitle: '為保護網站算力與帳戶介面免受自動化爬蟲及惡意請求干擾，每次開啟受保護工作台需通過一次快速驗證。',
+            statusChecking: '正在確認存取安全憑證…',
+            statusVerifying: '正在連線至伺服器核驗 Cloudflare Turnstile 憑證…',
+            statusPassed: '安全驗證已通過，正在進入 ATLAS…',
+            statusMissingBackend: '伺服器端驗證密鑰（TURNSTILE_SECRET_KEY）尚未設定，請聯絡管理員在 Supabase Secrets 完成配置。',
+            statusFailed: '人機驗證未通過或已過期，請重新驗證。',
+            previewHint: '目前為預覽模式：填妥 assets/js/supabase-config.js 中的 turnstileSiteKey 後將顯示真實 Cloudflare 驗證元件。',
+            retry: '重新載入驗證',
+            previewUnlock: '關閉預覽',
+            footer: '由 Cloudflare Turnstile + Supabase Edge 聯合驗簽保護',
+        },
+        'zh-tw': {
+            kicker: 'ATLAS SECURITY GATE',
+            title: '請先完成人機安全驗證',
+            subtitle: '為保護網站算力與帳號介面免受自動化爬蟲及惡意請求干擾，每次開啟受保護工作台需通過一次快速驗證。',
+            statusChecking: '正在確認存取安全憑證…',
+            statusVerifying: '正在連線至伺服器核驗 Cloudflare Turnstile 憑證…',
+            statusPassed: '安全驗證已通過，正在進入 ATLAS…',
+            statusMissingBackend: '伺服器端驗證金鑰（TURNSTILE_SECRET_KEY）尚未設定，請聯絡管理員於 Supabase Secrets 完成配置。',
+            statusFailed: '人機驗證未通過或已過期，請重新驗證。',
+            previewHint: '目前為預覽模式：填妥 assets/js/supabase-config.js 中的 turnstileSiteKey 後將顯示真實 Cloudflare 驗證元件。',
+            retry: '重新載入驗證',
+            previewUnlock: '關閉預覽',
+            footer: '由 Cloudflare Turnstile + Supabase Edge 聯合驗簽保護',
+        },
         en: {
             kicker: 'ATLAS SECURITY GATE',
             title: 'Verify you are human',
-            subtitle: 'To protect wwwatlasai.com from automated scraping and abuse, a quick security check is required whenever you open the site.',
+            subtitle: 'To protect wwwatlasai.com from automated scraping and abuse, a quick security check is required when opening protected workspace tools.',
             statusChecking: 'Checking security session…',
             statusVerifying: 'Verifying Turnstile token with ATLAS Edge server…',
             statusPassed: 'Verification succeeded. Entering ATLAS…',
@@ -73,11 +106,44 @@
             previewUnlock: 'Close Preview',
             footer: 'Protected by Cloudflare Turnstile & ATLAS Edge verification',
         },
+        ja: {
+            kicker: 'ATLAS SECURITY GATE',
+            title: '人間によるアクセス確認',
+            subtitle: '自動ボットや不正アクセスから wwwatlasai.com とワークスペース保護 API を守るため、簡易チェックを行います。',
+            statusChecking: 'セキュリティセッションを確認中…',
+            statusVerifying: 'ATLAS Edge サーバーで Turnstile トークンを検証中…',
+            statusPassed: '認証が完了しました。ATLAS に移動します…',
+            statusMissingBackend: 'サーバー秘密鍵（TURNSTILE_SECRET_KEY）が Supabase Secrets に未設定です。',
+            statusFailed: '認証に失敗したか有効期限が切れました。もう一度お試しください。',
+            previewHint: 'プレビューモード：assets/js/supabase-config.js に turnstileSiteKey を設定すると本番ウィジェットが表示されます。',
+            retry: '認証を再読み込み',
+            previewUnlock: 'プレビューを閉じる',
+            footer: 'Cloudflare Turnstile & ATLAS Edge 署名検証により保護されています',
+        },
+        ko: {
+            kicker: 'ATLAS SECURITY GATE',
+            title: '사람 확인 보안 검증',
+            subtitle: '자동화된 크롤링과 악성 요청으로부터 wwwatlasai.com과 워크스페이스를 보호하기 위해 간단한 확인이 필요합니다.',
+            statusChecking: '보안 세션을 확인하는 중…',
+            statusVerifying: 'ATLAS Edge 서버에서 Turnstile 토큰을 검증하는 중…',
+            statusPassed: '보안 인증이 완료되었습니다. ATLAS로 이동합니다…',
+            statusMissingBackend: '서버 시크릿(TURNSTILE_SECRET_KEY)이 Supabase Secrets에 아직 설정되지 않았습니다.',
+            statusFailed: '인증에 실패했거나 만료되었습니다. 다시 시도해 주세요.',
+            previewHint: '미리보기 모드: assets/js/supabase-config.js에 turnstileSiteKey를 입력하면 실제 Cloudflare 위젯이 표시됩니다.',
+            retry: '인증 다시 불러오기',
+            previewUnlock: '미리보기 닫기',
+            footer: 'Cloudflare Turnstile & ATLAS Edge 서명 검증으로 보호됨',
+        },
     };
 
     function getCopy() {
         const lang = (document.documentElement.lang || '').toLowerCase();
-        return lang.startsWith('zh') ? COPY.zh : COPY.en;
+        if (lang.startsWith('zh-hk')) return COPY['zh-hk'];
+        if (lang.startsWith('zh-tw')) return COPY['zh-tw'];
+        if (lang.startsWith('ja')) return COPY.ja;
+        if (lang.startsWith('ko')) return COPY.ko;
+        if (lang.startsWith('en')) return COPY.en;
+        return COPY['zh-cn'];
     }
 
     function injectStyles() {
@@ -414,7 +480,7 @@
         if (cfg.siteGateEnabled === false) return;
         const includePublic = cfg.siteGateIncludePublicPages === true;
         const previewRequested = new URLSearchParams(global.location.search).get('preview_gate') === '1';
-        if (!includePublic && PUBLIC_ACCESS_PAGES.has(page) && !previewRequested) return;
+        if (!includePublic && isPublicAccessPage(page) && !previewRequested) return;
 
         const hasSiteKey = Boolean(global.AtlasTurnstile && global.AtlasTurnstile.isConfigured());
         if (!hasSiteKey) {

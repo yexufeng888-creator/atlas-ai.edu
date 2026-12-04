@@ -257,6 +257,10 @@
         </div>
       `;
 
+      if (window.ATLAS_I18N && typeof window.ATLAS_I18N.apply === 'function') {
+        window.ATLAS_I18N.apply(mount);
+      }
+
       // Bind interactive handlers
       mount.querySelectorAll('[data-arch-tab]').forEach((btn) => {
         btn.addEventListener('click', () => {

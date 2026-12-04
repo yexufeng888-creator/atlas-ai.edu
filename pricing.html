@@ -6,8 +6,8 @@
     <meta name="description" content="查看 ATLAS 2.0 七档订阅计划与透明算力配额：Free 到 Enterprise，支持按月/按年、人民币与美元定价，端侧 Apple Silicon 与 BYOK 密钥永远消耗 0 云端 Token。">
     <title>订阅与算力配额 - ATLAS 2.0</title>
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
-    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261203f">
-    <link rel="stylesheet" href="assets/css/atlas-google-showcase.css?v=20261203f">
+    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261204e">
+    <link rel="stylesheet" href="assets/css/atlas-google-showcase.css?v=20261204e">
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
@@ -362,9 +362,16 @@
                     <button type="button" data-billing-cycle="annual">按年付费 <span class="atlas-save-badge">省 ~17%</span></button>
                 </div>
                 <div class="atlas-pricing-switch" role="group" aria-label="显示币种切换">
-                    <button type="button" class="is-active" data-currency="cny">人民币 CNY (¥)</button>
-                    <button type="button" data-currency="usd">美元 USD ($)</button>
+                    <button type="button" data-currency="usd">USD ($)</button>
+                    <button type="button" data-currency="cny">CNY (¥)</button>
+                    <button type="button" data-currency="hkd">HKD (HK$)</button>
+                    <button type="button" data-currency="twd">TWD (NT$)</button>
+                    <button type="button" data-currency="jpy">JPY (¥)</button>
+                    <button type="button" data-currency="krw">KRW (₩)</button>
+                    <button type="button" data-currency="eur">EUR (€)</button>
+                    <button type="button" data-currency="gbp">GBP (£)</button>
                 </div>
+                <div class="atlas-fx-status-line" data-fx-status-line aria-live="polite" style="width:100%;text-align:center;margin:.45rem auto 0;font-size:.82rem;color:var(--g-subtle, #64748b);font-weight:500;"></div>
             </div>
 
             <div class="atlas-tier-grid" data-tier-grid></div>
@@ -408,7 +415,7 @@
         <section class="atlas-pass-showcase" style="max-width:860px;width:100%;box-sizing:border-box;overflow:hidden;margin:1.5rem auto 0;border-radius:1.5rem;padding:clamp(1.25rem,3vw,2.5rem);" aria-labelledby="pricing-pass-title">
             <div class="atlas-pass-showcase-inner" style="gap:2rem;">
                 <div class="atlas-pass-copy">
-                    <div class="section-eyebrow">ATLAS PASS · 概念身份预览</div>
+                    <div class="section-eyebrow">ATLAS PASS · 会员数字凭证</div>
                     <h2 id="pricing-pass-title" style="font-size:clamp(1.6rem,3vw,2.2rem);">反射通行证</h2>
                     <p style="font-size:0.95rem;">实时 WebGL2 平面金属反射预览（320×500px · 圆角 24px · 弹簧 120/16 · ±12° 物理法线联动）。本通行证仅作交互工艺展示，不代表付费会员权益承诺。</p>
                     <div class="atlas-pass-specs">
@@ -448,7 +455,8 @@
         </section>
     </main>
 
-    <script src="assets/js/atlas-shell.js?v=20261203f"></script>
-    <script src="assets/js/atlas-google-showcase.js?v=20261203f" defer></script>
+    <script src="assets/js/atlas-shell.js?v=20261204e"></script>
+    <script src="assets/js/atlas-fx.js?v=20261204e" defer></script>
+    <script src="assets/js/atlas-google-showcase.js?v=20261204e" defer></script>
 </body>
 </html>

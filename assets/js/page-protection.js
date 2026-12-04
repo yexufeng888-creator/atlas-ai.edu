@@ -70,9 +70,13 @@
     function handleLogout(e) {
         e.preventDefault();
 
-        if (confirm('确定要登出吗？')) {
+        const logoutPrompt = (window.ATLAS_I18N && typeof window.ATLAS_I18N.t === 'function')
+            ? window.ATLAS_I18N.t('确定要登出吗？')
+            : '确定要登出吗？';
+        if (confirm(logoutPrompt)) {
             auth.logout();
-            window.location.href = 'index.html';
+            const homeTarget = (window.ATLAS && window.ATLAS.Shell && window.ATLAS.Shell.localizedLandingPage) || 'index.html';
+            window.location.href = homeTarget;
         }
     }
 

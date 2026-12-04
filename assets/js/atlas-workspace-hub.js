@@ -532,18 +532,27 @@
             </div>
           ` : `
             <div style="display:grid;gap:.45rem;">
-              ${tasks.slice(0, 6).map((t) => `
+              ${tasks.slice(0, 6).map((t) => {
+                const tr = (v) => (window.ATLAS_I18N && typeof window.ATLAS_I18N.t === 'function' ? window.ATLAS_I18N.t(v) : v);
+                const dueLabel = tr(t.due_date || '本周');
+                const recLabel = tr(t.recurrence || '单次');
+                return `
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.55rem .75rem;border-radius:12px;border:1px solid rgba(148,163,184,0.22);font-size:.84rem;">
                   <div>
-                    <strong style="${t.status === 'done' ? 'text-decoration:line-through;opacity:.65;' : ''}">${esc(t.title)}</strong>
-                    <span style="margin-left:.45rem;font-size:.72rem;opacity:.75;">${esc(t.due_date || '本周')} · ${esc(t.recurrence || '单次')}</span>
+                    <strong style="${t.status === 'done' ? 'text-decoration:line-through;opacity:.65;' : ''}">${esc(tr(t.title))}</strong>
+                    <span style="margin-left:.45rem;font-size:.72rem;opacity:.75;">${esc(dueLabel)} · ${esc(recLabel)}</span>
                   </div>
-                  <button type="button" data-life-toggle-task="${esc(t.id)}" style="padding:.32rem .75rem;border-radius:999px;border:none;white-space:nowrap;flex-shrink:0;background:${t.status === 'done' ? '#10b981' : '#2563eb'};color:#ffffff;font-size:.74rem;font-weight:700;cursor:pointer;">${t.status === 'done' ? '✓ 已完成' : '标记完成'}</button>
+                  <button type="button" data-life-toggle-task="${esc(t.id)}" style="padding:.32rem .75rem;border-radius:999px;border:none;white-space:nowrap;flex-shrink:0;background:${t.status === 'done' ? '#10b981' : '#2563eb'};color:#ffffff;font-size:.74rem;font-weight:700;cursor:pointer;">${t.status === 'done' ? tr('✓ 已完成') : tr('标记完成')}</button>
                 </div>
-              `).join('') || '<p style="margin:0;font-size:.84rem;opacity:.72;">当前暂无任务，点击“+ 新建任务”立即创建并与 ⌘K / Workspace 实时同步。</p>'}
+              `;
+              }).join('') || `<p style="margin:0;font-size:.84rem;opacity:.72;">${esc(window.ATLAS_I18N?.t ? window.ATLAS_I18N.t('当前暂无任务，点击“+ 新建任务”立即创建并与 ⌘K / Workspace 实时同步。') : '当前暂无任务，点击“+ 新建任务”立即创建并与 ⌘K / Workspace 实时同步。')}</p>`}
             </div>
           `}
         `;
+
+        if (window.ATLAS_I18N && typeof window.ATLAS_I18N.apply === 'function') {
+          window.ATLAS_I18N.apply(mount);
+        }
 
         mount.querySelectorAll('[data-life-view]').forEach((btn) => {
           btn.addEventListener('click', () => {

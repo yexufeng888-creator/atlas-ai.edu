@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
-    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261203f">
+    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261204e">
     <style>
         :root {
             --contact-bg: #ffffff;
@@ -75,11 +75,11 @@
     <nav class="global-nav"></nav>
 
     <!-- Page Hero -->
-    <section class="page-hero" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 7.5rem 1.5rem 5rem; text-align: center; position: relative; overflow: hidden;">
+    <section class="page-hero" style="background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.16), transparent 48%), linear-gradient(160deg, #0b1120 0%, #111b2e 55%, #0f172a 100%); color: #f8fafc; padding: 7.5rem 1.5rem 5rem; text-align: center; position: relative; overflow: hidden; border-bottom: 1px solid rgba(148, 163, 184, 0.16);">
         <div style="position: relative; z-index: 10; max-width: 800px; margin: 0 auto;">
-            <div style="font-size: 0.875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.9; margin-bottom: 1rem;">联系</div>
+            <div style="font-size: 0.875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: #38bdf8; margin-bottom: 1rem;">联系</div>
             <h1 style="font-size: clamp(2.25rem, 5vw, 3.75rem); font-weight: 700; line-height: 1.1; margin-bottom: 1.25rem; letter-spacing: -0.02em;">联系我们</h1>
-            <p style="font-size: 1.15rem; opacity: 0.95; line-height: 1.5; max-width: 600px; margin: 0 auto;">我们随时准备听取你的意见与合作建议</p>
+            <p style="font-size: 1.15rem; color: #cbd5e1; line-height: 1.5; max-width: 600px; margin: 0 auto;">我们随时准备听取你的意见与合作建议</p>
         </div>
     </section>
 
@@ -135,7 +135,7 @@
         </div>
     </section>
 
-    <script src="assets/js/atlas-shell.js?v=20261203f"></script>
+    <script src="assets/js/atlas-shell.js?v=20261204e"></script>
     <script>
         (function () {
             const params = new URLSearchParams(window.location.search);
@@ -145,10 +145,55 @@
             const form = document.getElementById('contactForm');
             const status = document.getElementById('contactStatus');
 
+            const lang = (window.ATLAS?.Shell?.currentLang || document.documentElement.lang || 'zh-cn').toLowerCase();
+            const contactCopy = ({
+                'zh-hk': {
+                    role: (r) => `【職位申請】申請職位：${r}\n自我介紹與作品連結：\n`,
+                    team: '【團隊版諮詢】團隊人數與需求說明：\n',
+                    subject: (n) => `[ATLAS 網站聯絡] 來自 ${n}`,
+                    body: (n, e, b) => `姓名：${n}\n聯絡電郵：${e}\n\n留言內容：\n${b}`,
+                    status: '正在為你開啟電郵客戶端草稿，同時已自動複製留言正文方便直接寄送至 yexufeng888@gmail.com。'
+                },
+                'zh-tw': {
+                    role: (r) => `【職位申請】應徵職位：${r}\n自我介紹與作品連結：\n`,
+                    team: '【團隊版諮詢】團隊人數與需求說明：\n',
+                    subject: (n) => `[ATLAS 網站聯絡] 來自 ${n}`,
+                    body: (n, e, b) => `姓名：${n}\n聯絡電子郵件：${e}\n\n留言內容：\n${b}`,
+                    status: '正在為您開啟電子郵件草稿，同時已自動複製留言正文方便直接寄送至 yexufeng888@gmail.com。'
+                },
+                en: {
+                    role: (r) => `[Career Application] Role: ${r}\nIntroduction & portfolio link:\n`,
+                    team: '[Team & Enterprise Inquiry] Team size and requirements:\n',
+                    subject: (n) => `[ATLAS Contact] Message from ${n}`,
+                    body: (n, e, b) => `Name: ${n}\nEmail: ${e}\n\nMessage:\n${b}`,
+                    status: 'Opening your email client draft and copying your message so you can send directly to yexufeng888@gmail.com.'
+                },
+                ja: {
+                    role: (r) => `【採用応募】応募ポジション：${r}\n自己紹介・ポートフォリオ URL：\n`,
+                    team: '【チーム・法人導入相談】チーム規模とご要望：\n',
+                    subject: (n) => `[ATLAS お問い合わせ] ${n} 様より`,
+                    body: (n, e, b) => `お名前：${n}\nメールアドレス：${e}\n\nお問い合わせ内容：\n${b}`,
+                    status: 'メール作成画面を開き、送信内容をクリップボードにコピーしました（宛先: yexufeng888@gmail.com）。'
+                },
+                ko: {
+                    role: (r) => `[채용 지원] 지원 포지션: ${r}\n자기소개 및 포트폴리오 링크:\n`,
+                    team: '[팀 및 엔터프라이즈 문의] 팀 규모 및 요구 사항:\n',
+                    subject: (n) => `[ATLAS 문의] ${n}님의 메시지`,
+                    body: (n, e, b) => `이름: ${n}\n이메일: ${e}\n\n문의 내용:\n${b}`,
+                    status: '이메일 작성 창을 열고 내용을 클립보드에 복사했습니다 (수신: yexufeng888@gmail.com).'
+                }
+            })[lang] || {
+                role: (r) => `【职位申请】申请岗位：${r}\n自我介绍与作品链接：\n`,
+                team: '【团队版咨询】团队人数与需求说明：\n',
+                subject: (n) => `[ATLAS 网站联系] 来自 ${n}`,
+                body: (n, e, b) => `姓名：${n}\n联系邮箱：${e}\n\n留言内容：\n${b}`,
+                status: '正在为您打开邮件客户端草稿，同时已自动复制留言正文方便直接发送至 yexufeng888@gmail.com。'
+            };
+
             if (role && msgBox && !msgBox.value) {
-                msgBox.value = `【职位申请】申请岗位：${role}\n自我介绍与作品链接：\n`;
+                msgBox.value = contactCopy.role(role);
             } else if (topic === 'team' && msgBox && !msgBox.value) {
-                msgBox.value = '【团队版咨询】团队人数与需求说明：\n';
+                msgBox.value = contactCopy.team;
             }
 
             if (form) {
@@ -159,8 +204,8 @@
                     const body = msgBox.value.trim();
                     if (!name || !email || !body) return;
 
-                    const subject = encodeURIComponent(`[ATLAS 网站联系] 来自 ${name}`);
-                    const content = `姓名：${name}\n联系邮箱：${email}\n\n留言内容：\n${body}`;
+                    const subject = encodeURIComponent(contactCopy.subject(name));
+                    const content = contactCopy.body(name, email, body);
                     const mailtoUrl = `mailto:yexufeng888@gmail.com?subject=${subject}&body=${encodeURIComponent(content)}`;
 
                     try {
@@ -169,7 +214,7 @@
                         }
                     } catch (_) {}
 
-                    status.textContent = '正在为您打开邮件客户端草稿，同时已自动复制留言正文方便直接发送至 yexufeng888@gmail.com。';
+                    status.textContent = contactCopy.status;
                     window.location.href = mailtoUrl;
                 });
             }

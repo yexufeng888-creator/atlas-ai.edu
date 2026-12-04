@@ -23,9 +23,11 @@
       .replace(/"/g, '&quot;');
   }
 
+  const translateUI = (msg) => (window.ATLAS_I18N && typeof window.ATLAS_I18N.t === 'function' ? window.ATLAS_I18N.t(msg) : msg);
+
   function notifyToast(msg) {
     if (window.AtlasOS && typeof window.AtlasOS.toast === 'function') {
-      window.AtlasOS.toast(msg);
+      window.AtlasOS.toast(translateUI(msg));
     }
   }
 
@@ -670,18 +672,18 @@
       const node = nodes.find((n) => n.id === selectedId) || nodes[0];
       if (!node) return;
       if (inspectorKicker) {
-        inspectorKicker.textContent = `${CATEGORY_LABELS[node.category] || '记忆节点'} · ${(
+        inspectorKicker.textContent = `${translateUI(CATEGORY_LABELS[node.category] || '记忆节点')} · ${(
           node.category || 'core'
         ).toUpperCase()}`;
       }
-      if (inspectorTitle) inspectorTitle.textContent = node.title;
-      if (inspectorContent) inspectorContent.textContent = node.content;
+      if (inspectorTitle) inspectorTitle.textContent = translateUI(node.title);
+      if (inspectorContent) inspectorContent.textContent = translateUI(node.content);
       if (inspectorConfidence) {
-        inspectorConfidence.textContent = `置信度 ${Math.round((node.confidence || 0.95) * 100)}%`;
+        inspectorConfidence.textContent = translateUI(`置信度 ${Math.round((node.confidence || 0.95) * 100)}%`);
       }
       if (inspectorTags) {
         inspectorTags.innerHTML = (node.tags || [])
-          .map((t) => `<span class="atlas-sandbox-tag">#${escapeHtml(t)}</span>`)
+          .map((t) => `<span class="atlas-sandbox-tag">#${escapeHtml(translateUI(t))}</span>`)
           .join('');
       }
       if (deleteBtn) {
@@ -956,13 +958,13 @@
       const state = window.AtlasOS.getState();
       const actions = state.agent_actions || [];
       if (statsEl) {
-        statsEl.textContent = `待你确认 ${state.summary.pending_actions} 项 · 已批准执行 ${state.summary.executed_actions} 项`;
+        statsEl.textContent = translateUI(`待你确认 ${state.summary.pending_actions} 项 · 已批准执行 ${state.summary.executed_actions} 项`);
       }
       if (!queueEl) return;
 
       if (!actions.length) {
         queueEl.innerHTML =
-          '<p style="color:#64748b;font-size:0.86rem;margin:0;">暂无智能体提议，在上方输入任意目标即可生成可审批计划。</p>';
+          `<p style="color:#64748b;font-size:0.86rem;margin:0;">${escapeHtml(translateUI('暂无智能体提议，在上方输入任意目标即可生成可审批计划。'))}</p>`;
         return;
       }
 
@@ -970,11 +972,13 @@
         .map((act) => {
           const isPending = act.status === 'pending';
           const isExecuted = act.status === 'executed';
-          const statusLabel = isPending
-            ? '等待确认'
-            : isExecuted
-            ? '✓ 已批准并写入工作台'
-            : '已暂缓';
+          const statusLabel = translateUI(
+            isPending
+              ? '等待确认'
+              : isExecuted
+              ? '✓ 已批准并写入工作台'
+              : '已暂缓'
+          );
           const statusColor = isPending
             ? 'background:rgba(33,109,184,0.12);color:#1d64b8;'
             : isExecuted
@@ -988,22 +992,22 @@
               <div style="flex:1;min-width:240px;">
                 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;margin-bottom:0.35rem;">
                   <span class="atlas-mono-badge" style="font-size:0.7rem;font-weight:700;color:#256ab8;">${escapeHtml(
-                    act.agent_name
+                    translateUI(act.agent_name)
                   )}</span>
-                  <span style="padding:0.15rem 0.55rem;border-radius:999px;font-size:0.7rem;font-weight:600;${statusColor}">${statusLabel}</span>
+                  <span style="padding:0.15rem 0.55rem;border-radius:999px;font-size:0.7rem;font-weight:600;${statusColor}">${escapeHtml(statusLabel)}</span>
                 </div>
-                <h3 style="margin:0 0 0.25rem;font-size:0.98rem;font-weight:650;">${escapeHtml(act.title)}</h3>
-                <p style="margin:0;font-size:0.82rem;color:#5b6e84;line-height:1.55;">${escapeHtml(act.summary)}</p>
+                <h3 style="margin:0 0 0.25rem;font-size:0.98rem;font-weight:650;">${escapeHtml(translateUI(act.title))}</h3>
+                <p style="margin:0;font-size:0.82rem;color:#5b6e84;line-height:1.55;">${escapeHtml(translateUI(act.summary))}</p>
               </div>
               ${
                 isPending
                   ? `<div style="display:flex;gap:0.5rem;align-items:center;">
                       <button type="button" class="atlas-agent-btn-approve" data-act-approve="${escapeHtml(
                         act.id
-                      )}">批准并执行</button>
+                      )}">${escapeHtml(translateUI('批准并执行'))}</button>
                       <button type="button" class="atlas-agent-btn-defer" data-act-defer="${escapeHtml(
                         act.id
-                      )}">暂缓</button>
+                      )}">${escapeHtml(translateUI('暂缓'))}</button>
                     </div>`
                   : ''
               }
@@ -1504,6 +1508,9 @@
       });
     }
     renderSyncDialogContent();
+    if (window.ATLAS_I18N && typeof window.ATLAS_I18N.apply === 'function') {
+      window.ATLAS_I18N.apply(syncDialog);
+    }
     if (!syncDialog.open && typeof syncDialog.showModal === 'function') {
       syncDialog.showModal();
     }
@@ -1517,8 +1524,9 @@
       pill = document.createElement('button');
       pill.type = 'button';
       pill.className = 'atlas-sync-pill';
-      pill.setAttribute('aria-label', '查看跨端同步状态与冲突中心');
-      pill.innerHTML = '<span class="atlas-sync-pill-dot" aria-hidden="true"></span><span data-sync-pill-label>本地模式</span>';
+      pill.setAttribute('aria-label', translateUI('查看跨端同步状态与冲突中心'));
+      const initialLabel = (SYNC_LOCALE_MAPS[getPageLocale()] || SYNC_LABELS).local_only;
+      pill.innerHTML = `<span class="atlas-sync-pill-dot" aria-hidden="true"></span><span data-sync-pill-label>${escapeHtml(initialLabel)}</span>`;
       pill.addEventListener('click', openSyncCenter);
       navActions.insertBefore(pill, navActions.firstChild);
     }

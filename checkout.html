@@ -3,166 +3,350 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="ATLAS 2.0 会员安全认证结账页：Supabase 登录态、OTP 二次身份确认、Cloudflare Turnstile 人机验证与 Creem / Lemon Squeezy 加密结账。">
-    <title>安全认证与订阅结账 - ATLAS 2.0</title>
+    <meta name="description" content="ATLAS 订阅加密安全结账台 — 支持 Apple Pay、Google Pay、PayPal、Visa、Mastercard、American Express 与银联 UnionPay">
+    <title>安全订阅结账 - ATLAS</title>
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
-    <link rel="stylesheet" href="assets/css/main.css?v=20261204a">
-    <link rel="stylesheet" href="assets/css/3d-effects.css?v=20261204a">
-    <link rel="stylesheet" href="assets/css/auth.css?v=20261204a">
-    <link rel="stylesheet" href="assets/css/dark-theme.css?v=20261204a">
-    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261204a">
-    <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261204a">
+    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261204e">
+    <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261204e">
+    <link rel="stylesheet" href="assets/css/checkout-enterprise.css?v=20261204e">
 </head>
-<body class="has-global-nav auth-login-page">
+<body class="has-global-nav atlas-checkout-page">
     <nav class="global-nav"></nav>
 
-    <div class="animated-background">
-        <div class="gradient-orb orb-1"></div>
-        <div class="gradient-orb orb-2"></div>
-        <div class="gradient-orb orb-3"></div>
-    </div>
+    <main class="co-shell">
+        <div class="co-topbar">
+            <a href="pricing.html" class="co-back-link" data-co="backToPricing">← 返回订阅方案对比</a>
+            <span class="co-security-chip" data-co="tlsChip">🔒 TLS 1.3 · 2FA OTP · Turnstile 加密结账</span>
+        </div>
 
-    <main class="auth-container">
-        <a href="pricing.html" class="auth-logo">
-            <span class="logo-text">ATLAS PAY</span>
-        </a>
-
-        <div class="auth-card glass-card elevation-4 checkout-card">
-            <div class="auth-header" style="margin-bottom:1.5rem;">
-                <h1 class="auth-title">高安全订阅结账认证</h1>
-                <p class="auth-subtitle">必须完成账户登录、OTP 二次身份确认与 Cloudflare Turnstile 人机校验后，才会向支付网关请求加密结账链接。</p>
+        <section class="co-order-return" id="orderReturnPanel" hidden>
+            <div class="co-step-head">
+                <strong data-co="orderReturnTitle">支付结果核验</strong>
+                <span class="co-badge" id="orderStatusBadge">查询中…</span>
             </div>
+            <p class="co-step-desc" id="orderStatusDetail" style="margin-top:0.4rem;">正在确认您的订单支付状态与会员权限激活进度…</p>
+            <div class="co-btn-row" style="margin-top:0.65rem;">
+                <button type="button" class="co-btn-ghost" id="refreshOrderStatusBtn" data-co="refreshOrderBtn">刷新订单状态</button>
+                <a href="home.html" class="co-btn-soft" data-co="enterWorkspaceBtn">进入工作台</a>
+            </div>
+        </section>
 
-            <div id="checkoutStatus" class="auth-status" role="status" aria-live="polite"></div>
-
-            <!-- 订单返回状态面板（仅从 Creem / Lemon Squeezy 跳回且带 order_id 时展示） -->
-            <section class="checkout-step-card" id="orderReturnPanel" hidden style="margin-bottom:1.25rem;">
-                <div class="checkout-step-head">
-                    <h2 class="checkout-step-title">订单服务端核验结果</h2>
-                    <span class="step-badge" id="orderStatusBadge">核验中…</span>
+        <div class="co-grid">
+            <!-- Left Column: Express Wallets, Payment Rails, Billing Details & Live Security Verification -->
+            <section class="co-panel" aria-labelledby="checkoutTitle">
+                <div class="co-eyebrow-lock">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    <span data-co="secureBilling">安全计费</span>
                 </div>
-                <p id="orderStatusDetail" class="auth-help-text" style="margin:0 0 .85rem;">正在向后端查询 Webhook 签名入库状态（不以浏览器回调参数作为支付凭据）。</p>
-                <div class="checkout-inline-actions">
-                    <button type="button" class="btn-secondary-inline" id="refreshOrderStatusBtn">重新查询后端状态</button>
-                    <a href="home.html" class="link">返回工作台</a>
+                <h1 class="co-main-title" id="checkoutTitle">升级到 ATLAS Pro</h1>
+                <p class="co-main-sub" data-co="checkoutSubtitle">100% 数字软件即时开通 · 端侧 Apple Silicon MLX 与 BYOK 自备密钥消耗 0 云端额度</p>
+
+                <div id="checkoutStatus" class="co-status-banner" role="status" aria-live="polite"></div>
+
+                <!-- Express Pay Stack -->
+                <div class="co-express-stack" role="group" aria-label="Express checkout">
+                    <button type="button" class="co-express-btn co-express-btn--apple" data-express-method="apple_pay">
+                        <svg width="16" height="18" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true"><path d="M13.5 10.6c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.1.8s-1.6-.7-2.7-.7c-1.4 0-2.7.8-3.4 2-.7 1.3-.9 3.6.3 6 .7 1.4 1.6 3 2.8 3 1.1 0 1.5-.7 2.9-.7 1.3 0 1.7.7 2.9.7 1.2 0 2-1.4 2.7-2.8.8-1.4 1.1-2.7 1.1-2.8-.1 0-2.3-.9-2.3-3.6ZM11.5 4.4c.6-.8 1.1-1.9 1-3-.9 0-2 .6-2.7 1.4-.5.6-1 1.7-.9 2.8 1 .1 2-.5 2.6-1.2Z"/></svg>
+                        <span>Pay</span>
+                    </button>
+
+                    <button type="button" class="co-express-btn co-express-btn--gpay" data-express-method="google_pay">
+                        <span data-co="gpayPrefix">使用</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                        <span>Pay</span>
+                        <span data-co="gpaySuffix">付款</span>
+                    </button>
+
+                    <button type="button" class="co-express-btn co-express-btn--paypal" data-express-method="paypal">
+                        <svg width="86" height="22" viewBox="0 0 110 28" aria-label="PayPal">
+                            <text x="8" y="21" font-family="Inter, Arial, sans-serif" font-weight="800" font-style="italic" font-size="21" fill="#003087">Pay</text>
+                            <text x="47" y="21" font-family="Inter, Arial, sans-serif" font-weight="800" font-style="italic" font-size="21" fill="#0079C1">Pal</text>
+                        </svg>
+                    </button>
                 </div>
-            </section>
 
-            <!-- 套餐选择与价格摘要 -->
-            <section class="checkout-summary-box" aria-labelledby="checkout-plan-summary-title">
-                <div class="checkout-summary-top">
-                    <div>
-                        <div class="turnstile-label" id="checkout-plan-summary-title">已选会员方案（后端权威核价）</div>
-                        <h2 id="summaryTierHeading" style="margin:.2rem 0 0;font-size:1.35rem;">ATLAS Pro</h2>
-                    </div>
-                    <div class="checkout-price-tag" id="summaryPriceTag">¥79 / 月</div>
+                <div class="co-divider"><span data-co="orDivider">或</span></div>
+
+                <!-- Card & Regional Payment Method Selection -->
+                <div class="co-method-list" role="radiogroup" aria-label="Payment method">
+                    <label class="co-method-card is-selected" data-method-card="card">
+                        <span class="co-method-left">
+                            <input type="radio" name="coPaymentRail" value="card" checked>
+                            <span>
+                                <span class="co-method-title" data-co="cardTitle">银行卡 / 国际信用卡与借记卡</span>
+                                <span class="co-method-sub" data-co="cardSub">Visa · Mastercard · Amex · 银联卡 · JCB</span>
+                            </span>
+                        </span>
+                        <span class="co-brand-strip" aria-hidden="true">
+                            <!-- Visa -->
+                            <span class="co-card-badge"><svg width="30" height="11" viewBox="0 0 40 14"><text x="1" y="11" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="12" fill="#1A1F71">VISA</text></svg></span>
+                            <!-- Mastercard -->
+                            <span class="co-card-badge"><svg width="26" height="16" viewBox="0 0 28 18"><circle cx="10" cy="9" r="7" fill="#EB001B"/><circle cx="18" cy="9" r="7" fill="#F79E1B" fill-opacity="0.88"/></svg></span>
+                            <!-- Amex -->
+                            <span class="co-card-badge" style="background:#016FD0;border-color:#016FD0;"><svg width="28" height="14" viewBox="0 0 34 14"><text x="2" y="10" font-family="Arial, sans-serif" font-weight="800" font-size="8.5" fill="#fff">AMEX</text></svg></span>
+                            <!-- UnionPay -->
+                            <span class="co-card-badge" style="padding:0 3px;gap:2px;"><svg width="38" height="16" viewBox="0 0 46 18"><polygon points="4,2 17,2 13,16 0,16" fill="#E21836"/><polygon points="15,2 28,2 24,16 11,16" fill="#00447C"/><polygon points="26,2 44,2 40,16 22,16" fill="#007B84"/><text x="6" y="12" font-family="PingFang SC, Arial, sans-serif" font-weight="700" font-size="8.2" fill="#fff">银联</text></svg></span>
+                            <!-- JCB -->
+                            <span class="co-card-badge"><svg width="26" height="14" viewBox="0 0 32 16"><rect x="1" y="2" width="9" height="12" rx="2" fill="#0E4C96"/><rect x="11" y="2" width="9" height="12" rx="2" fill="#E30613"/><rect x="21" y="2" width="9" height="12" rx="2" fill="#007A33"/><text x="3" y="11" font-family="Arial, sans-serif" font-weight="800" font-size="7.5" fill="#fff">J C B</text></svg></span>
+                        </span>
+                    </label>
+
+                    <label class="co-method-card" data-method-card="local_wallet">
+                        <span class="co-method-left">
+                            <input type="radio" name="coPaymentRail" value="local_wallet">
+                            <span>
+                                <span class="co-method-title" data-co="localTitle">区域银行账户与本地即时钱包</span>
+                                <span class="co-method-sub" data-co="localSub">银联云闪付 · Alipay / WeChat Pay · Instant Bank</span>
+                            </span>
+                        </span>
+                        <span class="co-brand-strip" aria-hidden="true">
+                            <span class="co-card-badge" style="width:auto;padding:0 6px;font-size:10px;font-weight:700;color:#1677FF;">Alipay</span>
+                            <span class="co-card-badge" style="width:auto;padding:0 6px;font-size:10px;font-weight:700;color:#07C160;">WeChat</span>
+                            <span class="co-card-badge" style="width:auto;padding:0 6px;font-size:10px;font-weight:700;color:#0f172a;">Link / Bank</span>
+                        </span>
+                    </label>
                 </div>
-                <p id="summaryEntitlementMeta" class="auth-help-text" style="margin:0;">30M Tokens / 月 · 最高 Ultra · 支持 iOS / macOS / Web 全端权益同步</p>
 
-                <div class="checkout-controls-row">
-                    <select id="checkoutTierSelect" class="form-input" aria-label="选择付费套餐">
-                        <option value="plus">Plus · 轻量高效 (8M Tokens/月)</option>
-                        <option value="pro" selected>Pro · 全栈智能中枢 (30M Tokens/月)</option>
-                        <option value="pro_plus">Pro+ · 重度开发者 (100M Tokens/月)</option>
-                        <option value="max">Max · 多智库红队推演 (300M Tokens/月)</option>
-                        <option value="ultra">Ultra · 十亿旗舰 VIP (1,000M Tokens/月)</option>
-                    </select>
-                    <select id="checkoutBillingSelect" class="form-input" aria-label="选择计费周期">
-                        <option value="monthly" selected>按月计费</option>
-                        <option value="annual">按年计费（省 ~17%）</option>
-                    </select>
-                    <select id="checkoutCurrencySelect" class="form-input" aria-label="选择结算币种">
-                        <option value="cny" selected>人民币参考 (CNY)</option>
-                        <option value="usd">美元结算 (USD)</option>
-                    </select>
-                    <select id="checkoutProviderSelect" class="form-input" aria-label="选择收款平台">
-                        <option value="creem" selected>Creem 全球结账（推荐）</option>
-                        <option value="lemonsqueezy">Lemon Squeezy 全球结账</option>
-                    </select>
+                <div class="co-rail-note" id="paymentRailNote">
+                    卡号、CVV 及钱包授权将在通过下方双重安全核验后，由国际持牌商户代理 Creem（PCI-DSS Level 1）安全加密收银台完成；ATLAS 站点本身不采集或保存完整银行卡号。
                 </div>
-            </section>
 
-            <!-- 三重认证步骤 -->
-            <div class="checkout-steps">
-                <!-- 第 1 步：登录态认证 -->
-                <section class="checkout-step-card" aria-labelledby="step1Title">
-                    <div class="checkout-step-head">
-                        <h2 class="checkout-step-title" id="step1Title">1. 账户身份认证（Supabase 会话）</h2>
-                        <span class="step-badge" id="step1Badge">检查中…</span>
-                    </div>
-                    <p id="step1Desc" class="auth-help-text" style="margin:0 0 .75rem;">正在检查当前登录会话…</p>
-                    <div id="step1Actions" class="checkout-inline-actions" hidden>
-                        <a id="checkoutLoginLink" href="login.html" class="btn-submit btn-3d" style="width:auto;padding:.75rem 1.35rem;text-decoration:none;">
-                            <span>登录并继续结账</span>
-                        </a>
-                        <a id="checkoutSignupLink" href="signup.html" class="link">注册新账户</a>
-                    </div>
-                </section>
-
-                <!-- 第 2 步：支付前 OTP 二次确认 -->
-                <section class="checkout-step-card" aria-labelledby="step2Title">
-                    <div class="checkout-step-head">
-                        <h2 class="checkout-step-title" id="step2Title">2. 支付前 OTP 二次验证（10 分钟有效期）</h2>
-                        <span class="step-badge" id="step2Badge">待验证</span>
-                    </div>
-                    <p id="step2Desc" class="auth-help-text" style="margin:0 0 .85rem;">为防止账号被盗刷订阅，发起付费订单前必须确认最近 10 分钟内通过了邮箱或短信 6 位 OTP 验证（写入 Supabase JWT `amr.otp`）。</p>
-
-                    <div id="step2FormBox" hidden>
-                        <div class="checkout-inline-actions" style="margin-bottom:.75rem;">
-                            <button type="button" class="btn-secondary-inline" id="sendStepUpOtpBtn">向当前账户发送 6 位安全验证码</button>
+                <!-- Billing Address -->
+                <h2 class="co-section-label" data-co="billingAddressTitle">账单地址与税务信息</h2>
+                <div class="co-form-grid">
+                    <div class="co-row-2">
+                        <div class="co-field">
+                            <label for="billingFirstName" data-co="firstNameLabel">名字</label>
+                            <input type="text" id="billingFirstName" class="co-input" autocomplete="given-name" placeholder="名字">
                         </div>
-                        <div id="stepUpVerifyGroup" hidden>
-                            <div class="checkout-inline-actions">
-                                <input type="text" id="stepUpOtpInput" class="form-input" style="max-width:200px;" placeholder="输入 6-8 位验证码" inputmode="numeric" autocomplete="one-time-code" maxlength="8">
-                                <button type="button" class="btn-submit btn-3d" id="verifyStepUpOtpBtn" style="width:auto;padding:.75rem 1.25rem;">
-                                    <span>核验二次验证码</span>
-                                </button>
+                        <div class="co-field">
+                            <label for="billingLastName" data-co="lastNameLabel">姓氏</label>
+                            <input type="text" id="billingLastName" class="co-input" autocomplete="family-name" placeholder="姓氏">
+                        </div>
+                    </div>
+
+                    <div class="co-row-2">
+                        <div class="co-field">
+                            <label for="billingCountry" data-co="countryLabel">国家/地区</label>
+                            <select id="billingCountry" class="co-select" autocomplete="country">
+                                <option value="CN">中国大陆 (China Mainland)</option>
+                                <option value="HK">中国香港 (Hong Kong SAR)</option>
+                                <option value="TW">中国台湾 (Taiwan)</option>
+                                <option value="US">美国 (United States)</option>
+                                <option value="JP">日本 (Japan)</option>
+                                <option value="KR">韩国 (South Korea)</option>
+                                <option value="GB">英国 (United Kingdom)</option>
+                                <option value="DE">德国 (Germany)</option>
+                                <option value="SG">新加坡 (Singapore)</option>
+                                <option value="AU">澳大利亚 (Australia)</option>
+                                <option value="CA">加拿大 (Canada)</option>
+                            </select>
+                        </div>
+                        <div class="co-field">
+                            <label for="billingEmail" data-co="receiptEmailLabel">账单与发票接收邮箱</label>
+                            <input type="email" id="billingEmail" class="co-input" autocomplete="email" placeholder="you@company.com">
+                        </div>
+                    </div>
+
+                    <div class="co-field">
+                        <label for="billingAddress1" data-co="address1Label">地址第 1 行</label>
+                        <input type="text" id="billingAddress1" class="co-input" autocomplete="address-line1" placeholder="街道门牌号">
+                    </div>
+
+                    <div class="co-field">
+                        <label for="billingAddress2" data-co="address2Label">地址第 2 行（可选）</label>
+                        <input type="text" id="billingAddress2" class="co-input" autocomplete="address-line2" placeholder="公寓、楼层或园区">
+                    </div>
+
+                    <div class="co-row-3">
+                        <div class="co-field">
+                            <label for="billingCity" data-co="cityLabel">城市</label>
+                            <input type="text" id="billingCity" class="co-input" autocomplete="address-level2" placeholder="城市">
+                        </div>
+                        <div class="co-field">
+                            <label for="billingState" data-co="stateLabel">州 / 省 / 直辖市</label>
+                            <input type="text" id="billingState" class="co-input" autocomplete="address-level1" placeholder="州 / 省">
+                        </div>
+                        <div class="co-field">
+                            <label for="billingPostal" data-co="postalLabel">邮政编码</label>
+                            <input type="text" id="billingPostal" class="co-input" autocomplete="postal-code" placeholder="邮编">
+                        </div>
+                    </div>
+
+                    <div class="co-field">
+                        <label for="billingOrg" data-co="orgLabel">组织名称（可选）</label>
+                        <input type="text" id="billingOrg" class="co-input" autocomplete="organization" placeholder="公司或工作室名称">
+                    </div>
+
+                    <div class="co-row-2">
+                        <div class="co-field">
+                            <label for="billingAccountType" data-co="accountTypeLabel">账户类型</label>
+                            <select id="billingAccountType" class="co-select">
+                                <option value="personal" data-co-opt="personal">个人账户 (Personal)</option>
+                                <option value="business" data-co-opt="business">企业账户 (Business)</option>
+                            </select>
+                        </div>
+                        <div class="co-field">
+                            <label for="billingTaxId" data-co="taxIdLabel">增值税 / 消费税号（可选）</label>
+                            <input type="text" id="billingTaxId" class="co-input" placeholder="VAT / GST / 税号">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3-Step Real Security Verification Dock -->
+                <div class="co-verify-dock">
+                    <div class="co-verify-title" data-co="securityDockTitle">购买前实时账户与风控核验（防盗刷保护）</div>
+
+                    <div class="co-step-box">
+                        <div class="co-step-head">
+                            <span class="co-step-name" data-co="step1Title">01 · 登录 ATLAS 账户</span>
+                            <span class="co-badge" id="step1Badge">检查中…</span>
+                        </div>
+                        <p class="co-step-desc" id="step1Desc">正在确认您的当前登录状态…</p>
+                        <div class="co-btn-row" id="step1Actions" hidden>
+                            <a href="login.html?redirect=checkout.html" class="co-btn-soft" id="loginLink" data-co="signInBtn">立即登录</a>
+                            <a href="signup.html?redirect=checkout.html" class="co-btn-ghost" id="signupLink" data-co="signUpBtn">注册账户</a>
+                        </div>
+                    </div>
+
+                    <div class="co-step-box">
+                        <div class="co-step-head">
+                            <span class="co-step-name" data-co="step2Title">02 · 6 位邮箱/短信二次安全验证 (Step-Up OTP)</span>
+                            <span class="co-badge" id="step2Badge">等待登录</span>
+                        </div>
+                        <p class="co-step-desc" id="step2Desc">请向账户邮箱或手机号发送 6 位一次性安全验证码，确认当前付款人身份（需先完成下方人机校验）。</p>
+                        <div id="step2FormBox" hidden style="display:grid;gap:0.65rem;">
+                            <div class="co-btn-row">
+                                <button type="button" class="co-btn-ghost" id="sendStepUpOtpBtn" data-co="sendOtpBtn">发送 6 位安全验证码</button>
+                            </div>
+                            <div id="stepUpVerifyGroup" hidden style="display:grid;gap:0.5rem;">
+                                <div class="co-row-2">
+                                    <input type="text" id="stepUpOtpInput" class="co-input" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{6,8}" placeholder="输入 6 位安全验证码">
+                                    <button type="button" class="co-btn-soft" id="verifyStepUpOtpBtn" data-co="verifyOtpBtn">核验二次验证码</button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </section>
 
-                <!-- 第 3 步：Cloudflare Turnstile + 发起支付 -->
-                <section class="checkout-step-card" aria-labelledby="step3Title">
-                    <div class="checkout-step-head">
-                        <h2 class="checkout-step-title" id="step3Title">3. Cloudflare Turnstile 人机校验 &amp; 发起支付</h2>
-                        <span class="step-badge" id="step3Badge">待完成</span>
+                    <div class="co-step-box">
+                        <div class="co-step-head">
+                            <span class="co-step-name" data-co="step3Title">03 · Cloudflare Turnstile 人机校验</span>
+                            <span class="co-badge" id="step3Badge">加载中…</span>
+                        </div>
+                        <div id="checkoutTurnstileSlot" class="co-turnstile-wrap" aria-live="polite"></div>
                     </div>
+                </div>
 
-                    <div class="turnstile-gate" style="margin-bottom:1rem;">
-                        <span class="turnstile-label">请先通过 Turnstile 人机验证（发送二次 OTP 与点击“前往支付”均需持有新凭证）</span>
-                        <div id="checkoutTurnstileWidget" class="turnstile-widget-slot" aria-live="polite"></div>
-                    </div>
-
-                    <label class="checkbox-label auth-consent-label" style="margin-bottom:1rem;">
-                        <input type="checkbox" id="checkoutConsent" class="form-checkbox" required>
-                        <span>我已核对所选会员方案、周期与价格，并同意 <a href="terms.html" class="link">服务条款</a> 与 <a href="privacy-policy.html" class="link">隐私政策</a>（实际扣款及权益生效均以支付平台异步 Webhook 验签入库为准）</span>
+                <!-- Compliance Consents -->
+                <div class="co-consent-stack">
+                    <label class="co-consent-item">
+                        <input type="checkbox" id="billingConsentCheckbox" required>
+                        <span id="consentTermsText">我已阅读并同意 <a href="terms.html">服务条款</a> 和 <a href="privacy-policy.html">隐私政策</a>（含 14 天退款政策及禁止生成 NSFW / 违法 AI 内容规定）。</span>
                     </label>
+                    <label class="co-consent-item">
+                        <input type="checkbox" id="autoRenewConsentCheckbox" required>
+                        <span id="consentAutoRenewText">我授权按所选周期（按月或按年）自动续订扣费，直至我在下次账单日前随时取消；了解本产品为 100% 数字软件即时交付。</span>
+                    </label>
+                </div>
 
-                    <button type="button" class="btn-submit btn-3d" id="submitCheckoutBtn">
-                        <span>完成双重认证并前往安全支付</span>
-                        <svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20">
-                            <path fill="currentColor" d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
-                        </svg>
-                    </button>
-                </section>
-            </div>
+                <button type="button" class="co-submit-btn" id="submitCheckoutBtn">完成安全核验并继续支付</button>
+            </section>
 
-            <div class="auth-footer" style="margin-top:1.5rem;">
-                <a href="pricing.html" class="link">返回七档会员对比页</a>
-                <span> · </span>
-                <a href="contact.html?topic=team" class="link">Enterprise 企业合作</a>
-            </div>
+            <!-- Right Column: Enterprise Order Summary Drawer -->
+            <aside class="co-panel co-summary-panel" aria-labelledby="orderSummaryHeading">
+                <div class="co-summary-head">
+                    <h2 id="orderSummaryHeading" data-co="orderSummaryHeading">订单摘要</h2>
+                    <span class="co-badge" id="providerBadge">Creem MoR</span>
+                </div>
+
+                <div class="co-plan-hero">
+                    <h3 class="co-plan-name" id="summaryPlanHeading">ATLAS Pro 订阅计划</h3>
+                    <div class="co-plan-price" id="summaryPriceTag">$11.99 / mo</div>
+                </div>
+                <div class="co-plan-fx-note" id="summaryFxMeta">Live FX loading…</div>
+
+                <!-- Plan / Cycle / Display Currency / Gateway Selectors -->
+                <div class="co-controls-card" id="checkoutSummary">
+                    <div class="co-field">
+                        <label for="planTierSelect" data-co="tierLabel">订阅等级</label>
+                        <select id="planTierSelect" class="co-select">
+                            <option value="plus">Plus</option>
+                            <option value="pro" selected>Pro</option>
+                            <option value="pro_plus">Pro+</option>
+                            <option value="max">Max</option>
+                            <option value="ultra">Ultra</option>
+                        </select>
+                    </div>
+                    <div class="co-field">
+                        <label for="billingCycleSelect" data-co="cycleLabel">计费周期</label>
+                        <select id="billingCycleSelect" class="co-select">
+                            <option value="monthly" selected>按月付费</option>
+                            <option value="annual">按年付费（省 ~17%）</option>
+                        </select>
+                    </div>
+                    <div class="co-field">
+                        <label for="currencySelect" data-co="currencyLabel">货币与实时汇率</label>
+                        <select id="currencySelect" class="co-select">
+                            <option value="usd">USD ($)</option>
+                            <option value="cny">CNY (¥)</option>
+                            <option value="hkd">HKD (HK$)</option>
+                            <option value="twd">TWD (NT$)</option>
+                            <option value="jpy">JPY (¥)</option>
+                            <option value="krw">KRW (₩)</option>
+                            <option value="eur">EUR (€)</option>
+                            <option value="gbp">GBP (£)</option>
+                        </select>
+                    </div>
+                    <div class="co-field">
+                        <label for="providerSelect" data-co="providerLabel">结算通道</label>
+                        <select id="providerSelect" class="co-select">
+                            <option value="creem" selected>Creem (Apple Pay / 卡 / 银联)</option>
+                            <option value="lemonsqueezy">Lemon Squeezy (Global Card)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tree Feature Accordion -->
+                <h3 class="co-tree-heading" data-co="includedTitle">包含的功能与算力配额</h3>
+                <p class="co-tree-sub" data-co="includedSub">点击模块即可展开或折叠当前订阅配额明细</p>
+
+                <div class="co-tree" id="summaryFeatureTree"></div>
+
+                <!-- Subtotal & Settlement Summary -->
+                <div class="co-totals-box">
+                    <div class="co-total-line">
+                        <span data-co="subtotalLabel">所选套餐展示估值</span>
+                        <strong id="summaryDisplayAmount">$11.99</strong>
+                    </div>
+                    <div class="co-total-line">
+                        <span data-co="settleLineLabel">网关实际授权结算</span>
+                        <strong id="summarySettleAmount">$11.99 USD</strong>
+                    </div>
+                    <div class="co-total-line is-grand">
+                        <span data-co="dueTodayLabel">本次核验待付</span>
+                        <span id="summaryDueToday">$11.99 / mo</span>
+                    </div>
+                </div>
+
+                <div class="co-guarantees">
+                    <span data-co="guarantee1">⚡ 100% 数字软件即时交付 — 付款后秒级同步至 Web / macOS / iOS</span>
+                    <span data-co="guarantee2">🛡️ 14 天退款保障 · 支持在下一个周期前随时一键取消续费</span>
+                    <span data-co="guarantee3">🔒 本地 Apple Silicon MLX 与 BYOK API 密钥永久消耗 0 云端配额</span>
+                </div>
+            </aside>
         </div>
     </main>
 
-    <script src="assets/js/atlas-shell.js?v=20261204a"></script>
-    <script src="assets/js/atlas-scroll.js?v=20261204a"></script>
-    <script src="assets/js/theme.js?v=20261204a"></script>
-    <script src="assets/js/3d-effects.js?v=20261204a"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-    <script src="assets/js/supabase-config.js?v=20261204a"></script>
-    <script src="assets/js/atlas-turnstile.js?v=20261204a"></script>
-    <script src="assets/js/atlas-checkout.js?v=20261204a"></script>
+    <script src="assets/js/atlas-shell.js?v=20261204e"></script>
+    <script src="assets/js/atlas-fx.js?v=20261204e"></script>
+    <script src="assets/js/supabase-config.js?v=20261204e"></script>
+    <script src="assets/js/atlas-turnstile.js?v=20261204e"></script>
+    <script src="assets/js/atlas-checkout.js?v=20261204e"></script>
 </body>
 </html>
