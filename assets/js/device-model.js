@@ -181,6 +181,8 @@
 
   const lang = document.documentElement.lang || 'zh-CN';
   const loc = LOCALES[lang] || LOCALES[lang.split('-')[0]] || LOCALES['zh-CN'];
+  const texMap = { 'zh-HK': '-hk', 'zh-TW': '-tw', en: '-en', ja: '-ja', ko: '-ko' };
+  const texSuffix = texMap[lang] || texMap[lang.split('-')[0]] || '';
 
   const models = {
     duo: {
@@ -198,7 +200,7 @@
       src: 'assets/models/atlas-iphone-18-pro-max-burgundy.glb',
       compressedSrc: 'assets/models/atlas-iphone-18-pro-max-burgundy.glb.gz',
       screenMaterialName: 'COLOUR_Cherry_Screen',
-      screenTexture: 'assets/img/atlas-iphone-screen.jpg',
+      screenTexture: `assets/img/atlas-iphone-screen${texSuffix}.jpg`,
       cameraOrbit: '0deg 75deg 115%',
       fieldOfView: '28deg'
     }

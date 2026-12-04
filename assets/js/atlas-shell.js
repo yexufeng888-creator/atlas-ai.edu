@@ -15,10 +15,13 @@
   const marketingPageSlugs = new Set([
     'agents', 'memory', 'privacy-policy', 'product', 'team'
   ]);
-  const isMarketingPage = isPrimaryLandingPage || marketingPageSlugs.has(slug);
+  const isMarketingPage = isLandingPage || marketingPageSlugs.has(slug);
 
   // 添加页面标识类
   document.body.classList.add('has-global-nav', 'page-' + slug);
+  if (isLandingPage && slug !== 'index') {
+    document.body.classList.add('page-index');
+  }
 
   if (/^(home|ask|memory|life|agents|settings)(-|$)/.test(slug)) {
     document.body.classList.add('atlas-app-page');
@@ -221,7 +224,7 @@
   // 生成导航 HTML
   nav.innerHTML = `
     <div class="atlas-nav-inner">
-      <a class="atlas-brand" href="index.html" aria-label="${navigationCopy.home}">
+      <a class="atlas-brand" href="${navHrefs[0]}" aria-label="${navigationCopy.home}">
         <img src="assets/img/atlas-logo.jpg" alt="" class="atlas-brand-logo">
         <span class="atlas-brand-name">ATLAS</span>
       </a>
@@ -232,7 +235,7 @@
             const href = item.href.split('#')[0];
             const baseHref = href.replace(/\.html$/i, '');
             const isCurrent = isMarketingPage
-              ? page === href
+              ? (!item.href.includes('#') && page === href)
               : (page === href || slug === baseHref || slug.startsWith(`${baseHref}-`));
             return `<a class="atlas-nav-link${isCurrent ? ' is-current' : ''}" href="${item.href}"${isCurrent ? ' aria-current="page"' : ''}>${item.label}</a>`;
           }).join('')}

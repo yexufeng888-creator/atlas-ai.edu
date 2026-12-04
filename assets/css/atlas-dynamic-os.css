@@ -1518,6 +1518,10 @@ body.atlas-marketing-home .hero.has-cinema-stage::before {
   transition: all 0.18s ease;
 }
 
+.hero-cinema-btn[hidden] {
+  display: none !important;
+}
+
 .hero-cinema-btn:hover {
   background: rgba(255, 255, 255, 0.92);
   border-color: rgba(33, 109, 184, 0.35);
@@ -1894,14 +1898,35 @@ body.atlas-marketing-home .homepage-capabilities {
   box-shadow: 0 -1px 0 #111a29;
 }
 
-@media (min-width: 769px) {
+@media (min-width: 901px) {
   body.page-index .hero,
   body.atlas-marketing-home .hero {
     flex: 0 0 auto;
     height: calc(100vh - 136px) !important;
     height: calc(100svh - 136px) !important;
-    min-height: 600px !important;
+    min-height: 650px !important;
     max-height: 1280px !important;
+  }
+
+  body.page-index .hero-copy,
+  body.atlas-marketing-home .hero-copy {
+    top: calc(50% + 6px);
+    width: min(49%, 580px);
+  }
+
+  body.page-index .hero-title,
+  body.atlas-marketing-home .hero-title {
+    font-size: clamp(2.6rem, 3.9vw, 4rem) !important;
+    line-height: 1.14 !important;
+    margin-bottom: 0.85rem;
+  }
+
+  body.page-index .hero-subtitle,
+  body.atlas-marketing-home .hero-subtitle {
+    max-width: 520px;
+    font-size: clamp(0.95rem, 1.15vw, 1.06rem);
+    line-height: 1.68;
+    margin-bottom: 1.1rem;
   }
 
   body.page-index .homepage-capabilities,
@@ -1916,6 +1941,19 @@ body.atlas-marketing-home .homepage-capabilities {
   body.page-index .homepage-capabilities-inner,
   body.atlas-marketing-home .homepage-capabilities-inner {
     width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(150px, .58fr);
+  }
+
+  html[lang="ja"] body.page-index .hero-title,
+  html[lang="ja"] body.atlas-marketing-home .hero-title {
+    font-size: clamp(2.3rem, 3.4vw, 3.45rem) !important;
+  }
+}
+
+@media (max-width: 900px) {
+  body.page-index .hero,
+  body.atlas-marketing-home .hero {
+    padding-top: calc(var(--atlas-nav-total-height, 64px) + 3.7rem) !important;
   }
 }
 
