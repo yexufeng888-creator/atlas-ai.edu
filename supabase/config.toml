@@ -1,3 +1,8 @@
+[auth.captcha]
+enabled = true
+provider = "turnstile"
+secret = "env(TURNSTILE_SECRET_KEY)"
+
 [functions.send-sms-hook]
 verify_jwt = false
 

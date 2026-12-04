@@ -10,6 +10,39 @@
     const STORAGE_KEY = 'atlas_site_gate_pass_v1';
     const OVERLAY_ID = 'atlasSiteGateOverlay';
     const STYLE_ID = 'atlas-site-gate-styles';
+    const PUBLIC_ACCESS_PAGES = new Set([
+        '',
+        'index.html',
+        'index-en.html',
+        'index-hk.html',
+        'index-tw.html',
+        'index-ja.html',
+        'index-ko.html',
+        'index-old-backup.html',
+        'product.html',
+        'pricing.html',
+        'terms.html',
+        'privacy-policy.html',
+        'cookies.html',
+        'copyright.html',
+        'contact.html',
+        'help-center.html',
+        'team.html',
+        'partners.html',
+        'blog.html',
+        'news.html',
+        'careers.html',
+        'changelog.html',
+        'community.html',
+        'developers.html',
+        'api.html',
+        '404.html',
+        // Auth and checkout pages already embed dedicated form/step-up Turnstile widgets directly inside the card.
+        'login.html',
+        'signup.html',
+        'reset-password.html',
+        'checkout.html',
+    ]);
 
     const COPY = {
         zh: {
@@ -379,10 +412,11 @@
 
         const cfg = global.ATLAS_SUPABASE_CONFIG || {};
         if (cfg.siteGateEnabled === false) return;
+        const includePublic = cfg.siteGateIncludePublicPages === true;
+        const previewRequested = new URLSearchParams(global.location.search).get('preview_gate') === '1';
+        if (!includePublic && PUBLIC_ACCESS_PAGES.has(page) && !previewRequested) return;
 
         const hasSiteKey = Boolean(global.AtlasTurnstile && global.AtlasTurnstile.isConfigured());
-        const previewRequested = new URLSearchParams(global.location.search).get('preview_gate') === '1';
-
         if (!hasSiteKey) {
             if (previewRequested) {
                 showGateOverlay({ previewOnly: true });
