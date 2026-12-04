@@ -46,14 +46,8 @@
             otpNeededEmail: (em) => `请点击发送向账户邮箱 ${em} 获取 6 位安全验证码（需先完成下方人机校验）。`,
             otpNeededPhone: (ph) => `请点击发送向绑定手机 ${ph} 获取 6 位短信验证码（需先完成下方人机校验）。`,
             turnstileMissing: '待配置 Site Key', turnstileOk: '人机校验通过', turnstileWait: '等待人机验证',
-            railNotes: {
-                card: '银行卡信息（Visa、Mastercard、American Express、Discover、银联 UnionPay、JCB）将在安全校验通过后由 Creem PCI-DSS Level 1 托管收银台收集，ATLAS 不存储原始卡号或 CVV。',
-                local_wallet: '区域银行与本地钱包（Alipay、WeChat Pay、银联云闪付及即时银行扣款）将根据所选货币与地区在 Creem 托管收银台动态呈现。',
-                apple_pay: '已选中 Apple Pay 快捷通道：完成下方身份核验与账单地址后，将在托管收银台直接拉起 Apple Pay 生物认证支付。',
-                google_pay: '已选中 Google Pay 快捷通道：完成下方安全核验后，将在托管收银台拉起 Google Pay 一键付款。',
-                paypal: '已选中 PayPal 快捷通道：完成下方安全核验后，将跳转至包含 PayPal 结算的加密收银台。'
-            },
-            submitBtn: (amt) => `完成安全核验并继续支付 ${amt}`,
+            hostedNote: '完成下方账单信息与安全核验后，您将跳转至国际持牌商户代理 Creem 的 PCI-DSS Level 1 托管安全收银台完成支付；可用支付方式以结账页实际显示为准，ATLAS 本站不采集或保存完整银行卡号。',
+            submitBtn: (amt) => `继续前往安全结账 · ${amt}`,
             submitting: '正在核验双重身份并创建加密订单…',
             sendOtp: '发送 6 位安全验证码', resendOtp: '重新发送 6 位安全验证码', resendCooldown: (s) => `重新发送 (${s}s)`,
             sendingOtp: '正在发送…', verifyingOtp: '核验中…', verifyOtpBtn: '核验二次验证码',
@@ -97,14 +91,8 @@
             otpNeededEmail: (em) => `請點擊發送至帳戶電郵 ${em} 獲取 6 位驗證碼（須先通過下方人機驗證）。`,
             otpNeededPhone: (ph) => `請點擊發送至手提電話 ${ph} 獲取 6 位驗證碼（須先通過下方人機驗證）。`,
             turnstileMissing: '待設定 Site Key', turnstileOk: '人機校驗通過', turnstileWait: '等待人機驗證',
-            railNotes: {
-                card: 'Visa、Mastercard、Amex、Discover、銀聯卡及 JCB 資料將在通過安全驗證後由 Creem PCI-DSS Level 1 託管頁面處理，ATLAS 本站不保存卡號。',
-                local_wallet: '區域銀行及本地錢包（AlipayHK / Alipay / WeChat Pay / 銀聯）將按所選地區於 Creem 託管收銀台顯示。',
-                apple_pay: '已選 Apple Pay 快捷通道：完成安全核驗後將在託管收銀台直接喚起 Apple Pay 生物認證付款。',
-                google_pay: '已選 Google Pay 快捷通道：完成安全核驗後將在託管收銀台直接喚起 Google Pay 付款。',
-                paypal: '已選 PayPal 快捷通道：完成安全核驗後將前往支援 PayPal 之安全收銀台。'
-            },
-            submitBtn: (amt) => `完成安全核驗並繼續付款 ${amt}`,
+            hostedNote: '完成下方賬單資訊與安全核驗後，你將跳轉至國際持牌商戶代理 Creem 的 PCI-DSS Level 1 託管安全收銀台完成付款；可用支付方式以結帳頁實際顯示為準，ATLAS 本站不收集或保留完整卡號。',
+            submitBtn: (amt) => `繼續前往安全結帳 · ${amt}`,
             submitting: '正在核驗雙重身份並建立加密訂單…',
             sendOtp: '發送 6 位安全驗證碼', resendOtp: '重新發送驗證碼', resendCooldown: (s) => `重新發送 (${s}s)`,
             sendingOtp: '正在發送…', verifyingOtp: '核驗中…', verifyOtpBtn: '核驗二次驗證碼',
@@ -141,14 +129,8 @@
             otpNeededEmail: (em) => `請點擊寄送至帳戶信箱 ${em} 取得 6 位驗證碼（須先通過下方人機驗證）。`,
             otpNeededPhone: (ph) => `請點擊發送至綁定手機 ${ph} 取得 6 位驗證碼（須先通過下方人機驗證）。`,
             turnstileMissing: '待設定 Site Key', turnstileOk: '人機驗證通過', turnstileWait: '等待人機驗證',
-            railNotes: {
-                card: 'Visa、Mastercard、Amex、Discover、銀聯卡與 JCB 資訊將在通過安全驗證後由 Creem PCI-DSS Level 1 託管頁面處理，ATLAS 本站不保留完整卡號。',
-                local_wallet: '區域銀行帳戶與本地錢包將依所選地區與幣別於 Creem 託管結帳頁面自動顯示。',
-                apple_pay: '已選 Apple Pay 快捷通道：完成安全核驗後將在託管結帳頁面直接喚起 Apple Pay 認證付款。',
-                google_pay: '已選 Google Pay 快捷通道：完成安全核驗後將在託管結帳頁面直接喚起 Google Pay 付款。',
-                paypal: '已選 PayPal 快捷通道：完成安全核驗後將導向支援 PayPal 之加密結帳頁面。'
-            },
-            submitBtn: (amt) => `完成安全核驗並繼續付款 ${amt}`,
+            hostedNote: '完成下方帳單資訊與安全核驗後，您將導向國際持牌商戶代理 Creem 的 PCI-DSS Level 1 託管安全結帳頁完成付款；可用付款方式以結帳頁實際顯示為準，ATLAS 本站不收集或保存完整卡號。',
+            submitBtn: (amt) => `繼續前往安全結帳 · ${amt}`,
             submitting: '正在核驗雙重身分並建立加密訂單…',
             sendOtp: '發送 6 位安全驗證碼', resendOtp: '重新發送驗證碼', resendCooldown: (s) => `重新發送 (${s}s)`,
             sendingOtp: '正在寄送…', verifyingOtp: '核驗中…', verifyOtpBtn: '核驗二次驗證碼',
@@ -185,14 +167,8 @@
             otpNeededEmail: (em) => `Click below to send a 6-digit security code to ${em} (complete Turnstile first).`,
             otpNeededPhone: (ph) => `Click below to send an SMS security code to ${ph} (complete Turnstile first).`,
             turnstileMissing: 'Site Key Pending', turnstileOk: 'Turnstile Verified', turnstileWait: 'Verification Needed',
-            railNotes: {
-                card: 'Card details (Visa, Mastercard, American Express, Discover, UnionPay, JCB) are tokenized directly on Creem’s PCI-DSS Level 1 hosted checkout — ATLAS never stores card numbers or CVVs.',
-                local_wallet: 'Regional wallets and bank rails (Alipay, WeChat Pay, UnionPay QuickPass, instant bank transfers) are presented dynamically in Creem’s hosted checkout.',
-                apple_pay: 'Apple Pay Express selected: after security verification, Apple Pay sheet triggers inside our Creem hosted session.',
-                google_pay: 'Google Pay Express selected: after security verification, Google Pay triggers seamlessly inside our Creem hosted session.',
-                paypal: 'PayPal Express selected: complete verification below to proceed to hosted checkout with PayPal.'
-            },
-            submitBtn: (amt) => `Verify & Continue to Checkout · ${amt}`,
+            hostedNote: 'After completing billing details and security verification below, you will proceed to our PCI-DSS Level 1 hosted Creem checkout session. Available payment methods depend on your region and merchant channel; ATLAS never handles raw card numbers.',
+            submitBtn: (amt) => `Continue to Secure Checkout · ${amt}`,
             submitting: 'Verifying identity & creating encrypted session…',
             sendOtp: 'Send 6-Digit Security Code', resendOtp: 'Resend 6-Digit Code', resendCooldown: (s) => `Resend (${s}s)`,
             sendingOtp: 'Sending…', verifyingOtp: 'Verifying…', verifyOtpBtn: 'Verify Code',
@@ -229,14 +205,8 @@
             otpNeededEmail: (em) => `${em} へ 6 桁の確認コードを送信します（先に下の Turnstile 認証を完了してください）。`,
             otpNeededPhone: (ph) => `${ph} へ SMS 確認コードを送信します（先に下の Turnstile 認証を完了してください）。`,
             turnstileMissing: 'キー未設定', turnstileOk: '認証完了', turnstileWait: '人間認証待ち',
-            railNotes: {
-                card: 'クレジットカード情報（Visa・Mastercard・Amex・Discover・銀聯・JCB）は安全な確認完了後に Creem PCI-DSS Level 1 決済画面で入力します。',
-                local_wallet: '地域ウォレットおよび銀行決済は選択した通貨に応じて Creem 決済画面に表示されます。',
-                apple_pay: 'Apple Pay 選択中：本人確認の完了後、暗号化チェックアウト上で Apple Pay を呼び出します。',
-                google_pay: 'Google Pay 選択中：本人確認の完了後、Google Pay での決済画面へ進みます。',
-                paypal: 'PayPal 選択中：本人確認の完了後、PayPal 対応の暗号化決済画面へ移動します。'
-            },
-            submitBtn: (amt) => `セキュリティ確認して決済へ進む · ${amt}`,
+            hostedNote: '請求先情報とセキュリティ認証を完了後、Creem の PCI-DSS Level 1 ホスト型チェックアウト画面へ移動します。利用可能なお支払い方法はお住まいの地域・ゲートウェイ表示に準拠します。',
+            submitBtn: (amt) => `セキュアチェックアウトに進む · ${amt}`,
             submitting: '認証確認・暗号化注文を作成中…',
             sendOtp: '6桁の確認コードを送信', resendOtp: 'コードを再送', resendCooldown: (s) => `再送 (${s}s)`,
             sendingOtp: '送信中…', verifyingOtp: '確認中…', verifyOtpBtn: 'コードを認証',
@@ -273,14 +243,8 @@
             otpNeededEmail: (em) => `${em} 주소로 6자리 보안 코드를 전송합니다 (먼저 아래 Turnstile 인증을 완료하세요).`,
             otpNeededPhone: (ph) => `${ph} 번호로 SMS 보안 코드를 전송합니다 (먼저 아래 Turnstile 인증을 완료하세요).`,
             turnstileMissing: '키 설정 필요', turnstileOk: '보안 인증 통과', turnstileWait: '보안 확인 대기',
-            railNotes: {
-                card: '카드 정보(Visa, Mastercard, Amex, Discover, 은련 UnionPay, JCB)는 보안 확인 후 Creem PCI-DSS Level 1 결제창에서 안전하게 입력됩니다.',
-                local_wallet: '지역 간편결제 및 계좌 이체(Alipay, WeChat Pay, 은련 등)는 선택한 통화와 국가에 맞춰 Creem 결제창에서 제공됩니다.',
-                apple_pay: 'Apple Pay 선택됨: 아래 보안 확인을 마치면 호스팅 결제창에서 Apple Pay 인증이 즉시 실행됩니다.',
-                google_pay: 'Google Pay 선택됨: 보안 확인을 마치면 Google Pay 간편결제가 실행됩니다.',
-                paypal: 'PayPal 선택됨: 아래 보안 확인을 마치면 PayPal 결제가 가능한 보안 페이지로 이동합니다.'
-            },
-            submitBtn: (amt) => `보안 인증 완료 및 결제 계속하기 · ${amt}`,
+            hostedNote: '아래 청구 정보와 보안 인증을 완료하면 Creem PCI-DSS Level 1 호스팅 결제 페이지로 이동합니다. 실제 결제 수단은 거주 지역 및 게이트웨이 표시 기준을 따릅니다.',
+            submitBtn: (amt) => `보안 결제 계속하기 · ${amt}`,
             submitting: '이중 보안 확인 및 암호화 주문 생성 중…',
             sendOtp: '6자리 보안 코드 받기', resendOtp: '코드 다시 받기', resendCooldown: (s) => `재전송 (${s}s)`,
             sendingOtp: '전송 중…', verifyingOtp: '확인 중…', verifyOtpBtn: '코드 확인',
@@ -358,7 +322,6 @@
     let currentSession = null;
     let resendTimer = null;
     let resendCooldown = 0;
-    let selectedExpressMethod = null;
 
     function esc(v) {
         return String(v == null ? '' : v).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -418,6 +381,12 @@
     }
 
     const STATIC_CO = {
+        'zh-cn': {
+            disclaimer: '可用支付方式（信用卡/借记卡、Apple Pay、Google Pay 等）以 Creem 托管结账页针对您所在地区及商户通道的实际显示为准。',
+            legalTermsLink: '服务条款 (Terms of Service)',
+            legalPrivacyLink: '隐私政策 (Privacy Policy)',
+            legalRefundLink: '退款政策 (Refund Policy)'
+        },
         'zh-hk': {
             docTitle: '安全訂閱結帳 - ATLAS',
             backToPricing: '← 返回訂閱方案對比',
@@ -427,11 +396,6 @@
             enterWorkspaceBtn: '進入工作台',
             secureBilling: '安全計費',
             checkoutSubtitle: '100% 數碼軟件即時開通 · 端側 Apple Silicon MLX 與 BYOK 自備金鑰消耗 0 雲端額度',
-            gpayPrefix: '使用', gpaySuffix: '付款', orDivider: '或',
-            cardTitle: '銀行卡 / 國際信用卡與扣賬卡',
-            cardSub: 'Visa · Mastercard · Amex · 銀聯卡 · JCB',
-            localTitle: '區域銀行帳戶與本地即時錢包',
-            localSub: '銀聯雲閃付 · Alipay / WeChat Pay · Instant Bank',
             billingAddressTitle: '賬單地址與稅務資訊',
             firstNameLabel: '名字', lastNameLabel: '姓氏', countryLabel: '國家/地區',
             receiptEmailLabel: '賬單與收據電郵', address1Label: '地址第 1 行', address2Label: '地址第 2 行（可選）',
@@ -451,7 +415,13 @@
             consent1Html: '我已閱讀並同意 <a href="terms-hk.html">服務條款</a> 與 <a href="privacy-policy-hk.html">私隱政策</a>（含 14 日退款政策及禁止生成 NSFW / 違法 AI 內容規定）。',
             consent2Text: '我授權按所選週期（按月或按年）自動續訂收費，直至我在下次賬單日前隨時取消；了解本產品為 100% 數碼軟件即時交付。',
             phFirst: '名字', phLast: '姓氏', phEmail: 'you@company.com', phAddr1: '街道門牌號', phAddr2: '大廈、樓層或單位',
-            phCity: '城市', phState: '地區', phPostal: '郵編', phOrg: '公司或工作室名稱', phTax: 'VAT / BR / 稅號', phOtp: '輸入 6 位安全驗證碼'
+            phCity: '城市', phState: '地區', phPostal: '郵編', phOrg: '公司或工作室名稱', phTax: 'VAT / BR / 稅號', phOtp: '輸入 6 位安全驗證碼',
+            disclaimer: '可用付款方式（信用卡、Apple Pay、Google Pay 等）以 Creem 託管結帳頁針對你所在地區及商戶通道的實際顯示為準。',
+            legalTermsLink: '服務條款 (Terms)', legalPrivacyLink: '私隱政策 (Privacy)', legalRefundLink: '退款政策 (Refund Policy)',
+            providerCreem: 'Creem 託管安全收銀台', providerLemon: 'Lemon Squeezy 託管收銀台',
+            checkingStatus: '檢查中…', verifyingSess: '正在確認你目前的登入狀態…', loadingCheck: '載入中…',
+            orderCheckDetail: '正在確認訂單付款狀態與權限啟用進度…',
+            countries: { CN: '中國大陸 (China Mainland)', HK: '中國香港 (Hong Kong SAR)', TW: '中國台灣 (Taiwan)', US: '美國 (United States)', JP: '日本 (Japan)', KR: '南韓 (South Korea)', GB: '英國 (United Kingdom)', DE: '德國 (Germany)', SG: '新加坡 (Singapore)', AU: '澳洲 (Australia)', CA: '加拿大 (Canada)' }
         },
         'zh-tw': {
             docTitle: '安全訂閱結帳 - ATLAS',
@@ -462,11 +432,6 @@
             enterWorkspaceBtn: '進入工作台',
             secureBilling: '安全計費',
             checkoutSubtitle: '100% 數位軟體即時開通 · 端側 Apple Silicon MLX 與 BYOK 自備金鑰消耗 0 雲端額度',
-            gpayPrefix: '使用', gpaySuffix: '付款', orDivider: '或',
-            cardTitle: '銀行卡 / 國際信用卡與金融卡',
-            cardSub: 'Visa · Mastercard · Amex · 銀聯卡 · JCB',
-            localTitle: '區域銀行帳戶與本地即時錢包',
-            localSub: '銀聯雲閃付 · Alipay / WeChat Pay · Instant Bank',
             billingAddressTitle: '帳單地址與稅務資訊',
             firstNameLabel: '名字', lastNameLabel: '姓氏', countryLabel: '國家/地區',
             receiptEmailLabel: '帳單與發票電子郵件', address1Label: '地址第 1 行', address2Label: '地址第 2 行（可選）',
@@ -486,7 +451,13 @@
             consent1Html: '我已閱讀並同意 <a href="terms-tw.html">服務條款</a> 與 <a href="privacy-policy-tw.html">隱私權政策</a>（含 14 日主動退款保障及禁止生成 NSFW / 違法 AI 內容規定）。',
             consent2Text: '我授權依所選週期（按月或按年）自動續訂扣款，直至我在下次帳單日前隨時取消；了解本產品為 100% 數位軟體即時交付。',
             phFirst: '名字', phLast: '姓氏', phEmail: 'you@company.com', phAddr1: '街道門牌號碼', phAddr2: '樓層、室別或園區',
-            phCity: '城市', phState: '縣市', phPostal: '郵遞區號', phOrg: '公司或工作室名稱', phTax: '統一編號 / VAT 稅號', phOtp: '輸入 6 位安全驗證碼'
+            phCity: '城市', phState: '縣市', phPostal: '郵遞區號', phOrg: '公司或工作室名稱', phTax: '統一編號 / VAT 稅號', phOtp: '輸入 6 位安全驗證碼',
+            disclaimer: '可用付款方式（信用卡、Apple Pay、Google Pay 等）以 Creem 託管結帳頁針對您所在地區及商戶通道的實際顯示為準。',
+            legalTermsLink: '服務條款 (Terms)', legalPrivacyLink: '隱私權政策 (Privacy)', legalRefundLink: '退款政策 (Refund Policy)',
+            providerCreem: 'Creem 託管安全結帳頁', providerLemon: 'Lemon Squeezy 託管結帳頁',
+            checkingStatus: '檢查中…', verifyingSess: '正在確認您目前的登入狀態…', loadingCheck: '載入中…',
+            orderCheckDetail: '正在確認訂單付款狀態與權限開通進度…',
+            countries: { CN: '中國大陸 (China Mainland)', HK: '中國香港 (Hong Kong SAR)', TW: '中國台灣 (Taiwan)', US: '美國 (United States)', JP: '日本 (Japan)', KR: '南韓 (South Korea)', GB: '英國 (United Kingdom)', DE: '德國 (Germany)', SG: '新加坡 (Singapore)', AU: '澳洲 (Australia)', CA: '加拿大 (Canada)' }
         },
         en: {
             docTitle: 'Secure Checkout - ATLAS',
@@ -497,11 +468,6 @@
             enterWorkspaceBtn: 'Enter Workspace',
             secureBilling: 'Encrypted Billing',
             checkoutSubtitle: '100% digital SaaS activated immediately · Local Apple Silicon MLX & BYOK keys consume zero cloud quota',
-            gpayPrefix: 'Pay with', gpaySuffix: '', orDivider: 'Or',
-            cardTitle: 'Card · Credit & Debit Cards',
-            cardSub: 'Visa · Mastercard · Amex · UnionPay · JCB',
-            localTitle: 'Regional Bank & Instant Local Wallets',
-            localSub: 'Alipay · WeChat Pay · UnionPay QuickPass · Instant Bank',
             billingAddressTitle: 'Billing Address & Tax Details',
             firstNameLabel: 'First Name', lastNameLabel: 'Last Name', countryLabel: 'Country / Region',
             receiptEmailLabel: 'Billing Receipt Email', address1Label: 'Address Line 1', address2Label: 'Address Line 2 (Optional)',
@@ -521,7 +487,13 @@
             consent1Html: 'I agree to the <a href="terms-en.html">Terms of Service</a> and <a href="privacy-policy-en.html">Privacy Policy</a> (including the 14-day refund policy &amp; zero-tolerance prohibition on NSFW / illegal AI content).',
             consent2Text: 'I authorize recurring charges at the selected interval (monthly or annually) until I cancel before the next renewal; I acknowledge instant digital software delivery.',
             phFirst: 'First name', phLast: 'Last name', phEmail: 'you@company.com', phAddr1: 'Street address', phAddr2: 'Apt, suite, floor',
-            phCity: 'City', phState: 'State / Region', phPostal: 'Postal code', phOrg: 'Company or team name', phTax: 'VAT / GST / Tax ID', phOtp: '6-digit verification code'
+            phCity: 'City', phState: 'State / Region', phPostal: 'Postal code', phOrg: 'Company or team name', phTax: 'VAT / GST / Tax ID', phOtp: '6-digit verification code',
+            disclaimer: 'Available payment methods (credit/debit cards, Apple Pay, Google Pay, etc.) depend on your region and merchant configuration as shown on the hosted Creem checkout page.',
+            legalTermsLink: 'Terms of Service', legalPrivacyLink: 'Privacy Policy', legalRefundLink: 'Refund Policy',
+            providerCreem: 'Creem (Hosted)', providerLemon: 'Lemon Squeezy',
+            checkingStatus: 'Checking…', verifyingSess: 'Checking your sign-in session…', loadingCheck: 'Loading…',
+            orderCheckDetail: 'Verifying order payment status and entitlement activation…',
+            countries: { CN: 'China Mainland', HK: 'Hong Kong SAR', TW: 'Taiwan', US: 'United States', JP: 'Japan', KR: 'South Korea', GB: 'United Kingdom', DE: 'Germany', SG: 'Singapore', AU: 'Australia', CA: 'Canada' }
         },
         ja: {
             docTitle: 'セキュアチェックアウト - ATLAS',
@@ -532,11 +504,6 @@
             enterWorkspaceBtn: 'ワークスペースへ',
             secureBilling: '安全な請求処理',
             checkoutSubtitle: '100% デジタル提供（決済後即時有効化）· Apple Silicon ローカル推論と BYOK はクラウド枠を消費しません',
-            gpayPrefix: '', gpaySuffix: 'で支払う', orDivider: 'または',
-            cardTitle: 'クレジットカード / デビットカード',
-            cardSub: 'Visa · Mastercard · Amex · 銀聯 (UnionPay) · JCB',
-            localTitle: '地域銀行口座・オンラインウォレット',
-            localSub: 'Alipay · WeChat Pay · 銀聯モバイル · 銀行決済',
             billingAddressTitle: 'ご請求先住所・税務情報',
             firstNameLabel: '名 (First Name)', lastNameLabel: '姓 (Last Name)', countryLabel: '国・地域',
             receiptEmailLabel: '領収書送付先メール', address1Label: '住所 1行目', address2Label: '建物名・部屋番号（任意）',
@@ -556,7 +523,13 @@
             consent1Html: '<a href="terms-ja.html">利用規約・特定商取引法表記</a> および <a href="privacy-policy-ja.html">プライバシーポリシー</a>（14日間返金制度・NSFW/違法AI生成禁止を含む）に同意します。',
             consent2Text: '選択した周期（月払いまたは年払い）での自動更新課金および即時デジタル提供に同意します（いつでも解約可能）。',
             phFirst: '太郎', phLast: '山田', phEmail: 'you@company.jp', phAddr1: '番地・町名', phAddr2: 'ビル名・号室',
-            phCity: '市区町村', phState: '東京都', phPostal: '100-0001', phOrg: '会社名・団体名', phTax: '登録番号 (任意)', phOtp: '6桁の確認コード'
+            phCity: '市区町村', phState: '東京都', phPostal: '100-0001', phOrg: '会社名・団体名', phTax: '登録番号 (任意)', phOtp: '6桁の確認コード',
+            disclaimer: '利用可能なお支払い方法（クレジットカード、Apple Pay、Google Pay 等）は、お住まいの地域および Creem ホスト型決済ページの実際の表示に準じます。',
+            legalTermsLink: '利用規約 (Terms)', legalPrivacyLink: 'プライバシーポリシー', legalRefundLink: '返金ポリシー (Refund Policy)',
+            providerCreem: 'Creem ホスト型チェックアウト', providerLemon: 'Lemon Squeezy ホスト型決済',
+            checkingStatus: '確認中…', verifyingSess: '現在のログイン状態を確認しています…', loadingCheck: '読込中…',
+            orderCheckDetail: '注文の決済状況とプラン有効化を確認中…',
+            countries: { CN: '中国本土 (China Mainland)', HK: '香港 (Hong Kong SAR)', TW: '台湾 (Taiwan)', US: 'アメリカ (United States)', JP: '日本 (Japan)', KR: '大韓民国 (South Korea)', GB: 'イギリス (United Kingdom)', DE: 'ドイツ (Germany)', SG: 'シンガポール (Singapore)', AU: 'オーストラリア (Australia)', CA: 'カナダ (Canada)' }
         },
         ko: {
             docTitle: '보안 결제 체크아웃 - ATLAS',
@@ -567,11 +540,6 @@
             enterWorkspaceBtn: '워크스페이스 열기',
             secureBilling: '보안 결제',
             checkoutSubtitle: '100% 디지털 소프트웨어 즉시 활성화 · Apple Silicon 로컬 및 BYOK 키는 클라우드 할당량을 소모하지 않습니다',
-            gpayPrefix: '', gpaySuffix: '로 간편 결제', orDivider: '또는',
-            cardTitle: '신용 / 체크카드',
-            cardSub: 'Visa · Mastercard · Amex · 은련 (UnionPay) · JCB',
-            localTitle: '지역 간편결제 및 계좌 이체',
-            localSub: 'Alipay · WeChat Pay · 은련 퀵패스 · 즉시 계좌이체',
             billingAddressTitle: '청구 주소 및 세금 정보',
             firstNameLabel: '이름 (First Name)', lastNameLabel: '성 (Last Name)', countryLabel: '국가 / 지역',
             receiptEmailLabel: '영수증 수신 이메일', address1Label: '주소 1', address2Label: '상세 주소 (선택)',
@@ -592,37 +560,14 @@
             consent2Text: '선택한 주기(월간 또는 연간)에 따른 정기 자동 결제 및 디지털 소프트웨어 즉시 제공에 동의합니다.',
             phFirst: '길동', phLast: '홍', phEmail: 'you@company.kr', phAddr1: '도로명 주소', phAddr2: '동/호수',
             phCity: '서울', phState: '서울특별시', phPostal: '06000', phOrg: '회사 또는 팀 이름', phTax: '사업자등록번호 (선택)', phOtp: '6자리 인증 코드',
-            providerCreem: 'Creem (Apple Pay / 카드 / 은련)', providerLemon: 'Lemon Squeezy (글로벌 카드)',
+            disclaimer: '이용 가능한 결제 수단(신용카드, Apple Pay, Google Pay 등)은 거주 지역 및 Creem 호스팅 결제 페이지의 실제 표시에 따라 결정됩니다.',
+            legalTermsLink: '이용약관 (Terms)', legalPrivacyLink: '개인정보 처리방침', legalRefundLink: '환불 정책 (Refund Policy)',
+            providerCreem: 'Creem 호스팅 보안 결제', providerLemon: 'Lemon Squeezy 호스팅 결제',
             checkingStatus: '확인 중…', verifyingSess: '현재 로그인 상태를 확인하는 중…', loadingCheck: '불러오는 중…',
             orderCheckDetail: '결제 상태와 구독 활성화를 확인하는 중입니다…',
             countries: { CN: '중국 본토 (China Mainland)', HK: '홍콩 (Hong Kong SAR)', TW: '대만 (Taiwan)', US: '미국 (United States)', JP: '일본 (Japan)', KR: '대한민국 (South Korea)', GB: '영국 (United Kingdom)', DE: '독일 (Germany)', SG: '싱가포르 (Singapore)', AU: '호주 (Australia)', CA: '캐나다 (Canada)' }
         }
     };
-
-    Object.assign(STATIC_CO['zh-hk'], {
-        providerCreem: 'Creem (Apple Pay / 銀行卡 / 銀聯)', providerLemon: 'Lemon Squeezy (全球信用卡)',
-        checkingStatus: '檢查中…', verifyingSess: '正在確認你目前的登入狀態…', loadingCheck: '載入中…',
-        orderCheckDetail: '正在確認訂單付款狀態與權限啟用進度…',
-        countries: { CN: '中國大陸 (China Mainland)', HK: '中國香港 (Hong Kong SAR)', TW: '中國台灣 (Taiwan)', US: '美國 (United States)', JP: '日本 (Japan)', KR: '南韓 (South Korea)', GB: '英國 (United Kingdom)', DE: '德國 (Germany)', SG: '新加坡 (Singapore)', AU: '澳洲 (Australia)', CA: '加拿大 (Canada)' }
-    });
-    Object.assign(STATIC_CO['zh-tw'], {
-        providerCreem: 'Creem (Apple Pay / 信用卡 / 銀聯)', providerLemon: 'Lemon Squeezy (全球信用卡)',
-        checkingStatus: '檢查中…', verifyingSess: '正在確認您目前的登入狀態…', loadingCheck: '載入中…',
-        orderCheckDetail: '正在確認訂單付款狀態與權限開通進度…',
-        countries: { CN: '中國大陸 (China Mainland)', HK: '中國香港 (Hong Kong SAR)', TW: '中國台灣 (Taiwan)', US: '美國 (United States)', JP: '日本 (Japan)', KR: '南韓 (South Korea)', GB: '英國 (United Kingdom)', DE: '德國 (Germany)', SG: '新加坡 (Singapore)', AU: '澳洲 (Australia)', CA: '加拿大 (Canada)' }
-    });
-    Object.assign(STATIC_CO.en, {
-        providerCreem: 'Creem (Apple Pay / Card / UnionPay)', providerLemon: 'Lemon Squeezy (Global Card)',
-        checkingStatus: 'Checking…', verifyingSess: 'Checking your sign-in session…', loadingCheck: 'Loading…',
-        orderCheckDetail: 'Verifying order payment status and entitlement activation…',
-        countries: { CN: 'China Mainland', HK: 'Hong Kong SAR', TW: 'Taiwan', US: 'United States', JP: 'Japan', KR: 'South Korea', GB: 'United Kingdom', DE: 'Germany', SG: 'Singapore', AU: 'Australia', CA: 'Canada' }
-    });
-    Object.assign(STATIC_CO.ja, {
-        providerCreem: 'Creem (Apple Pay / カード / 銀聯)', providerLemon: 'Lemon Squeezy (グローバルカード)',
-        checkingStatus: '確認中…', verifyingSess: '現在のログイン状態を確認しています…', loadingCheck: '読込中…',
-        orderCheckDetail: '注文の決済状況とプラン有効化を確認中…',
-        countries: { CN: '中国本土 (China Mainland)', HK: '香港 (Hong Kong SAR)', TW: '台湾 (Taiwan)', US: 'アメリカ (United States)', JP: '日本 (Japan)', KR: '大韓民国 (South Korea)', GB: 'イギリス (United Kingdom)', DE: 'ドイツ (Germany)', SG: 'シンガポール (Singapore)', AU: 'オーストラリア (Australia)', CA: 'カナダ (Canada)' }
-    });
 
     function applyLocaleLabels() {
         const sc = STATIC_CO[locale];
@@ -634,6 +579,8 @@
                     el.textContent = sc[k];
                 }
             });
+            const disclaimerEl = $('checkoutPaymentDisclaimer');
+            if (disclaimerEl && sc.disclaimer) disclaimerEl.textContent = sc.disclaimer;
             const c1 = $('consentTermsText');
             const c2 = $('consentAutoRenewText');
             if (c1 && sc.consent1Html) c1.innerHTML = sc.consent1Html;
@@ -670,7 +617,7 @@
             if (orderStatusBadge && sc.checkingStatus) orderStatusBadge.textContent = sc.checkingStatus;
             if (orderStatusDetail && sc.orderCheckDetail) orderStatusDetail.textContent = sc.orderCheckDetail;
         }
-        if (paymentRailNote) paymentRailNote.textContent = t.railNotes.card;
+        if (paymentRailNote) paymentRailNote.textContent = t.hostedNote;
         if (billingSelect) {
             const mOpt = billingSelect.querySelector('option[value="monthly"]');
             const aOpt = billingSelect.querySelector('option[value="annual"]');
@@ -811,49 +758,7 @@
         }
     }
 
-    function selectPaymentRail(railId, fromExpress = false) {
-        selectedExpressMethod = fromExpress ? railId : null;
-        document.querySelectorAll('[data-method-card]').forEach((card) => {
-            const isCardMatch = !fromExpress && card.dataset.methodCard === railId;
-            card.classList.toggle('is-selected', isCardMatch);
-            const radio = card.querySelector('input[type="radio"]');
-            if (radio) radio.checked = isCardMatch;
-        });
-        document.querySelectorAll('[data-express-method]').forEach((btn) => {
-            btn.classList.toggle('is-active', fromExpress && btn.dataset.expressMethod === railId);
-        });
-        if (paymentRailNote) {
-            paymentRailNote.textContent = t.railNotes[railId] || t.railNotes.card;
-        }
-    }
-
     function setupPaymentSelectors() {
-        document.querySelectorAll('[data-method-card]').forEach((card) => {
-            card.addEventListener('click', () => {
-                selectPaymentRail(card.dataset.methodCard || 'card', false);
-            });
-        });
-        document.querySelectorAll('[data-express-method]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const method = btn.dataset.expressMethod || 'apple_pay';
-                selectPaymentRail(method, true);
-                if (!currentSession?.user) {
-                    step1Actions?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    showStatus(t.errSignInFirst, 'info');
-                } else if (getStepUpOtpRemainingSeconds(currentSession) <= 0) {
-                    step2FormBox?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    showStatus(t.errOtpNeeded, 'info');
-                } else if (!turnstileApi?.getToken()) {
-                    turnstileContainer?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    showStatus(t.errTurnstileWait, 'info');
-                } else if (!consentCheckbox?.checked || !autoRenewCheckbox?.checked) {
-                    consentCheckbox?.focus();
-                    showStatus(t.errConsent1, 'info');
-                } else {
-                    handleSubmitCheckout();
-                }
-            });
-        });
         billingCountry?.addEventListener('change', () => {
             const suggested = COUNTRY_CURRENCY[billingCountry.value];
             if (suggested && currencySelect && fxApi?.CURRENCIES[suggested]) {
@@ -1102,8 +1007,7 @@
                 state: ($('billingState')?.value || '').trim().slice(0, 80),
                 postal_code: ($('billingPostal')?.value || '').trim().slice(0, 32),
                 organization: ($('billingOrg')?.value || '').trim().slice(0, 120),
-                account_type: $('billingAccountType')?.value || 'personal',
-                preferred_method: selectedExpressMethod || 'card'
+                account_type: $('billingAccountType')?.value || 'personal'
             };
 
             const result = await invokeBillingApi('POST', '/api/billing/checkout', {

@@ -43,77 +43,8 @@
 
                 <div id="checkoutStatus" class="co-status-banner" role="status" aria-live="polite"></div>
 
-                <!-- Express Pay Stack -->
-                <div class="co-express-stack" role="group" aria-label="Express checkout">
-                    <button type="button" class="co-express-btn co-express-btn--apple" data-express-method="apple_pay">
-                        <svg width="16" height="18" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true"><path d="M13.5 10.6c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.1.8s-1.6-.7-2.7-.7c-1.4 0-2.7.8-3.4 2-.7 1.3-.9 3.6.3 6 .7 1.4 1.6 3 2.8 3 1.1 0 1.5-.7 2.9-.7 1.3 0 1.7.7 2.9.7 1.2 0 2-1.4 2.7-2.8.8-1.4 1.1-2.7 1.1-2.8-.1 0-2.3-.9-2.3-3.6ZM11.5 4.4c.6-.8 1.1-1.9 1-3-.9 0-2 .6-2.7 1.4-.5.6-1 1.7-.9 2.8 1 .1 2-.5 2.6-1.2Z"/></svg>
-                        <span>Pay</span>
-                    </button>
-
-                    <button type="button" class="co-express-btn co-express-btn--gpay" data-express-method="google_pay">
-                        <span data-co="gpayPrefix">使用</span>
-                        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-                        </svg>
-                        <span>Pay</span>
-                        <span data-co="gpaySuffix">付款</span>
-                    </button>
-
-                    <button type="button" class="co-express-btn co-express-btn--paypal" data-express-method="paypal">
-                        <svg width="86" height="22" viewBox="0 0 110 28" aria-label="PayPal">
-                            <text x="8" y="21" font-family="Inter, Arial, sans-serif" font-weight="800" font-style="italic" font-size="21" fill="#003087">Pay</text>
-                            <text x="47" y="21" font-family="Inter, Arial, sans-serif" font-weight="800" font-style="italic" font-size="21" fill="#0079C1">Pal</text>
-                        </svg>
-                    </button>
-                </div>
-
-                <div class="co-divider"><span data-co="orDivider">或</span></div>
-
-                <!-- Card & Regional Payment Method Selection -->
-                <div class="co-method-list" role="radiogroup" aria-label="Payment method">
-                    <label class="co-method-card is-selected" data-method-card="card">
-                        <span class="co-method-left">
-                            <input type="radio" name="coPaymentRail" value="card" checked>
-                            <span>
-                                <span class="co-method-title" data-co="cardTitle">银行卡 / 国际信用卡与借记卡</span>
-                                <span class="co-method-sub" data-co="cardSub">Visa · Mastercard · Amex · 银联卡 · JCB</span>
-                            </span>
-                        </span>
-                        <span class="co-brand-strip" aria-hidden="true">
-                            <!-- Visa -->
-                            <span class="co-card-badge"><svg width="30" height="11" viewBox="0 0 40 14"><text x="1" y="11" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="12" fill="#1A1F71">VISA</text></svg></span>
-                            <!-- Mastercard -->
-                            <span class="co-card-badge"><svg width="26" height="16" viewBox="0 0 28 18"><circle cx="10" cy="9" r="7" fill="#EB001B"/><circle cx="18" cy="9" r="7" fill="#F79E1B" fill-opacity="0.88"/></svg></span>
-                            <!-- Amex -->
-                            <span class="co-card-badge" style="background:#016FD0;border-color:#016FD0;"><svg width="28" height="14" viewBox="0 0 34 14"><text x="2" y="10" font-family="Arial, sans-serif" font-weight="800" font-size="8.5" fill="#fff">AMEX</text></svg></span>
-                            <!-- UnionPay -->
-                            <span class="co-card-badge" style="padding:0 3px;gap:2px;"><svg width="38" height="16" viewBox="0 0 46 18"><polygon points="4,2 17,2 13,16 0,16" fill="#E21836"/><polygon points="15,2 28,2 24,16 11,16" fill="#00447C"/><polygon points="26,2 44,2 40,16 22,16" fill="#007B84"/><text x="6" y="12" font-family="PingFang SC, Arial, sans-serif" font-weight="700" font-size="8.2" fill="#fff">银联</text></svg></span>
-                            <!-- JCB -->
-                            <span class="co-card-badge"><svg width="26" height="14" viewBox="0 0 32 16"><rect x="1" y="2" width="9" height="12" rx="2" fill="#0E4C96"/><rect x="11" y="2" width="9" height="12" rx="2" fill="#E30613"/><rect x="21" y="2" width="9" height="12" rx="2" fill="#007A33"/><text x="3" y="11" font-family="Arial, sans-serif" font-weight="800" font-size="7.5" fill="#fff">J C B</text></svg></span>
-                        </span>
-                    </label>
-
-                    <label class="co-method-card" data-method-card="local_wallet">
-                        <span class="co-method-left">
-                            <input type="radio" name="coPaymentRail" value="local_wallet">
-                            <span>
-                                <span class="co-method-title" data-co="localTitle">区域银行账户与本地即时钱包</span>
-                                <span class="co-method-sub" data-co="localSub">银联云闪付 · Alipay / WeChat Pay · Instant Bank</span>
-                            </span>
-                        </span>
-                        <span class="co-brand-strip" aria-hidden="true">
-                            <span class="co-card-badge" style="width:auto;padding:0 6px;font-size:10px;font-weight:700;color:#1677FF;">Alipay</span>
-                            <span class="co-card-badge" style="width:auto;padding:0 6px;font-size:10px;font-weight:700;color:#07C160;">WeChat</span>
-                            <span class="co-card-badge" style="width:auto;padding:0 6px;font-size:10px;font-weight:700;color:#0f172a;">Link / Bank</span>
-                        </span>
-                    </label>
-                </div>
-
-                <div class="co-rail-note" id="paymentRailNote">
-                    卡号、CVV 及钱包授权将在通过下方双重安全核验后，由国际持牌商户代理 Creem（PCI-DSS Level 1）安全加密收银台完成；ATLAS 站点本身不采集或保存完整银行卡号。
+                <div class="co-rail-note" id="paymentRailNote" style="margin-top:0;margin-bottom:1.35rem;">
+                    完成下方账单信息与安全核验后，您将跳转至国际持牌商户代理 Creem 的 PCI-DSS Level 1 托管安全收银台完成支付；可用支付方式（信用卡/借记卡、Apple Pay、Google Pay 等）以 Creem 结账页实际展示为准，ATLAS 本站不采集或保存完整银行卡号。
                 </div>
 
                 <!-- Billing Address -->
@@ -254,7 +185,19 @@
                     </label>
                 </div>
 
-                <button type="button" class="co-submit-btn" id="submitCheckoutBtn">完成安全核验并继续支付</button>
+                <button type="button" class="co-submit-btn" id="submitCheckoutBtn">继续前往安全结账</button>
+
+                <p class="co-checkout-disclaimer" id="checkoutPaymentDisclaimer">
+                    可用支付方式（信用卡/借记卡、Apple Pay、Google Pay 等）以 Creem 托管结账页针对您所在地区及商户通道的实际显示为准。
+                </p>
+
+                <nav class="co-legal-inline-links" id="checkoutLegalFooterLinks" aria-label="Billing legal policies">
+                    <a href="terms.html" data-co="legalTermsLink">Terms of Service</a>
+                    <span aria-hidden="true">·</span>
+                    <a href="privacy-policy.html" data-co="legalPrivacyLink">Privacy Policy</a>
+                    <span aria-hidden="true">·</span>
+                    <a href="terms.html#refund-policy" data-co="legalRefundLink">Refund Policy</a>
+                </nav>
             </section>
 
             <!-- Right Column: Enterprise Order Summary Drawer -->
@@ -305,8 +248,8 @@
                     <div class="co-field">
                         <label for="providerSelect" data-co="providerLabel">结算通道</label>
                         <select id="providerSelect" class="co-select">
-                            <option value="creem" selected>Creem (Apple Pay / 卡 / 银联)</option>
-                            <option value="lemonsqueezy">Lemon Squeezy (Global Card)</option>
+                            <option value="creem" selected>Creem 托管安全收银台</option>
+                            <option value="lemonsqueezy">Lemon Squeezy 托管收银台</option>
                         </select>
                     </div>
                 </div>
