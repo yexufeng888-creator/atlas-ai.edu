@@ -102,7 +102,7 @@ body.atlas-marketing-home .chip-performance__stage {
     --stage-glow: rgba(91, 159, 213, .19);
     position: sticky;
     z-index: 2;
-    top: clamp(94px, 12vh, 132px);
+    top: max(clamp(94px, 12vh, 132px), calc(var(--atlas-nav-total-height) + 12px));
     display: grid;
     grid-area: stage;
     align-self: start;
@@ -653,7 +653,7 @@ body.atlas-marketing-home .chip-performance__stage-progress button:focus-visible
 
     body.atlas-marketing-home .chip-performance__stage {
         z-index: 5;
-        top: 70px;
+        top: calc(var(--atlas-nav-total-height) + 6px);
         width: min(100%, 560px);
         height: clamp(290px, 38vh, 390px);
         min-height: 0;
@@ -723,7 +723,6 @@ body.atlas-marketing-home .chip-performance__stage-progress button:focus-visible
     }
 
     body.atlas-marketing-home .chip-performance__stage {
-        top: 62px;
         width: calc(100% + 2.1rem);
         height: clamp(270px, 37vh, 330px);
         margin: 0 -1.05rem;
@@ -857,6 +856,15 @@ body.atlas-marketing-home .chip-performance__stage-progress button:focus-visible
         margin-top: 1.1rem;
         font-size: .64rem;
         text-align: left;
+    }
+}
+
+@media (max-height: 560px) {
+    body.atlas-marketing-home .chip-performance__stage {
+        position: relative;
+        top: auto;
+        height: clamp(260px, 70svh, 390px);
+        min-height: 0;
     }
 }
 

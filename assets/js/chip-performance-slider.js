@@ -27,6 +27,7 @@
     }
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const stacked = window.matchMedia('(max-width: 900px) and (min-height: 561px)');
     let activeIndex = -1;
     let updateFrame = 0;
 
@@ -57,8 +58,15 @@
         });
     };
 
-    const findChapterAtViewportCenter = () => {
-        const center = window.innerHeight * 0.5;
+    // In the stacked layout, chapters scroll through the space below the pinned preview.
+    const chapterReadingLine = () => {
+        if (!stacked.matches) return window.innerHeight / 2;
+        const stageBottom = parseFloat(getComputedStyle(stage).top) + stage.offsetHeight;
+        return (Math.min(stageBottom, window.innerHeight) + window.innerHeight) / 2;
+    };
+
+    const findChapterAtReadingLine = () => {
+        const center = chapterReadingLine();
         let nearestIndex = 0;
         let nearestDistance = Number.POSITIVE_INFINITY;
 
@@ -78,15 +86,16 @@
         if (updateFrame) cancelAnimationFrame(updateFrame);
         updateFrame = requestAnimationFrame(() => {
             updateFrame = 0;
-            setActiveChapter(findChapterAtViewportCenter());
+            setActiveChapter(findChapterAtReadingLine());
         });
     };
 
     navigation.forEach((button, index) => {
         button.addEventListener('click', () => {
-            chapters[index].scrollIntoView({
-                behavior: reducedMotion.matches ? 'instant' : 'smooth',
-                block: 'center'
+            const rect = chapters[index].getBoundingClientRect();
+            window.scrollTo({
+                top: window.scrollY + rect.top + rect.height / 2 - chapterReadingLine(),
+                behavior: reducedMotion.matches ? 'instant' : 'smooth'
             });
             setActiveChapter(index);
         });
@@ -94,6 +103,6 @@
 
     window.addEventListener('scroll', schedulePositionUpdate, { passive: true });
     window.addEventListener('resize', schedulePositionUpdate, { passive: true });
-    setActiveChapter(findChapterAtViewportCenter());
+    setActiveChapter(findChapterAtReadingLine());
     schedulePositionUpdate();
 })();

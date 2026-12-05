@@ -372,7 +372,7 @@
   // 移动端菜单切换
   const toggle = nav.querySelector('.atlas-menu-toggle');
   const panel = nav.querySelector('.atlas-nav-panel');
-  const mobileNavQuery = window.matchMedia('(max-width: 768px)');
+  const mobileNavQuery = window.matchMedia('(max-width: 1080px)');
 
   function setMenu(open) {
     nav.classList.toggle('is-open', open);

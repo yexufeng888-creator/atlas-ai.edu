@@ -55,3 +55,81 @@ html {
     transition: none;
   }
 }
+
+/* Let the browser locate the initial fragment before enabling smooth scrolling. */
+html:has(> body:is(.atlas-marketing-home, [data-atlas-marketing-scroll])) {
+  scroll-behavior: auto;
+}
+
+/* Native fragment navigation uses the fixed bar's responsive height and safe area. */
+:is(body.atlas-marketing-home, body[data-atlas-marketing-scroll]) [id] {
+  scroll-margin-top: calc(var(--atlas-nav-total-height) + 12px);
+}
+
+/* clip keeps horizontal overflow hidden without breaking sticky descendants. */
+@supports (overflow: clip) {
+  body.atlas-marketing-home {
+    overflow-x: clip;
+  }
+}
+
+.atlas-scroll-marketing .global-nav.atlas-nav-scrolled {
+  background-color: rgba(10, 17, 29, .96) !important;
+  border-bottom-color: rgba(255, 255, 255, .15) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, .2);
+}
+
+html.atlas-scroll-marketing:not([data-theme="dark"]) body.atlas-marketing-home > .global-nav.atlas-nav-scrolled {
+  background-color: rgba(250, 252, 255, .96) !important;
+  border-bottom-color: rgba(30, 48, 70, .14) !important;
+  box-shadow: 0 4px 20px rgba(24, 42, 66, .08);
+}
+
+@media (max-width: 1080px) {
+  .atlas-scroll-marketing:has(.global-nav.is-open) {
+    overflow: hidden;
+  }
+
+  .atlas-scroll-marketing .atlas-nav-panel {
+    padding-bottom: var(--atlas-safe-bottom);
+    overscroll-behavior-y: contain;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.atlas-scroll-marketing.atlas-scroll-ready {
+    scroll-behavior: smooth;
+  }
+
+  .atlas-scroll-marketing .global-nav {
+    transition: background-color .22s ease, border-color .22s ease, box-shadow .22s ease;
+  }
+
+  .atlas-marketing-home .atlas-scroll-layer {
+    translate: 0 var(--atlas-layer-y, 0px);
+  }
+
+  .atlas-marketing-home .hero-cinema-stage.atlas-scroll-layer {
+    /* Overscan keeps the backdrop covering the hero as it moves. */
+    inset-block: -37px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-width: 900px),
+       (prefers-reduced-motion: no-preference) and (pointer: coarse) {
+  .atlas-marketing-home .hero-cinema-stage.atlas-scroll-layer {
+    inset-block: -13px;
+  }
+}
+
+@media (max-height: 560px) {
+  body.atlas-marketing-home .product-stage {
+    min-height: 0;
+  }
+
+  body.atlas-marketing-home :is(.product-stage-inner, .story-sticky) {
+    position: relative;
+    top: auto;
+    min-height: 0;
+  }
+}

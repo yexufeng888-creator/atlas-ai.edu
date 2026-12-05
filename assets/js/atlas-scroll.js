@@ -267,8 +267,125 @@
     });
   }
 
+  function initMarketingScroll() {
+    const root = document.documentElement;
+    const nav = document.querySelector('body > .global-nav');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const compact = window.matchMedia('(max-width: 900px), (pointer: coarse)');
+    const supportsTranslate = window.CSS?.supports('translate', '0 1px');
+    const layers = [];
+    if (supportsTranslate) {
+      document.querySelectorAll('.hero-cinema-stage, .phone-model-glow, .stage-orbit').forEach((element) => {
+        const hero = element.matches('.hero-cinema-stage');
+        element.classList.add('atlas-scroll-layer');
+        layers.push({ element, anchor: element.parentElement, hero });
+      });
+    }
+
+    const pendingReveals = new Set(document.querySelectorAll([
+      '.homepage-capability', '.platform-heading', '.platform-card', '.phone-device-copy',
+      '.apple-atlas-showcase h2', '.chip-performance__heading', '.atlas-live-sandbox .section-title',
+      '.command-intro', '.command-panel', '.story-sticky h2', '.product-stage-copy > h2',
+      '.section-header', '.feature-card', '.atlas-g-header', '.atlas-g-bento-card',
+      '.atlas-pass-showcase h2', '.scene-card', '.comparison-col', '.faq-item', '.tech-card', '.cta > h2',
+      '.product-overview-cta h2', '.team-manifesto', '.principle-card', '.team-thanks',
+    ].join(',')));
+    const activeReveals = new Map();
+    let revealObserver;
+    let frame = null;
+
+    function syncFrame() {
+      frame = null;
+      const scroll = Math.max(0, window.scrollY);
+      if (!reducedMotion.matches) {
+        const height = window.innerHeight;
+        const limit = compact.matches ? 12 : 36;
+        // Read the stationary anchors before writing any translated positions.
+        const offsets = layers.map(({ anchor, hero }) => {
+          const rect = anchor.getBoundingClientRect();
+          if (rect.bottom < 0 || rect.top > height) return 0;
+          const center = rect.top + rect.height / 2;
+          const offset = hero ? scroll * 0.14 : (height / 2 - center) * 0.085;
+          return Math.round(Math.max(-limit, Math.min(limit, offset)));
+        });
+        layers.forEach(({ element }, index) => {
+          const value = offsets[index] + 'px';
+          if (element.style.getPropertyValue('--atlas-layer-y') !== value) {
+            element.style.setProperty('--atlas-layer-y', value);
+          }
+        });
+      }
+      nav?.classList.toggle('atlas-nav-scrolled', scroll > 12);
+    }
+
+    function schedule() {
+      if (frame === null) frame = window.requestAnimationFrame(syncFrame);
+    }
+
+    function syncReveals() {
+      revealObserver?.disconnect();
+      if (reducedMotion.matches) {
+        activeReveals.forEach((animation) => animation.cancel());
+        return;
+      }
+      if (!('IntersectionObserver' in window) || !('animate' in Element.prototype)) return;
+
+      revealObserver = new IntersectionObserver((entries, observer) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting || reducedMotion.matches || !pendingReveals.delete(target)) continue;
+          observer.unobserve(target);
+          if (target.matches(':focus-within') || target.closest(':target') || target.querySelector(':target')) continue;
+
+          const animation = target.animate([
+            { opacity: 0.35, translate: compact.matches ? '0 8px' : '0 16px' },
+            { opacity: 1, translate: '0 0' },
+          ], { duration: compact.matches ? 340 : 500, easing: 'cubic-bezier(.2,.72,.25,1)' });
+          activeReveals.set(target, animation);
+          const cancel = () => animation.cancel();
+          const cleanup = () => {
+            target.removeEventListener('focusin', cancel);
+            activeReveals.delete(target);
+          };
+          target.addEventListener('focusin', cancel, { once: true });
+          animation.finished.then(cleanup, cleanup);
+        }
+      }, { threshold: 0.06 });
+
+      // Visible content, including restored scroll positions, starts fully rendered.
+      const height = window.innerHeight;
+      pendingReveals.forEach((target) => {
+        if (target.getBoundingClientRect().top < height) pendingReveals.delete(target);
+        else revealObserver.observe(target);
+      });
+    }
+
+    root.classList.add('atlas-scroll-marketing');
+    syncReveals();
+    const listen = (media, listener) => {
+      if (media.addEventListener) media.addEventListener('change', listener);
+      else media.addListener(listener);
+    };
+    listen(reducedMotion, () => {
+      syncReveals();
+      schedule();
+    });
+    listen(compact, schedule);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    window.addEventListener('pageshow', () => {
+      root.classList.add('atlas-scroll-ready');
+      schedule();
+    });
+    schedule();
+  }
+
   // 初始化所有效果
   function init() {
+    if (document.body.matches('.atlas-marketing-home, [data-atlas-marketing-scroll]')) {
+      initMarketingScroll();
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) initCountUp();
+      return;
+    }
     new ParallaxScroll();
     new FadeInObserver();
     new SectionRevealObserver();
