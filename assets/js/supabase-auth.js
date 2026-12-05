@@ -66,11 +66,13 @@
         });
     });
 
-    document.querySelectorAll('.social-btn').forEach((button) => {
-        button.addEventListener('click', () => {
-            showStatus('该第三方登录尚未配置，请使用手机号验证码或邮箱密码登录。', 'info');
-        });
-    });
+    function getOAuthProvider(button) {
+        const explicit = button.dataset.oauthProvider;
+        if (explicit === 'google' || explicit === 'github') return explicit;
+        if (button.classList.contains('google-btn')) return 'google';
+        if (button.classList.contains('github-btn')) return 'github';
+        return null;
+    }
 
     if (loginForm) {
         document.querySelectorAll('[data-auth-method]').forEach((tab) => {
@@ -103,6 +105,9 @@
             });
         ['sendOtpButton', 'sendEmailOtpButton'].forEach((id) => {
             document.getElementById(id)?.addEventListener('click', () => showStatus(message, 'error'));
+        });
+        document.querySelectorAll('.social-btn').forEach((button) => {
+            button.addEventListener('click', () => showStatus(message, 'error'));
         });
     }
 
@@ -208,6 +213,67 @@
         const phone = value.replace(/[\s()-]/g, '');
         return /^\+861[3-9]\d{9}$/.test(phone) ? phone : null;
     }
+
+    function checkOAuthCallbackError() {
+        const searchParams = new URLSearchParams(window.location.search);
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+        const errDesc = searchParams.get('error_description') || hashParams.get('error_description') ||
+            searchParams.get('error') || hashParams.get('error');
+        if (!errDesc) return;
+        const lower = errDesc.toLowerCase();
+        if (lower.includes('provider is not enabled')) {
+            showStatus('该第三方登录尚未在 Supabase 后台启用，请在 Authentication → Providers 中配置后重试。', 'error');
+        } else if (lower.includes('access_denied')) {
+            showStatus('已取消第三方授权登录。', 'info');
+        } else {
+            showStatus(`第三方登录失败：${errDesc}`, 'error');
+        }
+    }
+
+    function hasSignupConsent() {
+        const consent = document.querySelector('#signupForm input[type="checkbox"]');
+        if (!consent || consent.checked) return true;
+        showStatus('请先阅读并同意服务条款与隐私政策。', 'error');
+        consent.focus();
+        return false;
+    }
+
+    document.querySelectorAll('.social-btn').forEach((button) => {
+        button.addEventListener('click', async () => {
+            const provider = getOAuthProvider(button);
+            if (!provider) return;
+            if (loginForm && !hasConsent()) return;
+            if (!loginForm && document.getElementById('signupForm') && !hasSignupConsent()) return;
+            if (!validWebOrigin()) {
+                showStatus('请通过 HTTPS 网站或 localhost 打开页面，不要直接用 file:// 打开。', 'error');
+                return;
+            }
+
+            const labelEl = button.querySelector('span');
+            const originalLabel = labelEl ? labelEl.textContent : '';
+            const providerName = provider === 'google' ? 'Google' : 'GitHub';
+            setBusy(button, true, `正在跳转 ${providerName}…`);
+            try {
+                const redirectTo = new URL('login.html', window.location.href).href;
+                const options = { redirectTo };
+                if (provider === 'google') {
+                    options.queryParams = { prompt: 'select_account' };
+                }
+                const { error } = await client.auth.signInWithOAuth({ provider, options });
+                if (error) throw error;
+            } catch (error) {
+                const msg = getErrorMessage(error);
+                if (msg.toLowerCase().includes('provider is not enabled')) {
+                    showStatus(`${providerName} 登录尚未在 Supabase 后台启用，请先完成 OAuth 配置。`, 'error');
+                } else {
+                    showStatus(`${providerName} 登录发起失败：${msg}`, 'error');
+                }
+                setBusy(button, false, originalLabel);
+            }
+        });
+    });
+
+    checkOAuthCallbackError();
 
     if (loginForm) {
         loginForm.addEventListener('submit', async (event) => {
@@ -615,6 +681,12 @@
             window.location.replace('login.html');
         });
     } else if (loginForm || signupForm) {
+        client.auth.onAuthStateChange((event, session) => {
+            if (event === 'SIGNED_IN' && session) {
+                showStatus('登录成功，正在进入工作台…', 'success');
+                window.setTimeout(goToDashboard, 250);
+            }
+        });
         client.auth.getSession().then(({ data, error }) => {
             if (error) {
                 showStatus(getErrorMessage(error), 'error');
