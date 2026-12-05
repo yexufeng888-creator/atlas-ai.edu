@@ -3342,3 +3342,33 @@ html[data-theme="light"] .atlas-life-live-card .atlas-life-doc-list {
   border: 1px solid rgba(37, 99, 235, 0.16) !important;
 }
 
+
+/* Workspace navigation follows the page content so it cannot cover controls. */
+body.has-atlas-dock:not(.page-ask) {
+  padding-bottom: var(--atlas-safe-bottom);
+}
+
+body.has-atlas-dock:not(.page-ask) .atlas-os-dock {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  align-self: center;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  margin: 0 auto 1rem;
+  transform: none;
+}
+
+body.atlas-app-page :is(section[id], article[id], h1[id], h2[id], h3[id]) {
+  scroll-margin-top: calc(var(--atlas-nav-total-height) + 1rem);
+}
+
+body.atlas-app-page .page-content {
+  padding-top: clamp(2rem, 4vw, 3.5rem);
+}
+
+html[data-theme="light"] body.atlas-app-page:not(.dashboard-home) .content-container {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}

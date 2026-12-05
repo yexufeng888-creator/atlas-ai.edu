@@ -970,7 +970,7 @@
     if (!document.querySelector('link[href*="atlas-dynamic-os.css"]')) {
       const osStyles = document.createElement('link');
       osStyles.rel = 'stylesheet';
-      osStyles.href = 'assets/css/atlas-dynamic-os.css?v=20261203f';
+      osStyles.href = 'assets/css/atlas-dynamic-os.css?v=20261206-ui1';
       document.head.appendChild(osStyles);
     }
     const loadInteractiveModules = () => {

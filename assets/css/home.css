@@ -383,3 +383,111 @@ body.dashboard-home {
         transition: none;
     }
 }
+
+/* Keep the workspace introduction legible and aligned in both themes. */
+.dashboard-home .dashboard-intro {
+    grid-template-rows: auto auto auto auto !important;
+    align-items: center !important;
+}
+
+.dashboard-home .dashboard-intro #authStatus {
+    grid-column: 1 / -1;
+    grid-row: 1;
+}
+
+.dashboard-home .dashboard-intro #authStatus:empty {
+    display: none;
+}
+
+.dashboard-home .dashboard-intro .dashboard-date-line {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.dashboard-home .dashboard-intro #welcomeTitle {
+    grid-column: 1;
+    grid-row: 3;
+    line-height: 1.12;
+}
+
+.dashboard-home .dashboard-intro #welcomeTitle + p {
+    grid-column: 1;
+    grid-row: 4;
+    margin: 0;
+}
+
+.dashboard-home .dashboard-intro .auth-logout-button {
+    grid-column: 2;
+    grid-row: 2 / 5;
+}
+
+html[data-theme="light"] body.dashboard-home #welcomeTitle {
+    background: linear-gradient(100deg, #173454, #216db8 72%, #138b9c) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+}
+
+html[data-theme="light"] body.dashboard-home .dashboard-demo-note {
+    color: #475569;
+    background: #f6f9fc;
+    border-color: #d5e0ec;
+}
+
+.dashboard-home .atlas-heatmap-card__grid {
+    max-width: 420px;
+    grid-template-rows: repeat(7, auto);
+    grid-auto-columns: minmax(0, 1fr);
+}
+
+.dashboard-home .atlas-heatmap-cell {
+    aspect-ratio: 1;
+}
+
+html[data-theme="dark"] body.dashboard-home :is(.daily-brief__title, .daily-brief__detail-value) {
+    color: #edf5ff;
+}
+
+html[data-theme="dark"] body.dashboard-home :is(.daily-brief__summary, .daily-brief__recommendation, .daily-brief__detail-label, .atlas-heatmap-card__stats) {
+    color: #c5d4e7;
+}
+
+html[data-theme="dark"] body.dashboard-home .daily-brief__detail,
+html[data-theme="dark"] body.dashboard-home .atlas-heatmap-card {
+    background: #17283e;
+    border-color: rgba(148, 184, 224, .2);
+}
+
+html[data-theme="dark"] body.dashboard-home :is(.daily-brief__eyebrow, .daily-brief__links a) {
+    color: #8fc8ff;
+}
+
+html[data-theme="dark"] body.dashboard-home .daily-brief__badge {
+    color: #d7eaff;
+    background: rgba(70, 145, 240, .2);
+}
+
+@media (max-width: 1050px) {
+    .dashboard-home .dashboard-intro {
+        align-items: flex-start !important;
+    }
+}
+
+html[data-theme="dark"] body.dashboard-home .dashboard-intro #welcomeTitle + p,
+html[data-theme="dark"] body.dashboard-home .dashboard-date-line,
+html[data-theme="dark"] body.dashboard-home #current-time {
+    color: #b5c4d7 !important;
+}
+
+html[data-theme="dark"] body.dashboard-home .dashboard-intro #welcomeTitle + p strong {
+    color: #8fc8ff !important;
+}
+
+html[data-theme="dark"] body.dashboard-home .auth-logout-button {
+    color: #e0edfb;
+    background: #1b3048;
+    border-color: #49647f;
+}
+
+.dashboard-home .dashboard-intro #authStatus:not(:empty) {
+    color: #b42318 !important;
+}
