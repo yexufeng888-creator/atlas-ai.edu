@@ -165,16 +165,18 @@
     return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   }
 
-  function applyThemeValue(nextTheme) {
+  function applyThemeValue(nextTheme, persist = true) {
     document.documentElement.setAttribute('data-theme', nextTheme);
     if (document.body) {
       document.body.classList.toggle('atlas-settings-light', nextTheme === 'light');
       document.body.classList.toggle('dark-theme', nextTheme === 'dark');
     }
-    try {
-      window.localStorage.setItem(THEME_KEY, nextTheme);
-    } catch (_) {
-      // ignore storage errors
+    if (persist) {
+      try {
+        window.localStorage.setItem(THEME_KEY, nextTheme);
+      } catch (_) {
+        // ignore storage errors
+      }
     }
     const copy = uiCopy();
     document.querySelectorAll('.atlas-theme-toggle').forEach((btn) => {
@@ -269,7 +271,7 @@
         navActions.insertBefore(btn, navActions.firstChild);
       }
     }
-    applyThemeValue(getCurrentTheme());
+    applyThemeValue(getCurrentTheme(), false);
   }
 
   /* ------------------------------------------------------------------------

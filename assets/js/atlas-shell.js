@@ -11,6 +11,21 @@
   const page = rawPage || 'index.html';
   const slug = page.replace(/\.html$/i, '').replace(/[^a-z0-9-]/gi, '-').toLowerCase();
   const isPrimaryLandingPage = page.toLowerCase() === 'index.html';
+  // Resolve the saved theme before loading page-specific styles and modules.
+  try {
+    const savedTheme = window.localStorage.getItem('atlas-theme');
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    } else if (savedTheme === 'system' || (currentTheme !== 'dark' && currentTheme !== 'light')) {
+      const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', systemDark ? 'dark' : 'light');
+    }
+  } catch (_) {
+    if (!document.documentElement.hasAttribute('data-theme')) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  }
   const isLandingPage = /^index(?:-(?:en|hk|tw|ja|ko))?\.html$/i.test(page);
   const marketingPageSlugs = new Set([
     'agents', 'memory', 'privacy-policy', 'product', 'team'
@@ -955,15 +970,6 @@
     document.body.appendChild(accountScript);
   }
 
-  // 立即恢复高定深色/浅色主题偏好，避免闪烁
-  try {
-    const savedTheme = window.localStorage.getItem('atlas-theme');
-    if (savedTheme === 'dark' || savedTheme === 'light') {
-      document.documentElement.setAttribute('data-theme', savedTheme);
-    }
-  } catch (_) {
-    // ignore storage access errors
-  }
 
   // 加载 ATLAS 动态 OS 核心状态层、全局 ⌘K 命令中心与高定交互引擎
   if (!/^(test|debug)-/.test(slug)) {
@@ -982,7 +988,7 @@
         }
         if (!document.querySelector('script[src*="atlas-highcraft-ui.js"]')) {
           const hcScript = document.createElement('script');
-          hcScript.src = 'assets/js/atlas-highcraft-ui.js?v=20261204e';
+          hcScript.src = 'assets/js/atlas-highcraft-ui.js?v=20261206-ui2';
           document.body.appendChild(hcScript);
         }
         if (

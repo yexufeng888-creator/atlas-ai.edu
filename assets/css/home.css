@@ -421,13 +421,13 @@ body.dashboard-home {
     grid-row: 2 / 5;
 }
 
-html[data-theme="light"] body.dashboard-home #welcomeTitle {
+html:not([data-theme="dark"]) body.dashboard-home #welcomeTitle {
     background: linear-gradient(100deg, #173454, #216db8 72%, #138b9c) !important;
     -webkit-background-clip: text !important;
     background-clip: text !important;
 }
 
-html[data-theme="light"] body.dashboard-home .dashboard-demo-note {
+html:not([data-theme="dark"]) body.dashboard-home .dashboard-demo-note {
     color: #475569;
     background: #f6f9fc;
     border-color: #d5e0ec;
