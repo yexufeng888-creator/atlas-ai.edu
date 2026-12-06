@@ -3,81 +3,428 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="依据中国《个人信息保护法》(PIPL) 与生成式 AI 暂行办法制定的数据处理与隐私权利说明。">
+    <meta name="description" content="全面详述 ATLAS Web 与 iOS / macOS 端个人数据处理边界、8 类信息全清单、Apple Intelligence (FoundationModels)、Siri 8 大语音意图、CoreSpotlight 排除锁、BYOK 密钥、系统权限清单与 PIPL 法定权利。">
     <link rel="canonical" href="https://wwwatlasai.com/privacy-policy.html">
-    <title>ATLAS 隐私政策（中国大陆） - ATLAS</title>
+    <title>隐私政策（中国大陆） - ATLAS</title>
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
-    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261204e">
-    <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261204e">
-    <link rel="stylesheet" href="assets/css/legal-hub.css?v=20261204e">
+    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261206-v8">
+    <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261206-v9">
+    <link rel="stylesheet" href="assets/css/atlas-design.css?v=20261206-design1">
+    <link rel="stylesheet" href="assets/css/atlas-v3-tokens.css?v=20261206-v3">
+    <link rel="stylesheet" href="assets/css/atlas-public-3.css?v=20261206a">
+    <link rel="stylesheet" href="assets/css/legal-hub.css?v=20261206-v11">
+    <script>try{var t=localStorage.getItem('atlas-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.setAttribute('data-theme','dark');}else if(t==='light'){document.documentElement.setAttribute('data-theme','light');}}catch(e){}</script>
+    <meta property="og:title" content="隐私政策（中国大陆） - ATLAS">
+    <meta property="og:description" content="全面详述 ATLAS Web 与 iOS / macOS 端个人数据处理边界、8 类信息全清单、Apple Intelligence (FoundationModels)、Siri 8 大语音意图、CoreSpotlight 排除锁、BYOK 密钥、系统权限清单与 PIPL 法定权利。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://wwwatlasai.com/privacy-policy.html">
+    <meta property="og:image" content="https://wwwatlasai.com/assets/img/atlas-hero-lightveil-poster.jpg">
+    <link rel="alternate" hreflang="zh-CN" href="https://wwwatlasai.com/privacy-policy.html">
+    <link rel="alternate" hreflang="zh-HK" href="https://wwwatlasai.com/privacy-policy-hk.html">
+    <link rel="alternate" hreflang="zh-TW" href="https://wwwatlasai.com/privacy-policy-tw.html">
+    <link rel="alternate" hreflang="en" href="https://wwwatlasai.com/privacy-policy-en.html">
+    <link rel="alternate" hreflang="ja" href="https://wwwatlasai.com/privacy-policy-ja.html">
+    <link rel="alternate" hreflang="ko" href="https://wwwatlasai.com/privacy-policy-ko.html">
+    <link rel="alternate" hreflang="x-default" href="https://wwwatlasai.com/privacy-policy.html">
 </head>
 <body class="has-global-nav atlas-legal-page">
     <nav class="global-nav"></nav>
 
     <header class="legal-hero">
         <div class="legal-hero-inner">
-            <div class="legal-eyebrow">中国大陆 (PRC) · 《个人信息保护法》· 消费者权益保护法</div>
-            <h1>ATLAS 隐私政策（中国大陆）</h1>
-            <p class="legal-hero-sub">依据中国《个人信息保护法》(PIPL) 与生成式 AI 暂行办法制定的数据处理与隐私权利说明。</p>
+            <div class="legal-eyebrow">中国大陆 (PRC) · 《个人信息保护法》· 数据安全法 · 生成式 AI 暂行办法 · Apple EULA</div>
+            <h1>ATLAS 隐私政策</h1>
+            <p class="legal-hero-sub">依据《中华人民共和国个人信息保护法》(PIPL)、《数据安全法》、《网络安全法》及《生成式人工智能服务管理暂行办法》制定，系统全面披露网页端、Cloud Edge API 与 Apple 原生端（含 Apple Intelligence 与 Siri AI 全链路）的数据处理细则、隐私边界与法定权利保障。</p>
             <div class="legal-hero-meta">
-                <span class="legal-meta-pill">生效日期: 2026 年 12 月 4 日</span>
+                <span class="legal-meta-pill">生效与更新日期：2026 年 12 月 6 日</span>
                 <span class="legal-meta-pill">运营主体：Atlas Intelligence (Shanghai) Inc.</span>
-                <span class="legal-meta-pill">Contact: yexufeng888@gmail.com</span>
+                <span class="legal-meta-pill">隐私与合规联系：yexufeng888@gmail.com</span>
             </div>
         </div>
     </header>
 
     <div class="legal-toolbar-wrap">
         <div class="legal-toolbar">
-            <nav class="legal-pill-row" aria-label="Legal documents">
-                <a class="legal-pill is-active" href="privacy-policy.html?lang=zh-cn">隐私政策</a>
-<a class="legal-pill" href="terms.html?lang=zh-cn">服务条款</a>
-<a class="legal-pill" href="cookies.html?lang=zh-cn">Cookie 与本地存储政策</a>
-<a class="legal-pill" href="copyright.html?lang=zh-cn">版权与知识产权声明</a>
-            </nav>
-            <nav class="legal-pill-row" aria-label="Jurisdictions">
-                <a class="legal-pill is-active" href="privacy-policy.html?lang=zh-cn">中国大陆 (PRC)</a>
-<a class="legal-pill" href="privacy-policy-hk.html?lang=zh-hk">中國香港 (HK)</a>
-<a class="legal-pill" href="privacy-policy-tw.html?lang=zh-tw">中國台灣 (TW)</a>
-<a class="legal-pill" href="privacy-policy-en.html?lang=en">Global / US / EU / UK</a>
-<a class="legal-pill" href="privacy-policy-ja.html?lang=ja">日本 (Japan)</a>
-<a class="legal-pill" href="privacy-policy-ko.html?lang=ko">대한민국 (Korea)</a>
-            </nav>
+            <div class="legal-toolbar-group">
+                <span class="legal-group-label">法律文档</span>
+                <nav class="legal-pill-row" aria-label="Legal documents">
+                    <a class="legal-pill is-active" href="privacy-policy.html?lang=zh-cn">隐私政策</a>
+                    <a class="legal-pill" href="terms.html?lang=zh-cn">服务条款</a>
+                    <a class="legal-pill" href="cookies.html?lang=zh-cn">Cookie 与本地存储政策</a>
+                    <a class="legal-pill" href="copyright.html?lang=zh-cn">版权与知识产权声明</a>
+                </nav>
+            </div>
+            <div class="legal-toolbar-group">
+                <span class="legal-group-label">司法辖区</span>
+                <nav class="legal-pill-row" aria-label="Jurisdictions">
+                    <a class="legal-pill is-active" href="privacy-policy.html?lang=zh-cn">中国大陆 (PRC)</a>
+                    <a class="legal-pill" href="privacy-policy-hk.html?lang=zh-hk">中國香港 (HK)</a>
+                    <a class="legal-pill" href="privacy-policy-tw.html?lang=zh-tw">中國台灣 (TW)</a>
+                    <a class="legal-pill" href="privacy-policy-en.html?lang=en">Global / US / EU / UK</a>
+                    <a class="legal-pill" href="privacy-policy-ja.html?lang=ja">日本 (Japan)</a>
+                    <a class="legal-pill" href="privacy-policy-ko.html?lang=ko">대한민국 (Korea)</a>
+                </nav>
+            </div>
         </div>
     </div>
 
     <main class="legal-container">
-        <div class="legal-callout"><strong>适用法律框架：</strong>本政策依据《中华人民共和国个人信息保护法》（PIPL）、《中华人民共和国数据安全法》、《中华人民共和国网络安全法》及《生成式人工智能服务管理暂行办法》制定，明确说明网页端与 Apple 原生端个人数据的收集、处理边界与法定权利行使渠道。</div>
-        <article class="legal-surface-card">
-            
-    <section>
-      <h2>1. 信息收集范围与最小必要原则</h2>
-      <p><strong>Atlas Intelligence (Shanghai) Inc.</strong>（地址：上海市闵行区金领谷科技产业园区；官方联系邮箱：<a href="mailto:yexufeng888@gmail.com">yexufeng888@gmail.com</a>）遵循“合法、正当、必要和诚信”原则处理个人信息：</p>
+        <div class="legal-shell-grid">
+            <aside class="legal-sidebar">
+                <nav class="legal-toc" aria-label="隐私政策目录 · 快速导航">
+                    <div class="legal-toc-title">隐私政策目录 · 快速导航</div>
+                    <ul class="legal-toc-list">
+                        <li><a href="#scope">1. 适用范围与处理者</a></li>
+                        <li><a href="#collection">2. 8 类信息收集全清单</a></li>
+                        <li><a href="#apple-intelligence-siri">3. Apple Intelligence 与 Siri 专项</a></li>
+                        <li><a href="#ai">4. AI 引擎、BYOK 与记忆隔离</a></li>
+                        <li><a href="#device-permissions">5. 系统权限与零收集清单</a></li>
+                        <li><a href="#subprocessors">6. 受托方与跨境出境</a></li>
+                        <li><a href="#retention">7. 保存期限与自动销毁</a></li>
+                        <li><a href="#security">8. 纵深安全架构与应急</a></li>
+                        <li><a href="#rights">9. PIPL 法定权利与导出</a></li>
+                        <li><a href="#children">10. 未成年人专项保护</a></li>
+                        <li><a href="#automated-decisions">11. 自动化决策与人工闸门</a></li>
+                        <li><a href="#updates">12. 更新记录与监督申诉</a></li>
+                    </ul>
+                </nav>
+                <div class="legal-sidebar-meta">
+                    <strong>合规主体与快捷联络</strong>
+                    <p>Atlas Intelligence (Shanghai) Inc. · 端侧优先 · 零广告追踪</p>
+                    <p>法务与隐私专席： <a href="mailto:yexufeng888@gmail.com">yexufeng888@gmail.com</a></p>
+                    <p><a href="settings-privacy.html">前往隐私控制中心 →</a></p>
+                </div>
+            </aside>
+            <div class="legal-main-column">
+                <div class="legal-callout"><strong>核心隐私原则与合规承诺：</strong><strong>Atlas Intelligence (Shanghai) Inc.</strong> 坚持“端侧优先（Local-First）、最小必要、隐私分级可控”三大支柱。本政策详尽涵盖 8 大数据收集场景、<strong>Apple Intelligence (FoundationModels)</strong> 与 <strong>Apple Silicon MLX</strong> 零云端 Token 运行架构、<strong>Siri 8 项 App Intents</strong> 不录音不传敏铁律、<strong>CoreSpotlight 生物识别自动隐身</strong>、BYOK 钥匙串零持久化、<code>AtlasSecurityRedactor</code> 凭据实时擦除、跨境出境保障、自动化决策人类闸门及 PIPL 第 44–50 条完整权利。</div>
+                <article class="legal-surface-card">
+
+    <section id="scope">
+      <h2>1. 适用范围、个人信息处理者与多形态运行时边界</h2>
+      <p><strong>个人信息处理者：</strong><strong>Atlas Intelligence (Shanghai) Inc.</strong>（注册及主要营业地：上海市闵行区金领谷科技产业园区；隐私保护与法务合规专线邮箱：<a href="mailto:yexufeng888@gmail.com">yexufeng888@gmail.com</a>；官方域名：<code>wwwatlasai.com</code>）。</p>
+      <p><strong>适用产品与系统组件：</strong>本隐私政策约束 ATLAS 2.0 全部用户界面、底层引擎与系统级集成，包括：</p>
       <ul>
-        <li><strong>账户与身份验证信息：</strong>登录、注册或二次安全验证（Step-Up OTP）时提交的电子邮箱、手机号码及 Supabase Auth 会话令牌。</li>
-        <li><strong>用户主动保存的工作台内容：</strong>你主动创建的待办任务、长期记忆节点、文档摘要与偏好设置（未开启云端同步时保留在浏览器本地，启用云端同步后安全加密同步至关联账户）。</li>
-        <li><strong>AI 对话与 BYOK 密钥边界：</strong>当你在端侧 Apple Silicon MLX 模式（Astryv / Kerovi）推理时，数据保留在本地硬件且不上传云端；使用个人 BYOK API Key 时，提示词直接按你的设置路由至所选模型服务商；使用云端 ATLAS 引擎或 Cloudflare Turnstile 安全校验时，仅传输完成服务或反自动化风控所必需的最小负载。</li>
-        <li><strong>订阅与交易记录：</strong>付费结账由持牌商户代理平台（Merchant of Record，如 Creem / Lemon Squeezy）处理。ATLAS 仅保留订单状态、套餐等级与发票关联索引，不存储完整银行卡号或 CVV。</li>
+        <li><strong>Web 网页工作台与 API 网关：</strong>个人知识星图、Ask 对话、Work 工程 Diff 模式、Insights 分析面板、实时多币种定投/结账门户及 Supabase Edge Functions 同步引擎；</li>
+        <li><strong>iOS / iPadOS / macOS 原生客户端与系统扩展：</strong>主应用程序、桌面与锁屏小组件（<strong>WidgetKit</strong>）、灵动岛与实时活动（<strong>ActivityKit</strong>）、系统共享捕获扩展（<strong>Share Extension / ATLASShareExtension</strong>）；</li>
+        <li><strong>Apple 原生智能与系统直连服务：</strong><strong>Apple Intelligence</strong>（<code>FoundationModels</code> / <code>LanguageModelSession</code>）、端侧语义计算（<code>NaturalLanguage</code>）、系统级文本处理（<code>Writing Tools</code>）、<strong>CoreSpotlight</strong>（<code>IndexedEntity</code>）以及 <strong>Siri &amp; 快捷指令 App Intents</strong>。</li>
+      </ul>
+      <div class="legal-grid-3">
+        <div class="legal-mini-card">
+          <h4>未登录访客 / 沙盒模式</h4>
+          <p>浏览器端演示与沙盒数据仅保留于本地 <code>localStorage</code>；不向服务器上传个人工作台记忆，随时按 <kbd>⌘K</kbd> 彻底重置。</p>
+        </div>
+        <div class="legal-mini-card">
+          <h4>已登录个人云同步模式</h4>
+          <p>依托 <code>syncSeq</code> 游标与幂等键增量加密同步，按数据库行级隔离（RLS）严格限定本人 <code>ownerUserID</code> 可读写。</p>
+        </div>
+        <div class="legal-mini-card">
+          <h4>Enterprise 组织与私有部署</h4>
+          <p>支持组织共享算力池、SSO 单点登录、RBAC 基于角色访问控制、合规审计日志与企业数据边界协议（DPA）。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="collection">
+      <h2>2. 个人信息收集范围、业务场景与合法性基础（PIPL 第 13 条）</h2>
+      <p>依据《个人信息保护法》第五条至第七条及第十三条，我们仅在实现您主动启用功能所必需的最小范围内，基于明确法律依据处理以下八类信息：</p>
+      <div class="legal-table-wrap"><table class="legal-table">
+        <thead><tr><th>数据类别</th><th>具体信息字段与收集场景</th><th>处理目的、隔离边界与合法性依据</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>一、账户与身份认证凭据</strong></td>
+            <td>电子邮箱、+86 手机号码（用于 6 位短信或邮箱一次性验证码 OTP 登录）、密码摘要、第三方 OAuth 授权标识（Google / GitHub，或适用的 Sign in with Apple）、显示名称、主动上传头像（JPG/PNG/WebP ≤ 5 MB）、Supabase Auth 会话 JWT 令牌、用户主键（<code>user_id</code>），以及 Web 付费结账前 10 分钟有效的二次安全验证（<strong>Step-Up OTP</strong>）声明。</td>
+            <td>核验真实身份、订立与履行账户合同、跨端会话授权、防撞库与盗刷（PIPL 第 13 条第 1 款第（二）项）。</td>
+          </tr>
+          <tr>
+            <td><strong>二、工作台与长期记忆图谱</strong></td>
+            <td>您主动创建或导入的待办任务、子任务、项目空间、优先级与到期排期、习惯打卡记录（Habits）、深度专注时长统计（Deep Focus）、Markdown 笔记文档、行程规划、收集箱灵感、对话线程与智能体提案（AgentProposal）。</td>
+            <td>构建个人知识星图、执行端云同步（<code>syncSeq</code> 游标防冲突覆盖）并支持 JSON/Markdown/CSV/ICS 导出；按隐私分级执行严格隔离。</td>
+          </tr>
+          <tr>
+            <td><strong>三、AI 提示词、上下文与技能</strong></td>
+            <td>您在 Ask、Work 工程模式、晨间简报、内置斜杠技能（如 <code>/triage</code>、<code>/architect</code>）及 Siri 语音问询中输入的指令文本、附加文件片段及主动授权检索的相关任务/记忆摘要。</td>
+            <td>按您所选本地或云端模型路由生成推理结果；“仅限本机”与“高度敏感”记忆默认从云端请求中物理剔除。</td>
+          </tr>
+          <tr>
+            <td><strong>四、文档解析与视觉 OCR 数据</strong></td>
+            <td>您主动选择导入的多页 PDF（<code>PDFKit</code> 解析上限 40 页）、屏幕截图或单张图片（通过系统 <code>PhotosPicker</code> 选择并经苹果 <code>Vision</code> <code>VNRecognizeTextRequest</code> 提取的文本块）。</td>
+            <td>完全先在您的设备本地执行图文提取与预处理；提取结果仅在您审核确认后才纳入收集箱或记忆节点。</td>
+          </tr>
+          <tr>
+            <td><strong>五、日历、提醒与专注音频环境</strong></td>
+            <td>授权 <code>EventKit</code> 后读取的未来 7–45 天系统日程预览、主动推送至系统提醒事项/日历的任务；原生客户端通过 <code>AVAudioEngine</code> 实时合成的白噪音参数与专注计时预设（5–120 分钟）。</td>
+            <td>实现日程同步与专注管理；专注背景音系本地数学 DSP 实时合成，不下载外部音频流、不扫描通讯录联系人。</td>
+          </tr>
+          <tr>
+            <td><strong>六、外部连接器与出站网关配置</strong></td>
+            <td>只读检索参数（如您明确指示检索的 GitHub 公开仓库 <code>owner/repo</code> 或 DuckDuckGo 即时关键词）、人工审批发出的 HTTPS <code>webhook_out</code> 荷载摘要与工具运行状态。</td>
+            <td>仅按人工审批开关执行；配置层若检测到明文私钥，由服务端过滤逻辑与 <code>AtlasSecurityRedactor</code> 剥离敏感凭据。</td>
+          </tr>
+          <tr>
+            <td><strong>七、订阅交易与合规税务单据</strong></td>
+            <td>经由持牌商户代理 <strong>Creem / Lemon Squeezy</strong>（Visa / Mastercard / Amex / Discover / 银联 / Apple Pay / Google Pay / PayPal）或 <strong>Apple App Store (StoreKit 2)</strong> 完成订阅的方案等级（Free–Enterprise）、计费周期、订单号、国家/地区、账单地址及企业抬头/税号。</td>
+            <td>履行数字会员交付、对账开票、14 天退款审核及履行法定税务保存义务（PIPL 第 13 条第 1 款第（二）（三）项）。<strong>ATLAS 绝不触及或保存完整银行卡号或 CVV。</strong></td>
+          </tr>
+          <tr>
+            <td><strong>八、风控安全与本机用量遥测</strong></td>
+            <td>Cloudflare Turnstile 人机校验令牌及接入 IP（<code>cf-connecting-ip</code>）、终端平台类型（<code>web</code> / <code>iOS</code> / <code>macOS</code>）、分模型本地 Token 计量、响应延迟与成功次数（仅呈现在 Insights 面板及导出 CSV）。</td>
+            <td>防范恶意脚本并发、防 DDoS 攻击并为用户提供透明消耗明细（PIPL 第 13 条第 1 款第（二）项安全运维需要）。</td>
+          </tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="apple-intelligence-siri">
+      <h2>3. 专项披露：Apple Intelligence 与 Siri AI 的技术链路与隐私边界</h2>
+      <div class="legal-highlight-panel">
+        <h3>五大铁律：端侧 FoundationModels 优先 · Siri 不录音留存 · 私密记忆永不出端 · 生物锁自动隐身 Spotlight · 零云端额度消耗</h3>
+        <p>ATLAS 针对 Apple 操作系统（iOS / iPadOS / macOS）深度定制了分层推理与隐私网关。下表与条文逐一披露每一条数据路由在 Apple 设备中的实际流向、加密状态与控制权归属：</p>
+      </div>
+
+      <h3>3.1 五路推理通道数据流向对比表</h3>
+      <div class="legal-table-wrap"><table class="legal-table">
+        <thead><tr><th>推理路由通道</th><th>执行硬件与系统条件</th><th>记忆过滤与数据出端规则</th><th>额度消耗与训练承诺</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Apple FoundationModels</strong><br><code>LanguageModelSession</code></td>
+            <td>受支持 Apple Silicon 芯片 + <strong>iOS 26 / macOS 26 及以上</strong> + 系统设置已启用 Apple 智能与 Siri。</td>
+            <td><strong>100% 驻留本机内存执行</strong>（含对今日重点前 4 项任务的自然口语润色）；零字节发往 ATLAS 或外部服务器。</td>
+            <td>消耗 <strong>0 云端 Token</strong>；Apple 与 ATLAS 均不以此训练通用公共模型。</td>
+          </tr>
+          <tr>
+            <td><strong>2. Apple NaturalLanguage</strong><br><code>NLEmbedding</code> / <code>NLTokenizer</code></td>
+            <td>iOS / macOS 全系原生支持（当 Apple 智能未启用、权重预载中或离线回退触发时自动接管）。</td>
+            <td><strong>100% 本机离线运行</strong>；包含本地规则词法解析（<code>parseTaskLocally</code>）与语义向量检索。</td>
+            <td>消耗 <strong>0 云端 Token</strong>；不联网请求外部推理网关。</td>
+          </tr>
+          <tr>
+            <td><strong>3. Apple Silicon MLX</strong><br>（Astryv 128K · Kerovi 256K）</td>
+            <td>Apple Silicon Mac / iPhone / iPad 统一内存（Unified Memory）+ Metal GPU 加速。</td>
+            <td>长上下文分析与代码推理完全在本机沙盒运行；允许安全读取除锁屏阻断外的授权本地记录。</td>
+            <td>消耗 <strong>0 云端 Token</strong>；永久本地免费计算。</td>
+          </tr>
+          <tr>
+            <td><strong>4. Apple Private Cloud Compute (PCC)</strong></td>
+            <td>仅当苹果系统框架本身针对特定 OS 系统任务触发 Apple 官方私有云计算时启用。</td>
+            <td>受 Apple 硬件级无状态可审计加密隔区保护；<strong>ATLAS 应用本身无法读取、拦截或留存 PCC 会话</strong>。</td>
+            <td>受 Apple 官方隐私政策保护；Apple 承诺不使用私人内容训练通用模型。</td>
+          </tr>
+          <tr>
+            <td><strong>5. 可选 ATLAS 云端 / BYOK Siri 直答</strong></td>
+            <td>仅当您<strong>主动将主引擎切至 Velqor / Orvynt 或个人 BYOK</strong> 且免打开 App 问询 Siri 时触发。</td>
+            <td>先经 <code>AtlasOwnerScope</code> 核对归属并彻底剥离<strong>「仅限本机」</strong>、<strong>「高度敏感」</strong>与系统运行时标志；最多仅附带 <strong>8 条脱敏摘要</strong>经 TLS 1.3 发送（<strong>14 秒超时强停</strong>）。</td>
+            <td>ATLAS 云端按套餐池计数；BYOK <strong>消耗 0 ATLAS 配额</strong>；均不传输原始语音音频。</td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <h3>3.2 已注册的 8 大 Siri 与快捷指令意图全清单（<code>AtlasAppShortcuts</code>）</h3>
+      <p>ATLAS 依据 Apple <code>AppIntents</code> 框架注册以下 8 项系统级意图，用户可通过语音（「嘿 Siri / Siri」）、iPhone 操作按钮、锁屏控制或“快捷指令”自动化触发：</p>
+      <div class="legal-table-wrap"><table class="legal-table">
+        <thead><tr><th>意图标识（AppIntent）</th><th>标准触发短语</th><th>运行模式</th><th>数据处理边界与输出形式</th></tr></thead>
+        <tbody>
+          <tr><td><code>AskAtlasIntent</code></td><td>“问一下 ATLAS / Ask ATLAS AI”</td><td><code>.background</code>（免打开 App）</td><td>调用 <code>AtlasSiriIntelligenceCoordinator.answerForSiri</code>；先清洗过滤隐私节点，生成摘要语音回答并渲染 <code>AtlasSiriAnswerSnippetView</code> 内嵌卡片。</td></tr>
+          <tr><td><code>QueryAtlasMemoryIntent</code></td><td>“查一下 ATLAS 记忆 / Search ATLAS memory”</td><td><code>.background</code>（免打开 App）</td><td>优先检索非私密、非敏感级记忆与偏好节点（<code>preferMemoryFocus: true</code>），严禁包含受锁保护记忆；支持离线自动回退。</td></tr>
+          <tr><td><code>CheckAtlasFocusIntent</code></td><td>“查一下 ATLAS 今日重点 / Check ATLAS focus”</td><td><code>.background</code>（免打开 App）</td><td>直接在本机 SwiftData 读取当前用户的未归档未完成高优待办与今日专注分钟数；如本机 <code>FoundationModels</code> 可用则纯端侧润色 2 句播报词并缓存今日计数摘要。</td></tr>
+          <tr><td><code>CaptureToAtlasIntent</code></td><td>“用 ATLAS 记录 / Capture with ATLAS”</td><td><code>.background</code>（免打开 App）</td><td>调用本机 <code>parseTaskLocally</code>（参照最多 15 条授权近期记忆），自动识别归属项目、排期与优先级，写入收集箱并生成待人工核准的 <code>AgentProposal</code>，零自动危险改写。</td></tr>
+          <tr><td><code>CreateAtlasTaskIntent</code></td><td>“在 ATLAS 新建任务 / Create a task in ATLAS”</td><td>快捷指令参数化创建</td><td>按显式参数（任务标题、所属项目、排期提示）在本机 SwiftData 按当前 <code>ownerUserID</code> 创建结构化任务并排队增量同步。</td></tr>
+          <tr><td><code>StartAtlasFocusIntent</code></td><td>“用 ATLAS 开始专注 / Start focus in ATLAS”</td><td><code>.foreground</code></td><td>将请求时长安全限制在 <code>5–120</code> 分钟范围内，写入本机深度链接桥并拉起专注计时界面。</td></tr>
+          <tr><td><code>OpenAtlasAskIntent</code></td><td>“打开 ATLAS 对话窗口 / Open ATLAS Chat”</td><td><code>.foreground(.immediate)</code></td><td>仅在用户需要完整多轮图文交互时跳转打开前台对话页面并预填可选问题。</td></tr>
+          <tr><td><code>OpenAtlasWorkspaceIntent</code></td><td>“打开 ATLAS 工作台 / Open ATLAS Workspace”</td><td><code>.foreground(.immediate)</code></td><td>直达工作台主视图，未发起任何外部模型调用。</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>3.3 Siri 不录音承诺、语音朗读净化与锁屏隐私保护</h3>
+      <ul>
+        <li><strong>零音频录音与零声纹存储：</strong>唤起 Siri 后，语音先由 Apple 系统自带语音管道依据您的 Apple ID 隐私设置在系统级识别为结构化文字参数后递交 ATLAS。<strong>ATLAS 应用无后台常驻录音权限，不采集环境噪音、声纹生物特征或上传任何原始音频流。</strong></li>
+        <li><strong>朗读清洗与字符安全截断（<code>formatForSiriSpeech</code>）：</strong>向 Siri 返回语音文本前，程序自动移除 Markdown 标题、表格、星号及完整围栏代码块（代码块在播报中会被自动替换为“<code>（代码片段已保存在 ATLAS 对话中）</code>”以防止大段敏感源码在公共场所被朗读外泄），并依播报风格执行截断（精简模式上限中文 220 字 / 英文 360 字符；详尽模式上限中文 480 字 / 英文 780 字符）。</li>
+        <li><strong><code>AtlasSiriSettings</code> 三重可控隐私开关：</strong>您随时可以在 <strong>ATLAS 设置 → Siri 语音直答与 Apple 智能</strong> 调整：（1）<code>atlas_siri_voice_style_v1</code>（精简 2–4 句播报 / 详尽解答）；（2）<code>atlas_siri_auto_fallback_local_v1</code>（<code>autoFallbackToLocal</code>：无网或云端超过 14 秒自动无缝回退本机智能）；（3）<code>atlas_siri_save_history_v1</code>（<code>saveConversationHistory</code>：控制是否将 Siri 问答写入“Siri 智能问询”历史会话线程）。</li>
+        <li><strong>锁屏与操作按钮安全责任提醒：</strong>当您在系统设置开启“锁屏时允许使用 Siri”并通过语音免唤醒调用 <code>CheckAtlasFocusIntent</code> 或 <code>AskAtlasIntent</code> 时，系统会播报非私密层级的待办焦点。我们强烈建议对机密信息启用「仅限本机」/「高度敏感」标识并配合面容 ID 锁，以及合理配置 iOS/macOS 锁屏安全策略。</li>
+      </ul>
+
+      <h3>3.4 Apple 写作工具（Writing Tools）、CoreSpotlight 索引、扩展生态与官网演示边界</h3>
+      <ul>
+        <li><strong>Writing Tools 局部激活：</strong>仅在支持文本编辑视图中为您明确圈选并主动触发 Apple 写作工具（校对、改写、摘要）的片段启用 <code>writingToolsBehavior(.complete)</code>，绝不未经操作扫描全库文案。</li>
+        <li><strong>CoreSpotlight 与系统实体索引（<code>IndexedEntity</code>）：</strong>在 iOS 18+ / macOS 15+ 上，<code>AtlasAppleIntelligenceEntityIndexer</code> 注册 <code>AtlasTaskAppEntity</code> 与 <code>AtlasMemoryAppEntity</code>，将最多前 <strong>60 项</strong>未归档任务与最多前 <strong>60 项</strong>普通记忆摘要写入<strong>本机设备 Spotlight 索引数据库</strong>。<strong>隐私保护联动硬规则：一旦开启 Face ID / Touch ID 应用锁（<code>atlas_biometric_lock_enabled</code>），所有标记为「仅限本机（Private Local）」及「高度敏感（Sensitive）」的记忆会自动且无例外地从 CoreSpotlight 和系统 App Entity 查询中彻底剔除隐藏。</strong>用户也可在系统“设置 → Apple 智能与 Siri / Spotlight 搜索”随时关闭 ATLAS 的索引开关。</li>
+        <li><strong>沙盒化 App Group 与共享钥匙串：</strong>主应用与 WidgetKit 小组件、ActivityKit 灵动岛、Share Extension（<code>ATLASShareExtension</code>）之间仅在设备本地的沙盒容器 <strong>App Group</strong>（<code>AtlasExtensionBridge</code>）及共享钥匙串组（<code>com.yexufeng.atlasai.shared</code>）中传递已完成任务 ID、捕获文本队列、习惯打卡状态与深层路由跳转标记，绝不开放给设备上的其他第三方应用。</li>
+        <li><strong>官网预览说明：</strong>网站 <code>wwwatlasai.com</code> 展示的 Apple Intelligence 与 Siri 联动页面用于说明原生产品交互架构与功能演示；您真实设备上可用的系统级 AI 能力取决于芯片规格（Apple Silicon M 系列 / A17 Pro 及以上）、操作系统版本（iOS 18+/26+、macOS 15+/26+）、Apple 公司在您所在国家/地区的合规开放时间表及您的个人系统授权状态。</li>
       </ul>
     </section>
-    <section>
-      <h2>2. 依法处理依据与个人信息出境说明</h2>
-      <p>依据《个人信息保护法》第 13 条，我们在以下情形下处理个人信息：（1）为订立、履行订阅或账户服务合同所必需；（2）为履行网络安全、税务财务及反欺诈法定义务所必需；（3）基于您单独、明示同意的可选云端模型路由与同步功能。</p>
-      <p>若您选用境外结算平台（Creem）或跨境第三方 AI 模型服务商，相关最小化请求数据可能传输至境外节点；我们通过传输加密、API 密钥零持久化、数据最小化与合同合规保障您的合法权益。</p>
+
+    <section id="ai">
+      <h2>4. 端云协同 AI 引擎、三级隐私记忆矩阵与 BYOK 凭据安全</h2>
+      <p>我们将您的长期记忆划分为三个严格递进的隐私保护级别，并与内置凭据脱敏引擎 <code>AtlasSecurityRedactor</code> 协同工作：</p>
+      <div class="legal-table-wrap"><table class="legal-table">
+        <thead><tr><th>记忆隐私等级</th><th>云端同步与存储</th><th>云端模型 / Siri 远端请求</th><th>Spotlight / 生物识别锁</th></tr></thead>
+        <tbody>
+          <tr><td><strong>个人云端同步</strong><br>（<code>Personal Cloud</code>）</td><td>加密同步至本人 Supabase RLS 受控空间，供多台本人设备协同。</td><td>允许随您的授权上下文在端侧或云端模型检索引用（最多 8 条相关摘要）。</td><td>可写入本机 CoreSpotlight（受 60 条上限及本人账号归属隔离）。</td></tr>
+          <tr><td><strong>仅限本机</strong><br>（<code>Private Local</code>）</td><td><strong>仅保留在当前设备 SwiftData / 本地存储</strong>，从不纳入云同步报文。</td><td><strong>强制剥离</strong>，永不发送至 ATLAS 云端模型、BYOK 外部接口或远端 Siri 载荷。</td><td>开启生物锁后彻底隐藏于 Spotlight；仅本地推理与本地浏览可读取。</td></tr>
+          <tr><td><strong>高度敏感</strong><br>（<code>Sensitive</code>）</td><td><strong>仅限本机加密沙盒</strong>，不上传云端。</td><td><strong>绝对隔离</strong>，绝不进入任何外部云模型与 Siri 语音外发检索流程。</td><td>强制校验 <strong>Face ID / Touch ID（<code>LAContext</code>）</strong> 才可预览，且永不暴露给 Spotlight。</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="legal-grid-2">
+        <div class="legal-mini-card">
+          <h4>BYOK 自备第三方模型与 0 服务器落盘</h4>
+          <p>支持接入 DeepSeek、OpenAI、Anthropic Claude、Google Gemini、通义千问 Qwen（支持自定义兼容 Base URL）、Kimi、豆包/火山方舟与智谱 GLM。原生客户端直接将密钥封印在硬件级 <strong>Apple Keychain（<code>kSecClassGenericPassword</code>）</strong> 中，Web 端保留在受控本地状态，<strong>ATLAS 后端数据库永久零持久化存储您的任何第三方 API Key</strong>，且消费 0 ATLAS 云端配额。</p>
+        </div>
+        <div class="legal-mini-card">
+          <h4><code>AtlasSecurityRedactor</code> 凭据实时擦除</h4>
+          <p>系统日志、错误弹窗提示、Siri 异常提示、邮件诊断信息及上下文透视器在输出前均自动通过正则表达式过滤掩码，即时将 <code>Bearer &lt;token&gt;</code>、<code>eyJ*</code>（JWT）、<code>sk-*</code> / <code>sk-ant-*</code> / <code>sk-proj-*</code>、<code>sb_secret_*</code> / <code>sb_service_role_*</code>、<code>AIza*</code> 及常见 JSON Auth 字段替换为 <code>[REDACTED_KEY]</code>。</p>
+        </div>
+      </div>
     </section>
-    <section>
-      <h2>3. 您的法定个人信息权利（PIPL 第 44–50 条）</h2>
-      <p>您依法享有知情权、决定权、查阅权、复制权、更正补充权、删除权及撤回同意权。工作台内的记忆、任务与设置支持随时一键以 JSON / Markdown / CSV / ICS 格式全量导出与删除。如需人工行使账户删除、数据复制或投诉请求，请致信 <a href="mailto:yexufeng888@gmail.com">yexufeng888@gmail.com</a>，我们将在核验身份后于 15 个工作日内答复处理。</p>
+
+    <section id="device-permissions">
+      <h2>5. 系统权限调用明细与“明确不收集”负面清单</h2>
+      <div class="legal-table-wrap"><table class="legal-table">
+        <thead><tr><th>系统权限与框架</th><th>精确触发时机与用途</th><th>实时清理、本机驻留与撤回控制</th></tr></thead>
+        <tbody>
+          <tr><td><strong>麦克风与语音识别</strong><br><code>AVAudioEngine</code> / <code>SFSpeechRecognizer</code></td><td>仅在您手动按下对话听写或“会议实时转写”按钮时启动；支持启用端侧连续离线语音识别（<code>requiresOnDeviceRecognition</code>）。专注白噪音通过本机 DSP 算法实时数学合成，不接入任何网络或录音设备。</td><td>识别结束瞬间立即销毁内存中原始 PCM 音频流（0 秒持久化），绝不作背景监听、声纹识别或广告推送；可随时在苹果系统“隐私与安全性”撤销。</td></tr>
+          <tr><td><strong>面容 ID / 触控 ID</strong><br><code>LocalAuthentication</code> (<code>LAContext</code>)</td><td>访问标记为「高度敏感」的记忆库或执行需二次生物核验的本地敏感变更前请求机主验证。</td><td>生物特征数学模板完全闭环锁存于 Apple <strong>Secure Enclave</strong> 芯片，ATLAS 仅收到系统返回的布尔“通过/未通过”状态，永不接触面部图像或指纹数据。</td></tr>
+          <tr><td><strong>Apple 日历与提醒事项</strong><br><code>EventKit</code></td><td>仅在工作台主动点击“连接日历 / 推送至提醒事项或日历”时，读取近期 7–45 天日程预览，或写入您确认的具体单条任务/行程事件。</td><td>严禁自动导出通信录联系人、向他人批量发送日程邀请或后台静默改写现有日历；支持随时撤权并切换纯只读视图。</td></tr>
+          <tr><td><strong>系统照片选择器</strong><br><code>PhotosUI</code> (<code>PhotosPicker</code>)</td><td>当您需要贴图提问或用 Apple Vision 识别扫描件时，唤起苹果进程外系统相册选择器。</td><td>应用程序无需“所有照片完全访问权限”，仅获得您单次点选的那 1 张或几张图像数据，对相册其余照片零可见性。</td></tr>
+          <tr><td><strong>本地通知中心</strong><br><code>UNUserNotificationCenter</code></td><td>用于您设置的待办到期闹铃提醒与深度专注番茄钟结束震动/横幅提示。</td><td>全部基于您本人建立的时间表本地调度，绝不发送商业促销弹窗或第三方广告推送。</td></tr>
+        </tbody>
+      </table></div>
+      <div class="legal-callout" style="margin-bottom:0;">
+        <strong>明确不收集（Zero-Access）红线承诺：</strong>ATLAS 在任何平台与版本中<strong>绝不会读取、收集、交易或上传</strong>：（1）Apple Health（健康与医疗运动数据）；（2）系统通讯录完整联系人及社交好友关系图谱；（3）持续后台 GPS 精准地理位置轨迹；（4）跨应用广告标识符（IDFA）；（5）未经主动粘贴或分享的后台系统剪贴板历史。
+      </div>
     </section>
-    <section>
-      <h2>4. 信息安全保护与未成年人保护</h2>
-      <p>我们采用传输层 HTTPS/TLS 加密、Cloudflare Turnstile 人机校验、行级权限隔离（RLS）及敏感凭据自动脱敏守卫（AtlasSecurityRedactor）。本服务不面向未满 14 周岁的未成年人主动提供账户注册；如未满 18 周岁，请在监护人指导下使用与购买服务。</p>
+
+    <section id="subprocessors">
+      <h2>6. 第三方受托处理方与个人信息跨境出境合规保障（PIPL 第 21、38–39 条）</h2>
+      <p>为支撑全球统一的高可用架构、多币种合规收单与安全防护，我们与具备严格安全认证的基础设施及服务受托方签署数据处理协议（DPA），严禁其将您的个人数据用于协议约定之外的任何用途或转卖给数据经纪商：</p>
+      <div class="legal-table-wrap"><table class="legal-table">
+        <thead><tr><th>受托方 / 接收主体</th><th>涉及处理的功能与数据字段</th><th>基础设施区域与合规保障措施</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Supabase Inc.</strong></td><td>账户注册登录与 OTP / OAuth 会话（Auth）、Postgres 行级权限加密同步（Tasks / Memories / Habits）、用户主动上传头像（Storage）。</td><td>美国 / 新加坡 / 欧盟合规云区；强制 TLS 1.3 + 静态磁盘加密 + 按 <code>user_id</code> 行级强隔离（RLS）。</td></tr>
+          <tr><td><strong>Cloudflare, Inc.</strong></td><td>Turnstile 人机核验接口（<code>siteverify</code>）、边缘 WAF 防护、抗 DDoS 攻击缓解。</td><td>全球分布边缘节点；仅传递验证票据与安全风控必需 IP/请求头。</td></tr>
+          <tr><td><strong>Creem / Lemon Squeezy 与 Apple App Store</strong></td><td>Web 端持牌商户代理（MoR）收银、多币种结算与增值税/消费税合规；原生端 Apple StoreKit 2 订阅核验。</td><td>符合 PCI-DSS Level 1 国际支付安全标准；ATLAS 仅收发订单号、套餐级别、状态与账单国别，不触碰银行卡敏感要素。</td></tr>
+          <tr><td><strong>用户自主触发的连接器与 AI 提供商</strong></td><td>仅当您主动切换云端模型、填入个人 BYOK（DeepSeek / OpenAI / Claude / Gemini / Qwen / Kimi / 豆包火山方舟 / GLM）、调用 GitHub 公开元信息 / DuckDuckGo 检索摘要或批准 HTTPS <code>webhook_out</code> 时发生传输。</td><td>您可随时选用中国境内合规模型商或境外节点；仅传输当次必需上下文且默认剔除隐私记忆。</td></tr>
+          <tr><td><strong>事务与产品邮件服务（AtlasEmailService）</strong></td><td>发送注册验证码、账单回执、安全警报，以及经您勾选同意的更新通知邮件（附带一键退订深度链接 <code>atlas://email/unsubscribe</code>）。</td><td>安全/账单必需邮件与可选推广/简报严格分库管理，拒绝跟踪像素监控。</td></tr>
+        </tbody>
+      </table></div>
+      <p><strong>PIPL 第三十八条、第三十九条跨境出境说明：</strong>如您选择使用中国大陆以外节点托管的服务组件（包括跨境云同步、境外支付代理或个人选择的境外 AI API），完成该等特定功能所必需的最小化数据将通过端到端 TLS 加密传输至对应境外服务器。您在注册账户、发起结账或主动启用境外通道时，即表明您已在充分阅读上述接收方身份、目的、类型及境内外救济机制的前提下作出明示与单独同意；您也可随时切换回纯本机 Apple Silicon / Apple Intelligence 离线模式从而将日常处理留在本地设备内。</p>
     </section>
-    
-        </article>
+
+    <section id="retention">
+      <h2>7. 数据保存期限、周期化清理与销毁规则</h2>
+      <div class="legal-table-wrap"><table class="legal-table">
+        <thead><tr><th>数据分类</th><th>保存期限政策</th><th>期满或账号注销后的不可逆处置方式</th></tr></thead>
+        <tbody>
+          <tr><td><strong>账户基础档案、任务、文档与记忆库</strong></td><td>仅在您的账户存续期间及您主动删除/注销前保存（未登录沙盒数据完全随浏览器本地存储存续）。</td><td>在您执行单条删除或确认注销账户后，工作库数据、同步墓碑标识与索引将在身份核验后永久抹除或去标识化。</td></tr>
+          <tr><td><strong>实时语音转写原始音频与 DSP 流</strong></td><td><strong>0 秒留存</strong>（仅在端侧语音识别实时内存缓冲区瞬时流转）。</td><td>转写完成或取消即刻从 RAM 释放，服务器端从不接收、更不存档。</td></tr>
+          <tr><td><strong>Turnstile 人机票据与参考汇率缓存</strong></td><td><code>atlas_site_gate_pass_v1</code> 驻留当前标签页 <code>sessionStorage</code> 至多 3,600 秒；<code>atlas_fx_rates_v1</code> 缓存 6 小时。</td><td>会话结束、关闭标签页或达到过期时间戳后由浏览器自动覆盖清理。</td></tr>
+          <tr><td><strong>Siri 问答记录与 Spotlight 本地缓存</strong></td><td>仅在开启 <code>saveConversationHistory</code> 且经本机归档后保存于本机/本人账号；Spotlight 缓存限定前 60 项公开项。</td><td>可随时在 Siri 设置关闭归档、删除“Siri 智能问询”对话，或一键开启生物锁定自动清出 Spotlight。</td></tr>
+          <tr><td><strong>BYOK 第三方 API 密钥</strong></td><td>仅当您在本机客户端保存期间留存于 Apple Keychain 或受控浏览器配置；<strong>ATLAS 服务端 0 天存储</strong>。</td><td>点击删除或重置密钥后实时从硬件钥匙串中彻底擦除。</td></tr>
+          <tr><td><strong>付费订单、账单与税务档案</strong></td><td>依据《税收征收管理法》、《电子商务法》及相关会计审计规定，通过持牌 MoR / Apple 体系通常保存 <strong>5–10 年</strong>。</td><td>超过法定保存期后依法进行不可逆匿名化归档或物理销毁。</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="security">
+      <h2>8. 纵深防御安全架构与安全事件应急响应机制</h2>
+      <div class="legal-grid-2">
+        <div class="legal-mini-card">
+          <h4>传输与边界防御体系</h4>
+          <p>全链路强制 <strong>HTTPS / TLS 1.3</strong> 加密通信；Web 登录、注册及工作台关键路由前置 <strong>Cloudflare Turnstile</strong> 防爬虫人机核验；付费结账前强制校验 <strong>10 分钟限时 Step-Up OTP 声明</strong>。</p>
+        </div>
+        <div class="legal-mini-card">
+          <h4>库级隔离与端侧硬件封存</h4>
+          <p>云端 Postgres 强制开启按 <code>user_id</code> 绑定的 <strong>Row-Level Security (RLS)</strong> 策略防止横向越权；原生端凭据采用 Apple <strong>Keychain（<code>kSecClassGenericPassword</code>）</strong>；敏感内容叠加 <strong>Secure Enclave</strong> 生物解锁与 <code>AtlasSecurityRedactor</code> 密钥脱敏。</p>
+        </div>
+      </div>
+      <p><strong>安全事件应急通知（PIPL 第 57 条 / GDPR 第 33 条对齐）：</strong>我们定期进行安全审计与渗透测试。一旦发生或怀疑发生个人信息泄露、篡改、丢失安全事件，应急响应团队将立即隔离受影响节点并评估风险，在法律要求期限内（适用全球框架时含 72 小时监管通报要求）及时向主管部门报告，并通过注册邮箱或应用内显著公告告知受影响用户事件性质、已采取处置及自我防范建议。</p>
+    </section>
+
+    <section id="rights">
+      <h2>9. 您的法定个人信息权利及具体操作通道（PIPL 第 44–50 条对齐）</h2>
+      <div class="legal-table-wrap"><table class="legal-table">
+        <thead><tr><th>法定权利项目</th><th>产品内一键自助操作通道</th><th>人工客服办理与法定回复时限</th></tr></thead>
+        <tbody>
+          <tr><td><strong>知情权、决定权与限制处理权</strong></td><td>可随时进入 <a href="settings-privacy.html">隐私控制中心</a> 或客户端“设置 → 模型与推理 / Siri 与 Apple 智能”，自由切换本地模型、关闭云同步、关停 Siri 历史归档与自动回退开关。</td><td>发送邮件至 <a href="mailto:yexufeng888@gmail.com">yexufeng888@gmail.com</a> 提出专项限制处理请求。</td></tr>
+          <tr><td><strong>查阅、复制与数据可携带权</strong></td><td>工作台内支持随时一键导出完整个人数据为 <strong>JSON、Markdown、CSV、ICS（日历标准）</strong> 四种开放无锁格式，真正做到数据零锁定。</td><td>无法自行导出特定账号档案时，可电邮申请完整个人数据副本。</td></tr>
+          <tr><td><strong>更正与补充权</strong></td><td>直接在工作台、记忆详情卡片及个人资料页实时编辑修改或重写标签分类。</td><td>如有账单抬头、认证邮箱等不可自改字段变更，电邮客服协助核验更新。</td></tr>
+          <tr><td><strong>删除权与彻底注销账户</strong></td><td>删除单条记忆或对话线程；在网页端按 <kbd>⌘K</kbd> 清空沙盒；或发起账号永久注销流程以清空本人云端与本地数据。</td><td>核验身份后于 <strong>15 个工作日内</strong>完成全部应删数据抹除与反馈（GDPR 30 日 / CCPA 45 日内）。</td></tr>
+          <tr><td><strong>退订通知与撤回同意</strong></td><td>点击邮件内一键退订深度链接 <code>atlas://email/unsubscribe</code>，或在 iOS/macOS 系统设置关闭麦克风、日历、照片及 Spotlight 授权。</td><td>撤回同意不影响此前基于有效同意已依法开展的处理行为效力，亦不妨碍您使用离线基础模式。</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="children">
+      <h2>10. 未成年人及儿童个人信息专项保护政策</h2>
+      <p>ATLAS 定位为成人知识工作、代码研发与高效生产力平台。依据《个人信息保护法》第三十一条、《未成年人网络保护条例》及全球主要儿童隐私法例（含美国 COPPA 及欧洲 GDPR 第 8 条）：</p>
+      <ul>
+        <li>我们<strong>不面向未满 14 周岁的未成年人</strong>（在适用境外法域分别为未满 13 周岁或 13–16 周岁法定数字同意年龄）主动提供账户注册服务，亦不会有意识地收集、剖析或营销儿童敏感信息；</li>
+        <li>已满 14 周岁但未满 18 周岁的未成年人在使用 ATLAS 或购买任何订阅计划之前，必须由其父母或其他法定监护人仔细阅读、共同确认并同意本政策与服务条款；</li>
+        <li>如监护人发现所监护儿童在未经授权的情况下创建了账号或提供了个人资料，请立即发送主题包含“Minor Data Removal Request”的邮件至 <a href="mailto:yexufeng888@gmail.com">yexufeng888@gmail.com</a>，我们将在核实监护关系后优先级立即封存并删除相关全部数据。</li>
+      </ul>
+    </section>
+
+    <section id="automated-decisions">
+      <h2>11. 自动化决策、算法推荐透明度与人工确认闸门（PIPL 第 24 条）</h2>
+      <p>依据《个人信息保护法》第二十四条、《生成式人工智能服务管理暂行办法》及国际监管对自动决策的透明义务，ATLAS 郑重声明：</p>
+      <ul>
+        <li><strong>绝无自动化广告定价与“大数据杀熟”：</strong>所有订阅套餐采用公开统一的目录定投价格表，绝不依据您的设备型号、浏览轨迹、资产状况或消费习惯对同一交易条件实施差异化歧视定价。</li>
+        <li><strong>智能体提案人类在环保障（Human-in-the-Loop）：</strong>无论是通过 Siri 捕获生成的 <code>AgentProposal</code> 还是 Work 模式生成的代码 Diff，系统默认采用 <code>Ask First</code> 审批闸门模式——所有实际的任务写入、日历调度与文件覆盖均保留在人工确认队列，您拥有完全的否决、修改与撤回权；ATLAS 不会作出脱离人类复核而直接产生重大法律效力或人身财产权益限制的纯自动化决定。</li>
+        <li><strong>拒绝跨站画像推荐：</strong>对于 Insights 中的任务优先排序与语义聚类，仅作为本地工作效率辅助展示（基于您的紧急度标记与时间截止计算），您随时可以手动排序或切换至纯手工静态清单视图。</li>
+      </ul>
+    </section>
+
+    <section id="updates">
+      <h2>12. 政策版本演进、联系渠道与监管投诉受理</h2>
+      <p>我们会随着法律法规升级、新端侧大模型上线及 Apple 系统特性适配持续审阅本隐私政策。每次修订后将在顶部显著更新“生效与更新日期”；对于涉及处理目的拓展、新增跨境共享类型或重大权利调整的变更，我们将提前通过官网公告、应用内提示或向注册电子邮箱发送正式变更说明并重新征询您的同意。</p>
+      <div class="legal-bilingual-box">
+        <h3>联系我们与外部法定监管投诉窗口</h3>
+        <p><strong>个人信息保护专职邮箱：</strong><a href="mailto:yexufeng888@gmail.com">yexufeng888@gmail.com</a>（15 个工作日内正式回复）<br>
+        <strong>运营主体与通信地址：</strong>Atlas Intelligence (Shanghai) Inc. · 中国上海市闵行区金领谷科技产业园区<br>
+        <strong>监管监督权：</strong>若您认为我们的个人信息处理活动侵害您的合法权益且经沟通未能妥善解决，您依法享有向<strong>国家网信部门、市场监管/消协组织</strong>或您所在辖区的法定数据保护监管机构（如香港 PCPD、欧盟成员国 DPA、英国 ICO、美国加州 CPPA、日本 PPC、韩国 PIPC）提出举报、投诉或依法诉讼的权利。</p>
+      </div>
+    </section>
+
+                </article>
+            </div>
+        </div>
     </main>
 
-    <script src="assets/js/atlas-shell.js?v=20261206-ui2"></script>
-    <script src="assets/js/atlas-scroll.js?v=20261204e"></script>
+    <script>
+      (function () {
+        document.querySelectorAll('.legal-table').forEach(function (table) {
+          var headers = Array.prototype.slice.call(table.querySelectorAll('thead th')).map(function (th) {
+            return (th.textContent || '').trim();
+          });
+          if (!headers.length) return;
+          table.classList.add('has-thead');
+          table.querySelectorAll('tbody tr').forEach(function (tr) {
+            Array.prototype.slice.call(tr.children).forEach(function (cell, idx) {
+              if (cell.tagName === 'TD' && headers[idx]) {
+                cell.setAttribute('data-label', headers[idx]);
+              }
+            });
+          });
+        });
+
+        var links = Array.prototype.slice.call(document.querySelectorAll('.legal-toc-list a[href^="#"]'));
+        if (!links.length || !('IntersectionObserver' in window)) return;
+        var map = new Map();
+        links.forEach(function (a) {
+          var el = document.getElementById(a.getAttribute('href').slice(1));
+          if (el) map.set(el, a);
+        });
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            links.forEach(function (a) { a.classList.remove('is-current'); });
+            var link = map.get(entry.target);
+            if (link) link.classList.add('is-current');
+          });
+        }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 });
+        map.forEach(function (_, el) { io.observe(el); });
+        links[0].classList.add('is-current');
+      })();
+    </script>
+    <script src="assets/js/atlas-shell.js?v=20261206-v9"></script>
+    <script src="assets/js/atlas-scroll.js?v=20261206-v9"></script>
 </body>
 </html>

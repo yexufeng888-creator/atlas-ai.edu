@@ -1334,6 +1334,7 @@ router.select(task: "멀티 디바이스 증분 동기화 상태 머신 감사")
   }
 
   function initModelPlayground() {
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
     document.querySelectorAll('[data-atlas-model-matrix]').forEach((root) => {
       const cardsWrap = root.querySelector('[data-model-cards]');
       const detailLogo = root.querySelector('[data-detail-logo]');
@@ -1346,20 +1347,58 @@ router.select(task: "멀티 디바이스 증분 동기화 상태 머신 감사")
       const speedVal = root.querySelector('[data-val-speed]');
       const reasonBar = root.querySelector('[data-meter-reasoning]');
       const reasonVal = root.querySelector('[data-val-reasoning]');
-      const synthBar = root.querySelector('[data-meter-synthesis]');
+      const synthBar = root.querySelector('[data-meter-synthesis], [data-meter-synth]');
       const synthVal = root.querySelector('[data-val-synthesis]');
+      const reasoningStepsEl = root.querySelector('.atlas-g-reasoning-steps');
       const reasoningBtns = Array.from(root.querySelectorAll('[data-reasoning-level]'));
       const traceBox = root.querySelector('[data-reasoning-trace]');
       const reasoningNote = root.querySelector('[data-reasoning-note]');
 
       let currentModel = LOCALIZED_MODELS[3];
       let currentReasoning = 'high';
+      let hasEnteredView = false;
+      const meterState = {
+        speed: currentModel.speed,
+        reasoning: currentModel.reasoning,
+        synthesis: currentModel.synthesis
+      };
+      let meterRaf = 0;
+
+      // Inject interactive spectral slider track below the 6 reasoning depth pills
+      let spectralFill = null;
+      let spectralCap = null;
+      if (reasoningStepsEl && !root.querySelector('.atlas-g-spectral-rail')) {
+        const rail = document.createElement('div');
+        rail.className = 'atlas-g-spectral-rail';
+        rail.setAttribute('aria-hidden', 'true');
+        rail.innerHTML = '<div class="atlas-g-spectral-fill"></div><span class="atlas-g-spectral-cap"></span>';
+        reasoningStepsEl.insertAdjacentElement('afterend', rail);
+        spectralFill = rail.querySelector('.atlas-g-spectral-fill');
+        spectralCap = rail.querySelector('.atlas-g-spectral-cap');
+      }
+
+      // Inject live telemetry stream header with animated equalizer bars above trace console
+      if (traceBox && traceBox.parentElement && !root.querySelector('.atlas-g-trace-shell')) {
+        const shell = document.createElement('div');
+        shell.className = 'atlas-g-trace-shell';
+        shell.innerHTML = `
+          <div class="atlas-g-trace-status" aria-hidden="true">
+            <span class="atlas-g-trace-eq"><i></i><i></i><i></i><i></i></span>
+            <span class="atlas-g-trace-label" data-trace-status-label>STREAM TRACE · ${currentModel.name.toUpperCase()}</span>
+          </div>
+        `;
+        traceBox.parentElement.insertBefore(shell, traceBox);
+        shell.appendChild(traceBox);
+      }
+      const traceStatusLabel = root.querySelector('[data-trace-status-label]');
 
       if (cardsWrap) {
         cardsWrap.innerHTML = LOCALIZED_MODELS.map((m) => `
-          <button type="button" class="atlas-g-model-card" data-model-pick="${m.id}">
+          <button type="button" class="atlas-g-model-card" data-model-pick="${m.id}" data-model-card-id="${m.id}">
             <div class="atlas-g-model-head">
-              <img class="atlas-g-model-logo" src="${m.logo}" alt="${m.name} Logo" loading="lazy">
+              <span class="atlas-g-model-logo-wrap">
+                <img class="atlas-g-model-logo" src="${m.logo}" alt="${m.name} Logo" loading="lazy">
+              </span>
               <div>
                 <h3 class="atlas-g-model-name">${m.name}</h3>
                 <span class="atlas-g-model-tagline">${m.tagline}</span>
@@ -1370,11 +1409,77 @@ router.select(task: "멀티 디바이스 증분 동기화 상태 머신 감사")
               <span class="atlas-g-badge-mini">${m.latency}</span>
               <span class="atlas-g-badge-mini">Max ${m.maxReasoningLabel.split(' ')[0]}</span>
             </div>
+            <span class="atlas-g-model-card-bar" aria-hidden="true"></span>
           </button>
         `).join('');
       }
 
-      const renderState = () => {
+      const animateMetersTo = (model, animateFromZero = false) => {
+        if (meterRaf) {
+          window.cancelAnimationFrame(meterRaf);
+          meterRaf = 0;
+        }
+        const target = {
+          speed: model.speed,
+          reasoning: model.reasoning,
+          synthesis: model.synthesis
+        };
+        const applyBarValues = (s, r, y) => {
+          if (speedBar) {
+            speedBar.style.width = `${s}%`;
+            speedBar.style.setProperty('--meter-pct', String(s / 100));
+          }
+          if (reasonBar) {
+            reasonBar.style.width = `${r}%`;
+            reasonBar.style.setProperty('--meter-pct', String(r / 100));
+          }
+          if (synthBar) {
+            synthBar.style.width = `${y}%`;
+            synthBar.style.setProperty('--meter-pct', String(y / 100));
+          }
+          if (speedVal) speedVal.textContent = `${Math.round(s)}/100 (${model.latency})`;
+          if (reasonVal) reasonVal.textContent = `${Math.round(r)}/100`;
+          if (synthVal) synthVal.textContent = `${Math.round(y)}/100`;
+        };
+
+        if (reducedMotion && reducedMotion.matches) {
+          meterState.speed = target.speed;
+          meterState.reasoning = target.reasoning;
+          meterState.synthesis = target.synthesis;
+          applyBarValues(target.speed, target.reasoning, target.synthesis);
+          return;
+        }
+
+        const start = animateFromZero
+          ? { speed: 0, reasoning: 0, synthesis: 0 }
+          : { ...meterState };
+        [speedBar, reasonBar, synthBar].forEach((bar) => {
+          if (!bar) return;
+          bar.classList.remove('is-surging');
+          void bar.offsetWidth;
+          bar.classList.add('is-surging');
+        });
+
+        const duration = 560;
+        const t0 = performance.now();
+        const step = (now) => {
+          const p = Math.min(1, (now - t0) / duration);
+          const ease = 1 - Math.pow(1 - p, 3);
+          meterState.speed = start.speed + (target.speed - start.speed) * ease;
+          meterState.reasoning = start.reasoning + (target.reasoning - start.reasoning) * ease;
+          meterState.synthesis = start.synthesis + (target.synthesis - start.synthesis) * ease;
+          applyBarValues(meterState.speed, meterState.reasoning, meterState.synthesis);
+          if (p < 1) {
+            meterRaf = window.requestAnimationFrame(step);
+          } else {
+            meterRaf = 0;
+          }
+        };
+        meterRaf = window.requestAnimationFrame(step);
+      };
+
+      const renderState = (options = {}) => {
+        root.dataset.activeModel = currentModel.id;
         root.querySelectorAll('[data-model-pick]').forEach((btn) => {
           btn.classList.toggle('is-selected', btn.dataset.modelPick === currentModel.id);
         });
@@ -1391,16 +1496,23 @@ router.select(task: "멀티 디바이스 증분 동기화 상태 머신 감사")
             .map((t) => `<span class="atlas-g-chip">${t}</span>`)
             .join('');
         }
-        if (speedBar) speedBar.style.width = `${currentModel.speed}%`;
-        if (speedVal) speedVal.textContent = `${currentModel.speed}/100 (${currentModel.latency})`;
-        if (reasonBar) reasonBar.style.width = `${currentModel.reasoning}%`;
-        if (reasonVal) reasonVal.textContent = `${currentModel.reasoning}/100`;
-        if (synthBar) synthBar.style.width = `${currentModel.synthesis}%`;
-        if (synthVal) synthVal.textContent = `${currentModel.synthesis}/100`;
+        animateMetersTo(currentModel, Boolean(options.fromZero));
 
-        const levelIdx = LOCALIZED_LEVELS.findIndex((r) => r.id === currentReasoning);
-        const maxIdx = LOCALIZED_LEVELS.findIndex((r) => r.id === currentModel.maxReasoning);
-        const level = LOCALIZED_LEVELS[Math.max(0, levelIdx)];
+        const levelIdx = Math.max(0, LOCALIZED_LEVELS.findIndex((r) => r.id === currentReasoning));
+        const maxIdx = Math.max(0, LOCALIZED_LEVELS.findIndex((r) => r.id === currentModel.maxReasoning));
+        const level = LOCALIZED_LEVELS[levelIdx];
+
+        if (reasoningStepsEl) {
+          reasoningStepsEl.style.setProperty('--reasoning-active-idx', String(levelIdx));
+          reasoningStepsEl.style.setProperty('--reasoning-max-idx', String(maxIdx));
+        }
+        if (spectralFill) {
+          spectralFill.style.width = `${(((levelIdx + 1) / LOCALIZED_LEVELS.length) * 100).toFixed(2)}%`;
+          spectralFill.dataset.depth = level.id;
+        }
+        if (spectralCap) {
+          spectralCap.style.left = `${(((maxIdx + 1) / LOCALIZED_LEVELS.length) * 100).toFixed(2)}%`;
+        }
 
         reasoningBtns.forEach((btn) => {
           const idx = LOCALIZED_LEVELS.findIndex((r) => r.id === btn.dataset.reasoningLevel);
@@ -1415,12 +1527,23 @@ router.select(task: "멀티 디바이스 증분 동기화 상태 머신 감사")
           reasoningNote.textContent = `${level.label} · ${level.budget} — ${level.note} ${ceilingWarning}`.trim();
         }
 
+        if (traceStatusLabel) {
+          traceStatusLabel.textContent = `STREAM TRACE · ${currentModel.name.toUpperCase()} · ${level.id.toUpperCase()}`;
+        }
+
         if (traceBox) {
           traceBox.textContent = [
             _S.traceHeader(currentModel, level),
             `Prompt> ${currentModel.samplePrompt}`,
             ...currentModel.sampleTrace
           ].join('\n');
+          traceBox.classList.remove('is-refreshing');
+          void traceBox.offsetWidth;
+          traceBox.classList.add('is-refreshing');
+        }
+
+        if (!options.silentSync) {
+          root.dispatchEvent(new CustomEvent('atlas:model-selected', { detail: { id: currentModel.id } }));
         }
       };
 
@@ -1434,14 +1557,34 @@ router.select(task: "멀티 디바이스 증분 동기화 상태 머신 감사")
         });
       });
 
+      root.addEventListener('atlas:carousel-sync', (e) => {
+        const nextId = e.detail && e.detail.id;
+        const found = LOCALIZED_MODELS.find((m) => m.id === nextId);
+        if (found && found.id !== currentModel.id) {
+          currentModel = found;
+          renderState({ silentSync: true });
+        }
+      });
+
       reasoningBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           currentReasoning = btn.dataset.reasoningLevel || 'high';
-          renderState();
+          renderState({ silentSync: true });
         });
       });
 
-      renderState();
+      if ('IntersectionObserver' in window && !(reducedMotion && reducedMotion.matches)) {
+        const entryObserver = new IntersectionObserver((entries) => {
+          if (entries[0].isIntersecting && !hasEnteredView) {
+            hasEnteredView = true;
+            entryObserver.disconnect();
+            renderState({ fromZero: true, silentSync: true });
+          }
+        }, { threshold: 0.18 });
+        entryObserver.observe(root);
+      }
+
+      renderState({ silentSync: true });
     });
   }
 

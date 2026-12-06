@@ -1,0 +1,650 @@
+/* Hallmark · ATLAS 3.0 · redesign: full · scope: public inner pages · theme: brand · hero: editorial · signature: connected information */
+/* Hallmark · pre-emit critique: P4 H4 E4 S3 R4 V4 · weakest: specificity; retained actual product screens and policy information */
+:root {
+  --ap-obsidian: #080a0e;
+  --ap-graphite: #161b23;
+  --ap-cloud: #f2f4f7;
+  --ap-white: #f7f9fb;
+  --ap-titanium: #a8b0bc;
+  --ap-ink: #19212d;
+  --ap-copy: #485666;
+  --ap-line: #d7dce3;
+  --ap-raised: #e9edf2;
+  --ap-blue: #527fff;
+  --ap-link: #315fc5;
+  --ap-link-dark: #a8c0ff;
+  --ap-on-blue: #fff;
+  --ap-shadow: 0 16px 48px rgba(8, 10, 14, .08);
+  --ap-on-dark: #f2f4f7;
+  --ap-muted-dark: #bec8d7;
+  --ap-border-dark: #394453;
+  --ap-surface: var(--ap-white);
+  --ap-page: var(--ap-cloud);
+  --ap-text: var(--ap-ink);
+  --ap-muted: var(--ap-copy);
+  --ap-border: var(--ap-line);
+  --ap-soft: var(--ap-raised);
+  --ap-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans", "Microsoft YaHei", sans-serif;
+  --ap-space-1: 4px;
+  --ap-space-2: 8px;
+  --ap-space-3: 12px;
+  --ap-space-4: 16px;
+  --ap-space-5: 20px;
+  --ap-space-6: 24px;
+  --ap-space-8: 32px;
+  --ap-space-10: 40px;
+  --ap-space-12: 48px;
+  --ap-space-16: 64px;
+  --ap-space-20: 80px;
+  --ap-space-24: 96px;
+  --ap-radius: 12px;
+  --ap-content: 1200px;
+}
+
+html[data-theme="dark"] {
+  --ap-surface: var(--ap-graphite);
+  --ap-page: var(--ap-obsidian);
+  --ap-text: var(--ap-cloud);
+  --ap-muted: var(--ap-muted-dark);
+  --ap-border: var(--ap-border-dark);
+  --ap-soft: #202935;
+  --ap-link: var(--ap-link-dark);
+  --ap-shadow: none;
+}
+
+/* The marketing call to action must remain legible over either navigation theme. */
+html body.has-global-nav > .global-nav .atlas-nav-cta {
+  background: var(--ap-obsidian) !important;
+  border-color: var(--ap-obsidian) !important;
+  color: var(--ap-cloud) !important;
+  -webkit-text-fill-color: var(--ap-cloud) !important;
+}
+html[data-theme="dark"] body.has-global-nav > .global-nav .atlas-nav-cta {
+  background: var(--ap-cloud) !important;
+  border-color: var(--ap-cloud) !important;
+  color: var(--ap-obsidian) !important;
+  -webkit-text-fill-color: var(--ap-obsidian) !important;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body.has-global-nav {
+  font-family: var(--ap-font);
+}
+
+body.has-global-nav :is(h1, h2, h3) {
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  letter-spacing: 0;
+}
+
+body.has-global-nav :is(a, button, input, textarea, select, summary):focus-visible {
+  outline: 3px solid var(--ap-blue);
+  outline-offset: 3px;
+}
+
+/* Resource articles use a left-aligned editorial mast and quiet, readable text. */
+html body.resource-page {
+  --resource-ink: var(--ap-text);
+  --resource-muted: var(--ap-muted);
+  --resource-blue: var(--ap-link);
+  --resource-border: var(--ap-border);
+  background: var(--ap-page) !important;
+  color: var(--ap-text);
+}
+
+html body.resource-page .resource-hero {
+  padding: clamp(var(--ap-space-16), 8vw, var(--ap-space-24)) max(var(--ap-space-6), calc((100% - var(--ap-content)) / 2)) var(--ap-space-20);
+  background: var(--ap-obsidian) !important;
+  color: var(--ap-on-dark);
+  text-align: left;
+}
+
+html body.resource-page .resource-hero h1 {
+  max-width: 18ch;
+  margin: 0;
+  color: var(--ap-on-dark) !important;
+  font-size: clamp(2.4rem, 5.1vw, 4.7rem);
+  font-weight: 650;
+  line-height: 1.14;
+  letter-spacing: 0;
+}
+
+html body.resource-page .resource-hero p:last-child {
+  max-width: 58ch;
+  margin: var(--ap-space-5) 0 0;
+  color: var(--ap-muted-dark) !important;
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  line-height: 1.7;
+}
+
+html body.resource-page .resource-eyebrow {
+  color: var(--ap-link-dark);
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: .875rem;
+  font-weight: 500;
+}
+
+html body.resource-page .resource-main {
+  width: min(var(--ap-content), calc(100% - 2 * var(--ap-space-6)));
+  padding: var(--ap-space-8) 0 var(--ap-space-20);
+}
+
+html body.resource-page .resource-tabs {
+  justify-content: flex-start;
+  margin: 0 0 var(--ap-space-12);
+  padding: 0 0 var(--ap-space-2);
+  border: 0;
+  border-bottom: 1px solid var(--ap-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html body.resource-page .resource-tabs a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--ap-space-2) var(--ap-space-4);
+  color: var(--ap-muted);
+  border-radius: 6px;
+}
+
+html body.resource-page .resource-tabs a:is(:hover, [aria-current="page"]) {
+  background: var(--ap-soft);
+  color: var(--ap-text);
+}
+
+html body.resource-page :is(.resource-card, .resource-callout, .resource-release, .resource-faq details) {
+  background: var(--ap-surface);
+  color: var(--ap-text);
+  border: 1px solid var(--ap-border);
+  border-radius: var(--ap-radius);
+  box-shadow: none;
+}
+
+html body.resource-page :is(.resource-card, .resource-callout, .resource-release, .resource-faq details) :is(h2, h3, h4, summary) {
+  color: var(--ap-text);
+}
+
+html body.resource-page :is(.resource-card, .resource-callout, .resource-release, .resource-faq details) p {
+  color: var(--ap-muted);
+}
+
+html body.resource-page .resource-card:hover {
+  transform: none;
+  border-color: var(--ap-titanium);
+  box-shadow: none;
+}
+
+html body.resource-page :is(.resource-button, .resource-filter) {
+  border-radius: 8px;
+  box-shadow: none;
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease;
+}
+
+html body.resource-page .resource-button {
+  background: var(--ap-ink);
+  color: var(--ap-white);
+}
+
+html[data-theme="dark"] body.resource-page .resource-button {
+  background: var(--ap-cloud);
+  color: var(--ap-obsidian);
+}
+
+html body.resource-page .resource-filter {
+  background: var(--ap-surface);
+  border-color: var(--ap-border);
+  color: var(--ap-muted);
+}
+
+html body.resource-page .resource-filter[aria-pressed="true"] {
+  background: var(--ap-soft);
+  color: var(--ap-text);
+  border-color: var(--ap-titanium);
+}
+
+/* The legal suite prioritises continuous reading and keeps all terms intact. */
+html body.atlas-legal-page {
+  --legal-bg: var(--ap-page);
+  --legal-surface: var(--ap-surface);
+  --legal-surface-alt: var(--ap-soft);
+  --legal-border: var(--ap-border);
+  --legal-text: var(--ap-text);
+  --legal-body: var(--ap-muted);
+  --legal-muted: var(--ap-muted);
+  --legal-accent: var(--ap-link);
+  --legal-accent-soft: var(--ap-soft);
+  --legal-warn-bg: var(--ap-soft);
+  --legal-warn-border: var(--ap-border);
+  background: var(--ap-page) !important;
+  color: var(--ap-text);
+}
+
+html body.atlas-legal-page .legal-hero {
+  padding: var(--ap-space-20) var(--ap-space-6) var(--ap-space-16);
+  background: var(--ap-obsidian);
+  color: var(--ap-on-dark);
+  text-align: left;
+  border-bottom-color: var(--ap-border-dark);
+}
+
+html body.atlas-legal-page .legal-hero-inner {
+  max-width: var(--ap-content);
+}
+
+html body.atlas-legal-page .legal-hero h1 {
+  max-width: 24ch;
+  color: var(--ap-on-dark) !important;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+html body.atlas-legal-page .legal-eyebrow {
+  margin-bottom: var(--ap-space-4);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ap-link-dark);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html body.atlas-legal-page .legal-hero-sub {
+  margin-left: 0;
+  color: var(--ap-muted-dark);
+}
+
+html body.atlas-legal-page .legal-hero-meta {
+  justify-content: flex-start;
+  gap: var(--ap-space-3) var(--ap-space-6);
+  color: var(--ap-muted-dark);
+}
+
+html body.atlas-legal-page .legal-meta-pill {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+html body.atlas-legal-page .legal-toolbar-wrap {
+  max-width: var(--ap-content);
+  margin: var(--ap-space-6) auto 0;
+}
+
+html body.atlas-legal-page .legal-toolbar {
+  gap: var(--ap-space-3);
+  padding: var(--ap-space-4);
+  border: 1px solid var(--ap-border);
+  border-radius: var(--ap-radius);
+  background: var(--ap-surface);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+html body.atlas-legal-page .legal-pill {
+  min-height: 40px;
+  border-radius: 8px;
+  color: var(--ap-text);
+}
+
+html body.atlas-legal-page .legal-pill.is-active {
+  border-color: var(--ap-ink);
+  background: var(--ap-ink);
+  color: var(--ap-white);
+}
+
+html[data-theme="dark"] body.atlas-legal-page .legal-pill.is-active {
+  border-color: var(--ap-cloud);
+  background: var(--ap-cloud);
+  color: var(--ap-obsidian);
+}
+
+html body.atlas-legal-page .legal-container {
+  max-width: 960px;
+  padding-top: var(--ap-space-8);
+}
+
+html body.atlas-legal-page :is(.legal-surface-card, .legal-callout, .legal-mini-card, .legal-bilingual-box) {
+  border-color: var(--ap-border);
+  border-radius: var(--ap-radius);
+  box-shadow: none;
+}
+
+html body.atlas-legal-page .legal-surface-card {
+  background: var(--ap-surface);
+  color: var(--ap-text);
+}
+
+html body.atlas-legal-page :is(.legal-surface-card h2, .legal-surface-card h3) {
+  color: var(--ap-text);
+  letter-spacing: 0;
+}
+
+/* Authentication keeps the existing fields, consent and loading states. */
+html body:is(.auth-login-page, .auth-signup-page) {
+  background: var(--ap-page) !important;
+  color: var(--ap-text);
+}
+
+html body:is(.auth-login-page, .auth-signup-page) .animated-background {
+  display: none;
+}
+
+html body:is(.auth-login-page, .auth-signup-page) .auth-container {
+  min-height: calc(100svh - var(--atlas-nav-total-height));
+  padding: var(--ap-space-12) var(--ap-space-6) var(--ap-space-20);
+}
+
+html body:is(.auth-login-page, .auth-signup-page) .auth-logo {
+  margin-bottom: var(--ap-space-6);
+}
+
+html body:is(.auth-login-page, .auth-signup-page) .logo-text {
+  color: var(--ap-text) !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html body:is(.auth-login-page, .auth-signup-page) .auth-card {
+  max-width: 520px;
+  padding: clamp(var(--ap-space-6), 3vw, var(--ap-space-10));
+  background: var(--ap-surface) !important;
+  color: var(--ap-text);
+  border: 1px solid var(--ap-border) !important;
+  border-radius: var(--ap-radius);
+  box-shadow: var(--ap-shadow) !important;
+  animation: none;
+}
+
+html body:is(.auth-login-page, .auth-signup-page) .auth-header {
+  margin-bottom: var(--ap-space-8);
+  text-align: left;
+}
+
+html body:is(.auth-login-page, .auth-signup-page) :is(.auth-title, .form-label, .auth-privacy-notice h2, .checkbox-label, .auth-consent-label) {
+  color: var(--ap-text) !important;
+}
+
+html body:is(.auth-login-page, .auth-signup-page) :is(.auth-subtitle, .auth-help-text, .auth-footer, .auth-privacy-notice, .auth-consent-label span) {
+  color: var(--ap-muted) !important;
+}
+
+html body:is(.auth-login-page, .auth-signup-page) :is(.social-btn, .form-input, .auth-method-tab) {
+  background: var(--ap-surface) !important;
+  color: var(--ap-text) !important;
+  border-color: var(--ap-border) !important;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+html body:is(.auth-login-page, .auth-signup-page) :is(.social-btn:hover, .auth-method-tab.active) {
+  background: var(--ap-soft) !important;
+  border-color: var(--ap-titanium) !important;
+  transform: none;
+}
+
+html body:is(.auth-login-page, .auth-signup-page) .form-input {
+  min-height: 48px;
+}
+
+html body:is(.auth-login-page, .auth-signup-page) .btn-submit {
+  min-height: 48px;
+  border-radius: 8px;
+  background: var(--ap-ink) !important;
+  color: var(--ap-white) !important;
+  box-shadow: none !important;
+  transform: none;
+}
+
+html[data-theme="dark"] body:is(.auth-login-page, .auth-signup-page) .btn-submit {
+  background: var(--ap-cloud) !important;
+  color: var(--ap-obsidian) !important;
+}
+
+html body:is(.auth-login-page, .auth-signup-page) :is(.auth-privacy-notice, .turnstile-gate) {
+  border-color: var(--ap-border) !important;
+  border-radius: 8px;
+  background: var(--ap-soft) !important;
+}
+
+html body:is(.auth-login-page, .auth-signup-page) .link {
+  color: var(--ap-link) !important;
+}
+
+/* Product and pricing adopt the same metal, ink and restrained blue system. */
+html body.page-product {
+  background: var(--ap-obsidian) !important;
+  color: var(--ap-on-dark) !important;
+}
+
+html body.page-product .product-overview {
+  width: min(var(--ap-content), calc(100% - 2 * var(--ap-space-6)));
+  padding-top: clamp(var(--ap-space-12), 6vw, var(--ap-space-20));
+}
+
+html body.page-product .product-overview-hero {
+  max-width: none;
+  margin: 0;
+}
+
+html body.page-product .product-overview-hero h1 {
+  max-width: 18ch;
+  color: var(--ap-on-dark);
+  font-size: clamp(2.5rem, 5.5vw, 5rem);
+  line-height: 1.14;
+  letter-spacing: 0;
+}
+
+html body.page-product :is(.product-overview-kicker, .product-section-kicker) {
+  color: var(--ap-link-dark);
+  font-size: .875rem;
+  letter-spacing: 0;
+}
+
+html body.page-product :is(.product-overview-lead, .product-overview-note) {
+  color: var(--ap-muted-dark);
+  max-width: 65ch;
+}
+
+html body.page-product :is(.product-overview-primary, .product-overview-secondary) {
+  min-height: 44px;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+html body.page-product .product-overview-primary {
+  background: var(--ap-cloud);
+  color: var(--ap-obsidian);
+}
+
+html body.page-product .product-overview-secondary {
+  border-color: var(--ap-border-dark);
+  color: var(--ap-cloud);
+}
+
+html body.page-product .product-overview-preview img {
+  border-radius: var(--ap-radius);
+  border-color: var(--ap-border-dark);
+  box-shadow: none;
+}
+
+html body.page-product .product-overview-preview > span {
+  color: var(--ap-muted-dark);
+  background: var(--ap-graphite);
+  border-color: var(--ap-border-dark);
+  border-radius: 6px;
+  letter-spacing: 0;
+}
+
+html body.page-pricing {
+  background: var(--ap-page) !important;
+  color: var(--ap-text);
+}
+
+html body.page-pricing [data-atlas-pricing] {
+  --g-bg: var(--ap-page);
+  --g-ink: var(--ap-text);
+  --g-muted: var(--ap-muted);
+  --g-surface: var(--ap-surface);
+  --g-surface-muted: var(--ap-soft);
+  --g-border: var(--ap-border);
+  --g-border-strong: var(--ap-border);
+  --g-primary: var(--ap-link);
+  background: var(--ap-page) !important;
+}
+
+html body.page-pricing [data-atlas-pricing] .atlas-g-header {
+  max-width: 780px;
+  margin-left: 0;
+  text-align: left;
+}
+
+html body.page-pricing [data-atlas-pricing] :is(.atlas-g-pill, .atlas-g-display, .atlas-g-lead) {
+  letter-spacing: 0;
+}
+
+html body.page-pricing .atlas-tier-card {
+  border-color: var(--ap-border);
+  border-radius: var(--ap-radius);
+  background: var(--ap-surface);
+  color: var(--ap-text);
+  box-shadow: none;
+}
+
+html body.page-pricing .atlas-tier-price {
+  color: var(--ap-text);
+  font-variant-numeric: tabular-nums;
+}
+
+html body.page-pricing .atlas-pricing-switch {
+  border-radius: 8px;
+  background: var(--ap-soft);
+  box-shadow: none;
+}
+
+html body.page-pricing .atlas-pricing-switch button {
+  min-height: 44px;
+  border-radius: 6px;
+}
+
+/* Team values and practical contact forms use the same surface vocabulary. */
+html body.page-team {
+  background: var(--ap-page) !important;
+  color: var(--ap-text) !important;
+}
+
+html body.page-team .team-page {
+  color: var(--ap-text);
+}
+
+html body.page-team .team-hero h1 {
+  color: var(--ap-text) !important;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  line-height: 1.15;
+  letter-spacing: 0 !important;
+}
+
+html body.page-team :is(.team-intro, .principle-card p, .team-direction > p:last-child) {
+  color: var(--ap-muted) !important;
+}
+
+html body.page-team :is(.team-kicker, .manifesto-caption, .principle-number) {
+  color: var(--ap-link) !important;
+  letter-spacing: 0;
+  font-family: var(--ap-font);
+}
+
+html body.page-team :is(.team-manifesto, .principle-card, .team-direction) {
+  background: var(--ap-surface) !important;
+  color: var(--ap-text);
+  border: 1px solid var(--ap-border) !important;
+  border-radius: var(--ap-radius);
+  box-shadow: none !important;
+}
+
+html body.page-team :is(.team-manifesto p, .principle-card h2, .team-direction h2) {
+  color: var(--ap-text) !important;
+}
+
+html body.page-team .manifesto-mark {
+  color: var(--ap-link);
+}
+
+html body.has-global-nav .page-hero {
+  background: var(--ap-obsidian) !important;
+  color: var(--ap-on-dark) !important;
+}
+
+html body.has-global-nav .page-hero :is(h1, h2) {
+  color: var(--ap-on-dark) !important;
+  letter-spacing: 0 !important;
+}
+
+html body.has-global-nav .page-hero p {
+  color: var(--ap-muted-dark) !important;
+}
+
+html body.page-contact .contact-section {
+  --contact-bg: var(--ap-page);
+  --contact-surface: var(--ap-surface);
+  --contact-border: var(--ap-border);
+  --contact-text: var(--ap-text);
+  --contact-muted: var(--ap-muted);
+  background: var(--ap-page);
+  color: var(--ap-text);
+}
+
+html body.page-contact .contact-input {
+  border-radius: 8px;
+}
+
+html body.page-contact #contactForm button[type="submit"] {
+  min-height: 48px;
+  border-radius: 8px !important;
+  background: var(--ap-ink) !important;
+  color: var(--ap-white) !important;
+}
+
+html[data-theme="dark"] body.page-contact #contactForm button[type="submit"] {
+  background: var(--ap-cloud) !important;
+  color: var(--ap-obsidian) !important;
+}
+
+@media (max-width: 768px) {
+  html body.resource-page .resource-hero {
+    padding: var(--ap-space-16) var(--ap-space-5) var(--ap-space-12);
+  }
+  html body.resource-page .resource-main {
+    width: calc(100% - 2 * var(--ap-space-5));
+  }
+  html body.atlas-legal-page .legal-hero {
+    padding: var(--ap-space-12) var(--ap-space-5) var(--ap-space-10);
+  }
+  html body.atlas-legal-page .legal-toolbar {
+    align-items: stretch;
+  }
+  html body.page-product .product-overview {
+    width: calc(100% - 2 * var(--ap-space-5));
+  }
+  html body:is(.auth-login-page, .auth-signup-page) .auth-container {
+    padding: var(--ap-space-8) var(--ap-space-4) var(--ap-space-16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.has-global-nav :is(.resource-card, .resource-button, .resource-filter, .social-btn, .auth-card, .product-overview-primary, .product-overview-secondary) {
+    transition: none !important;
+    animation: none !important;
+  }
+}

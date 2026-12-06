@@ -6,14 +6,27 @@
     <meta name="description" content="ATLAS 是个人智能操作系统，帮助你理解信息、连接上下文、组织知识，并找到清晰的下一步。">
     <link rel="canonical" href="https://wwwatlasai.com/">
     <meta property="og:url" content="https://wwwatlasai.com/">
+    <link rel="alternate" hreflang="zh-CN" href="https://wwwatlasai.com/">
+    <link rel="alternate" hreflang="en" href="https://wwwatlasai.com/index-en.html">
+    <link rel="alternate" hreflang="zh-HK" href="https://wwwatlasai.com/index-hk.html">
+    <link rel="alternate" hreflang="zh-TW" href="https://wwwatlasai.com/index-tw.html">
+    <link rel="alternate" hreflang="ja" href="https://wwwatlasai.com/index-ja.html">
+    <link rel="alternate" hreflang="ko" href="https://wwwatlasai.com/index-ko.html">
+    <link rel="alternate" hreflang="x-default" href="https://wwwatlasai.com/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ATLAS — 个人智能操作系统">
+    <meta property="og:description" content="ATLAS 是个人智能操作系统，帮助你理解信息、连接上下文、组织知识，并找到清晰的下一步。">
+    <meta property="og:image" content="https://wwwatlasai.com/assets/img/atlas-hero-lightveil-poster.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ATLAS","url":"https://wwwatlasai.com/","inLanguage":"zh-CN"}</script>
     <title>ATLAS — 个人智能操作系统</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preload" as="image" href="assets/img/atlas-hero-lightveil-poster.jpg">
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
-    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261204e">
-    <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261205-scroll2">
-    <link rel="stylesheet" href="assets/css/site-legal-footer.css?v=20261204e">
-    <link rel="stylesheet" href="assets/css/device-model.css?v=20261204e">
+    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261206-v10">
+    <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261206-v9">
+    <link rel="stylesheet" href="assets/css/site-legal-footer.css?v=20261206-v8">
+    <link rel="stylesheet" href="assets/css/device-model.css?v=20261206-v10">
     <style>
         * {
             margin: 0;
@@ -426,14 +439,19 @@
     </style>
     <link rel="stylesheet" href="assets/css/index-premium.css?v=20261204e">
     <link rel="stylesheet" href="assets/css/product-film.css?v=20261204e">
-    <link rel="stylesheet" href="assets/css/homepage-reference.css?v=20261204e">
+    <link rel="stylesheet" href="assets/css/homepage-reference.css?v=20261206-v2">
     <link rel="stylesheet" href="assets/css/homepage-chinese.css?v=20261204e">
     <link rel="stylesheet" href="assets/css/apple-atlas-showcase.css?v=20261204e">
     <link rel="stylesheet" href="assets/css/atlas-dynamic-os.css?v=20261204e">
-    <link rel="stylesheet" href="assets/css/chip-performance-slider.css?v=20261205-scroll2">
-    <link rel="stylesheet" href="assets/css/atlas-google-showcase.css?v=20261204e">
+    <link rel="stylesheet" href="assets/css/chip-performance-slider.css?v=20261206-v8">
+    <link rel="stylesheet" href="assets/css/atlas-google-showcase.css?v=20261206-v9">
+    <link rel="stylesheet" href="assets/css/atlas-design.css?v=20261206-v10">
+    <link rel="stylesheet" href="assets/css/atlas-v3-tokens.css?v=20261206-v3">
+    <link rel="stylesheet" href="assets/css/atlas-core.css?v=20261206-v5">
+    <link rel="stylesheet" href="assets/css/atlas-home-v3.css?v=20261206-v10">
+    <link rel="stylesheet" href="assets/css/atlas-model-3d.css?v=20261206-v8">
 </head>
-<body class="has-global-nav page-index atlas-marketing-home">
+<body class="has-global-nav page-index atlas-marketing-home" data-atlas-intro>
 <nav class="global-nav"></nav>
 
     <!-- Hero Section -->
@@ -489,10 +507,9 @@
         </div>
         <div class="hero-content">
             <div class="hero-copy">
-                <div class="hero-eyebrow">ATLAS 2.0 · 端云协同个人智能操作系统</div>
-                <h1 class="hero-title">让你的数字生活，<br>真正井然有序。</h1>
+                <h1 class="hero-title">超越信息。<br>走向智能。</h1>
                 <p class="hero-subtitle">
-                    集四款自研专属模型（Astryv · Kerovi · Velqor · Orvynt）、6 档推理深度、Work 工程模式与 Skills / MCP 多智能体架构于一体——端侧零联网隐私推理与 1M 上下文云端深思无缝融合。
+                    以全新的视角，理解你的数字世界。
                 </p>
                 <div class="hero-cta">
                     <a href="home.html" class="btn btn-primary">
@@ -501,6 +518,7 @@
                             <path d="M8 0L6.59 1.41 12.17 7H0V9H12.17L6.59 14.59 8 16 16 8z"/>
                         </svg>
                     </a>
+                    <a class="btn btn-secondary" href="download.html">下载 Mac 客户端</a>
                     <a class="btn btn-secondary" href="#atlas-2-showcase">了解 2.0 全新能力</a>
                     <a class="btn btn-secondary" href="pricing.html">订阅与算力配额</a>
                 </div>
@@ -515,20 +533,12 @@
                     <span aria-hidden="true">→</span>
                 </a>
             </div>
+            <div class="atlas-core" data-atlas-core="earth" role="img" aria-label="ATLAS 三维数字地球与深空星域"></div>
             <div class="hero-mantra" aria-label="理解、组织、决策、行动">
                 <a href="ask.html">理解</a>
                 <a href="memory.html">组织</a>
                 <a href="home.html">决策</a>
                 <a href="agents.html">行动</a>
-            </div>
-            <div class="hero-visual" aria-label="ATLAS 工作台产品界面示意">
-                <span class="hero-visual-note">界面示意 · 点击可进入工作台</span>
-                <a class="hero-device-laptop" href="home.html" aria-label="进入 ATLAS 桌面工作台">
-                    <img src="assets/img/atlas-dashboard-preview.svg" alt="ATLAS 个人工作台界面示意，画面内容为演示">
-                </a>
-                <a class="hero-device-phone" href="life.html" aria-label="进入 ATLAS 生活与日程空间">
-                    <img src="assets/img/atlas-iphone-screen.svg" alt="ATLAS 移动工作台界面示意，画面内容为演示">
-                </a>
             </div>
         </div>
         <div class="hero-trust">
@@ -540,6 +550,37 @@
                 <a href="life-documents.html">文件</a>
                 <a href="agents.html">智能体</a>
             </nav>
+        </div>
+    </section>
+
+    <section class="atlas-v3-manifesto" aria-labelledby="atlas-v3-manifesto-title">
+        <div class="atlas-v3-manifesto__inner">
+            <div><h2 id="atlas-v3-manifesto-title">让你的世界，自然连接。</h2></div>
+            <div><p class="hero-eyebrow">ATLAS · 个人智能工作台</p><p>任务、资料、记忆与日程汇聚在一起，让你看清关联，选择下一步。</p></div>
+        </div>
+    </section>
+    <section class="atlas-v3-system" id="intelligence-system" aria-labelledby="atlas-v3-system-title">
+        <div class="atlas-v3-system__inner">
+            <div class="atlas-v3-system__header"><h2 id="atlas-v3-system-title">从理解，到行动。</h2><p>一套连续的工作方式，让信息不止停留在对话里。</p></div>
+            <ol class="atlas-v3-system__steps">
+                <li><a href="ask.html">理解</a><p>理解你提交的信息与问题。</p></li>
+                <li><a href="memory.html">组织</a><p>将任务、资料和记忆建立关联。</p></li>
+                <li><a href="home.html">决策</a><p>查看依据，选择适合你的下一步。</p></li>
+                <li><a href="agents.html">行动</a><p>核对建议，按自己的节奏继续。</p></li>
+            </ol>
+        </div>
+    </section>
+    <section class="atlas-v3-preview" aria-labelledby="atlas-v3-preview-title">
+        <div class="atlas-v3-preview__inner">
+            <div class="atlas-v3-preview__copy"><h2 id="atlas-v3-preview-title">看看 ATLAS 如何组织信息</h2><p>任务、日程、长期记忆与待办优先级在同一原生视图中协同呈现。</p></div>
+            <div class="hero-visual" aria-label="ATLAS 工作台产品界面示意">
+                <a class="hero-device-laptop" href="home.html" aria-label="进入 ATLAS 桌面工作台">
+                    <img src="assets/img/home-mockup-mac.webp" alt="MacBook Pro 上运行的 ATLAS 个人工作台">
+                </a>
+                <a class="hero-device-phone" href="life.html" aria-label="进入 ATLAS 生活与日程空间">
+                    <img src="assets/img/home-mockup-iphone.webp" alt="iPhone 上运行的 ATLAS 移动工作台">
+                </a>
+            </div>
         </div>
     </section>
 
@@ -650,36 +691,29 @@
     <section class="platform-showcase" id="platforms" aria-labelledby="platforms-title">
         <div class="platform-showcase-inner">
             <header class="platform-heading">
-                <p class="platform-eyebrow">ATLAS · 产品界面演示</p>
+                <p class="platform-eyebrow">ATLAS · 多端工作台</p>
                 <h2 id="platforms-title">从桌面梳理，<span>到随手记录。</span></h2>
                 <p class="platform-intro">用同一套个人上下文，把资料整理与灵感捕获接续起来。</p>
             </header>
             <div class="phone-device-stage" data-phone-stage>
                 <div class="phone-device-copy">
-                    <p class="phone-device-kicker" data-phone-kicker>ATLAS · 设备概念演示</p>
+                    <p class="phone-device-kicker" data-phone-kicker>ATLAS · 多端硬件协同</p>
                     <h3><span data-phone-headline-first>合上轻装，</span><br><span data-phone-headline-second>展开从容。</span></h3>
                     <p class="phone-device-description" data-phone-description>合上时快速查看，展开后处理复杂任务。播放折叠演示，看看 ATLAS 如何适应两种屏幕状态。</p>
                     <a class="phone-device-link" href="home.html">探索 ATLAS 工作台 <span aria-hidden="true">→</span></a>
                 </div>
                 <div class="phone-model-column">
                     <div class="phone-model-selector" role="group" aria-label="选择设备概念示意">
-                        <button class="phone-model-selector__button" type="button" data-phone-choice="duo" aria-pressed="true">折叠屏示意</button>
-                        <button class="phone-model-selector__button" type="button" data-phone-choice="iphone-18-pro-max" aria-pressed="false">手机示意</button>
+                        <button class="phone-model-selector__button" type="button" data-phone-choice="duo" aria-pressed="true">iPhone Duo</button>
+                        <button class="phone-model-selector__button" type="button" data-phone-choice="iphone-18-pro-max" aria-pressed="false">iPhone 18 Pro Max</button>
                     </div>
                     <div class="phone-model-stage">
                         <div class="phone-model-glow" aria-hidden="true"></div>
                         <div class="phone-static-fallback phone-static-fallback--duo" data-phone-fallback="duo" aria-hidden="true">
-                            <div class="phone-duo-screen phone-duo-screen--inner">
-                                <img src="assets/img/iphone-duo-screen-inner.jpeg" alt="">
-                            </div>
-                            <div class="phone-duo-screen phone-duo-screen--outer">
-                                <img src="assets/img/iphone-duo-screen-outer.jpeg" alt="">
-                            </div>
+                            <img src="assets/img/dl-mockup-duo.webp" alt="iPhone Duo 标准折叠屏上运行的 ATLAS 工作台">
                         </div>
                         <div class="phone-static-fallback" data-phone-fallback="iphone-18-pro-max" aria-hidden="true" hidden>
-                            <div class="phone-static-frame">
-                                <img src="assets/img/atlas-iphone-screen.jpg" alt="">
-                            </div>
+                            <img src="assets/img/dl-mockup-iphone.webp" alt="iPhone 上运行的 ATLAS 移动工作台">
                         </div>
                         <model-viewer
                             class="phone-model-viewer"
@@ -710,7 +744,7 @@
                         data-unavailable-label="折叠演示暂不可用"
                         aria-pressed="false"
                         disabled>正在加载折叠演示…</button>
-                    <p class="phone-model-hint" data-phone-hint role="status" aria-live="polite">正在加载设备概念模型示意…</p>
+                    <p class="phone-model-hint" data-phone-hint role="status" aria-live="polite">正在加载 3D 硬件模型…</p>
                 </div>
             </div>
             <div class="platform-grid">
@@ -743,7 +777,18 @@
                     <span class="atlas-card-jump">打开生活视图 →</span>
                 </a>
             </div>
-            <p class="platform-disclaimer">设备外观与界面均为概念演示，不代表正式硬件适配清单。实际可用功能、模型服务与响应速度以当前产品配置为准。</p>
+            <div class="platform-release-strip" aria-label="桌面端下载与 iOS 发布说明">
+                <div class="platform-release-copy">
+                    <p class="platform-release-eyebrow">ATLAS 2.0 客户端发布状态 · MACOS &amp; IOS</p>
+                    <h3 class="platform-release-title">macOS 原生桌面端现已开放官网直接下载（Universal .dmg）</h3>
+                    <p class="platform-release-desc">适配 Apple Silicon 与 Intel（macOS 14.0+ · 15.6 MB）。iOS 端涵盖 <strong>iPhone</strong>、<strong>iPhone Duo</strong> 与 <strong>iPad</strong>，正式推出时间将根据 Apple 官方审批时间而定。</p>
+                </div>
+                <div class="platform-release-actions">
+                    <a class="platform-release-btn" href="assets/downloads/ATLAS-2.0-macOS-Universal.dmg" download="ATLAS-2.0-macOS-Universal.dmg">下载 macOS (.dmg)</a>
+                    <a class="platform-release-btn platform-release-btn--ghost" href="download.html">下载中心与 iOS 审批说明 →</a>
+                </div>
+            </div>
+            <p class="platform-disclaimer">macOS 原生桌面端现已开放官网下载；iOS 端包括 iPhone、iPhone Duo 与 iPad，具体推出时间根据 Apple 官方审批时间而定。</p>
         </div>
     </section>
 
@@ -1181,8 +1226,6 @@
             <div class="product-stage-visual">
                 <div class="stage-orbit" aria-hidden="true"></div>
                 <img src="assets/img/atlas-dashboard-preview.svg" alt="ATLAS 个人工作台界面示意">
-                <span class="stage-badge stage-badge-focus">界面示意</span>
-                <span class="stage-badge stage-badge-memory">内容为演示</span>
             </div>
         </div>
     </section>
@@ -1261,7 +1304,7 @@
     <section class="atlas-g-band atlas-g-band--porcelain" id="atlas-2-showcase" data-atlas-showcase aria-labelledby="atlas2-showcase-title">
         <div class="atlas-g-container">
             <header class="atlas-g-header">
-                <span class="atlas-g-pill"><span class="atlas-g-pill-dot" aria-hidden="true"></span>NEW IN ATLAS 2.0 · GOOGLE STYLE FEATURE TOUR</span>
+                <span class="atlas-g-pill"><span class="atlas-g-pill-dot" aria-hidden="true"></span>ATLAS 2.0 · CORE ARCHITECTURE</span>
                 <h2 class="atlas-g-display" id="atlas2-showcase-title">重新定义个人智能的 <span class="atlas-g-gradient-text">五大核心进化</span></h2>
                 <p class="atlas-g-lead">从四模型混合路由、工程级 Work 模式，到对标开放标准的 Skills & MCP 编排、90 天专注遥测与全文档视觉识别——点击下方标签，直观查看每项新能力的完整工作流。</p>
             </header>
@@ -1313,7 +1356,7 @@
     <section class="atlas-g-band atlas-g-band--obsidian" id="atlas-models" data-atlas-model-matrix aria-labelledby="atlas-models-title">
         <div class="atlas-g-container">
             <header class="atlas-g-header">
-                <span class="atlas-g-pill"><span class="atlas-g-pill-dot" aria-hidden="true"></span>ATLAS MODELS · FOUR-TIER ARCHITECTURE & 10 CHANNELS</span>
+                <span class="atlas-g-pill"><span class="atlas-g-pill-dot" aria-hidden="true"></span>ATLAS MODELS · 4 TIERS & 10 CHANNELS</span>
                 <h2 class="atlas-g-display" id="atlas-models-title">从端侧 0 消耗极速，到 <span class="atlas-g-gradient-text">1M 上下文</span> 旗舰推演</h2>
                 <p class="atlas-g-lead">点击下方四款 ATLAS 专属模型与 6 档推理深度（Fast → Max），实时检视吞吐效率、推演能力边界与本地 MLX / 云端混合执行轨迹。</p>
             </header>
@@ -1389,8 +1432,8 @@
     <section class="atlas-g-band atlas-g-band--porcelain" id="atlas-ecosystem-bento" aria-labelledby="atlas-bento-title">
         <div class="atlas-g-container">
             <header class="atlas-g-header">
-                <span class="atlas-g-pill"><span class="atlas-g-pill-dot" aria-hidden="true"></span>ECOSYSTEM & APPLE INTEGRATION</span>
-                <h2 class="atlas-g-display" id="atlas-bento-title">深入系统底层，从 <span class="atlas-g-gradient-text">灵动岛</span> 到企业级数据主权</h2>
+                <span class="atlas-g-pill"><span class="atlas-g-pill-dot" aria-hidden="true"></span>ECOSYSTEM · APPLE INTEGRATION</span>
+                <h2 class="atlas-g-display" id="atlas-bento-title">深入系统底层，从 <span class="atlas-nowrap">灵动岛</span> 到企业级数据主权</h2>
                 <p class="atlas-g-lead">不仅是一个网页或 App，而是贯穿 iPhone、Mac 与 Web 工作台的个人操作系统基础设施。</p>
             </header>
 
@@ -1732,11 +1775,15 @@
     </section>
     <!-- CTA Section -->
     <section class="cta" id="cta">
-        <h2>让复杂归于清晰，让每一步更有方向。</h2>
+        <div class="atlas-core atlas-core--closing" data-atlas-core="cosmos" role="img" aria-label="ATLAS 深空旋涡星系粒子场"></div>
+        <h2>你的世界。<br>你的智能。<br>你的 ATLAS。</h2>
         <p>从一个任务、一份资料或一个想法开始。</p>
         <div class="hero-cta">
             <a href="home.html" class="btn btn-primary">
                 探索 ATLAS
+            </a>
+            <a href="download.html" class="btn btn-secondary">
+                下载 Mac 客户端
             </a>
             <a href="#features" class="btn btn-secondary">
                 了解产品能力
@@ -1745,23 +1792,23 @@
     </section>
 
     <!-- Footer -->
-    <footer class="footer" style="background: #0b111d; color: #b8c7d9; padding: 6rem 2rem 2rem; border-top: 1px solid rgba(255, 255, 255, 0.1);">
-        <div style="max-width: 1400px; margin: 0 auto;">
+    <footer class="footer atlas-footer">
+        <div class="atlas-footer__inner">
             <!-- 页脚主要内容 -->
-            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 4rem; margin-bottom: 4rem;">
+            <div class="atlas-footer__grid">
                 <!-- 品牌栏 -->
-                <div>
-                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;">
-                        <img src="assets/img/atlas-logo.jpg" alt="ATLAS" style="width: 40px; height: 40px; border-radius: 10px;">
-                        <span style="font-size: 1.5rem; font-weight: 700; color: white;">ATLAS</span>
+                <div class="atlas-footer__brand">
+                    <div class="atlas-footer__brand-head">
+                        <img src="assets/img/atlas-logo.jpg" alt="ATLAS" class="atlas-footer__logo">
+                        <span class="atlas-footer__brand-name">ATLAS</span>
                     </div>
-                    <p style="font-size: 0.9375rem; line-height: 1.6; color: #a3b2c5; margin-bottom: 2rem; max-width: 320px;">
+                    <p class="atlas-footer__tagline">
                         个人智能操作系统<br>
                         让 AI 理解、组织并协助管理你的数字生活
                     </p>
                     <!-- 中国区社交入口 -->
-                    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
-                        <a href="https://www.xiaohongshu.com/" target="_blank" rel="noopener noreferrer" aria-label="打开小红书" title="小红书" style="width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 13px; background: #e94359; color: white; text-decoration: none; transition: transform 0.2s, filter 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.filter='brightness(1.1)';" onmouseout="this.style.transform='none'; this.style.filter='none';">
+                    <div class="atlas-footer__social">
+                        <a href="https://www.xiaohongshu.com/" target="_blank" rel="noopener noreferrer" aria-label="打开小红书" title="小红书" class="atlas-footer__social-link">
                             <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                                 <path d="M5.2 8.2a2.2 2.2 0 0 1 2.2-2.2h9.2a2.2 2.2 0 0 1 2.2 2.2v8a2.2 2.2 0 0 1-2.2 2.2H7.4a2.2 2.2 0 0 1-2.2-2.2v-8Z" stroke="currentColor" stroke-width="1.7"/>
                                 <circle cx="12" cy="12.2" r="3.1" stroke="currentColor" stroke-width="1.7"/>
@@ -1769,21 +1816,21 @@
                                 <path d="M8 4.2 9.1 2.8M12 4.2V2.5M16 4.2l1.1-1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                             </svg>
                         </a>
-                        <a href="https://mp.weixin.qq.com/s/JrW2Bgv7KmOAFQwi9pBNBw" target="_blank" rel="noopener noreferrer" aria-label="在新窗口打开 ATLAS 微信公众号文章" title="微信公众号" style="width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 13px; background: #08a85e; color: white; text-decoration: none; transition: transform 0.2s, filter 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.filter='brightness(1.1)';" onmouseout="this.style.transform='none'; this.style.filter='none';">
+                        <a href="https://mp.weixin.qq.com/s/JrW2Bgv7KmOAFQwi9pBNBw" target="_blank" rel="noopener noreferrer" aria-label="在新窗口打开 ATLAS 微信公众号文章" title="微信公众号" class="atlas-footer__social-link">
                             <svg width="27" height="27" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
                                 <path d="M13.3 5C6.9 5 1.7 9.1 1.7 14.2c0 2.9 1.6 5.5 4.3 7.2l-1.1 3.4 4-2.1c1.4.4 2.9.7 4.4.7-.4-.9-.6-1.8-.6-2.8 0-4.8 4.7-8.6 10.5-8.6h.7C22.8 8 18.5 5 13.3 5Zm-3.8 8.1a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm7.4 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Z"/>
                                 <path d="M30.3 20.5c0-4-4.1-7.2-9.1-7.2s-9.1 3.2-9.1 7.2 4.1 7.2 9.1 7.2c1.2 0 2.4-.2 3.4-.6l3.1 1.6-.8-2.7c2.1-1.3 3.4-3.3 3.4-5.5Zm-11.9-1.2a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2Zm5.7 0a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2Z"/>
                             </svg>
                         </a>
-                        <a href="https://im.qq.com/" target="_blank" rel="noopener noreferrer" aria-label="打开 QQ" title="QQ" style="width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 13px; background: #12a8f5; color: white; text-decoration: none; transition: transform 0.2s, filter 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.filter='brightness(1.1)';" onmouseout="this.style.transform='none'; this.style.filter='none';">
+                        <a href="https://im.qq.com/" target="_blank" rel="noopener noreferrer" aria-label="打开 QQ" title="QQ" class="atlas-footer__social-link">
                             <svg width="27" height="27" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
                                 <path d="M16 3.1c-5.1 0-8.6 4.7-8.6 11.5 0 1.2.1 2.4.4 3.5-1.5 2.3-3 5.9-2.2 7.2.5.8 1.7.2 3-1.2.7 1.3 1.7 2.4 3 3.1-.5.7-1.7 1.2-3.2 1.3-.5 0-.6.6 0 .8 1.3.6 3.4.5 5.1-.3.8.2 1.7.3 2.6.3s1.8-.1 2.6-.3c1.7.8 3.8.9 5.1.3.6-.2.5-.8 0-.8-1.5-.1-2.7-.6-3.2-1.3 1.3-.7 2.3-1.8 3-3.1 1.3 1.4 2.5 2 3 1.2.8-1.3-.7-4.9-2.2-7.2.3-1.1.4-2.3.4-3.5C24.6 7.8 21.1 3.1 16 3.1Z"/>
-                                <ellipse cx="12.7" cy="13.2" rx="1.15" ry="1.5" fill="#12a8f5"/>
-                                <ellipse cx="19.3" cy="13.2" rx="1.15" ry="1.5" fill="#12a8f5"/>
-                                <path d="M13.5 18.2c1.5 1.1 3.5 1.1 5 0" fill="none" stroke="#12a8f5" stroke-width="1.1" stroke-linecap="round"/>
+                                <ellipse cx="12.7" cy="13.2" rx="1.15" ry="1.5" fill="#0d121a"/>
+                                <ellipse cx="19.3" cy="13.2" rx="1.15" ry="1.5" fill="#0d121a"/>
+                                <path d="M13.5 18.2c1.5 1.1 3.5 1.1 5 0" fill="none" stroke="#0d121a" stroke-width="1.1" stroke-linecap="round"/>
                             </svg>
                         </a>
-                        <a href="https://github.com/yexufeng888-creator/atlas-ai.edu" target="_blank" rel="noopener noreferrer" aria-label="打开 ATLAS GitHub 仓库" title="GitHub" style="width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 13px; background: rgba(255, 255, 255, 0.08); color: white; text-decoration: none; transition: transform 0.2s, background 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.background='rgba(255, 255, 255, 0.16)';" onmouseout="this.style.transform='none'; this.style.background='rgba(255, 255, 255, 0.08)';">
+                        <a href="https://github.com/yexufeng888-creator/atlas-ai.edu" target="_blank" rel="noopener noreferrer" aria-label="打开 ATLAS GitHub 仓库" title="GitHub" class="atlas-footer__social-link">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                 <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
                             </svg>
@@ -1792,59 +1839,60 @@
                 </div>
 
                 <!-- 产品 -->
-                <div>
-                    <h4 style="font-size: 0.875rem; font-weight: 600; color: white; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 0.05em;">产品</h4>
-                    <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem;">
-                        <li><a href="product.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">产品能力</a></li>
-                        <li><a href="pricing.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">定价方案</a></li>
-                        <li><a href="home.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">工作台</a></li>
-                        <li><a href="ask.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">AI 问询</a></li>
-                        <li><a href="memory.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">智能记忆</a></li>
-                        <li><a href="agents.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">AI 智能体</a></li>
+                <div class="atlas-footer__col">
+                    <h4>产品</h4>
+                    <ul>
+                        <li><a href="download.html">下载桌面端</a></li>
+                        <li><a href="product.html">产品能力</a></li>
+                        <li><a href="pricing.html">定价方案</a></li>
+                        <li><a href="home.html">工作台</a></li>
+                        <li><a href="ask.html">AI 问询</a></li>
+                        <li><a href="memory.html">智能记忆</a></li>
+                        <li><a href="agents.html">AI 智能体</a></li>
                     </ul>
                 </div>
 
                 <!-- 资源 -->
-                <div>
-                    <h4 style="font-size: 0.875rem; font-weight: 600; color: white; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 0.05em;">资源</h4>
-                    <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem;">
-                        <li><a href="blog.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">博客</a></li>
-                        <li><a href="help-center.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">帮助中心</a></li>
-                        <li><a href="developers.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">开发者中心</a></li>
-                        <li><a href="life.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">生活中心</a></li>
-                        <li><a href="api.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">API 接口</a></li>
-                        <li><a href="community.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">社区论坛</a></li>
-                        <li><a href="changelog.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">更新日志</a></li>
+                <div class="atlas-footer__col">
+                    <h4>资源</h4>
+                    <ul>
+                        <li><a href="blog.html">博客</a></li>
+                        <li><a href="help-center.html">帮助中心</a></li>
+                        <li><a href="developers.html">开发者中心</a></li>
+                        <li><a href="life.html">生活中心</a></li>
+                        <li><a href="api.html">API 接口</a></li>
+                        <li><a href="community.html">社区论坛</a></li>
+                        <li><a href="changelog.html">更新日志</a></li>
                     </ul>
                 </div>
 
                 <!-- 公司 -->
-                <div>
-                    <h4 style="font-size: 0.875rem; font-weight: 600; color: white; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 0.05em;">公司</h4>
-                    <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem;">
-                        <li><a href="team.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">关于我们</a></li>
-                        <li><a href="careers.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">加入我们</a></li>
-                        <li><a href="news.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">新闻动态</a></li>
-                        <li><a href="partners.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">合作伙伴</a></li>
-                        <li><a href="contact.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">联系我们</a></li>
+                <div class="atlas-footer__col">
+                    <h4>公司</h4>
+                    <ul>
+                        <li><a href="team.html">关于我们</a></li>
+                        <li><a href="careers.html">加入我们</a></li>
+                        <li><a href="news.html">新闻动态</a></li>
+                        <li><a href="partners.html">合作伙伴</a></li>
+                        <li><a href="contact.html">联系我们</a></li>
                     </ul>
                 </div>
 
                 <!-- 法律 -->
-                <div>
-                    <h4 style="font-size: 0.875rem; font-weight: 600; color: white; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 0.05em;">法律</h4>
-                    <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem;">
-                        <li><a href="privacy-policy.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">隐私政策</a></li>
-                        <li><a href="terms.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">服务条款</a></li>
-                        <li><a href="cookies.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">Cookie 政策</a></li>
-                        <li><a href="copyright.html" style="color: #a3b2c5; text-decoration: none; font-size: 0.9375rem; transition: color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='#a3b2c5'">版权声明</a></li>
+                <div class="atlas-footer__col">
+                    <h4>法律</h4>
+                    <ul>
+                        <li><a href="privacy-policy.html">隐私政策</a></li>
+                        <li><a href="terms.html">服务条款</a></li>
+                        <li><a href="cookies.html">Cookie 政策</a></li>
+                        <li><a href="copyright.html">版权声明</a></li>
                     </ul>
                 </div>
             </div>
 
             <!-- 页脚底部 -->
-            <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-                <a href="index-en.html" style="display: flex; align-items: center; gap: 0.5rem; color: #06b6d4; text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: color 0.2s;" onmouseover="this.style.color='#0891b2'" onmouseout="this.style.color='#06b6d4'">
+            <div class="atlas-footer__bottom">
+                <a href="index-en.html" class="atlas-footer__lang">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="10"/>
                         <line x1="2" y1="12" x2="22" y2="12"/>
@@ -1869,75 +1917,16 @@
         </div>
     </section>
 
-    <!-- 响应式样式 -->
-    <style>
-        @media (max-width: 1024px) {
-            .footer > div > div:first-child {
-                grid-template-columns: repeat(3, 1fr) !important;
-            }
 
-            .footer > div > div:first-child > div:first-child {
-                grid-column: 1 / -1 !important;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .footer > div > div:first-child {
-                grid-template-columns: 1fr !important;
-            }
-
-            .footer > div > div:last-child {
-                flex-direction: column !important;
-                align-items: flex-start !important;
-            }
-        }
-    </style>
-
-    <script src="assets/js/atlas-shell.js?v=20261206-ui2"></script>
-    <script src="assets/js/atlas-scroll.js?v=20261205-scroll2"></script>
+    <script defer src="assets/js/atlas-core.js?v=20261206-v9"></script>
+    <script src="assets/js/atlas-shell.js?v=20261206-v10"></script>
+    <script src="assets/js/atlas-scroll.js?v=20261206-v9"></script>
     <script src="assets/js/product-film.js?v=20261204e"></script>
     <script src="assets/js/homepage-workflow.js?v=20261204e"></script>
-    <script src="assets/js/device-model.js?v=20261204e"></script>
+    <script src="assets/js/device-model.js?v=20261206-v3"></script>
     <script src="assets/js/apple-atlas-video.js?v=20261204e"></script>
     <script src="assets/js/chip-performance-slider.js?v=20261205-scroll2" defer></script>
-    <script src="assets/js/atlas-google-showcase.js?v=20261204e" defer></script>
-
-    <style>
-        /* 3D 卡片效果 */
-        .card-3d {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            transform-style: preserve-3d;
-            will-change: transform;
-        }
-
-        .card-3d:hover {
-            transform: translateY(-10px) rotateX(5deg);
-        }
-
-        /* 增强的卡片 3D 效果 */
-        .feature-card,
-        .use-cases > .scene-grid > .scene-card,
-        .faq > div > div {
-            transform: translateZ(0);
-            backface-visibility: hidden;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-8px) translateZ(20px);
-        }
-
-        /* 优化动画性能 */
-        @media (prefers-reduced-motion: reduce) {
-            .card-3d,
-            .feature-card {
-                transition: none;
-                transform: none !important;
-            }
-        }
-    </style>
-
-    <script>
-    </script>
-
+    <script src="assets/js/atlas-google-showcase.js?v=20261206-v4" defer></script>
+    <script src="assets/js/atlas-model-3d.js?v=20261206-v4" defer></script>
 </body>
 </html>

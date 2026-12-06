@@ -3,68 +3,202 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="說明工作階段 Token、語言設定記憶及防自動化風控所需的最小技術儲存項目。">
+    <meta name="description" content="全面列出 ATLAS 網頁端 Cookie / localStorage / sessionStorage 鍵值明細、外部網絡傳輸清單、Apple iOS/macOS 原生 SwiftData / UserDefaults / Keychain / App Group / CoreSpotlight 與 Siri 本地容器機制及清除教學。">
     <link rel="canonical" href="https://wwwatlasai.com/cookies-hk.html">
-    <title>Cookie 與本地儲存政策（香港） - ATLAS</title>
+    <title>Cookie、本地儲存與系統容器政策（中國香港） - ATLAS</title>
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
-    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261204e">
-    <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261204e">
-    <link rel="stylesheet" href="assets/css/legal-hub.css?v=20261204e">
+    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261206-v8">
+    <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261206-v9">
+    <link rel="stylesheet" href="assets/css/atlas-design.css?v=20261206-design1">
+    <link rel="stylesheet" href="assets/css/atlas-v3-tokens.css?v=20261206-v3">
+    <link rel="stylesheet" href="assets/css/atlas-public-3.css?v=20261206a">
+    <link rel="stylesheet" href="assets/css/legal-hub.css?v=20261206-v11">
+    <script>try{var t=localStorage.getItem('atlas-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.setAttribute('data-theme','dark');}else if(t==='light'){document.documentElement.setAttribute('data-theme','light');}}catch(e){}</script>
+    <meta property="og:title" content="Cookie、本地儲存與系統容器政策（中國香港） - ATLAS">
+    <meta property="og:description" content="全面列出 ATLAS 網頁端 Cookie / localStorage / sessionStorage 鍵值明細、外部網絡傳輸清單、Apple iOS/macOS 原生 SwiftData / UserDefaults / Keychain / App Group / CoreSpotlight 與 Siri 本地容器機制及清除教學。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://wwwatlasai.com/cookies-hk.html">
+    <meta property="og:image" content="https://wwwatlasai.com/assets/img/atlas-hero-lightveil-poster.jpg">
+    <link rel="alternate" hreflang="zh-CN" href="https://wwwatlasai.com/cookies.html">
+    <link rel="alternate" hreflang="zh-HK" href="https://wwwatlasai.com/cookies-hk.html">
+    <link rel="alternate" hreflang="zh-TW" href="https://wwwatlasai.com/cookies-tw.html">
+    <link rel="alternate" hreflang="en" href="https://wwwatlasai.com/cookies-en.html">
+    <link rel="alternate" hreflang="ja" href="https://wwwatlasai.com/cookies-ja.html">
+    <link rel="alternate" hreflang="ko" href="https://wwwatlasai.com/cookies-ko.html">
+    <link rel="alternate" hreflang="x-default" href="https://wwwatlasai.com/cookies.html">
 </head>
 <body class="has-global-nav atlas-legal-page">
     <nav class="global-nav"></nav>
 
     <header class="legal-hero">
         <div class="legal-hero-inner">
-            <div class="legal-eyebrow">中國香港 (HK) · 香港法例第 486 章 PDPO · UEMO · 版權條例</div>
-            <h1>Cookie 與本地儲存政策（香港）</h1>
-            <p class="legal-hero-sub">說明工作階段 Token、語言設定記憶及防自動化風控所需的最小技術儲存項目。</p>
+            <div class="legal-eyebrow">中國香港 (HK) · 香港法例第 486 章 PDPO · UEMO · 第 528 章版權條例</div>
+            <h1>Cookie、本地儲存與系統容器政策</h1>
+            <p class="legal-hero-sub">透明披露網頁必要認證憑證、語系與主題偏好、Turnstile 防爬蟲憑證、實時匯率快取、外部傳輸端點以及 Apple 原生裝置端資料容器政策（涵蓋 Apple Intelligence 與 Siri）。</p>
             <div class="legal-hero-meta">
-                <span class="legal-meta-pill">生效日期: 2026 年 12 月 4 日</span>
+                <span class="legal-meta-pill">生效及更新日期：2026 年 12 月 6 日</span>
                 <span class="legal-meta-pill">營運主體：Atlas Intelligence (Shanghai) Inc.</span>
-                <span class="legal-meta-pill">Contact: yexufeng888@gmail.com</span>
+                <span class="legal-meta-pill">私隱及合規聯絡：yexufeng888@gmail.com</span>
             </div>
         </div>
     </header>
 
     <div class="legal-toolbar-wrap">
         <div class="legal-toolbar">
-            <nav class="legal-pill-row" aria-label="Legal documents">
-                <a class="legal-pill" href="privacy-policy-hk.html?lang=zh-hk">私隱政策</a>
-<a class="legal-pill" href="terms-hk.html?lang=zh-hk">服務條款</a>
-<a class="legal-pill is-active" href="cookies-hk.html?lang=zh-hk">Cookie 與本地儲存政策</a>
-<a class="legal-pill" href="copyright-hk.html?lang=zh-hk">版權與知識產權聲明</a>
-            </nav>
-            <nav class="legal-pill-row" aria-label="Jurisdictions">
-                <a class="legal-pill" href="cookies.html?lang=zh-cn">中国大陆 (PRC)</a>
-<a class="legal-pill is-active" href="cookies-hk.html?lang=zh-hk">中國香港 (HK)</a>
-<a class="legal-pill" href="cookies-tw.html?lang=zh-tw">中國台灣 (TW)</a>
-<a class="legal-pill" href="cookies-en.html?lang=en">Global / US / EU / UK</a>
-<a class="legal-pill" href="cookies-ja.html?lang=ja">日本 (Japan)</a>
-<a class="legal-pill" href="cookies-ko.html?lang=ko">대한민국 (Korea)</a>
-            </nav>
+            <div class="legal-toolbar-group">
+                <span class="legal-group-label">法律文件</span>
+                <nav class="legal-pill-row" aria-label="Legal documents">
+                    <a class="legal-pill" href="privacy-policy-hk.html?lang=zh-hk">私隱政策</a>
+                    <a class="legal-pill" href="terms-hk.html?lang=zh-hk">服務條款</a>
+                    <a class="legal-pill is-active" href="cookies-hk.html?lang=zh-hk">Cookie 與本地儲存政策</a>
+                    <a class="legal-pill" href="copyright-hk.html?lang=zh-hk">版權與知識產權聲明</a>
+                </nav>
+            </div>
+            <div class="legal-toolbar-group">
+                <span class="legal-group-label">司法轄區</span>
+                <nav class="legal-pill-row" aria-label="Jurisdictions">
+                    <a class="legal-pill" href="cookies.html?lang=zh-cn">中国大陆 (PRC)</a>
+                    <a class="legal-pill is-active" href="cookies-hk.html?lang=zh-hk">中國香港 (HK)</a>
+                    <a class="legal-pill" href="cookies-tw.html?lang=zh-tw">中國台灣 (TW)</a>
+                    <a class="legal-pill" href="cookies-en.html?lang=en">Global / US / EU / UK</a>
+                    <a class="legal-pill" href="cookies-ja.html?lang=ja">日本 (Japan)</a>
+                    <a class="legal-pill" href="cookies-ko.html?lang=ko">대한민국 (Korea)</a>
+                </nav>
+            </div>
         </div>
     </div>
 
     <main class="legal-container">
-        <div class="legal-callout"><strong>私隱透明度（Cap. 486）：</strong>本網站僅為驗證登入、保存地區語言偏好及保障安全防爬蟲而寫入必要技術標識，不使用跨網站廣告追蹤。</div>
-        <article class="legal-surface-card">
-            
-    <section>
-      <h2>1. 本機儲存與必要 Token 清單</h2>
-      <ul>
-        <li><strong>登入驗證（<code>sb-*-auth-token</code>）：</strong>確保帳戶安全存取及支付二次驗證。</li>
-        <li><strong>地區與外觀偏好（<code>atlas-locale</code> / <code>atlas-theme</code>）：</strong>跨頁維持繁體中文（香港）顯示與高對比主題設定。</li>
-        <li><strong>即時匯率暫存（<code>atlas_fx_rates_v1</code>）：</strong>暫存美元兌港元等即時參考匯率 6 小時，免卻重複查詢。</li>
-        <li><strong>人機驗證護盾（Cloudflare Turnstile）：</strong>防範自動惡意請求，於瀏覽器頁籤關閉後過期。</li>
-      </ul>
-      <p>你隨時可透過瀏覽器清除所有 Cookie 及本地儲存，或聯絡 <a href="mailto:yexufeng888@gmail.com">yexufeng888@gmail.com</a>。</p>
+        <div class="legal-shell-grid">
+            <aside class="legal-sidebar">
+                <nav class="legal-toc" aria-label="目錄 · 快速跳轉">
+                    <div class="legal-toc-title">目錄 · 快速跳轉</div>
+                    <ul class="legal-toc-list">
+                        <li><a href="#overview">1. 儲存技術分類與零追蹤保證</a></li>
+                        <li><a href="#web-storage">2. 網頁儲存鍵名全清冊</a></li>
+                        <li><a href="#external-transmissions">3. 外部網絡連線與傳輸端點</a></li>
+                        <li><a href="#native-containers">4. Apple 生態及 Siri 本地容器</a></li>
+                        <li><a href="#gpc-dnt">5. GPC 與不追蹤訊號立場</a></li>
+                        <li><a href="#controls">6. 分步管理與清除指南</a></li>
+                    </ul>
+                </nav>
+                <div class="legal-sidebar-meta">
+                    <strong>合規主體及聯絡窗口</strong>
+                    <p>Atlas Intelligence (Shanghai) Inc. · 端側優先 · 零廣告追蹤</p>
+                    <p>私隱及合規專線： <a href="mailto:yexufeng888@gmail.com">yexufeng888@gmail.com</a></p>
+                    <p><a href="settings-privacy.html">前往私隱控制中心 →</a></p>
+                </div>
+            </aside>
+            <div class="legal-main-column">
+                <div class="legal-callout"><strong>零廣告追蹤承諾（香港 PDPO 及 UEMO 合規）：</strong>ATLAS 絕不在站內或 App 內植入第三方跨網站廣告追蹤 Cookie、IDFA 識別碼或行為側寫指令碼；本頁列明之技術儲存全數用於驗證登入、防衛攻擊與保護離線資料安全。</div>
+                <article class="legal-surface-card">
+
+    <section id="overview">
+      <h2>1. 儲存類別定義及「零跨站廣告追蹤」承諾</h2>
+      <div class="legal-table-wrap"><table class="legal-table">
+        <thead><tr><th>類別</th><th>啟用機制</th><th>私隱邊界與適用情境</th></tr></thead>
+        <tbody>
+          <tr><td><strong>一、嚴格必要會話與安全憑證</strong></td><td>維持登入及付款防濫用必須啟用</td><td>保存 Supabase Auth 權杖、10 分鐘 Step-Up OTP 二次確認狀態與 Cloudflare Turnstile 人機憑證。</td></tr>
+          <tr><td><strong>二、功能性與外觀偏好</strong></td><td>隨切換語系/主題記錄</td><td>保留「中國香港 (HK)」版本與 Obsidian/Porcelain 外觀模式，避免頁面閃爍。</td></tr>
+          <tr><td><strong>三、本機離線沙盒狀態</strong></td><td>訪客模式純本機儲存（按 <kbd>⌘K</kbd> 即時重置）</td><td>在瀏覽器內保存未登入體驗之任務與筆記草稿，絕不上傳雲端。</td></tr>
+          <tr><td><strong>四、跨站廣告 / IDFA 追蹤</strong></td><td><strong>永久禁用（零部署）</strong></td><td>完全不採用第三方廣告像素、IDFA 追蹤器或個人數據買賣行為。</td></tr>
+        </tbody>
+      </table></div>
     </section>
-    
-        </article>
+
+    <section id="web-storage">
+      <h2>2. 網頁端 Cookie 與瀏覽器 Web Storage 全表</h2>
+      <div class="legal-table-wrap"><table class="legal-table">
+        <thead><tr><th>鍵名 / 識別符</th><th>類型與所屬</th><th>具體用途及保存期限</th></tr></thead>
+        <tbody>
+          <tr><td><code>sb-*-auth-token</code></td><td>嚴格必要 · Supabase Auth</td><td>保存登入權杖及付款前 Step-Up OTP 二次認證；登出或清除網站資料後即時銷毀。</td></tr>
+          <tr><td><code>atlas_site_gate_pass_v1</code></td><td>嚴格必要 · <code>sessionStorage</code></td><td>確認已通過 Cloudflare Turnstile 防機器人驗證；最長保留 <strong>3,600 秒</strong>或關閉分頁失效。</td></tr>
+          <tr><td><code>atlas-locale</code> / <code>atlas-theme</code></td><td>功能偏好 · <code>localStorage</code></td><td>記住語言法域及 Obsidian/Porcelain 主題設定直至手動變更或清除。</td></tr>
+          <tr><td><code>atlas_fx_rates_v1</code></td><td>參考匯率暫存 · 6 小時</td><td>暫存港元（HKD）等 8 貨幣實時參考匯率，減低外部介面頻繁連線。</td></tr>
+          <tr><td><code>atlas-os-state-v2</code> · <code>atlas_chats</code> · <code>atlas_chat_persona</code> · <code>atlas_agent_arch_state_v2</code> · <code>atlas_settings_state_v1</code> · <code>atlas-prefill-ask</code> · <code>atlas_auth</code></td><td>工作台本機沙盒 · <code>localStorage</code></td><td>儲存訪客沙盒待辦、記憶筆記、對話人設及擴充狀態；支援 <kbd>⌘K</kbd> 一鍵重置。</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="external-transmissions">
+      <h2>3. 外部網絡連線與資料傳輸清單</h2>
+      <div class="legal-table-wrap"><table class="legal-table">
+        <thead><tr><th>外部接收節點</th><th>觸發條件</th><th>傳輸內容及用途</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Supabase Edge（<code>*.supabase.co</code>）</strong></td><td>登入認證、OTP 核驗、頭像上傳或雲端同步。</td><td>TLS 1.3 加密傳送認證憑證與按帳戶 RLS 隔離之 <code>syncSeq</code> 變更資料。</td></tr>
+          <tr><td><strong>Cloudflare Turnstile（<code>challenges.cloudflare.com</code>）</strong></td><td>訪問受保護認證/結算頁進行人機保護核查。</td><td>僅傳送驗證權杖與防自動化安全所需連線網路特徵。</td></tr>
+          <tr><td><strong>Creem / Lemon Squeezy 及 Apple</strong></td><td>用戶點選訂閱升級或於應用程式內發起 StoreKit 2 購買。</td><td>會員方案識別與訂單確認狀態（卡號由 PCI-DSS Level 1 持牌閘道直接處理）。</td></tr>
+          <tr><td><strong>用戶自選 AI / 連接器</strong></td><td>當閣下明確選定雲模型、BYOK 通道、GitHub/DuckDuckGo 唯讀搜尋或核准 HTTPS Webhook。</td><td>經 <code>AtlasSecurityRedactor</code> 脫敏後的授權負載；「僅限本機 / 高度敏感」節點嚴禁上傳。</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="native-containers">
+      <h2>4. 原生 iOS / macOS 本機容器、Keychain 與 Apple Intelligence / Siri 設定鍵</h2>
+      <div class="legal-table-wrap"><table class="legal-table">
+        <thead><tr><th>Apple 系統容器</th><th>存放項目與鍵名</th><th>私隱隔離機制</th></tr></thead>
+        <tbody>
+          <tr><td><strong>SwiftData 沙盒</strong></td><td>本機任務、記憶等級（個人同步 / 僅限本機 / 高度敏感）、專注及對話記錄。</td><td>以 <code>AtlasOwnerScope</code> 隔離登入帳戶，不對第三方公開。</td></tr>
+          <tr><td><strong><code>UserDefaults</code> 設定鍵</strong></td><td><code>atlas_siri_voice_style_v1</code>、<code>atlas_siri_auto_fallback_local_v1</code>、<code>atlas_siri_save_history_v1</code>、<code>atlas_biometric_lock_enabled</code>、<code>atlas_cached_active_count</code>、<code>atlas_cached_top_task</code>。</td><td>純本機布爾及計數開關，不包含敏感長文本內容。</td></tr>
+          <tr><td><strong>Apple Keychain（<code>kSecClassGenericPassword</code>）</strong></td><td>登入會話權杖及個人自備 BYOK API Keys（群組 <code>com.yexufeng.atlasai.shared</code>）。</td><td>受 Apple 硬體安全隔區保護，刪除密鑰或登出即抹除。</td></tr>
+          <tr><td><strong>App Group（<code>AtlasExtensionBridge</code>）</strong></td><td>主程式與 WidgetKit、ActivityKit 動態島及 Share Extension 間交換進度與分享項目。</td><td>僅限同簽名 ATLAS 擴充組件於本機讀取。</td></tr>
+          <tr><td><strong>CoreSpotlight（<code>IndexedEntity</code>）與記憶體緩衝</strong></td><td>最多 60 條非私密待辦及 60 條普通記憶；以及 0 秒留存之語音辨識 RAM 串流、<code>PDFKit</code>（至多 40 頁）與 <code>Vision</code> OCR。</td><td><strong>開啟 Face ID/Touch ID 鎖定後，私密與高度敏感項目即徹底從 Spotlight 索引中移除。</strong></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="gpc-dnt">
+      <h2>5. 全球私隱控制（GPC）及不追蹤訊號承諾</h2>
+      <p>基於 ATLAS 絕不部署第三方跨站廣告追蹤或出售個人數據，您的瀏覽器不論有否發送 GPC 或 Do-Not-Track 訊號，均可享有同等的零廣告追蹤保障。</p>
+    </section>
+
+    <section id="controls">
+      <h2>6. 管理、檢查與徹底清除指引</h2>
+      <p>您可隨時透過 <a href="settings-privacy.html">私隱控制設定</a>、瀏覽器開發者工具清除網站儲存、按 <kbd>⌘K</kbd> 重置網頁工作台沙盒，或在 ATLAS「設定 → Siri 語音直答與 Apple 智能」與蘋果系統「設定 → Apple 智能與 Siri」關閉歷史留存與 Spotlight 索引。查詢聯絡：<a href="mailto:yexufeng888@gmail.com">yexufeng888@gmail.com</a>。</p>
+    </section>
+
+                </article>
+            </div>
+        </div>
     </main>
 
-    <script src="assets/js/atlas-shell.js?v=20261206-ui2"></script>
-    <script src="assets/js/atlas-scroll.js?v=20261204e"></script>
+    <script>
+      (function () {
+        document.querySelectorAll('.legal-table').forEach(function (table) {
+          var headers = Array.prototype.slice.call(table.querySelectorAll('thead th')).map(function (th) {
+            return (th.textContent || '').trim();
+          });
+          if (!headers.length) return;
+          table.classList.add('has-thead');
+          table.querySelectorAll('tbody tr').forEach(function (tr) {
+            Array.prototype.slice.call(tr.children).forEach(function (cell, idx) {
+              if (cell.tagName === 'TD' && headers[idx]) {
+                cell.setAttribute('data-label', headers[idx]);
+              }
+            });
+          });
+        });
+
+        var links = Array.prototype.slice.call(document.querySelectorAll('.legal-toc-list a[href^="#"]'));
+        if (!links.length || !('IntersectionObserver' in window)) return;
+        var map = new Map();
+        links.forEach(function (a) {
+          var el = document.getElementById(a.getAttribute('href').slice(1));
+          if (el) map.set(el, a);
+        });
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            links.forEach(function (a) { a.classList.remove('is-current'); });
+            var link = map.get(entry.target);
+            if (link) link.classList.add('is-current');
+          });
+        }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 });
+        map.forEach(function (_, el) { io.observe(el); });
+        links[0].classList.add('is-current');
+      })();
+    </script>
+    <script src="assets/js/atlas-shell.js?v=20261206-v9"></script>
+    <script src="assets/js/atlas-scroll.js?v=20261206-v9"></script>
 </body>
 </html>

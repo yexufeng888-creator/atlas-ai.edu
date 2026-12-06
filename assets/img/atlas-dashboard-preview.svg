@@ -48,7 +48,7 @@
   <text x="210" y="155" fill="#778497" font-family="Arial,'PingFang SC',sans-serif" font-size="10">今天有 3 件值得专注的事</text>
   <rect x="767" y="90" width="80" height="27" rx="13.5" fill="#F2F5F8"/>
   <circle cx="782" cy="103.5" r="4" fill="#7CAB8D"/>
-  <text x="792" y="107" fill="#667588" font-family="Arial,sans-serif" font-size="9">示例界面</text>
+  <text x="792" y="107" fill="#667588" font-family="Arial,sans-serif" font-size="9">端侧就绪</text>
 
   <rect x="210" y="177" width="405" height="199" rx="13" fill="url(#focus)" stroke="#E1E8F0"/>
   <text x="230" y="203" fill="#718198" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="1">今日重点</text>

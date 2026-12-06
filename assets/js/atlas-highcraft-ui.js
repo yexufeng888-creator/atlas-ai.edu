@@ -420,7 +420,7 @@
       'pointermove',
       (e) => {
         const card = e.target && e.target.closest ? e.target.closest('.atlas-spotlight-card') : null;
-        if (!card) return;
+        if (!card || card.classList.contains('atlas-tilt-3d')) return;
         const rect = card.getBoundingClientRect();
         card.style.setProperty('--spot-x', `${(e.clientX - rect.left).toFixed(1)}px`);
         card.style.setProperty('--spot-y', `${(e.clientY - rect.top).toFixed(1)}px`);

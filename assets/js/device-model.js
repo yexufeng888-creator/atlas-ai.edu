@@ -11,23 +11,23 @@
   const LOCALES = {
     'zh-CN': {
       duo: {
-        label: '折叠屏示意',
-        alt: '折叠屏设备概念模型，内外屏展示 ATLAS 界面示意',
-        kicker: 'ATLAS · 设备概念演示',
+        label: 'iPhone Duo',
+        alt: 'iPhone Duo 标准折叠屏上运行的 ATLAS 双屏工作台',
+        kicker: 'ATLAS · 多端硬件协同',
         headlineFirst: '合上轻装，',
         headlineSecond: '展开从容。',
-        description: '查看折叠屏形态下的界面布局示意。此模型用于展示概念，不代表正式设备适配。',
-        readyHint: '可拖动旋转查看 · 点击播放折叠演示',
-        loadErrorHint: '3D 模型暂不可用 · 当前显示界面示意'
+        description: '查看折叠屏（iPhone Duo）形态下的界面布局；iOS 端涵盖 iPhone、iPhone Duo 与 iPad，具体推出时间依据 Apple 审批进度而定。',
+        readyHint: '可拖动旋转查看 3D 设备形态 · 点击播放折叠演示',
+        loadErrorHint: '3D 模型暂不可用 · 当前显示标准机型预览'
       },
       'iphone-18-pro-max': {
-        label: '手机示意',
-        alt: '手机概念模型，屏幕展示 ATLAS 移动工作台界面示意',
-        kicker: 'ATLAS · 移动体验概念',
+        label: 'iPhone 18 Pro Max',
+        alt: '手机模型，屏幕展示 ATLAS 移动工作台界面',
+        kicker: 'ATLAS · 移动体验',
         headlineFirst: '重要的事，',
         headlineSecond: '随时在手边。',
-        description: '查看移动工作台的界面布局示意。此模型用于展示概念，不代表正式设备适配。',
-        readyHint: '可拖动旋转查看 · 界面为概念示意',
+        description: '查看移动工作台的界面布局；macOS 桌面端现已开放下载，iOS 端（iPhone / iPhone Duo / iPad）上线时间视审批而定。',
+        readyHint: '可拖动旋转查看 3D 设备形态',
         textureErrorHint: 'ATLAS 屏幕贴图暂不可用 · 仍可旋转查看'
       },
       decompressing: (l) => `正在下载并解压 ${l} 三维模型…`,
@@ -39,23 +39,23 @@
     },
     'zh-HK': {
       duo: {
-        label: '摺疊屏概念',
-        alt: '摺疊屏裝置概念模型，內外螢幕展示 ATLAS 介面示意',
-        kicker: 'ATLAS · 裝置概念示範',
+        label: 'iPhone Duo',
+        alt: 'iPhone Duo 標準摺疊屏上運行的 ATLAS 雙屏工作台',
+        kicker: 'ATLAS · 多端硬件協同',
         headlineFirst: '合上輕裝，',
         headlineSecond: '展開從容。',
-        description: '預覽摺疊屏形態下的介面佈局概念。此模型僅供概念展示，不代表正式硬件適配。',
-        readyHint: '可拖動旋轉預覽 · 點擊播放摺疊示範',
-        loadErrorHint: '3D 模型暫不可用 · 目前顯示靜態介面示意'
+        description: '預覽摺疊屏（iPhone Duo）形態下的介面佈局；iOS 端涵蓋 iPhone、iPhone Duo 與 iPad，具體推出時間視 Apple 審批時間而定。',
+        readyHint: '可拖動旋轉預覽 3D 裝置形態 · 點擊播放摺疊示範',
+        loadErrorHint: '3D 模型暫不可用 · 目前顯示標準機型預覽'
       },
       'iphone-18-pro-max': {
-        label: '手機概念',
-        alt: '手機概念模型，螢幕展示 ATLAS 流動工作台介面示意',
-        kicker: 'ATLAS · 流動體驗概念',
+        label: 'iPhone 18 Pro Max',
+        alt: '手機模型，螢幕展示 ATLAS 流動工作台介面',
+        kicker: 'ATLAS · 流動體驗',
         headlineFirst: '重要的事，',
         headlineSecond: '隨時在手邊。',
-        description: '預覽流動工作台的介面佈局概念。此模型僅供概念展示，不代表正式硬件適配。',
-        readyHint: '可拖動旋轉預覽 · 介面為概念示意',
+        description: '預覽流動工作台的介面佈局；macOS 桌面端現已開放下載，iOS 端（iPhone / iPhone Duo / iPad）上線時間視審批而定。',
+        readyHint: '可拖動旋轉檢視 3D 裝置形態',
         textureErrorHint: 'ATLAS 螢幕貼圖暫不可用 · 仍可旋轉預覽'
       },
       decompressing: (l) => `正在下載並解壓 ${l} 3D 模型…`,
@@ -67,23 +67,23 @@
     },
     'zh-TW': {
       duo: {
-        label: '摺疊機概念',
-        alt: '摺疊機裝置概念模型，內外螢幕展示 ATLAS 介面示意',
-        kicker: 'ATLAS · 裝置概念展示',
+        label: 'iPhone Duo',
+        alt: 'iPhone Duo 標準摺疊機上執行的 ATLAS 雙螢幕工作台',
+        kicker: 'ATLAS · 跨裝置硬體協同',
         headlineFirst: '闔上輕裝，',
         headlineSecond: '展開從容。',
-        description: '查看摺疊螢幕形態下的介面佈局示意。此模型用於概念展示，不代表正式硬體適配。',
-        readyHint: '可拖曳旋轉檢視 · 點擊播放摺疊展示',
-        loadErrorHint: '3D 模型暫不可用 · 目前顯示介面示意'
+        description: '檢視摺疊螢幕（iPhone Duo）形態下的介面佈局；iOS 端涵蓋 iPhone、iPhone Duo 與 iPad，推出時間將依 Apple 審核時間而定。',
+        readyHint: '可拖曳旋轉檢視 3D 裝置形態 · 點擊播放摺疊展示',
+        loadErrorHint: '3D 模型暫不可用 · 目前顯示標準機型預覽'
       },
       'iphone-18-pro-max': {
-        label: '手機概念',
-        alt: '手機概念模型，螢幕展示 ATLAS 行動工作台介面示意',
-        kicker: 'ATLAS · 行動體驗概念',
+        label: 'iPhone 18 Pro Max',
+        alt: '手機模型，螢幕展示 ATLAS 行動工作台介面',
+        kicker: 'ATLAS · 行動體驗',
         headlineFirst: '重要的事，',
         headlineSecond: '隨時在手邊。',
-        description: '查看行動工作台的介面佈局示意。此模型用於概念展示，不代表正式硬體適配。',
-        readyHint: '可拖曳旋轉檢視 · 介面為概念示意',
+        description: '檢視行動工作台的介面佈局；macOS 桌面端現已開放下載，iOS 端（iPhone / iPhone Duo / iPad）上線時間依審核時間而定。',
+        readyHint: '可拖曳旋轉檢視 3D 裝置形態',
         textureErrorHint: 'ATLAS 螢幕貼圖暫不可用 · 仍可旋轉檢視'
       },
       decompressing: (l) => `正在下載並解壓縮 ${l} 3D 模型…`,
@@ -95,23 +95,23 @@
     },
     en: {
       duo: {
-        label: 'Foldable Concept',
-        alt: 'Foldable device concept model showing ATLAS inner and outer screens',
-        kicker: 'ATLAS · DEVICE CONCEPT',
+        label: 'Foldable View',
+        alt: 'Foldable Apple iPhone Duo showing ATLAS dual-screen layout',
+        kicker: 'ATLAS · MULTI-FORM WORKSPACE',
         headlineFirst: 'Compact when folded,',
         headlineSecond: 'expansive when open.',
-        description: 'Inspect how ATLAS adapts across foldable outer and inner screens. Concept preview only.',
+        description: 'See how ATLAS adapts across foldable outer and inner screens (iPhone Duo). iOS support covers iPhone, iPhone Duo, and iPad; launch timing depends on Apple approval.',
         readyHint: 'Drag to orbit · Click to play fold animation',
-        loadErrorHint: '3D model unavailable · Showing static preview'
+        loadErrorHint: '3D view unavailable · Showing standard device preview'
       },
       'iphone-18-pro-max': {
-        label: 'iPhone Concept',
-        alt: 'iPhone concept model displaying the ATLAS mobile workspace screen',
-        kicker: 'ATLAS · MOBILE CONCEPT',
+        label: 'iPhone View',
+        alt: 'iPhone 18 Pro Max displaying the ATLAS mobile workspace screen',
+        kicker: 'ATLAS · MOBILE WORKSPACE',
         headlineFirst: 'Everything essential,',
         headlineSecond: 'always within reach.',
-        description: 'Inspect how your daily priorities, memory, and agents come together on mobile. Concept preview only.',
-        readyHint: 'Drag to orbit · Concept interface preview',
+        description: 'Inspect how your workspace adapts on iPhone. ATLAS for macOS is ready to download; iOS (iPhone, iPhone Duo, iPad) launches subject to Apple approval.',
+        readyHint: 'Drag to orbit 3D hardware view',
         textureErrorHint: 'Screen texture unavailable · Model can still orbit'
       },
       decompressing: (l) => `Downloading & decompressing ${l} 3D model…`,
@@ -123,23 +123,23 @@
     },
     ja: {
       duo: {
-        label: 'フォルダブル概念',
-        alt: '内外スクリーンに ATLAS 画面を表示するフォルダブル端末コンセプトモデル',
-        kicker: 'ATLAS · デバイスコンセプト展示',
+        label: 'フォルダブル表示',
+        alt: '内外スクリーンに ATLAS 画面を表示する iPhone Duo モデル',
+        kicker: 'ATLAS · マルチフォーム表示',
         headlineFirst: '閉じれば軽快、',
         headlineSecond: '開けば余裕。',
-        description: 'フォルダブル形態における画面レイアウトのコンセプトを表示します。正式な端末仕様を示すものではありません。',
+        description: 'フォルダブル（iPhone Duo）形態における画面レイアウトです。iOS 版は iPhone・iPhone Duo・iPad に対応予定で、発売時期は Apple の承認スケジュールによります。',
         readyHint: 'ドラッグで回転表示 · クリックで開閉アニメ再生',
-        loadErrorHint: '3D モデルを利用できません · 静止プレビューを表示中'
+        loadErrorHint: '3D 表示が利用できません · 標準デバイス画像を表示中'
       },
       'iphone-18-pro-max': {
-        label: 'スマートフォン概念',
-        alt: 'ATLAS モバイルワークスペースを表示するスマートフォンコンセプトモデル',
-        kicker: 'ATLAS · モバイル体験コンセプト',
+        label: 'iPhone 表示',
+        alt: 'ATLAS モバイルワークスペースを表示する iPhone 18 Pro Max モデル',
+        kicker: 'ATLAS · モバイル体験',
         headlineFirst: '大切なことを、',
         headlineSecond: 'いつでも手元に。',
-        description: 'モバイルワークスペースのレイアウトコンセプトを表示します。正式な端末仕様を示すものではありません。',
-        readyHint: 'ドラッグで回転表示 · コンセプトUIプレビュー',
+        description: 'モバイルワークスペースのレイアウトです。macOS 版は今すぐダウンロード可能、iOS 版（iPhone / iPhone Duo / iPad）は承認時期に準じます。',
+        readyHint: 'ドラッグで 3D モデルを回転表示',
         textureErrorHint: 'スクリーンテクスチャを読み込めません · 回転表示は可能です'
       },
       decompressing: (l) => `${l} 3D モデルをダウンロード・展開中…`,
@@ -151,23 +151,23 @@
     },
     ko: {
       duo: {
-        label: '폴더블 콘셉트',
-        alt: '내외부 화면에 ATLAS UI를 표시하는 폴더블 기기 콘셉트 모델',
-        kicker: 'ATLAS · 디바이스 콘셉트 시연',
+        label: '폴더블 보기',
+        alt: '내외부 화면에 ATLAS UI를 표시하는 iPhone Duo 모델',
+        kicker: 'ATLAS · 멀티 폼팩터',
         headlineFirst: '접으면 가볍게,',
         headlineSecond: '펼치면 여유롭게.',
-        description: '폴더블 폼팩터의 인터페이스 레이아웃 콘셉트를 확인해 보세요. 정식 기기 사양을 의미하지는 않습니다.',
+        description: '폴더블(iPhone Duo) 폼팩터의 인터페이스 레이아웃입니다. iOS 버전은 iPhone, iPhone Duo, iPad를 포함하며 출시 시기는 Apple 심사 일정에 따라 결정됩니다.',
         readyHint: '드래그하여 회전 · 클릭해 폴딩 애니메이션 재생',
-        loadErrorHint: '3D 모델을 불러올 수 없습니다 · 정적 프리뷰 표시 중'
+        loadErrorHint: '3D 모델을 불러올 수 없습니다 · 표준 기기 프리뷰 표시 중'
       },
       'iphone-18-pro-max': {
-        label: '스마트폰 콘셉트',
-        alt: 'ATLAS 모바일 워크스페이스를 표시하는 스마트폰 콘셉트 모델',
-        kicker: 'ATLAS · 모바일 경험 콘셉트',
+        label: 'iPhone 보기',
+        alt: 'ATLAS 모바일 워크스페이스를 표시하는 iPhone 18 Pro Max 모델',
+        kicker: 'ATLAS · 모바일 경험',
         headlineFirst: '중요한 일은,',
         headlineSecond: '언제나 손끝에.',
-        description: '모바일 워크스페이스 레이아웃 콘셉트를 확인해 보세요. 정식 기기 사양을 의미하지는 않습니다.',
-        readyHint: '드래그하여 회전 · 콘셉트 UI 프리뷰',
+        description: '모바일 워크스페이스 레이아웃입니다. macOS 버전은 지금 다운로드할 수 있으며, iOS(iPhone / iPhone Duo / iPad)는 심사 일정에 맞춰 출시됩니다.',
+        readyHint: '드래그하여 3D 모델 회전 보기',
         textureErrorHint: '화면 텍스처를 불러올 수 없지만 회전은 가능합니다'
       },
       decompressing: (l) => `${l} 3D 모델 다운로드 및 압축 해제 중…`,

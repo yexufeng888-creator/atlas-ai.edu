@@ -1,124 +1,621 @@
 /**
- * ATLAS Scroll Effects Styles
+ * ATLAS Flagship Scroll, Sticky Navigation, Parallax, 3D Tilt & Bar Motion Styles
+ * Unified across marketing homepages, inner public pages, legal hubs, auth, and workspace pages.
  */
 
-/* 淡入动画 */
-.atlas-fade-in {
-  opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
-}
-
-.atlas-fade-in.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Keep full sections visible to avoid blank gaps during fast scroll, anchor jumps, or captures. */
-.atlas-section-reveal {
-  opacity: 1;
-  transform: none;
-  transition: opacity .5s ease-out, transform .5s cubic-bezier(.22, 1, .36, 1);
-}
-
-.atlas-section-reveal.is-visible {
-  opacity: 1;
-  transform: none;
-}
-
-/* 延迟动画 */
-.atlas-fade-in[data-delay="1"] { transition-delay: 0.1s; }
-.atlas-fade-in[data-delay="2"] { transition-delay: 0.2s; }
-.atlas-fade-in[data-delay="3"] { transition-delay: 0.3s; }
-.atlas-fade-in[data-delay="4"] { transition-delay: 0.4s; }
-.atlas-fade-in[data-delay="5"] { transition-delay: 0.5s; }
-
-/* 平滑滚动 */
+/* ============================================================
+ * 1. Base Smooth Scroll & Safe Sticky Ancestors
+ * ============================================================ */
 html {
-  scroll-behavior: smooth;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .atlas-fade-in {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
-  .atlas-section-reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
-/* Let the browser locate the initial fragment before enabling smooth scrolling. */
-html:has(> body:is(.atlas-marketing-home, [data-atlas-marketing-scroll])) {
   scroll-behavior: auto;
 }
 
-/* Native fragment navigation uses the fixed bar's responsive height and safe area. */
-:is(body.atlas-marketing-home, body[data-atlas-marketing-scroll]) [id] {
-  scroll-margin-top: calc(var(--atlas-nav-total-height) + 12px);
-}
-
-/* clip keeps horizontal overflow hidden without breaking sticky descendants. */
-@supports (overflow: clip) {
-  body.atlas-marketing-home {
-    overflow-x: clip;
+@media (prefers-reduced-motion: no-preference) {
+  html.atlas-scroll-smooth {
+    scroll-behavior: smooth;
   }
 }
 
-.atlas-scroll-marketing .global-nav.atlas-nav-scrolled {
-  background-color: rgba(10, 17, 29, .96) !important;
-  border-bottom-color: rgba(255, 255, 255, .15) !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, .2);
+/* clip keeps horizontal overflow hidden without breaking position: sticky descendants. */
+@supports (overflow: clip) {
+  html,
+  body.has-global-nav,
+  body.atlas-marketing-home {
+    overflow-x: clip !important;
+  }
 }
 
-html.atlas-scroll-marketing:not([data-theme="dark"]) body.atlas-marketing-home > .global-nav.atlas-nav-scrolled {
-  background-color: rgba(250, 252, 255, .96) !important;
-  border-bottom-color: rgba(30, 48, 70, .14) !important;
-  box-shadow: 0 4px 20px rgba(24, 42, 66, .08);
+/* Native fragment navigation accounts for the fixed bar + safe area. */
+body.has-global-nav [id] {
+  scroll-margin-top: calc(var(--atlas-nav-total-height, 52px) + 18px);
+}
+
+/* ============================================================
+ * 2. Adaptive Sticky Global Navigation (Seamless Hero -> Frosted Glass Morph)
+ *    Specificity intentionally supersedes atlas-design.css across all pages.
+ * ============================================================ */
+html.atlas-scroll-ready body.has-global-nav > .global-nav {
+  --atlas-nav-progress: 0;
+  transition:
+    background-color .28s cubic-bezier(.22, 1, .36, 1),
+    border-color .28s cubic-bezier(.22, 1, .36, 1),
+    box-shadow .28s cubic-bezier(.22, 1, .36, 1),
+    backdrop-filter .28s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Reading progress hairline along the bottom edge of the sticky nav */
+html.atlas-scroll-ready body.has-global-nav > .global-nav::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(82, 127, 255, 0.82) 0%, rgba(184, 202, 255, 0.92) 100%);
+  box-shadow: none;
+  transform-origin: left center;
+  transform: scaleX(var(--atlas-nav-progress, 0));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .24s ease;
+}
+
+/* Dark Hero integration on top of obsidian homepage when unscrolled (scrollY <= 20) */
+html.atlas-scroll-ready body.atlas-marketing-home.page-index > .global-nav:not(.atlas-nav-scrolled):not(.is-open) {
+  background: rgba(8, 10, 14, 0.42) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(14px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+}
+
+html.atlas-scroll-ready body.atlas-marketing-home.page-index > .global-nav:not(.atlas-nav-scrolled):not(.is-open) :is(.atlas-brand-name, .atlas-nav-link, .atlas-nav-link.is-current, .atlas-nav-toggle) {
+  color: #f1f5f9 !important;
+}
+
+html.atlas-scroll-ready body.atlas-marketing-home.page-index > .global-nav:not(.atlas-nav-scrolled):not(.is-open) .atlas-nav-link.is-current::after {
+  background: #b8caff !important;
+}
+
+html.atlas-scroll-ready body.atlas-marketing-home.page-index > .global-nav:not(.atlas-nav-scrolled):not(.is-open) :is(.atlas-theme-toggle, .atlas-cmdk-trigger, .atlas-sync-pill, .region-btn) {
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+html.atlas-scroll-ready body.atlas-marketing-home.page-index > .global-nav:not(.atlas-nav-scrolled):not(.is-open) .atlas-login-link {
+  color: #f2f4f7 !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+html.atlas-scroll-ready body.atlas-marketing-home.page-index > .global-nav:not(.atlas-nav-scrolled):not(.is-open) .atlas-login-link:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.36) !important;
+}
+
+html.atlas-scroll-ready body.atlas-marketing-home.page-index > .global-nav:not(.atlas-nav-scrolled):not(.is-open) .atlas-nav-cta {
+  background: #f2f4f7 !important;
+  border-color: #f2f4f7 !important;
+  color: #080a0e !important;
+  -webkit-text-fill-color: #080a0e !important;
+}
+
+html.atlas-scroll-ready body.atlas-marketing-home.page-index > .global-nav:not(.atlas-nav-scrolled):not(.is-open) .atlas-menu-lines::before,
+html.atlas-scroll-ready body.atlas-marketing-home.page-index > .global-nav:not(.atlas-nav-scrolled):not(.is-open) .atlas-menu-lines::after {
+  background: #f2f4f7 !important;
+}
+
+/* Scrolled Sticky Nav (Light Porcelain Frosted Glass) */
+html.atlas-scroll-ready body.has-global-nav > .global-nav.atlas-nav-scrolled {
+  background-color: rgba(247, 249, 251, .90) !important;
+  border-bottom-color: rgba(20, 28, 39, .12) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .75),
+    0 8px 28px rgba(8, 12, 22, .08) !important;
+  backdrop-filter: blur(22px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%) !important;
+}
+
+html.atlas-scroll-ready body.has-global-nav > .global-nav.atlas-nav-scrolled::after {
+  opacity: .92;
+}
+
+html:not([data-theme="dark"]).atlas-scroll-ready body.has-global-nav > .global-nav.atlas-nav-scrolled .atlas-login-link:not(.atlas-nav-cta) {
+  color: #141c27 !important;
+  background: rgba(255, 255, 255, 0.6) !important;
+  border-color: rgba(20, 28, 39, 0.16) !important;
+}
+
+html:not([data-theme="dark"]).atlas-scroll-ready body.has-global-nav > .global-nav.atlas-nav-scrolled .atlas-login-link:not(.atlas-nav-cta):hover {
+  background: rgba(20, 28, 39, 0.06) !important;
+  border-color: rgba(20, 28, 39, 0.28) !important;
+}
+
+html:not([data-theme="dark"]).atlas-scroll-ready body.has-global-nav > .global-nav.atlas-nav-scrolled .atlas-nav-cta {
+  color: #f6f8fb !important;
+  -webkit-text-fill-color: #f6f8fb !important;
+  background: #080a0e !important;
+  border-color: #080a0e !important;
+}
+
+/* Scrolled Sticky Nav (Obsidian Dark Frosted Glass) */
+html[data-theme="dark"].atlas-scroll-ready body.has-global-nav > .global-nav.atlas-nav-scrolled {
+  background-color: rgba(8, 10, 14, .88) !important;
+  border-bottom-color: rgba(168, 176, 188, .18) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .06),
+    0 14px 36px rgba(0, 0, 0, .52) !important;
+}
+
+html[data-theme="dark"].atlas-scroll-ready body.has-global-nav > .global-nav.atlas-nav-scrolled .atlas-login-link:not(.atlas-nav-cta) {
+  color: #f2f4f7 !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+html[data-theme="dark"].atlas-scroll-ready body.has-global-nav > .global-nav.atlas-nav-scrolled .atlas-nav-cta {
+  color: #080a0e !important;
+  -webkit-text-fill-color: #080a0e !important;
+  background: #f2f4f7 !important;
+  border-color: #f2f4f7 !important;
+}
+
+/* Keep sticky secondary navigation bars responsive below the global bar. */
+@media (min-width: 769px) and (min-height: 640px) {
+  html body.resource-page .resource-tabs {
+    position: sticky;
+    top: calc(var(--atlas-nav-total-height, 52px) + 10px);
+    z-index: 40;
+    transition: background-color .24s ease, border-color .24s ease, box-shadow .24s ease, padding .24s ease;
+  }
+
+  html body.resource-page .resource-tabs.is-pinned {
+    padding: var(--ap-space-2, 8px) var(--ap-space-3, 12px);
+    border: 1px solid var(--ap-border, rgba(20, 28, 39, .14));
+    border-radius: 12px;
+    background: rgba(247, 249, 251, .92);
+    box-shadow: 0 10px 28px rgba(8, 10, 14, .10);
+    backdrop-filter: blur(20px) saturate(170%);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+  }
+
+  html[data-theme="dark"] body.resource-page .resource-tabs.is-pinned {
+    background: rgba(16, 22, 34, .92);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .42);
+  }
 }
 
 @media (max-width: 1080px) {
-  .atlas-scroll-marketing:has(.global-nav.is-open) {
+  .atlas-scroll-marketing:has(.global-nav.is-open),
+  html:has(body > .global-nav.is-open) {
     overflow: hidden;
   }
 
-  .atlas-scroll-marketing .atlas-nav-panel {
+  .atlas-scroll-marketing .atlas-nav-panel,
+  body.has-global-nav .atlas-nav-panel {
     padding-bottom: var(--atlas-safe-bottom);
     overscroll-behavior-y: contain;
   }
 }
 
+/* ============================================================
+ * 2.5 Antigravity Ring-Particles Field Canvas (Hero #top & #cta)
+ * ============================================================ */
+body.atlas-marketing-home section.hero.has-cinema-stage,
+body.atlas-marketing-home section.cta {
+  position: relative;
+}
+
+body.atlas-marketing-home .atlas-antigravity-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+
+body.atlas-marketing-home section.hero.has-cinema-stage > :is(.hero-content, .hero-trust),
+body.atlas-marketing-home section.cta > :not(.atlas-antigravity-field) {
+  position: relative;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.atlas-marketing-home .atlas-antigravity-field {
+    opacity: 0.45;
+  }
+}
+
+/* ============================================================
+ * 3. Hardware-Accelerated Parallax + Composed Reveal + 3D Touch
+ * ============================================================ */
 @media (prefers-reduced-motion: no-preference) {
-  html.atlas-scroll-marketing.atlas-scroll-ready {
-    scroll-behavior: smooth;
+  .atlas-scroll-layer,
+  [data-atlas-reveal] {
+    translate: 0 calc(var(--atlas-layer-y, 0px) + var(--atlas-reveal-y, 0px));
   }
 
-  .atlas-scroll-marketing .global-nav {
-    transition: background-color .22s ease, border-color .22s ease, box-shadow .22s ease;
-  }
-
-  .atlas-marketing-home .atlas-scroll-layer {
-    translate: 0 var(--atlas-layer-y, 0px);
+  .atlas-scroll-layer {
+    will-change: translate;
   }
 
   .atlas-marketing-home .hero-cinema-stage.atlas-scroll-layer {
-    /* Overscan keeps the backdrop covering the hero as it moves. */
-    inset-block: -37px;
+    /* Generous overscan keeps backdrops covering the full hero across parallax shift. */
+    inset-block: -96px;
+  }
+
+  [data-atlas-reveal="pending"] {
+    --atlas-reveal-y: 18px;
+    opacity: 0;
+    scale: 0.992;
+  }
+
+  [data-atlas-reveal="shown"] {
+    --atlas-reveal-y: 0px;
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity .48s cubic-bezier(.16, 1, .3, 1) var(--atlas-reveal-delay, 0ms),
+      translate .56s cubic-bezier(.16, 1, .3, 1) var(--atlas-reveal-delay, 0ms),
+      scale .56s cubic-bezier(.16, 1, .3, 1) var(--atlas-reveal-delay, 0ms);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) and (max-width: 900px),
        (prefers-reduced-motion: no-preference) and (pointer: coarse) {
   .atlas-marketing-home .hero-cinema-stage.atlas-scroll-layer {
-    inset-block: -13px;
+    inset-block: -28px;
+  }
+}
+
+/* Spring-Loaded 3D Touch Tilt, Depth Press & Optical Fresnel Glint (Mouse + Touch) */
+@media (prefers-reduced-motion: no-preference) {
+html body .atlas-tilt-3d.atlas-3d-touch {
+    --atlas-rx: 0deg;
+    --atlas-ry: 0deg;
+    --atlas-tz: 0px;
+    --atlas-scale: 1;
+    --atlas-shift-x: 0px;
+    --atlas-shift-y: 0px;
+    --atlas-touch-force: 0;
+    --atlas-touch-pulse: 0;
+    --atlas-touch-pulse-r: 0px;
+    --atlas-sheen-o: 0;
+    transform:
+      perspective(1080px)
+      rotateX(var(--atlas-rx, 0deg))
+      rotateY(var(--atlas-ry, 0deg))
+      translateZ(var(--atlas-tz, 0px))
+      scale3d(var(--atlas-scale, 1), var(--atlas-scale, 1), 1);
+    transition:
+      box-shadow .26s cubic-bezier(.22, 1, .36, 1),
+      border-color .24s ease;
+    transform-origin: center center;
+  }
+
+  html body .atlas-tilt-3d.atlas-3d-touch:where(:not(.hero-device-phone):not(.chip-performance__visual-stack)) {
+    position: relative;
+  }
+
+  html body .atlas-tilt-3d.atlas-3d-touch.is-tilting,
+  html body .atlas-tilt-3d.atlas-3d-touch.is-3d-pressing {
+    will-change: transform;
+  }
+
+  /* Unified Optical Specular Sheen + 3D Touch Capacitive Ring (px coordinates) */
+  html body .atlas-tilt-3d.atlas-3d-touch:not(.chip-performance__visual-stack)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+      radial-gradient(
+        calc(36px + var(--atlas-touch-pulse-r, 0px)) circle at var(--spot-x, 50%) var(--spot-y, 50%),
+        transparent 56%,
+        rgba(184, 202, 255, calc(var(--atlas-touch-pulse, 0) * 0.48)) 60%,
+        rgba(82, 127, 255, calc(var(--atlas-touch-pulse, 0) * 0.28)) 64%,
+        transparent 70%
+      ),
+      radial-gradient(
+        280px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+        rgba(184, 202, 255, calc(0.16 + var(--atlas-touch-force, 0) * 0.14)),
+        rgba(82, 127, 255, calc(0.06 + var(--atlas-touch-force, 0) * 0.08)) 42%,
+        transparent 72%
+      );
+    opacity: var(--atlas-sheen-o, 0);
+    pointer-events: none;
+    transition: opacity .2s ease;
+    z-index: 3;
+  }
+
+  html body .atlas-tilt-3d.atlas-3d-touch.is-tilting:not(.chip-performance__visual-stack)::after,
+  html body .atlas-tilt-3d.atlas-3d-touch.is-3d-pressing:not(.chip-performance__visual-stack)::after {
+    opacity: 1;
+  }
+
+  html body .atlas-tilt-3d.atlas-3d-touch.is-3d-pressing {
+    border-color: rgba(82, 127, 255, 0.52) !important;
+    box-shadow:
+      0 6px 18px rgba(8, 10, 14, 0.12),
+      0 0 0 1px rgba(82, 127, 255, 0.26) !important;
+  }
+
+  html body .atlas-tilt-3d.atlas-3d-touch.is-3d-deep {
+    border-color: rgba(82, 127, 255, 0.78) !important;
+    box-shadow:
+      0 18px 44px rgba(8, 12, 22, 0.22),
+      0 0 0 1.5px rgba(82, 127, 255, 0.42) !important;
+  }
+
+  html[data-theme="dark"] body .atlas-tilt-3d.atlas-3d-touch.is-3d-deep,
+  html body .atlas-g-band--obsidian .atlas-tilt-3d.atlas-3d-touch.is-3d-deep {
+    box-shadow:
+      0 20px 50px rgba(0, 0, 0, 0.56),
+      0 0 0 1.5px rgba(184, 202, 255, 0.46) !important;
+  }
+
+  /* Multi-layer Internal Z-Parallax for Layered Glass Depth inside Cards */
+  html body .atlas-3d-touch.is-tilting :is(
+    .feature-icon,
+    .scene-visual,
+    .tech-icon,
+    .atlas-g-bento-visual,
+    .atlas-g-model-logo-wrap,
+    .atlas-g-card-tag,
+    .feature-kicker,
+    .comparison-tag
+  ) {
+    transform: translate3d(
+      calc(var(--atlas-shift-x, 0px) * 1.15),
+      calc(var(--atlas-shift-y, 0px) * 1.15),
+      0
+    );
+  }
+
+  html body .atlas-3d-touch.is-tilting :is(
+    .feature-title,
+    .scene-content h3,
+    .tech-card h3,
+    .platform-card h3,
+    .atlas-g-card-title,
+    .story-step h3
+  ) {
+    transform: translate3d(
+      calc(var(--atlas-shift-x, 0px) * 0.55),
+      calc(var(--atlas-shift-y, 0px) * 0.55),
+      0
+    );
+  }
+
+  /* Magnetic 3D Touch Tactile Buttons & Selector Pills */
+  html body .atlas-3d-touch-btn {
+    --atlas-btn-tx: 0px;
+    --atlas-btn-ty: 0px;
+    --atlas-btn-scale: 1;
+    transform: translate3d(var(--atlas-btn-tx, 0px), var(--atlas-btn-ty, 0px), 0) scale(var(--atlas-btn-scale, 1));
+    transition:
+      transform .28s cubic-bezier(.22, 1, .36, 1),
+      color .18s ease,
+      background-color .18s ease,
+      border-color .18s ease,
+      box-shadow .22s ease;
+  }
+
+  html body .atlas-3d-touch-btn.is-3d-pressing {
+    transition:
+      transform .09s cubic-bezier(.22, 1, .36, 1),
+      color .12s ease,
+      background-color .12s ease,
+      border-color .12s ease;
+  }
+}
+
+/* ============================================================
+ * 4. Animated Bar, Progress Track, Timeline & Wire Effects Across Site
+ * ============================================================ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Homepage System 4-Step Animated Top Progress Accent Bars */
+  .atlas-v3-system__steps li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    height: 1.5px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #b8caff, rgba(82, 127, 255, 0.35));
+    box-shadow: none;
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform .68s cubic-bezier(.16, 1, .3, 1) var(--atlas-reveal-delay, 60ms);
+  }
+
+  .atlas-v3-system__steps li[data-atlas-reveal="shown"]::before,
+  .atlas-v3-system__steps li:not([data-atlas-reveal="pending"])::before {
+    transform: scaleX(1);
+  }
+
+  .atlas-v3-system__steps li:hover::before {
+    filter: brightness(1.18);
+  }
+
+  /* Command Panel Progress Bar Surge & Shimmer (#command) */
+  .command-progress {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .command-progress b {
+    position: relative;
+    overflow: hidden;
+    transform-origin: left center;
+    box-shadow: none;
+  }
+
+  .command-progress b::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, .45) 50%, transparent 100%);
+    transform: translateX(-110%);
+    animation: atlasScrollBarSweep 3.2s ease-in-out infinite;
+  }
+
+  .command-timeline .timeline-dot.is-active {
+    box-shadow: 0 0 0 3px rgba(82, 127, 255, .18);
+  }
+
+  .command-timeline .timeline-line {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .command-timeline .timeline-line::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(184, 202, 255, .75) 50%, transparent 100%);
+    transform: translateX(-100%);
+    animation: atlasScrollBarSweep 3.8s linear infinite;
+  }
+
+  /* Scrollytelling Story Progress Bars (#story) */
+  .story-progress span {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .story-progress span.is-active::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .58), transparent);
+    transform: translateX(-100%);
+    animation: atlasScrollBarSweep 2.8s ease-in-out infinite;
+  }
+
+  /* Architecture Workflow Connecting Flow Wires */
+  .flow-line {
+    overflow: hidden;
+  }
+
+  .flow-line::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(184, 202, 255, 0.72) 50%, transparent 100%);
+    transform: translateX(-100%);
+    animation: atlasScrollBarSweep 3.2s cubic-bezier(.4, 0, .2, 1) infinite;
+  }
+
+  /* Apple Silicon Chapter Nav Active Underline */
+  .chip-performance__stage-progress button {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .chip-performance__stage-progress button::after {
+    content: "";
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    bottom: 0;
+    height: 1.5px;
+    border-radius: 99px;
+    background: #527fff;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform .32s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .chip-performance__stage-progress button[aria-pressed="true"]::after {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes atlasScrollBarSweep {
+  0% { transform: translateX(-120%); }
+  62%, 100% { transform: translateX(135%); }
+}
+
+@keyframes atlasCommandBarPulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.18); }
+}
+
+@keyframes atlasTimelineDotPulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(143, 200, 255, .14); }
+  50% { box-shadow: 0 0 0 6px rgba(103, 232, 249, .34); }
+}
+
+/* ============================================================
+ * 5. Calm Scroll Reveal Utilities & Fallback Guarantees
+ * ============================================================ */
+/* Keep elements visible at rest so JS errors, anchor jumps, or reduced motion never hide content. */
+.atlas-fade-in,
+.atlas-section-reveal,
+.atlas-fade-in.is-visible,
+.atlas-section-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  html.atlas-scroll-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  html.atlas-scroll-ready body.has-global-nav > .global-nav,
+  html.atlas-scroll-ready body.has-global-nav > .global-nav::after {
+    transition: none !important;
+  }
+
+  .global-nav,
+  .global-nav::after,
+  .atlas-nav-link,
+  .atlas-scroll-layer,
+  [data-atlas-reveal],
+  [data-atlas-reveal="pending"],
+  [data-atlas-reveal="shown"] {
+    --atlas-layer-y: 0px !important;
+    --atlas-reveal-y: 0px !important;
+    opacity: 1 !important;
+    translate: none !important;
+    scale: 1 !important;
+    filter: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+
+  .atlas-tilt-3d,
+  .atlas-tilt-3d.atlas-3d-touch,
+  .atlas-3d-touch-btn,
+  .atlas-tilt-3d::after {
+    transform: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+  }
+
+  .atlas-v3-system__steps li::before,
+  .command-progress b,
+  .command-progress b::after,
+  .command-timeline .timeline-dot.is-active,
+  .command-timeline .timeline-line::after,
+  .story-progress span.is-active::after,
+  .flow-line::before {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+@media (min-width: 901px) and (min-height: 561px) {
+  body.atlas-marketing-home .product-stage {
+    min-height: 195vh;
   }
 }
 
@@ -130,6 +627,6 @@ html.atlas-scroll-marketing:not([data-theme="dark"]) body.atlas-marketing-home >
   body.atlas-marketing-home :is(.product-stage-inner, .story-sticky) {
     position: relative;
     top: auto;
-    min-height: 0;
+    height: auto;
   }
 }

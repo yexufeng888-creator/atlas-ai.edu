@@ -3,13 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="로그인 보안, 한국어 언어 유지, 실시간 환율 캐시 및 봇 방지 저장소 안내.">
+    <meta name="description" content="웹 Cookie / localStorage / sessionStorage 전체 키 목록, 외부 네트워크 전송 내역, Apple iOS / macOS 네이티브 SwiftData / UserDefaults / Keychain / App Group / CoreSpotlight 및 Siri 컨테이너 보호 규칙과 삭제 방법을 안내합니다.">
     <link rel="canonical" href="https://wwwatlasai.com/cookies-ko.html">
     <title>쿠키 및 로컬 저장소 정책 (대한민국) - ATLAS</title>
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
-    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261204e">
-    <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261204e">
-    <link rel="stylesheet" href="assets/css/legal-hub.css?v=20261204e">
+    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261206-v8">
+    <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261206-v9">
+    <link rel="stylesheet" href="assets/css/atlas-design.css?v=20261206-design1">
+    <link rel="stylesheet" href="assets/css/atlas-v3-tokens.css?v=20261206-v3">
+    <link rel="stylesheet" href="assets/css/atlas-public-3.css?v=20261206a">
+    <link rel="stylesheet" href="assets/css/legal-hub.css?v=20261206-v11">
+    <script>try{var t=localStorage.getItem('atlas-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.setAttribute('data-theme','dark');}else if(t==='light'){document.documentElement.setAttribute('data-theme','light');}}catch(e){}</script>
+    <meta property="og:title" content="쿠키 및 로컬 저장소 정책 (대한민국) - ATLAS">
+    <meta property="og:description" content="웹 Cookie / localStorage / sessionStorage 전체 키 목록, 외부 네트워크 전송 내역, Apple iOS / macOS 네이티브 SwiftData / UserDefaults / Keychain / App Group / CoreSpotlight 및 Siri 컨테이너 보호 규칙과 삭제 방법을 안내합니다.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://wwwatlasai.com/cookies-ko.html">
+    <meta property="og:image" content="https://wwwatlasai.com/assets/img/atlas-hero-lightveil-poster.jpg">
+    <link rel="alternate" hreflang="zh-CN" href="https://wwwatlasai.com/cookies.html">
+    <link rel="alternate" hreflang="zh-HK" href="https://wwwatlasai.com/cookies-hk.html">
+    <link rel="alternate" hreflang="zh-TW" href="https://wwwatlasai.com/cookies-tw.html">
+    <link rel="alternate" hreflang="en" href="https://wwwatlasai.com/cookies-en.html">
+    <link rel="alternate" hreflang="ja" href="https://wwwatlasai.com/cookies-ja.html">
+    <link rel="alternate" hreflang="ko" href="https://wwwatlasai.com/cookies-ko.html">
+    <link rel="alternate" hreflang="x-default" href="https://wwwatlasai.com/cookies.html">
 </head>
 <body class="has-global-nav atlas-legal-page">
     <nav class="global-nav"></nav>
@@ -17,54 +33,164 @@
     <header class="legal-hero">
         <div class="legal-hero-inner">
             <div class="legal-eyebrow">대한민국 (Korea) · 개인정보 보호법 (PIPA) · 전자상거래법 · 저작권법</div>
-            <h1>쿠키 및 로컬 저장소 정책 (대한민국)</h1>
-            <p class="legal-hero-sub">로그인 보안, 한국어 언어 유지, 실시간 환율 캐시 및 봇 방지 저장소 안내.</p>
+            <h1>쿠키, 로컬 저장소 및 Apple 컨테이너 정책</h1>
+            <p class="legal-hero-sub">웹 인증 토큰, Turnstile 보안 패스, 언어·테마 저장 키, 외부 전송 대상 및 iOS / iPadOS / macOS 네이티브 컨테이너(Apple Intelligence · Siri 설정 포함) 전체 내역을 공개합니다.</p>
             <div class="legal-hero-meta">
-                <span class="legal-meta-pill">시행일: 2026년 12월 4일</span>
+                <span class="legal-meta-pill">시행 및 개정일: 2026년 12월 6일</span>
                 <span class="legal-meta-pill">운영 주체: Atlas Intelligence (Shanghai) Inc.</span>
-                <span class="legal-meta-pill">Contact: yexufeng888@gmail.com</span>
+                <span class="legal-meta-pill">개인정보 및 법무 문의: yexufeng888@gmail.com</span>
             </div>
         </div>
     </header>
 
     <div class="legal-toolbar-wrap">
         <div class="legal-toolbar">
-            <nav class="legal-pill-row" aria-label="Legal documents">
-                <a class="legal-pill" href="privacy-policy-ko.html?lang=ko">개인정보 처리방침</a>
-<a class="legal-pill" href="terms-ko.html?lang=ko">이용약관 및 청약철회 안내</a>
-<a class="legal-pill is-active" href="cookies-ko.html?lang=ko">쿠키 및 로컬 저장소 정책</a>
-<a class="legal-pill" href="copyright-ko.html?lang=ko">저작권 및 지식재산권 고지</a>
-            </nav>
-            <nav class="legal-pill-row" aria-label="Jurisdictions">
-                <a class="legal-pill" href="cookies.html?lang=zh-cn">中国大陆 (PRC)</a>
-<a class="legal-pill" href="cookies-hk.html?lang=zh-hk">中國香港 (HK)</a>
-<a class="legal-pill" href="cookies-tw.html?lang=zh-tw">中國台灣 (TW)</a>
-<a class="legal-pill" href="cookies-en.html?lang=en">Global / US / EU / UK</a>
-<a class="legal-pill" href="cookies-ja.html?lang=ja">日本 (Japan)</a>
-<a class="legal-pill is-active" href="cookies-ko.html?lang=ko">대한민국 (Korea)</a>
-            </nav>
+            <div class="legal-toolbar-group">
+                <span class="legal-group-label">법무 문서</span>
+                <nav class="legal-pill-row" aria-label="Legal documents">
+                    <a class="legal-pill" href="privacy-policy-ko.html?lang=ko">개인정보 처리방침</a>
+                    <a class="legal-pill" href="terms-ko.html?lang=ko">이용약관 및 청약철회 안내</a>
+                    <a class="legal-pill is-active" href="cookies-ko.html?lang=ko">쿠키 및 로컬 저장소 정책</a>
+                    <a class="legal-pill" href="copyright-ko.html?lang=ko">저작권 및 지식재산권 고지</a>
+                </nav>
+            </div>
+            <div class="legal-toolbar-group">
+                <span class="legal-group-label">관할 지역</span>
+                <nav class="legal-pill-row" aria-label="Jurisdictions">
+                    <a class="legal-pill" href="cookies.html?lang=zh-cn">中国大陆 (PRC)</a>
+                    <a class="legal-pill" href="cookies-hk.html?lang=zh-hk">中國香港 (HK)</a>
+                    <a class="legal-pill" href="cookies-tw.html?lang=zh-tw">中國台灣 (TW)</a>
+                    <a class="legal-pill" href="cookies-en.html?lang=en">Global / US / EU / UK</a>
+                    <a class="legal-pill" href="cookies-ja.html?lang=ja">日本 (Japan)</a>
+                    <a class="legal-pill is-active" href="cookies-ko.html?lang=ko">대한민국 (Korea)</a>
+                </nav>
+            </div>
         </div>
     </div>
 
     <main class="legal-container">
-        <div class="legal-callout"><strong>쿠키 투명성 안내:</strong> ATLAS는 제3자 맞춤형 광고 쿠키를 사용하지 않으며, 로그인 유지·한국어 표시·실시간 환율 캐시·보안 검증에 필요한 최소 저장소만 활용합니다.</div>
-        <article class="legal-surface-card">
-            
-    <section>
-      <h2>1. 필수 저장 항목 및 관리 방법</h2>
-      <ul>
-        <li><code>sb-*-auth-token</code>: 안전한 로그인 세션 및 2차 OTP 인증 유지</li>
-        <li><code>atlas-locale</code> / <code>atlas-theme</code>: 페이지 이동 시 한국어(ko) 및 화면 테마 유지</li>
-        <li><code>atlas_fx_rates_v1</code>: 원화(KRW) 환율 예상 금액 계산을 위한 6시간 로컬 캐시</li>
-        <li>Cloudflare Turnstile: 자동화된 매크로 및 봇 공격 차단용 보안 토큰</li>
-      </ul>
-      <p>브라우저 설정에서 쿠키 및 로컬 저장소를 언제든 삭제할 수 있으며 문의는 <a href="mailto:yexufeng888@gmail.com">yexufeng888@gmail.com</a>로 연락해 주세요.</p>
+        <div class="legal-shell-grid">
+            <aside class="legal-sidebar">
+                <nav class="legal-toc" aria-label="목차 · 섹션 바로가기">
+                    <div class="legal-toc-title">목차 · 섹션 바로가기</div>
+                    <ul class="legal-toc-list">
+                        <li><a href="#overview">1. 기술 분류 및 무추적 원칙</a></li>
+                        <li><a href="#web-storage">2. 웹 저장 키 전체 목록</a></li>
+                        <li><a href="#external-transmissions">3. 외부 네트워크 전송 내역</a></li>
+                        <li><a href="#native-containers">4. Apple 네이티브·Siri 컨테이너</a></li>
+                        <li><a href="#gpc-dnt">5. GPC 및 추적 금지 신호</a></li>
+                        <li><a href="#controls">6. 브라우저·Apple 삭제 안내</a></li>
+                    </ul>
+                </nav>
+                <div class="legal-sidebar-meta">
+                    <strong>개인정보 보호·법무 창구</strong>
+                    <p>Atlas Intelligence (Shanghai) Inc. · 온디바이스 우선 · 광고 추적 없음</p>
+                    <p>보호책임 및 문의 메일: <a href="mailto:yexufeng888@gmail.com">yexufeng888@gmail.com</a></p>
+                    <p><a href="settings-privacy.html">개인정보 설정 바로가기 →</a></p>
+                </div>
+            </aside>
+            <div class="legal-main-column">
+                <div class="legal-callout"><strong>맞춤형 광고 추적 제로 원칙:</strong> ATLAS는 제3자 교차 사이트 광고 쿠키, IDFA 광고 식별자 또는 행태 추적 픽셀을 전혀 사용하지 않으며, 모든 저장소는 계정 보안·어뷰징 방어·오프라인 작업 편의만을 위해 사용됩니다.</div>
+                <article class="legal-surface-card">
+
+    <section id="overview">
+      <h2>1. 로컬 저장 기술 분류 및 무추적 보장</h2>
+      <p>ATLAS는 (1) 인증과 보안에 반드시 필요한 필수 토큰, (2) 언어 및 다크·라이트 테마 설정, (3) 비로그인 웹 샌드박스 작업 상태만을 유지하며, 제3자 광고 추적 쿠키나 Apple IDFA는 일절 사용하지 않습니다.</p>
     </section>
-    
-        </article>
+
+    <section id="web-storage">
+      <h2>2. 웹 Cookie, <code>localStorage</code> 및 <code>sessionStorage</code> 전체 키 목록</h2>
+      <div class="legal-table-wrap"><table class="legal-table">
+        <thead><tr><th>키 이름 / 토큰</th><th>유형 및 제공자</th><th>사용 목적 및 보관 기간</th></tr></thead>
+        <tbody>
+          <tr><td><code>sb-*-auth-token</code></td><td>필수 · Supabase Auth</td><td>로그인 세션 및 결제 전 10분 유효 Step-Up OTP 상태 유지; 로그아웃 및 사이트 데이터 삭제 시 즉시 파기.</td></tr>
+          <tr><td><code>atlas_site_gate_pass_v1</code></td><td>필수 · <code>sessionStorage</code></td><td>Cloudflare Turnstile 봇 방지 통과 상태 기록(최대 <strong>3,600초</strong> 또는 탭 종료 시 소멸).</td></tr>
+          <tr><td><code>atlas-locale</code> / <code>atlas-theme</code></td><td>환경설정 · <code>localStorage</code></td><td>대한민국 로캘(<code>ko</code>) 및 Obsidian / Porcelain 테마 상태를 유지하여 화면 깜빡임 방지.</td></tr>
+          <tr><td><code>atlas_fx_rates_v1</code></td><td>환율 캐시 · 6시간</td><td>원화(KRW) 등 8개 통화 실시간 추정 환율 캐싱(6시간 후 자동 만료).</td></tr>
+          <tr><td><code>atlas-os-state-v2</code> · <code>atlas_chats</code> · <code>atlas_chat_persona</code> · <code>atlas_agent_arch_state_v2</code> · <code>atlas_settings_state_v1</code> · <code>atlas-prefill-ask</code> · <code>atlas_auth</code></td><td>로컬 샌드박스 · <code>localStorage</code></td><td>비로그인 상태의 할 일·메모·페르소나·UI 설정 보관(<kbd>⌘K</kbd> 또는 설정에서 언제든 초기화 가능).</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="external-transmissions">
+      <h2>3. 외부 네트워크 전송 내역 투명 공개</h2>
+      <div class="legal-table-wrap"><table class="legal-table">
+        <thead><tr><th>외부 전송 대상</th><th>발생 시점</th><th>전송 항목 및 목적</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Supabase（<code>*.supabase.co</code>）</strong></td><td>로그인, OTP 검증, 프로필 이미지 업로드 및 RLS 기반 증분 동기화(<code>syncSeq</code>).</td><td>TLS 1.3 암호화 채널로 본인 계정에 격리된 작업·기억 동기화 수행.</td></tr>
+          <tr><td><strong>Cloudflare Turnstile（<code>challenges.cloudflare.com</code>）</strong></td><td>로그인·회원가입·결제 전 보안 검증 화면 진입 시.</td><td>봇 검증 토큰 및 접속 IP 등 보안 방어 필수 요소.</td></tr>
+          <tr><td><strong>Creem / Lemon Squeezy 및 Apple</strong></td><td>구독 업그레이드 결제 및 StoreKit 2 인앱 구매 진행 시.</td><td>요금제 등급, 과세 국가 및 주문 검증 상태(신용카드 전체 번호 미저장).</td></tr>
+          <tr><td><strong>사용자 지정 AI·커넥터</strong></td><td>이용자가 클라우드 AI·BYOK·GitHub/DuckDuckGo 조회 또는 승인된 HTTPS Webhook을 직접 호출할 때.</td><td><code>AtlasSecurityRedactor</code>로 마스킹된 비민감 컨텍스트(‘기기 전용 / 고민감’ 항목 제외).</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="native-containers">
+      <h2>4. Apple iOS / macOS 네이티브 컨테이너, Keychain 및 Siri 설정 키</h2>
+      <div class="legal-table-wrap"><table class="legal-table">
+        <thead><tr><th>네이티브 컨테이너</th><th>저장 항목 및 설정 키</th><th>보안 격리 방식</th></tr></thead>
+        <tbody>
+          <tr><td><strong>SwiftData 저장소</strong></td><td>로컬 작업, 3단계 민감도 기억, 습관·집중 기록 및 <code>AgentProposal</code>.</td><td><code>AtlasOwnerScope</code>로 로그인 계정별 엄격 격리.</td></tr>
+          <tr><td><strong><code>UserDefaults</code> 설정 키</strong></td><td><code>atlas_siri_voice_style_v1</code>, <code>atlas_siri_auto_fallback_local_v1</code>, <code>atlas_siri_save_history_v1</code>, <code>atlas_biometric_lock_enabled</code>, <code>atlas_cached_active_count</code>, <code>atlas_cached_top_task</code>.</td><td>기기 로컬 불리언/카운터 설정만 보관하며 긴 본문은 미포함.</td></tr>
+          <tr><td><strong>Apple Keychain（<code>kSecClassGenericPassword</code>）</strong></td><td>인증 세션 토큰 및 개인 BYOK API 키(<code>com.yexufeng.atlasai.shared</code>).</td><td>하드웨어 보안 키체인 암호화 보관; 키 삭제·로그아웃 즉시 파기.</td></tr>
+          <tr><td><strong>App Group（<code>AtlasExtensionBridge</code>）</strong></td><td>WidgetKit·ActivityKit·Share Extension 간 작업 완료 ID 및 공유 캡처 전달.</td><td>서명된 자사 확장 앱 내부에서만 접근 가능.</td></tr>
+          <tr><td><strong>CoreSpotlight 및 RAM 버퍼</strong></td><td>최대 60건 비민감 작업·기억 색인; 음성 인식 스트림, DSP 백색소음, <code>PDFKit</code>(최대 40쪽)·<code>Vision</code> OCR은 RAM 내 0초 유지.</td><td><strong>생체 잠금 활성 시 모든 ‘기기 전용 / 고민감’ 기억은 Spotlight 색인에서 즉시 숨김 제외됩니다.</strong></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="gpc-dnt">
+      <h2>5. GPC(글로벌 개인정보 제어) 및 추적 금지(DNT) 준수</h2>
+      <p>ATLAS는 제3자 광고 쿠키나 데이터 브로커 연동을 전면 배제하므로 브라우저 신호 설정 여부와 무관하게 기본 상태부터 추적 없는 보호 환경을 보장합니다.</p>
+    </section>
+
+    <section id="controls">
+      <h2>6. 관리 및 완전 삭제 안내</h2>
+      <p><a href="settings-privacy.html">개인정보 설정</a>, 웹 <kbd>⌘K</kbd> 초기화 또는 브라우저 ‘사이트 데이터 삭제’로 웹 저장소를 즉시 지울 수 있으며, iOS/macOS에서는 ‘ATLAS 설정 → Siri 직답 및 Apple Intelligence’ 및 ‘시스템 설정 → Apple Intelligence 및 Siri’에서 기록·색인 권한을 해제할 수 있습니다. 문의: <a href="mailto:yexufeng888@gmail.com">yexufeng888@gmail.com</a>.</p>
+    </section>
+
+                </article>
+            </div>
+        </div>
     </main>
 
-    <script src="assets/js/atlas-shell.js?v=20261206-ui2"></script>
-    <script src="assets/js/atlas-scroll.js?v=20261204e"></script>
+    <script>
+      (function () {
+        document.querySelectorAll('.legal-table').forEach(function (table) {
+          var headers = Array.prototype.slice.call(table.querySelectorAll('thead th')).map(function (th) {
+            return (th.textContent || '').trim();
+          });
+          if (!headers.length) return;
+          table.classList.add('has-thead');
+          table.querySelectorAll('tbody tr').forEach(function (tr) {
+            Array.prototype.slice.call(tr.children).forEach(function (cell, idx) {
+              if (cell.tagName === 'TD' && headers[idx]) {
+                cell.setAttribute('data-label', headers[idx]);
+              }
+            });
+          });
+        });
+
+        var links = Array.prototype.slice.call(document.querySelectorAll('.legal-toc-list a[href^="#"]'));
+        if (!links.length || !('IntersectionObserver' in window)) return;
+        var map = new Map();
+        links.forEach(function (a) {
+          var el = document.getElementById(a.getAttribute('href').slice(1));
+          if (el) map.set(el, a);
+        });
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            links.forEach(function (a) { a.classList.remove('is-current'); });
+            var link = map.get(entry.target);
+            if (link) link.classList.add('is-current');
+          });
+        }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 });
+        map.forEach(function (_, el) { io.observe(el); });
+        links[0].classList.add('is-current');
+      })();
+    </script>
+    <script src="assets/js/atlas-shell.js?v=20261206-v9"></script>
+    <script src="assets/js/atlas-scroll.js?v=20261206-v9"></script>
 </body>
 </html>

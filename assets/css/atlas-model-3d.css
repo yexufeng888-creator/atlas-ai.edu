@@ -1,0 +1,733 @@
+/* ==========================================================================
+   ATLAS 3D Model Logo Carousel & Interactive Orbital Pedestal
+   High-craft WebGL showcase for Astryv, Kerovi, Velqor, and Orvynt.
+   ========================================================================== */
+
+[data-atlas-model-matrix] {
+  --atlas-model-accent: #e6c37a;
+  --atlas-model-accent-2: #60a5fa;
+  --atlas-model-glow: rgba(230, 195, 122, 0.24);
+}
+
+[data-atlas-model-matrix][data-active-model="atlas-astryv"] {
+  --atlas-model-accent: #7dd3fc;
+  --atlas-model-accent-2: #e2e8f0;
+  --atlas-model-glow: rgba(56, 189, 248, 0.24);
+}
+
+[data-atlas-model-matrix][data-active-model="atlas-kerovi"] {
+  --atlas-model-accent: #60a5fa;
+  --atlas-model-accent-2: #a78bfa;
+  --atlas-model-glow: rgba(99, 102, 241, 0.28);
+}
+
+[data-atlas-model-matrix][data-active-model="atlas-velqor"] {
+  --atlas-model-accent: #c084fc;
+  --atlas-model-accent-2: #7dd3fc;
+  --atlas-model-glow: rgba(168, 85, 247, 0.26);
+}
+
+[data-atlas-model-matrix][data-active-model="atlas-orvynt"] {
+  --atlas-model-accent: #f3d285;
+  --atlas-model-accent-2: #cbd5e1;
+  --atlas-model-glow: rgba(243, 210, 133, 0.26);
+}
+
+/* 3D Model Carousel Pedestal Container */
+.atlas-m3d-stage {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 184, 224, 0.18);
+  background:
+    radial-gradient(ellipse 74% 62% at 50% 44%, var(--atlas-model-glow) 0%, transparent 72%),
+    radial-gradient(ellipse 90% 42% at 50% 100%, rgba(56, 189, 248, 0.10) 0%, transparent 74%),
+    linear-gradient(165deg, rgba(16, 25, 45, 0.96) 0%, rgba(7, 11, 20, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    inset 0 -18px 42px rgba(0, 0, 0, 0.45),
+    0 22px 48px rgba(0, 0, 0, 0.36);
+  margin-bottom: 1.25rem;
+  isolation: isolate;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.atlas-m3d-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    260px circle at var(--m3d-spot-x, 50%) var(--m3d-spot-y, 40%),
+    rgba(255, 255, 255, 0.11),
+    transparent 65%
+  );
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.25s ease;
+}
+
+.atlas-m3d-stage:hover::before {
+  opacity: 1;
+}
+
+.atlas-m3d-viewport {
+  position: relative;
+  height: clamp(200px, 24vw, 248px);
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.atlas-m3d-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+/* Pedestal Studio Plinth Floor Reflection Ring */
+.atlas-m3d-plinth {
+  position: absolute;
+  left: 50%;
+  bottom: 16%;
+  width: 62%;
+  height: 22%;
+  transform: translateX(-50%) perspective(320px) rotateX(68deg);
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: radial-gradient(circle, var(--atlas-model-glow) 0%, rgba(15, 23, 42, 0.0) 72%);
+  box-shadow: 0 0 36px var(--atlas-model-glow);
+  pointer-events: none;
+  z-index: 0;
+  transition: box-shadow 0.45s ease, background 0.45s ease;
+}
+
+.atlas-m3d-canvas {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* CSS 3D Fallback Emblem when WebGL is unavailable */
+.atlas-m3d-fallback {
+  position: relative;
+  z-index: 1;
+  width: 116px;
+  height: 116px;
+  border-radius: 26px;
+  padding: 14px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(15, 23, 42, 0.85));
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 24px 44px rgba(0, 0, 0, 0.48),
+    0 0 32px var(--atlas-model-glow);
+  transform: perspective(700px) rotateX(var(--m3d-rx, 0deg)) rotateY(var(--m3d-ry, 0deg));
+  transition: transform 0.18s ease-out;
+}
+
+.atlas-m3d-fallback img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 16px;
+}
+
+.atlas-m3d-stage.has-webgl .atlas-m3d-fallback {
+  display: none;
+}
+
+/* Top Telemetry HUD Strip inside 3D Pedestal */
+.atlas-m3d-hud {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.9rem;
+  right: 0.9rem;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.atlas-m3d-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(7, 11, 20, 0.72);
+  border: 1px solid rgba(148, 184, 224, 0.20);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #e2e8f0;
+  font-size: 0.7rem;
+  font-family: var(--g-mono, ui-monospace, monospace);
+  letter-spacing: 0.04em;
+  pointer-events: auto;
+}
+
+.atlas-m3d-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--atlas-model-accent);
+  box-shadow: none;
+  animation: none;
+}
+
+.atlas-m3d-hint {
+  padding: 0.24rem 0.58rem;
+  border-radius: 999px;
+  background: rgba(7, 11, 20, 0.62);
+  border: 1px solid rgba(148, 184, 224, 0.14);
+  color: rgba(203, 213, 225, 0.78);
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+}
+
+/* Carousel Bottom Control & Progress Rail */
+.atlas-m3d-dock {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.65rem 0.9rem;
+  border-top: 1px solid rgba(148, 184, 224, 0.14);
+  background: rgba(6, 10, 19, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.atlas-m3d-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.atlas-m3d-pill {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(148, 184, 224, 0.18);
+  background: rgba(19, 29, 51, 0.68);
+  color: #94a3b8;
+  border-radius: 999px;
+  padding: 0.3rem 0.72rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.16s ease;
+}
+
+.atlas-m3d-pill:hover {
+  color: #f8fafc;
+  border-color: rgba(148, 184, 224, 0.36);
+}
+
+.atlas-m3d-pill.is-active {
+  color: #080a0e;
+  background: #f2f4f7;
+  border-color: #f2f4f7;
+  box-shadow: none;
+}
+
+.atlas-m3d-pill::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: #527fff;
+  transform-origin: left center;
+  transform: scaleX(var(--m3d-pill-progress, 0));
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.atlas-m3d-pill.is-active::after {
+  opacity: 1;
+}
+
+.atlas-m3d-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  flex-shrink: 0;
+}
+
+.atlas-m3d-ctrl {
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 184, 224, 0.2);
+  background: rgba(19, 29, 51, 0.75);
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+
+.atlas-m3d-ctrl:hover {
+  color: #ffffff;
+  border-color: var(--atlas-model-accent);
+  background: rgba(30, 41, 59, 0.95);
+}
+
+.atlas-m3d-ctrl svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Smooth Carousel Timer Progress Bar along top of dock */
+.atlas-m3d-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 2px;
+  background: rgba(148, 184, 224, 0.14);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.atlas-m3d-progress-bar {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(var(--m3d-cycle-progress, 0));
+  background: linear-gradient(90deg, #527fff, var(--atlas-model-accent));
+  box-shadow: none;
+}
+
+@keyframes atlasM3dPulse {
+  0%, 100% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+/* Hide redundant small flat detail logo when 3D pedestal is active */
+.atlas-g-model-detail.has-m3d-stage [data-detail-logo] {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 12px;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+@media (max-width: 768px) {
+  .atlas-m3d-viewport {
+    height: 196px;
+  }
+
+  .atlas-m3d-hint {
+    display: none;
+  }
+
+  .atlas-m3d-dock {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .atlas-m3d-controls {
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-m3d-badge-dot {
+    animation: none;
+  }
+  .atlas-m3d-fallback {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   Precision Obsidian Polish for 4-Model Matrix Console & Metric Tracks
+   ========================================================================== */
+html body.has-global-nav [data-atlas-model-matrix].atlas-g-band--obsidian {
+  background:
+    radial-gradient(880px 460px at 50% 0%, rgba(82, 127, 255, 0.10), transparent 64%),
+    #080a0e !important;
+  border-top: 1px solid #1f2733;
+}
+
+html body.has-global-nav [data-atlas-model-matrix] .atlas-g-gradient-text {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #b8caff !important;
+  -webkit-text-fill-color: #b8caff !important;
+}
+
+/* 4-Card Hardware Selector Consoles with Crisp Hairlines */
+html body.has-global-nav [data-atlas-model-matrix] .atlas-g-model-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px !important;
+  background: #0d121a;
+  border: 1px solid #26303d;
+  box-shadow: none !important;
+  transition: border-color 0.24s ease, background-color 0.24s ease;
+}
+
+html body.has-global-nav [data-atlas-model-matrix] .atlas-g-model-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(220px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(184, 202, 255, 0.08), transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+html body.has-global-nav [data-atlas-model-matrix] .atlas-g-model-card:hover::before {
+  opacity: 1;
+}
+
+html body.has-global-nav [data-atlas-model-matrix] .atlas-g-model-card.is-selected {
+  border-color: var(--atlas-model-accent, #b8caff);
+  background: #111720;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+.atlas-g-model-logo-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  padding: 5px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.14), rgba(8, 13, 25, 0.92));
+  border: 1px solid rgba(148, 184, 224, 0.24);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+
+[data-atlas-model-matrix] .atlas-g-model-card:hover .atlas-g-model-logo-wrap,
+[data-atlas-model-matrix] .atlas-g-model-card.is-selected .atlas-g-model-logo-wrap {
+  transform: translateY(-2px) scale(1.06);
+  border-color: var(--atlas-model-accent);
+}
+
+[data-atlas-model-matrix] .atlas-g-model-logo-wrap .atlas-g-model-logo {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.atlas-g-model-card-bar {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 99px;
+  background: var(--atlas-model-accent, #527fff);
+  box-shadow: none;
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.atlas-g-model-card.is-selected .atlas-g-model-card-bar {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* Main Detail Panel Upgrade */
+html body.has-global-nav [data-atlas-model-matrix] .atlas-g-model-detail {
+  border-radius: 18px !important;
+  background: #0d121a;
+  border: 1px solid #26303d;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Animated Optical Metric Bars (Speed / Reasoning / Synthesis) */
+[data-atlas-model-matrix] .atlas-g-meter-row {
+  gap: 0.45rem;
+}
+
+[data-atlas-model-matrix] .atlas-g-meter-label {
+  font-size: 0.85rem;
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-atlas-model-matrix] .atlas-g-meter-track {
+  position: relative;
+  height: 11px;
+  border-radius: 999px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.07) 0,
+      rgba(255, 255, 255, 0.07) 1px,
+      transparent 1px,
+      transparent 10%
+    ),
+    rgba(6, 11, 21, 0.85);
+  border: 1px solid rgba(148, 184, 224, 0.15);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+[data-atlas-model-matrix] .atlas-g-meter-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #2548a8 0%,
+    #527fff 58%,
+    var(--atlas-model-accent, #b8caff) 100%
+  );
+  box-shadow: none;
+  transition: width 0.54s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+  overflow: hidden;
+}
+
+/* Traveling specular sweep beam across filled meter bars */
+[data-atlas-model-matrix] .atlas-g-meter-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.1) 38%,
+    rgba(255, 255, 255, 0.38) 50%,
+    rgba(255, 255, 255, 0.1) 62%,
+    transparent 100%
+  );
+  transform: translateX(-110%);
+  animation: atlasBarShimmer 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Crisp hardware cap at bar tip */
+[data-atlas-model-matrix] .atlas-g-meter-fill::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  width: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: none;
+  opacity: 0.9;
+}
+
+[data-atlas-model-matrix] .atlas-g-meter-fill.is-surging {
+  filter: brightness(1.18);
+}
+
+@keyframes atlasBarShimmer {
+  0% {
+    transform: translateX(-120%);
+  }
+  58%, 100% {
+    transform: translateX(140%);
+  }
+}
+
+/* 6-Level Reasoning Spectral Slider & Illuminated Track */
+[data-atlas-model-matrix] .atlas-g-reasoning-box {
+  background: linear-gradient(165deg, rgba(16, 26, 48, 0.82), rgba(10, 17, 32, 0.92));
+  border: 1px solid rgba(148, 184, 224, 0.16);
+  border-radius: 18px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+[data-atlas-model-matrix] .atlas-g-reasoning-steps {
+  position: relative;
+  padding: 4px;
+  border-radius: 13px;
+  background: rgba(6, 10, 19, 0.85);
+  border: 1px solid rgba(148, 184, 224, 0.14);
+}
+
+[data-atlas-model-matrix] .atlas-g-reasoning-step {
+  position: relative;
+  z-index: 1;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  border-radius: 9px;
+  padding: 0.48rem 0.25rem;
+  font-size: 0.74rem;
+  font-weight: 650;
+  transition: color 0.2s ease, background 0.24s ease, box-shadow 0.24s ease, opacity 0.2s ease;
+}
+
+[data-atlas-model-matrix] .atlas-g-reasoning-step:hover:not(.is-active) {
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+[data-atlas-model-matrix] .atlas-g-reasoning-step.is-active {
+  background: #f2f4f7;
+  color: #080a0e;
+  box-shadow: none;
+}
+
+[data-atlas-model-matrix] .atlas-g-reasoning-step[data-reasoning-level="extra"].is-active,
+[data-atlas-model-matrix] .atlas-g-reasoning-step[data-reasoning-level="ultra"].is-active,
+[data-atlas-model-matrix] .atlas-g-reasoning-step[data-reasoning-level="max"].is-active {
+  background: #f2f4f7;
+  color: #080a0e;
+}
+
+/* Spectral Slider Precision Track under buttons */
+.atlas-g-spectral-rail {
+  position: relative;
+  height: 5px;
+  border-radius: 999px;
+  background: #080a0e;
+  border: 1px solid #26303d;
+  overflow: hidden;
+  margin-top: -0.25rem;
+}
+
+.atlas-g-spectral-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3c62c8 0%, #527fff 60%, #b8caff 100%);
+  box-shadow: none;
+  transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+
+.atlas-g-spectral-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.36), transparent);
+  transform: translateX(-100%);
+  animation: atlasBarShimmer 3.1s ease-in-out infinite;
+}
+
+.atlas-g-spectral-cap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #f2f4f7;
+  box-shadow: none;
+  transition: left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Live Stream Trace Shell & Equalizer Bar */
+.atlas-g-trace-shell {
+  border-radius: 12px;
+  border: 1px solid #26303d;
+  background: #080a0e;
+  overflow: hidden;
+}
+
+html body.has-global-nav [data-atlas-model-matrix] .atlas-g-btn-primary {
+  border-radius: 8px !important;
+  background: #f2f4f7 !important;
+  color: #080a0e !important;
+  -webkit-text-fill-color: #080a0e !important;
+  box-shadow: none !important;
+  transition: background-color 0.18s ease, opacity 0.18s ease !important;
+}
+
+html body.has-global-nav [data-atlas-model-matrix] .atlas-g-btn-primary:hover {
+  filter: none;
+  background: #ffffff !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.atlas-g-trace-shell .atlas-g-code-block {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.atlas-g-trace-status {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.9rem;
+  border-bottom: 1px solid rgba(148, 184, 224, 0.12);
+  background: rgba(15, 23, 42, 0.75);
+  font-family: var(--g-mono, ui-monospace, monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: #93c5fd;
+}
+
+.atlas-g-trace-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+
+.atlas-g-trace-eq i {
+  display: block;
+  width: 2.5px;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--atlas-model-accent, #38bdf8);
+  transform-origin: bottom center;
+  animation: atlasEqBar 1.1s ease-in-out infinite alternate;
+}
+
+.atlas-g-trace-eq i:nth-child(2) { animation-delay: 0.2s; }
+.atlas-g-trace-eq i:nth-child(3) { animation-delay: 0.45s; }
+.atlas-g-trace-eq i:nth-child(4) { animation-delay: 0.15s; }
+
+@keyframes atlasEqBar {
+  0% { transform: scaleY(0.28); opacity: 0.55; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+
+[data-atlas-model-matrix] .atlas-g-code-block.is-refreshing {
+  animation: atlasTraceRefresh 0.28s ease-out;
+}
+
+@keyframes atlasTraceRefresh {
+  from { opacity: 0.55; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-atlas-model-matrix] .atlas-g-meter-fill::before,
+  .atlas-g-spectral-fill::after,
+  .atlas-g-trace-eq i {
+    animation: none !important;
+  }
+  [data-atlas-model-matrix] .atlas-g-code-block.is-refreshing {
+    animation: none !important;
+  }
+}
+

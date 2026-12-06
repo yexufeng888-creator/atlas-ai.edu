@@ -4,49 +4,49 @@
    ========================================================================== */
 
 :root {
-  --g-bg: #f8fafc;
+  --g-bg: #f2f4f7;
   --g-surface: #ffffff;
-  --g-surface-muted: #f1f5f9;
-  --g-ink: #0f172a;
-  --g-muted: #475569;
+  --g-surface-muted: #e9edf2;
+  --g-ink: #141c27;
+  --g-muted: #52606f;
   --g-subtle: #64748b;
-  --g-border: rgba(15, 23, 42, 0.09);
-  --g-border-strong: rgba(15, 23, 42, 0.16);
-  --g-primary: #1a73e8;
-  --g-primary-soft: rgba(26, 115, 232, 0.09);
-  --g-cyan: #06b6d4;
-  --g-indigo: #6366f1;
+  --g-border: #d7dce3;
+  --g-border-strong: #c2cbd6;
+  --g-primary: #2d55b8;
+  --g-primary-soft: rgba(82, 127, 255, 0.08);
+  --g-cyan: #527fff;
+  --g-indigo: #527fff;
   --g-emerald: #10b981;
   --g-amber: #f59e0b;
-  --g-shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.04);
-  --g-shadow-md: 0 14px 36px rgba(15, 23, 42, 0.08);
-  --g-shadow-lg: 0 28px 70px rgba(15, 23, 42, 0.12);
-  --g-radius-xl: 28px;
-  --g-radius-lg: 20px;
-  --g-radius-md: 14px;
+  --g-shadow-sm: none;
+  --g-shadow-md: 0 12px 32px rgba(14, 22, 34, 0.06);
+  --g-shadow-lg: 0 20px 54px rgba(14, 22, 34, 0.08);
+  --g-radius-xl: 18px;
+  --g-radius-lg: 14px;
+  --g-radius-md: 10px;
   --g-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 :root[data-theme="dark"] {
-  --g-bg: #070b14;
-  --g-surface: #0e1627;
-  --g-surface-muted: #131d33;
-  --g-ink: #f1f5f9;
-  --g-muted: #a6b7d0;
-  --g-subtle: #7f94b4;
-  --g-border: rgba(148, 184, 224, 0.14);
-  --g-border-strong: rgba(148, 184, 224, 0.24);
-  --g-primary: #60a5fa;
-  --g-primary-soft: rgba(96, 165, 250, 0.14);
-  --g-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.25);
-  --g-shadow-md: 0 18px 44px rgba(0, 0, 0, 0.42);
-  --g-shadow-lg: 0 32px 84px rgba(0, 0, 0, 0.56);
+  --g-bg: #080a0e;
+  --g-surface: #111720;
+  --g-surface-muted: #161b23;
+  --g-ink: #f2f4f7;
+  --g-muted: #c8d0da;
+  --g-subtle: #a8b0bc;
+  --g-border: #2a3340;
+  --g-border-strong: #36404e;
+  --g-primary: #b8caff;
+  --g-primary-soft: rgba(82, 127, 255, 0.14);
+  --g-shadow-sm: none;
+  --g-shadow-md: none;
+  --g-shadow-lg: none;
 }
 
 /* Band layouts */
 .atlas-g-band {
   position: relative;
-  padding: clamp(4.2rem, 7.5vw, 6.8rem) clamp(1.25rem, 4vw, 2.5rem);
+  padding: clamp(4.5rem, 7.5vw, 7rem) clamp(1.25rem, 4vw, 2.5rem);
   background: var(--g-bg);
   color: var(--g-ink);
   overflow: hidden;
@@ -54,25 +54,21 @@
 }
 
 .atlas-g-band--porcelain {
-  background: radial-gradient(960px 420px at 50% -10%, rgba(26, 115, 232, 0.07), transparent 70%),
-              var(--g-bg);
+  background: var(--g-bg);
 }
 
 .atlas-g-band--obsidian {
-  --g-bg: #060913;
-  --g-surface: #0d1424;
-  --g-surface-muted: #141f35;
-  --g-ink: #f8fafc;
-  --g-muted: #9eb0cb;
-  --g-subtle: #7990b3;
-  --g-border: rgba(148, 184, 224, 0.14);
-  --g-border-strong: rgba(148, 184, 224, 0.24);
-  --g-primary: #60a5fa;
-  --g-primary-soft: rgba(96, 165, 250, 0.16);
-  background:
-    radial-gradient(900px 480px at 14% 12%, rgba(37, 99, 235, 0.16), transparent 65%),
-    radial-gradient(760px 440px at 88% 82%, rgba(6, 182, 212, 0.12), transparent 65%),
-    #060913;
+  --g-bg: #080a0e;
+  --g-surface: #111720;
+  --g-surface-muted: #161b23;
+  --g-ink: #f2f4f7;
+  --g-muted: #c8d0da;
+  --g-subtle: #a8b0bc;
+  --g-border: #2a3340;
+  --g-border-strong: #36404e;
+  --g-primary: #b8caff;
+  --g-primary-soft: rgba(82, 127, 255, 0.14);
+  background: #080a0e;
   color: var(--g-ink);
 }
 
@@ -96,50 +92,48 @@
 .atlas-g-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 0.95rem;
-  border-radius: 999px;
-  border: 1px solid var(--g-border-strong);
-  background: var(--g-surface);
+  gap: 0.45rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: 6px;
+  border: 1px solid var(--g-border);
+  background: transparent;
   color: var(--g-primary);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-family: var(--g-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  box-shadow: var(--g-shadow-sm);
-  margin-bottom: 1.15rem;
+  box-shadow: none;
+  margin-bottom: 1.05rem;
 }
 
 .atlas-g-pill-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb, #06b6d4);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16);
+  background: currentColor;
+  box-shadow: none;
 }
 
 .atlas-g-display {
-  font-size: clamp(2rem, 4.2vw, 3.35rem);
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  font-weight: 750;
-  margin: 0 0 1.05rem;
+  font-size: clamp(2rem, 3.8vw, 3.2rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+  text-wrap: balance;
+  margin: 0 0 1rem;
   color: var(--g-ink);
 }
 
 .atlas-g-gradient-text {
-  background: linear-gradient(120deg, #1a73e8 0%, #06b6d4 52%, #6366f1 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  background: none;
+  color: inherit;
 }
 
 :root[data-theme="dark"] .atlas-g-gradient-text,
 .atlas-g-band--obsidian .atlas-g-gradient-text {
-  background: linear-gradient(120deg, #60a5fa 0%, #38bdf8 50%, #a78bfa 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  background: none;
+  color: #b8caff;
 }
 
 .atlas-g-lead {
@@ -436,12 +430,15 @@ button.atlas-g-btn-secondary:hover,
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
   position: relative;
 }
 
-.atlas-g-model-card:hover {
+.atlas-g-model-card:not(.atlas-3d-touch):hover {
   transform: translateY(-2px);
+  box-shadow: var(--g-shadow-md);
+}
+.atlas-g-model-card.atlas-3d-touch:hover {
   box-shadow: var(--g-shadow-md);
 }
 
@@ -631,11 +628,15 @@ button.atlas-g-btn-secondary:hover,
   justify-content: space-between;
   gap: 1rem;
   box-shadow: var(--g-shadow-sm);
-  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  transition: box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
-.atlas-g-bento-card:hover {
+.atlas-g-bento-card:not(.atlas-3d-touch):hover {
   transform: translateY(-2px);
+  box-shadow: var(--g-shadow-md);
+  border-color: var(--g-border-strong);
+}
+.atlas-g-bento-card.atlas-3d-touch:hover {
   box-shadow: var(--g-shadow-md);
   border-color: var(--g-border-strong);
 }

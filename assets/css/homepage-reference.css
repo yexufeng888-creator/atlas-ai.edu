@@ -253,24 +253,11 @@ body.page-index .hero-visual::before {
 body.page-index .hero-device-laptop {
     position: relative;
     width: 100%;
-    padding: 7px 7px 6px;
-    border: 1px solid rgba(255, 255, 255, .94);
-    border-radius: 12px;
-    background: linear-gradient(145deg, #fff, #c9d2da);
-    box-shadow: 0 20px 46px rgba(26, 40, 58, .25), 0 2px 5px rgba(10, 20, 34, .17);
-}
-
-body.page-index .hero-device-laptop::after {
-    position: absolute;
-    right: -5%;
-    bottom: -11px;
-    left: -5%;
-    height: 12px;
-    content: "";
-    clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
-    border-radius: 0 0 9px 9px;
-    background: linear-gradient(180deg, #dce2e8, #9ba8b5);
-    box-shadow: 0 9px 14px rgba(25, 42, 63, .17);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
 }
 
 body.page-index .hero-device-laptop img {
@@ -279,31 +266,32 @@ body.page-index .hero-device-laptop img {
     height: auto;
     max-width: none;
     margin: 0;
-    border-radius: 6px;
-    filter: none;
+    border-radius: 0;
+    filter: drop-shadow(0 24px 48px rgba(16, 29, 46, .22));
     transform: none;
     animation: none;
 }
 
 body.page-index .hero-device-phone {
     position: absolute;
-    right: -5%;
-    bottom: -15%;
+    right: -2%;
+    bottom: -6%;
     z-index: 1;
-    width: clamp(68px, 6.4vw, 84px);
-    padding: 4px;
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, .94);
-    border-radius: 18px;
-    background: linear-gradient(145deg, #fff, #aeb9c4);
-    box-shadow: 0 15px 30px rgba(16, 29, 46, .28);
+    width: clamp(80px, 7.6vw, 108px);
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
 }
 
 body.page-index .hero-device-phone img {
     display: block;
     width: 100%;
     height: auto;
-    border-radius: 14px;
+    border-radius: 0;
+    filter: drop-shadow(0 18px 34px rgba(12, 22, 36, .3));
 }
 
 body.page-index .hero-trust {
@@ -559,9 +547,9 @@ body.page-index .hero-trust-items span {
     }
 
     body.page-index .hero-device-phone {
-        right: -4%;
-        bottom: -14%;
-        width: 72px;
+        right: -2%;
+        bottom: -6%;
+        width: 78px;
     }
 
     body.page-index .hero-trust {

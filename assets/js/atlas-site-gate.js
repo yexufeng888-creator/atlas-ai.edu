@@ -20,6 +20,7 @@
         'index-ko.html',
         'index-old-backup.html',
         'product.html',
+        'download.html',
         'pricing.html',
         'terms.html',
         'privacy-policy.html',

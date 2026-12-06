@@ -327,7 +327,7 @@ body.atlas-marketing-home .features .feature-card::before {
     display: none;
 }
 
-body.atlas-marketing-home .features .feature-card:hover {
+body.atlas-marketing-home .features .feature-card:not(.atlas-3d-touch):hover {
     border-color: #bfd3e8;
     box-shadow: 0 18px 38px rgba(30, 56, 85, .1);
     transform: translateY(-3px);

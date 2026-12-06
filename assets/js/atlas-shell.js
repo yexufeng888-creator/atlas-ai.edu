@@ -28,9 +28,10 @@
   }
   const isLandingPage = /^index(?:-(?:en|hk|tw|ja|ko))?\.html$/i.test(page);
   const marketingPageSlugs = new Set([
-    'agents', 'memory', 'privacy-policy', 'product', 'team'
+    'agents', 'download', 'memory', 'privacy-policy', 'product', 'team'
   ]);
-  const isMarketingPage = isLandingPage || marketingPageSlugs.has(slug);
+  const isMarketingPage = isLandingPage || marketingPageSlugs.has(slug) ||
+    /^(pricing|download|blog|help-center|developers|api|careers|news|partners|community|changelog|contact|login|signup|reset-password|privacy-policy|terms|cookies|copyright)(-|$)/.test(slug);
 
   // 添加页面标识类
   document.body.classList.add('has-global-nav', 'page-' + slug);
@@ -137,24 +138,24 @@
     'home.html', 'ask.html', 'memory.html', 'life.html', 'agents.html', 'settings.html'
   ];
   const marketingNavLabels = {
-    'zh-cn': ['首页', '产品能力', '智能体', '个人知识库', '产品体验', '关于我们'],
-    'zh-hk': ['首頁', '產品能力', '智能體', '個人知識庫', '產品體驗', '關於我們'],
-    'zh-tw': ['首頁', '產品能力', '智慧體', '個人知識庫', '產品體驗', '關於我們'],
-    en: ['Home', 'Capabilities', 'Agents', 'Personal knowledge', 'Product experience', 'About'],
-    ja: ['ホーム', '製品の特長', 'エージェント', 'パーソナルナレッジ', '製品体験', 'ATLASについて'],
-    ko: ['홈', '제품 역량', '에이전트', '개인 지식 기반', '제품 체험', 'ATLAS 소개']
+    'zh-cn': ['产品', '下载', '体验', '技术', '关于', '价格'],
+    'zh-hk': ['產品', '下載', '體驗', '技術', '關於', '價格'],
+    'zh-tw': ['產品', '下載', '體驗', '技術', '關於', '價格'],
+    en: ['Product', 'Download', 'Experience', 'Technology', 'About', 'Pricing'],
+    ja: ['製品', 'ダウンロード', '体験', '技術', 'ATLASについて', '料金'],
+    ko: ['제품', '다운로드', '체험', '기술', '소개', '요금']
   };
   const localizedLegalFile = (docName, locale = currentLang) => {
     const sfx = LOCALE_SUFFIX[locale];
     return sfx ? `${docName}-${sfx}.html` : `${docName}.html`;
   };
   const marketingLinks = [
-    { href: navHrefs[0], label: marketingNavLabels[currentLang][0] },
-    { href: 'product.html', label: marketingNavLabels[currentLang][1] },
-    { href: 'agents.html', label: marketingNavLabels[currentLang][2] },
-    { href: 'memory.html', label: marketingNavLabels[currentLang][3] },
-    { href: 'home.html', label: marketingNavLabels[currentLang][4] },
-    { href: 'team.html', label: marketingNavLabels[currentLang][5] }
+    { href: 'product.html', label: marketingNavLabels[currentLang][0] },
+    { href: 'download.html', label: marketingNavLabels[currentLang][1] },
+    { href: 'home.html', label: marketingNavLabels[currentLang][2] },
+    { href: `${navHrefs[0]}#chip-performance`, label: marketingNavLabels[currentLang][3] },
+    { href: 'team.html', label: marketingNavLabels[currentLang][4] },
+    { href: 'pricing.html', label: marketingNavLabels[currentLang][5] }
   ];
   const links = isMarketingPage
     ? marketingLinks
@@ -282,7 +283,7 @@
 
         <div class="atlas-nav-actions">
           ${isMarketingPage
-            ? `<a class="atlas-login-link atlas-nav-cta" href="signup.html">${navigationCopy.cta} <span aria-hidden="true">→</span></a>`
+            ? `<a class="atlas-login-link" href="login.html">${language.login}</a><a class="atlas-login-link atlas-nav-cta" href="signup.html">${navigationCopy.cta}</a>`
             : `<a class="atlas-login-link" href="login.html">${language.login}</a>`}
           <!-- 地区选择 -->
           <div class="region-selector">
@@ -988,7 +989,7 @@
         }
         if (!document.querySelector('script[src*="atlas-highcraft-ui.js"]')) {
           const hcScript = document.createElement('script');
-          hcScript.src = 'assets/js/atlas-highcraft-ui.js?v=20261206-ui2';
+          hcScript.src = 'assets/js/atlas-highcraft-ui.js?v=20261206-ui3';
           document.body.appendChild(hcScript);
         }
         if (
@@ -1080,7 +1081,7 @@
               ensureScript(
                 () => Boolean(window.AtlasSiteGate),
                 'script[src*="atlas-site-gate.js"]',
-                'assets/js/atlas-site-gate.js?v=20261204a',
+                'assets/js/atlas-site-gate.js?v=20261206-v2',
                 () => {}
               );
             }

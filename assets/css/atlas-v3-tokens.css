@@ -1,0 +1,39 @@
+/* Hallmark · ATLAS 3.0 · theme: supplied brand · scope: shared tokens */
+/* Hallmark · critique: retain the supplied brand palette and provide readable semantic roles. */
+:root {
+  --atlas3-obsidian: #080a0e;
+  --atlas3-cloud: #f2f4f7;
+  --atlas3-titanium: #a8b0bc;
+  --atlas3-blue: #527fff;
+  --atlas3-graphite: #161b23;
+  --atlas3-white: #f6f8fb;
+  --atlas3-ink: #141c27;
+  --atlas3-muted: #52606f;
+  --atlas3-line: #d7dce3;
+  --atlas3-line-dark: #36404e;
+  --atlas3-blue-light: #b8caff;
+  --atlas3-ink-soft: #c8d0da;
+  --atlas3-panel: #e8ebf0;
+  --atlas3-panel-dark: #111720;
+  --atlas3-glass: rgb(8 10 14 / .92);
+  --atlas3-focus: #8caeff;
+  --atlas3-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans", "Microsoft YaHei", sans-serif;
+  --atlas3-display: "Avenir Next", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans", "Microsoft YaHei", sans-serif;
+  --atlas3-container: 1360px;
+  --atlas3-gutter: clamp(24px, 4vw, 64px);
+  --atlas3-space-1: 4px;
+  --atlas3-space-2: 8px;
+  --atlas3-space-3: 12px;
+  --atlas3-space-4: 16px;
+  --atlas3-space-5: 24px;
+  --atlas3-space-6: 32px;
+  --atlas3-space-7: 48px;
+  --atlas3-space-8: 64px;
+  --atlas3-space-9: 96px;
+  --atlas3-space-10: 128px;
+  --atlas3-ease: cubic-bezier(.22, 1, .36, 1);
+  --atlas3-radius-control: 8px;
+  --atlas3-radius-panel: 16px;
+}
+
+:where(a, button):active { opacity: .85; }
