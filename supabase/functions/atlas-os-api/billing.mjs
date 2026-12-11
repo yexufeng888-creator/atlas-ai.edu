@@ -546,6 +546,294 @@ export function normalizeWebhookEvent(provider, payload) {
     throw new BillingError(400, '不支持的 Webhook 渠道。');
 }
 
+export const TIER_RANK = Object.freeze({
+    free: 0,
+    plus: 1,
+    pro: 2,
+    pro_plus: 3,
+    max: 4,
+    ultra: 5,
+    enterprise: 6,
+});
+
+export const APP_STORE_PRODUCT_MAP = Object.freeze({
+    'com.yexufeng.atlasai.plus.monthly': Object.freeze({ tierId: 'plus', billingCycle: 'monthly' }),
+    'com.yexufeng.atlasai.plus.annual': Object.freeze({ tierId: 'plus', billingCycle: 'annual' }),
+    'com.yexufeng.atlasai.pro.monthly': Object.freeze({ tierId: 'pro', billingCycle: 'monthly' }),
+    'com.yexufeng.atlasai.pro.annual': Object.freeze({ tierId: 'pro', billingCycle: 'annual' }),
+    'com.yexufeng.atlasai.proplus.monthly': Object.freeze({ tierId: 'pro_plus', billingCycle: 'monthly' }),
+    'com.yexufeng.atlasai.proplus.annual': Object.freeze({ tierId: 'pro_plus', billingCycle: 'annual' }),
+    'com.yexufeng.atlasai.max.monthly': Object.freeze({ tierId: 'max', billingCycle: 'monthly' }),
+    'com.yexufeng.atlasai.max.annual': Object.freeze({ tierId: 'max', billingCycle: 'annual' }),
+    'com.yexufeng.atlasai.ultra.monthly': Object.freeze({ tierId: 'ultra', billingCycle: 'monthly' }),
+    'com.yexufeng.atlasai.ultra.annual': Object.freeze({ tierId: 'ultra', billingCycle: 'annual' }),
+    'com.yexufeng.atlasai.enterprise.monthly': Object.freeze({ tierId: 'enterprise', billingCycle: 'monthly' }),
+    'com.yexufeng.atlasai.enterprise.annual': Object.freeze({ tierId: 'enterprise', billingCycle: 'annual' }),
+});
+
+function base64ToBytes(b64) {
+    const clean = String(b64 || '').replace(/-/g, '+').replace(/_/g, '/').replace(/\s+/g, '');
+    const padded = clean + '='.repeat((4 - (clean.length % 4)) % 4);
+    const bin = atob(padded);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) {
+        bytes[i] = bin.charCodeAt(i);
+    }
+    return bytes;
+}
+
+function readDerTlv(bytes, offset) {
+    if (offset >= bytes.length) throw new BillingError(400, 'Invalid X.509 DER structure.');
+    const tag = bytes[offset];
+    let pos = offset + 1;
+    if (pos >= bytes.length) throw new BillingError(400, 'Invalid X.509 DER length.');
+    let length = bytes[pos];
+    pos += 1;
+    if (length & 0x80) {
+        const lenBytes = length & 0x7f;
+        if (lenBytes === 0 || lenBytes > 4 || pos + lenBytes > bytes.length) {
+            throw new BillingError(400, 'Invalid X.509 DER extended length.');
+        }
+        length = 0;
+        for (let i = 0; i < lenBytes; i += 1) {
+            length = (length << 8) | bytes[pos + i];
+        }
+        pos += lenBytes;
+    }
+    const end = pos + length;
+    if (end > bytes.length) throw new BillingError(400, 'Truncated X.509 DER element.');
+    return { tag, start: offset, contentStart: pos, end };
+}
+
+function extractSpkiFromX509Certificate(certBytes) {
+    const certSeq = readDerTlv(certBytes, 0);
+    if (certSeq.tag !== 0x30) throw new BillingError(400, 'Invalid X.509 certificate wrapper.');
+    const tbs = readDerTlv(certBytes, certSeq.contentStart);
+    if (tbs.tag !== 0x30) throw new BillingError(400, 'Invalid X.509 TBSCertificate.');
+    let cursor = tbs.contentStart;
+    let field = readDerTlv(certBytes, cursor);
+    // Optional explicit [0] version tag
+    if (field.tag === 0xa0) {
+        cursor = field.end;
+        field = readDerTlv(certBytes, cursor);
+    }
+    // Skip serialNumber, signature, issuer, validity, subject (5 ASN.1 elements)
+    for (let i = 0; i < 5; i += 1) {
+        cursor = field.end;
+        field = readDerTlv(certBytes, cursor);
+    }
+    // 6th element is SubjectPublicKeyInfo SEQUENCE
+    if (field.tag !== 0x30) throw new BillingError(400, 'Invalid X.509 SubjectPublicKeyInfo.');
+    return certBytes.slice(field.start, field.end);
+}
+
+export async function verifyStoreKitSignedTransaction({
+    signedTransaction,
+    expectedBundleId = 'com.yexufeng.atlasai',
+    allowXcodeEnvironment = false,
+    allowUnsignedSpkiOverride = null,
+    nowMs = Date.now(),
+}) {
+    if (typeof signedTransaction !== 'string' || !signedTransaction.trim()) {
+        throw new BillingError(400, 'Missing StoreKit signed_transaction payload.');
+    }
+    const parts = signedTransaction.trim().split('.');
+    if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) {
+        throw new BillingError(400, 'Malformed StoreKit JWS transaction.');
+    }
+
+    let header;
+    let payload;
+    try {
+        header = JSON.parse(decodeBase64UrlText(parts[0]));
+        payload = JSON.parse(decodeBase64UrlText(parts[1]));
+    } catch {
+        throw new BillingError(400, 'Unreadable StoreKit JWS JSON claims.');
+    }
+
+    if (header?.alg !== 'ES256') {
+        throw new BillingError(400, 'Unsupported StoreKit JWS algorithm (expected ES256).');
+    }
+
+    let publicKey = allowUnsignedSpkiOverride || null;
+    if (!publicKey) {
+        const x5c = Array.isArray(header?.x5c) ? header.x5c : [];
+        if (x5c.length === 0) {
+            throw new BillingError(401, 'StoreKit JWS missing x5c certificate chain.');
+        }
+        const leafDer = base64ToBytes(x5c[0]);
+        const spki = extractSpkiFromX509Certificate(leafDer);
+        try {
+            publicKey = await globalThis.crypto.subtle.importKey(
+                'spki',
+                spki,
+                { name: 'ECDSA', namedCurve: 'P-256' },
+                false,
+                ['verify']
+            );
+        } catch {
+            throw new BillingError(401, 'Unable to import StoreKit leaf public key.');
+        }
+    }
+
+    const signingInput = new TextEncoder().encode(`${parts[0]}.${parts[1]}`);
+    const signatureBytes = base64ToBytes(parts[2]);
+    let verifiedSig = false;
+    try {
+        verifiedSig = await globalThis.crypto.subtle.verify(
+            { name: 'ECDSA', hash: 'SHA-256' },
+            publicKey,
+            signatureBytes,
+            signingInput
+        );
+    } catch {
+        verifiedSig = false;
+    }
+    if (!verifiedSig) {
+        throw new BillingError(401, 'StoreKit transaction signature verification failed.', { code: 'invalid_jws_signature' });
+    }
+
+    if (payload?.bundleId !== expectedBundleId) {
+        throw new BillingError(403, 'StoreKit transaction bundleId mismatch.', { code: 'bundle_mismatch' });
+    }
+
+    const environment = String(payload?.environment || 'Production');
+    if (!['Production', 'Sandbox', 'Xcode'].includes(environment)) {
+        throw new BillingError(400, 'Unknown StoreKit transaction environment.');
+    }
+    if (environment === 'Xcode' && !allowXcodeEnvironment) {
+        throw new BillingError(403, 'Local Xcode StoreKit test receipts cannot sync to production without ALLOW_XCODE_STOREKIT_SYNC=true.', {
+            code: 'xcode_receipt_disallowed',
+        });
+    }
+
+    const productId = String(payload?.productId || '');
+    const mapped = APP_STORE_PRODUCT_MAP[productId];
+    if (!mapped) {
+        throw new BillingError(400, `Unsupported StoreKit productId: ${productId}`);
+    }
+
+    const transactionId = String(payload?.transactionId || '').trim();
+    const originalTransactionId = String(payload?.originalTransactionId || transactionId).trim();
+    if (!transactionId || !originalTransactionId) {
+        throw new BillingError(400, 'StoreKit transaction missing transactionId.');
+    }
+
+    const expiresMs = Number(payload?.expiresDate || 0);
+    const revokedMs = payload?.revocationDate != null ? Number(payload.revocationDate) : null;
+    const isRevoked = Number.isFinite(revokedMs) && revokedMs > 0;
+    const isExpired = Number.isFinite(expiresMs) && expiresMs > 0 && expiresMs <= nowMs;
+
+    return {
+        transactionId,
+        originalTransactionId,
+        productId,
+        tierId: mapped.tierId,
+        billingCycle: mapped.billingCycle,
+        environment,
+        expiresAt: Number.isFinite(expiresMs) && expiresMs > 0 ? new Date(expiresMs).toISOString() : null,
+        revokedAt: isRevoked ? new Date(revokedMs).toISOString() : null,
+        isActive: !isRevoked && !isExpired,
+    };
+}
+
+export async function dispatchNotificationEmail({
+    userId,
+    authEmail,
+    payload,
+    idempotencyKey,
+    getEnv,
+    fetchFn = globalThis.fetch,
+    db,
+}) {
+    const scenario = String(payload?.scenario || '').trim().slice(0, 80);
+    const subject = String(payload?.subject || '').trim().slice(0, 240);
+    const textBody = String(payload?.text || '').trim().slice(0, 32_000);
+    const htmlBody = String(payload?.html || '').trim().slice(0, 64_000);
+    const dedupeKey = String(payload?.deduplication_key || idempotencyKey || '').trim().slice(0, 160);
+    const recipients = Array.isArray(payload?.to)
+        ? payload.to.map((addr) => String(addr || '').trim().toLowerCase()).filter(Boolean)
+        : [];
+
+    if (!scenario || !subject || (!textBody && !htmlBody) || recipients.length === 0 || !dedupeKey) {
+        throw new BillingError(400, 'Invalid email notification payload.');
+    }
+    if (recipients.length > 2) {
+        throw new BillingError(400, 'Too many recipients in notification relay.');
+    }
+
+    const allowedSupport = String(getEnv('ATLAS_SUPPORT_EMAIL') || 'yexufeng888@gmail.com').trim().toLowerCase();
+    const normalizedUserEmail = typeof authEmail === 'string' ? authEmail.trim().toLowerCase() : '';
+    for (const addr of recipients) {
+        const isOwn = normalizedUserEmail && addr === normalizedUserEmail;
+        const isSupport = allowedSupport && addr === allowedSupport;
+        if (!isOwn && !isSupport) {
+            throw new BillingError(403, 'Notification relay may only deliver to your verified account email or ATLAS support.', {
+                code: 'recipient_forbidden',
+            });
+        }
+    }
+
+    if (typeof db.findEmailDelivery === 'function') {
+        const existing = await db.findEmailDelivery(userId, dedupeKey);
+        if (existing && existing.status === 'sent') {
+            return {
+                id: existing.provider_message_id || dedupeKey,
+                message_id: existing.provider_message_id || dedupeKey,
+                status: 'already_sent',
+                deduplicated: true,
+            };
+        }
+    }
+
+    const resendKey = String(getEnv('RESEND_API_KEY') || '').trim();
+    if (!resendKey) {
+        throw new BillingError(503, 'Email delivery (RESEND_API_KEY) is not configured on the Edge server.');
+    }
+    const configuredFrom = String(getEnv('ATLAS_EMAIL_FROM') || payload?.from || 'ATLAS <notifications@wwwatlasai.com>').trim();
+
+    const response = await fetchFn('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${resendKey}`,
+            ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
+        },
+        body: JSON.stringify({
+            from: configuredFrom,
+            to: recipients,
+            subject,
+            text: textBody || undefined,
+            html: htmlBody || undefined,
+            ...(payload?.reply_to ? { reply_to: String(payload.reply_to).trim() } : {}),
+        }),
+    });
+
+    const resData = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new BillingError(502, resData?.message || `Email provider failed (HTTP ${response.status}).`);
+    }
+
+    const messageId = String(resData?.id || dedupeKey);
+    if (typeof db.recordEmailDelivery === 'function') {
+        await db.recordEmailDelivery({
+            user_id: userId,
+            deduplication_key: dedupeKey,
+            scenario,
+            recipient_email: recipients[0],
+            provider_message_id: messageId,
+            status: 'sent',
+            created_at: new Date().toISOString(),
+        });
+    }
+
+    return {
+        id: messageId,
+        message_id: messageId,
+        status: 'sent',
+    };
+}
+
 export async function processPaymentWebhook({ provider, rawBody, headers, secret, db }) {
     const valid = await verifyWebhookSignature(provider, rawBody, headers, secret);
     if (!valid) {

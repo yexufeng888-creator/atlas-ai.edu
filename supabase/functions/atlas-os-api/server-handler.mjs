@@ -25,11 +25,14 @@ import {
 import {
     BILLING_PLANS,
     BillingError,
+    TIER_RANK,
     createExternalCheckout,
+    dispatchNotificationEmail,
     issueSiteGatePass,
     resolvePlanPricing,
     verifySiteGatePass,
     verifyStepUpOtpClaim,
+    verifyStoreKitSignedTransaction,
     verifyTurnstileToken
 } from './billing.mjs';
 
@@ -2455,6 +2458,152 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
             const order = await db.findBillingOrder(userId, orderId);
             if (!order) throw new APIError(404, 'Billing order not found.');
             return { status: 200, body: { order: withoutUserId(order) } };
+        }
+        if (path === '/api/billing/app-store/sync' && method === 'POST') {
+            try {
+                const allowXcode = String(getEnv('ALLOW_XCODE_STOREKIT_SYNC') || '').trim().toLowerCase() === 'true';
+                const verified = await verifyStoreKitSignedTransaction({
+                    signedTransaction: payload.signed_transaction,
+                    allowXcodeEnvironment: allowXcode,
+                    allowUnsignedSpkiOverride: payload._test_spki_key || null,
+                });
+
+                if (typeof db.findAppStoreTransaction === 'function') {
+                    const existingTx = await db.findAppStoreTransaction(verified.originalTransactionId);
+                    if (existingTx && existingTx.user_id !== userId) {
+                        throw new APIError(409, 'This App Store subscription is already linked to another ATLAS account.');
+                    }
+                }
+
+                const nowIso = new Date().toISOString();
+                if (typeof db.upsertAppStoreTransaction === 'function') {
+                    await db.upsertAppStoreTransaction({
+                        original_transaction_id: verified.originalTransactionId,
+                        user_id: userId,
+                        transaction_id: verified.transactionId,
+                        product_id: verified.productId,
+                        tier_id: verified.tierId,
+                        billing_cycle: verified.billingCycle,
+                        environment: verified.environment,
+                        expires_at: verified.expiresAt,
+                        revoked_at: verified.revokedAt,
+                        updated_at: nowIso,
+                    });
+                }
+
+                const currentEnt = typeof db.findEntitlement === 'function' ? await db.findEntitlement(userId) : null;
+                let finalEntitlement = currentEnt;
+                const currentRank = currentEnt?.status === 'active' ? (TIER_RANK[currentEnt.tier_id] || 0) : 0;
+                const incomingRank = verified.isActive ? (TIER_RANK[verified.tierId] || 0) : 0;
+
+                if (typeof db.upsertEntitlement === 'function') {
+                    if (verified.isActive && (incomingRank >= currentRank || currentEnt?.provider === 'app_store')) {
+                        finalEntitlement = await db.upsertEntitlement(userId, {
+                            user_id: userId,
+                            tier_id: verified.tierId,
+                            billing_cycle: verified.billingCycle,
+                            status: 'active',
+                            provider: 'app_store',
+                            provider_subscription_id: verified.originalTransactionId,
+                            provider_customer_id: null,
+                            current_period_end: verified.expiresAt,
+                            last_order_id: currentEnt?.last_order_id || null,
+                            updated_at: nowIso,
+                        });
+                    } else if (!verified.isActive && currentEnt?.provider === 'app_store' &&
+                               currentEnt?.provider_subscription_id === verified.originalTransactionId) {
+                        finalEntitlement = await db.upsertEntitlement(userId, {
+                            user_id: userId,
+                            tier_id: 'free',
+                            billing_cycle: verified.billingCycle,
+                            status: verified.revokedAt ? 'refunded' : 'canceled',
+                            provider: 'app_store',
+                            provider_subscription_id: verified.originalTransactionId,
+                            provider_customer_id: null,
+                            current_period_end: verified.expiresAt,
+                            last_order_id: currentEnt?.last_order_id || null,
+                            updated_at: nowIso,
+                        });
+                    }
+                }
+
+                return {
+                    status: 200,
+                    body: {
+                        synced: true,
+                        transaction: verified,
+                        entitlement: finalEntitlement ? withoutUserId(finalEntitlement) : { tier_id: 'free', status: 'inactive' },
+                    },
+                };
+            } catch (err) {
+                if (err instanceof BillingError) {
+                    throw new APIError(err.status, err.message, err.details);
+                }
+                throw err;
+            }
+        }
+        if (path === '/api/notifications/email' && method === 'POST') {
+            try {
+                const idempotencyKey = optionalIdempotencyKey(payload, request.headers);
+                const result = await dispatchNotificationEmail({
+                    userId,
+                    authEmail: authSession.email,
+                    payload,
+                    idempotencyKey,
+                    getEnv,
+                    fetchFn,
+                    db,
+                });
+                return { status: 200, body: result };
+            } catch (err) {
+                if (err instanceof BillingError) {
+                    throw new APIError(err.status, err.message, err.details);
+                }
+                throw err;
+            }
+        }
+        if (path === '/api/devices/push-token' && method === 'POST') {
+            const deviceId = sanitizeDeviceId(payload.device_id, '');
+            if (!deviceId || deviceId.length < 4) {
+                throw new APIError(400, 'device_id is invalid.');
+            }
+            const platform = text(payload.platform || 'ios', 'platform', 16).toLowerCase();
+            if (!['ios', 'ipados', 'macos', 'web'].includes(platform)) {
+                throw new APIError(400, 'platform is invalid.');
+            }
+            const tokenKind = text(payload.token_kind || 'live_activity', 'token_kind', 32).toLowerCase();
+            if (!['live_activity', 'apns_alert'].includes(tokenKind)) {
+                throw new APIError(400, 'token_kind is invalid.');
+            }
+            const pushToken = text(payload.push_token, 'push_token', 512);
+            if (pushToken.length < 16) {
+                throw new APIError(400, 'push_token is too short.');
+            }
+            const activityId = payload.activity_id == null ? null : text(payload.activity_id, 'activity_id', 128);
+            const threadId = payload.thread_id == null ? null : validId(String(payload.thread_id), 'thread_id');
+            if (typeof db.upsertDevicePushToken === 'function') {
+                const saved = await db.upsertDevicePushToken({
+                    user_id: userId,
+                    device_id: deviceId,
+                    platform,
+                    token_kind: tokenKind,
+                    push_token: pushToken,
+                    activity_id: activityId || null,
+                    thread_id: threadId || null,
+                    updated_at: new Date().toISOString(),
+                });
+                return { status: 200, body: { registered: true, device: withoutUserId(saved) } };
+            }
+            return { status: 200, body: { registered: true } };
+        }
+        if (path === '/api/devices/push-token' && method === 'DELETE') {
+            const deviceId = sanitizeDeviceId(payload.device_id || query.get('device_id'), '');
+            const tokenKind = text(payload.token_kind || query.get('token_kind') || 'live_activity', 'token_kind', 32).toLowerCase();
+            if (!deviceId) throw new APIError(400, 'device_id is required.');
+            if (typeof db.deleteDevicePushToken === 'function') {
+                await db.deleteDevicePushToken(userId, deviceId, tokenKind);
+            }
+            return { status: 200, body: { deleted: true } };
         }
         if (path === '/api/billing/checkout' && method === 'POST') {
             if (typeof db.insertBillingOrder !== 'function') {

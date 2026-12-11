@@ -383,6 +383,77 @@ const postgrestAdapter = {
         }
         return rows[0];
     },
+
+    async upsertEntitlement(userId, row) {
+        const query = new URLSearchParams({ on_conflict: "user_id" });
+        const rows = await databaseRequest(`atlas_user_entitlements?${query.toString()}`, {
+            method: "POST",
+            body: { ...row, user_id: userId },
+            prefer: "resolution=merge-duplicates,return=representation",
+        });
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async findAppStoreTransaction(originalTransactionId) {
+        const query = new URLSearchParams({
+            select: "*",
+            original_transaction_id: `eq.${originalTransactionId}`,
+            limit: "1",
+        });
+        const rows = await databaseRequest(`atlas_app_store_transactions?${query.toString()}`);
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async upsertAppStoreTransaction(row) {
+        const query = new URLSearchParams({ on_conflict: "original_transaction_id" });
+        const rows = await databaseRequest(`atlas_app_store_transactions?${query.toString()}`, {
+            method: "POST",
+            body: row,
+            prefer: "resolution=merge-duplicates,return=representation",
+        });
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async findEmailDelivery(userId, deduplicationKey) {
+        const rows = await databaseRequest(
+            tablePath("atlas_email_deliveries", userId, {
+                deduplication_key: `eq.${deduplicationKey}`,
+                limit: "1",
+            })
+        );
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async recordEmailDelivery(row) {
+        const query = new URLSearchParams({ on_conflict: "user_id,deduplication_key" });
+        const rows = await databaseRequest(`atlas_email_deliveries?${query.toString()}`, {
+            method: "POST",
+            body: row,
+            prefer: "resolution=ignore-duplicates,return=representation",
+        });
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async upsertDevicePushToken(row) {
+        const query = new URLSearchParams({ on_conflict: "user_id,device_id,token_kind" });
+        const rows = await databaseRequest(`atlas_device_push_tokens?${query.toString()}`, {
+            method: "POST",
+            body: row,
+            prefer: "resolution=merge-duplicates,return=representation",
+        });
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async deleteDevicePushToken(userId, deviceId, tokenKind) {
+        const query = new URLSearchParams({
+            user_id: `eq.${userId}`,
+            device_id: `eq.${deviceId}`,
+            token_kind: `eq.${tokenKind}`,
+        });
+        await databaseRequest(`atlas_device_push_tokens?${query.toString()}`, {
+            method: "DELETE",
+        });
+    },
 };
 
 const { dispatch } = createAuthoritativeHandler(postgrestAdapter, {
