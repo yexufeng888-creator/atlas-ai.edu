@@ -327,6 +327,19 @@ function setupEventListeners() {
         if (elements.reasoningControl?.open && !elements.reasoningControl.contains(event.target)) {
             elements.reasoningControl.open = false;
         }
+        if (elements.contextBar?.open && !elements.contextBar.contains(event.target)) {
+            elements.contextBar.open = false;
+        }
+    });
+    elements.reasoningControl?.addEventListener('toggle', () => {
+        if (elements.reasoningControl.open && elements.contextBar?.open) {
+            elements.contextBar.open = false;
+        }
+    });
+    elements.contextBar?.addEventListener('toggle', () => {
+        if (elements.contextBar.open && elements.reasoningControl?.open) {
+            elements.reasoningControl.open = false;
+        }
     });
 
     // 发送消息
@@ -442,12 +455,18 @@ function setupEventListeners() {
     };
     if (sidebarToggle) {
         sidebarToggle.addEventListener('click', () => {
+            const container = document.getElementById('askContainer');
+            if (window.innerWidth > 960 && container) {
+                container.classList.remove('is-sidebar-collapsed');
+                try { localStorage.setItem('atlas_ask_sidebar_collapsed', '0'); } catch (_) {}
+                return;
+            }
             setSidebarOpen(!sidebar?.classList.contains('open'));
         });
     }
     document.getElementById('askSidebarClose')?.addEventListener('click', () => closeSidebar(true));
     document.querySelector('.ask-main')?.addEventListener('click', (event) => {
-        if (window.innerWidth <= 768 && sidebar?.classList.contains('open') && !event.target.closest('#askSidebarToggle')) {
+        if (window.innerWidth <= 960 && sidebar?.classList.contains('open') && !event.target.closest('#askSidebarToggle')) {
             const clickedControl = event.target.closest('button, a, input, textarea, [tabindex]:not([tabindex="-1"])');
             closeSidebar(!clickedControl);
         }
@@ -467,6 +486,9 @@ function setupEventListeners() {
             } else if (elements.reasoningControl?.open) {
                 elements.reasoningControl.open = false;
                 elements.reasoningControl.querySelector('summary')?.focus();
+            } else if (elements.contextBar?.open) {
+                elements.contextBar.open = false;
+                elements.contextBar.querySelector('summary')?.focus();
             } else {
                 closeSidebar(true);
             }
@@ -545,15 +567,27 @@ function selectMode(mode) {
     updateComposerNote();
     if (elements.welcomeTitle) {
         elements.welcomeTitle.textContent = translateUI(
-            isAgentMode ? '想把什么交给 Agent？' : isArenaMode ? '双模型同题分屏盲测' : '今天想聊些什么？'
+            isAgentMode ? '描述工程目标，交由 Codex 管道规划' : isArenaMode ? '双模型同题分屏盲测' : '今天想解决什么问题？'
         );
     }
     if (elements.welcomeSubtitle) {
         elements.welcomeSubtitle.textContent = translateUI(isAgentMode
-            ? '描述一个目标，Planner 会拆解并提交待确认动作。'
+            ? '基于 AtlasOS 记忆与权限边界生成可审批变更提案与 Diff。'
             : isArenaMode
-                ? '在下方选定对比的两组模型（支持 Atlas 与第三方 BYOK 同台较量）'
-                : '选择一个 AI 模型开始对话');
+                ? '在下方选定左右两组对比引擎，并行测算响应延迟与输出质量。'
+                : '直连你的 AtlasOS 记忆与任务上下文，输入 / 唤起技能或 @ 引用个人数据。');
+    }
+    const modeKickerEl = document.getElementById('welcomeModeKicker');
+    if (modeKickerEl) {
+        modeKickerEl.textContent = translateUI(isAgentMode
+            ? 'ATLAS Codex · Controlled Execution'
+            : isArenaMode
+                ? 'ATLAS Arena · Parallel Model Bakeoff'
+                : 'ATLAS Personal Intelligence · Chat & Codex');
+    }
+    const menuTriggerEl = document.getElementById('modelMenuTrigger');
+    if (menuTriggerEl) {
+        menuTriggerEl.classList.toggle('is-arena-disabled', isArenaMode);
     }
 
     elements.suggestionCards.forEach((card) => {
@@ -754,7 +788,7 @@ function updateAttachmentPresentation() {
     const hasAttachments = state.pendingAttachments.length > 0;
     const limits = translateUI('每次最多10张图片和10个文件；图片单张≤5 MB、文件单个≤10 MB，合计≤50 MB。文档每个最多提取10万字、总量最多10万字；PDF最多50页，扫描版PDF不做OCR。附件会发送给当前模型，原件不保存到对话历史。');
     if (elements.modelSelector) {
-        elements.modelSelector.hidden = state.currentMode === 'agent' && !hasAttachments;
+        elements.modelSelector.hidden = state.currentMode === 'arena' || (state.currentMode === 'agent' && !hasAttachments);
     }
     elements.modelBtns.forEach((button) => {
         button.disabled = state.isResponding;
@@ -1260,6 +1294,9 @@ function addMessage(
 
     messageDiv.appendChild(avatar);
     messageDiv.appendChild(contentDiv);
+    if (typeof enhanceMessageDOM === 'function') {
+        enhanceMessageDOM(messageDiv, role, content, model, currentChat?.id || chatId);
+    }
 
     if (chatId === state.currentChatId) {
         elements.chatMessages.appendChild(messageDiv);
@@ -1287,7 +1324,7 @@ function getModelIcon(model) {
         'qwen': '<i class="model-dot model-dot-qwen"></i>',
         'kimi': '<i class="model-dot model-dot-kimi"></i>',
         'doubao': '<i class="model-dot model-dot-doubao"></i>',
-        'zhipu': '<i class="model-dot" style="background:linear-gradient(135deg,#6366f1,#38bdf8);"></i>'
+        'zhipu': '<i class="model-dot model-dot-zhipu"></i>'
     };
     return icons[model] || icons.atlas;
 }
@@ -1581,6 +1618,9 @@ function renderAgentWorkflowResult(contentDiv, action, onUpdate, attachmentSumma
     }
 
     contentDiv.appendChild(article);
+    if (typeof syncInspectorPipeline === 'function') {
+        syncInspectorPipeline(action, policyLabel);
+    }
     return true;
 }
 
@@ -1748,6 +1788,7 @@ async function callOpenAI(messages, reasoningDepth, attachments = [], onToken = 
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
+        signal: state.activeAbortController?.signal,
         headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${apiKey}`
@@ -1994,6 +2035,11 @@ async function callAtlasModel(modelId, messages, reasoningDepth, attachments = [
         try {
             const controller = new AbortController();
             const timer = window.setTimeout(() => controller.abort(), 15000);
+            const activeSig = state.activeAbortController?.signal;
+            if (activeSig) {
+                if (activeSig.aborted) controller.abort();
+                else activeSig.addEventListener('abort', () => controller.abort(), { once: true });
+            }
             const res = await fetch(gatewayUrl, {
                 method: 'POST',
                 signal: controller.signal,
@@ -2055,6 +2101,7 @@ async function callCompatibleProvider(providerId, messages, reasoningDepth, atta
     try {
         response = await fetch(endpoint, {
             method: 'POST',
+            signal: state.activeAbortController?.signal,
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${config.apiKey}`
@@ -2126,37 +2173,47 @@ async function callCompatibleProvider(providerId, messages, reasoningDepth, atta
 
 async function callSelectedModel(model, messages, reasoningDepth, attachments = [], onToken = null) {
     const startedAt = performance.now();
-    if (isAtlasModelId(model)) {
-        const answer = await callAtlasModel(model, messages, reasoningDepth, attachments, onToken);
+    state.activeAbortController = new AbortController();
+    try {
+        if (isAtlasModelId(model)) {
+            const answer = await callAtlasModel(model, messages, reasoningDepth, attachments, onToken);
+            recordInsightsTelemetry(model, startedAt, messages[messages.length - 1]?.content, answer, true);
+            return answer;
+        }
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            throw new Error(translateUI('当前处于离线状态：云端 AI 对话需要网络连接，缓存的任务与记忆可继续离线浏览和排队修改。'));
+        }
+        let answer;
+        switch (model) {
+            case 'gpt-4':
+                answer = await callOpenAI(messages, reasoningDepth, attachments, onToken);
+                break;
+            case 'claude':
+                answer = await callClaude(messages, reasoningDepth, attachments, onToken);
+                break;
+            case 'gemini':
+                answer = await callGemini(messages, reasoningDepth, attachments, onToken);
+                break;
+            case 'deepseek':
+            case 'qwen':
+            case 'kimi':
+            case 'doubao':
+            case 'zhipu':
+                answer = await callCompatibleProvider(model, messages, reasoningDepth, attachments, onToken);
+                break;
+            default:
+                throw new Error(translateUI('请选择一个已配置的模型服务。'));
+        }
         recordInsightsTelemetry(model, startedAt, messages[messages.length - 1]?.content, answer, true);
         return answer;
+    } catch (error) {
+        if (error && error.name === 'AbortError') {
+            throw new Error(translateUI('已停止生成回答'));
+        }
+        throw error;
+    } finally {
+        state.activeAbortController = null;
     }
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-        throw new Error(translateUI('当前处于离线状态：云端 AI 对话需要网络连接，缓存的任务与记忆可继续离线浏览和排队修改。'));
-    }
-    let answer;
-    switch (model) {
-        case 'gpt-4':
-            answer = await callOpenAI(messages, reasoningDepth, attachments, onToken);
-            break;
-        case 'claude':
-            answer = await callClaude(messages, reasoningDepth, attachments, onToken);
-            break;
-        case 'gemini':
-            answer = await callGemini(messages, reasoningDepth, attachments, onToken);
-            break;
-        case 'deepseek':
-        case 'qwen':
-        case 'kimi':
-        case 'doubao':
-        case 'zhipu':
-            answer = await callCompatibleProvider(model, messages, reasoningDepth, attachments, onToken);
-            break;
-        default:
-            throw new Error(translateUI('请选择一个已配置的模型服务。'));
-    }
-    recordInsightsTelemetry(model, startedAt, messages[messages.length - 1]?.content, answer, true);
-    return answer;
 }
 
 async function callAgentWorkflow(goal) {
@@ -2359,12 +2416,16 @@ async function loadChat(chatId) {
                 msg.attachments || null
             );
             messageDiv.append(avatar, content);
+            if (typeof enhanceMessageDOM === 'function') {
+                enhanceMessageDOM(messageDiv, msg.role, msg.content, msg.model || chat.model, chat.id);
+            }
             elements.chatMessages.appendChild(messageDiv);
         });
     }
 
     elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
     renderChatList();
+    if (typeof applyThreadSearchAndGrouping === 'function') applyThreadSearchAndGrouping();
 }
 
 // 删除对话
@@ -2514,6 +2575,9 @@ function updateAPIStatus() {
             el.className = 'api-status' + (configured ? ' active' : '');
         }
     });
+    if (typeof syncConfiguredModelBadges === 'function') {
+        syncConfiguredModelBadges(statuses);
+    }
 }
 
 // 保存对话到 localStorage
@@ -2562,5 +2626,726 @@ function loadChatsFromStorage() {
     }
 }
 
+// ==========================================================================
+// ChatGPT + Codex + Claude Code Workbench Enhancements & Rich Rendering
+// ==========================================================================
+
+function renderMarkdownSafe(rawText) {
+    const source = String(rawText || '').replace(/\r\n?/g, '\n');
+    if (!source.trim()) return '';
+
+    const segments = [];
+    const fenceRe = /```([a-zA-Z0-9_+-]*)\n([\s\S]*?)```/g;
+    let lastIndex = 0;
+    let match;
+    while ((match = fenceRe.exec(source)) !== null) {
+        if (match.index > lastIndex) {
+            segments.push({ type: 'prose', text: source.slice(lastIndex, match.index) });
+        }
+        segments.push({
+            type: 'code',
+            lang: (match[1] || 'text').toLowerCase(),
+            code: match[2].replace(/\n$/, '')
+        });
+        lastIndex = fenceRe.lastIndex;
+    }
+    if (lastIndex < source.length) {
+        segments.push({ type: 'prose', text: source.slice(lastIndex) });
+    }
+
+    const formatInline = (escaped) => {
+        return escaped
+            .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+            .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
+            .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    };
+
+    const renderProseBlock = (chunk) => {
+        const lines = chunk.split('\n');
+        const out = [];
+        let listType = null;
+        let para = [];
+
+        const flushPara = () => {
+            if (!para.length) return;
+            out.push(`<p>${para.join('<br>')}</p>`);
+            para = [];
+        };
+        const flushList = () => {
+            if (!listType) return;
+            out.push(listType === 'ol' ? '</ol>' : '</ul>');
+            listType = null;
+        };
+
+        for (const rawLine of lines) {
+            const trimmed = rawLine.trim();
+            if (!trimmed) {
+                flushPara();
+                flushList();
+                continue;
+            }
+            if (/^---+$/.test(trimmed)) {
+                flushPara();
+                flushList();
+                out.push('<hr>');
+                continue;
+            }
+            const headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+            if (headingMatch) {
+                flushPara();
+                flushList();
+                const lvl = Math.min(4, headingMatch[1].length);
+                out.push(`<h${lvl}>${formatInline(escapeAskHtml(headingMatch[2]))}</h${lvl}>`);
+                continue;
+            }
+            const quoteMatch = trimmed.match(/^>\s?(.*)$/);
+            if (quoteMatch) {
+                flushPara();
+                flushList();
+                out.push(`<blockquote><p>${formatInline(escapeAskHtml(quoteMatch[1]))}</p></blockquote>`);
+                continue;
+            }
+            const ulMatch = trimmed.match(/^[-*•]\s+(.+)$/);
+            if (ulMatch) {
+                flushPara();
+                if (listType !== 'ul') {
+                    flushList();
+                    listType = 'ul';
+                    out.push('<ul>');
+                }
+                out.push(`<li>${formatInline(escapeAskHtml(ulMatch[1]))}</li>`);
+                continue;
+            }
+            const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+            if (olMatch) {
+                flushPara();
+                if (listType !== 'ol') {
+                    flushList();
+                    listType = 'ol';
+                    out.push('<ol>');
+                }
+                out.push(`<li>${formatInline(escapeAskHtml(olMatch[1]))}</li>`);
+                continue;
+            }
+            flushList();
+            para.push(formatInline(escapeAskHtml(rawLine)));
+        }
+        flushPara();
+        flushList();
+        return out.join('');
+    };
+
+    return segments.map((seg) => {
+        if (seg.type === 'code') {
+            const safeLang = escapeAskHtml(seg.lang || 'text');
+            const safeCode = escapeAskHtml(seg.code);
+            return `<div class="atlas-code-block" data-lang="${safeLang}"><div class="atlas-code-head"><span class="atlas-code-lang">${safeLang}</span><div class="atlas-code-actions"><button type="button" class="atlas-code-btn" data-code-copy>复制代码</button><button type="button" class="atlas-code-btn" data-code-artifact>工作台预览</button></div></div><pre><code>${safeCode}</code></pre></div>`;
+        }
+        return renderProseBlock(seg.text);
+    }).join('');
+}
+
+function openArtifactInInspector(codeText, lang = 'markdown') {
+    const inspector = document.getElementById('askInspector');
+    const toggleBtn = document.getElementById('inspectorToggleBtn');
+    const emptyEl = document.getElementById('inspectorArtifactEmpty');
+    const viewEl = document.getElementById('inspectorArtifactView');
+    const langEl = document.getElementById('artifactLangBadge');
+    const bodyEl = document.getElementById('artifactCodeBody');
+    if (!inspector || !viewEl || !bodyEl) return;
+
+    inspector.hidden = false;
+    toggleBtn?.setAttribute('aria-expanded', 'true');
+    if (emptyEl) emptyEl.hidden = true;
+    viewEl.hidden = false;
+    if (langEl) langEl.textContent = lang || 'text';
+    bodyEl.textContent = codeText || '';
+
+    activateInspectorTab('artifact');
+}
+
+function activateInspectorTab(tabKey) {
+    document.querySelectorAll('[data-inspector-tab]').forEach((tab) => {
+        const active = tab.dataset.inspectorTab === tabKey;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('[data-inspector-panel]').forEach((panel) => {
+        const active = panel.dataset.inspectorPanel === tabKey;
+        panel.classList.toggle('active', active);
+        panel.hidden = !active;
+    });
+}
+
+function syncInspectorPipeline(action, policyLabel) {
+    const container = document.getElementById('inspectorDiffContainer');
+    const policyEl = document.getElementById('inspectorPolicyLabel');
+    if (policyEl && policyLabel) policyEl.textContent = `策略：${policyLabel}`;
+    if (!container || !action) return;
+
+    const statusText = action.status === 'executed' ? '已确认执行' : action.status === 'deferred' ? '已推迟' : '等待审批 (Pending Diff)';
+    const statusClass = action.status === 'executed' ? 'is-executed' : action.status === 'deferred' ? 'is-deferred' : 'is-pending';
+    const diffLines = [
+        `@@ AtlasOS Workspace Proposal (${escapeAskHtml(action.agent_name || 'Planner')}) @@`,
+        `+ title: ${escapeAskHtml(action.title || '工作流建议')}`,
+        `+ status: ${escapeAskHtml(action.status || 'pending')}`,
+        `~ summary: ${escapeAskHtml((action.summary || '').slice(0, 180))}`
+    ].join('\n');
+
+    container.innerHTML = `
+        <div class="inspector-card inspector-diff-card">
+            <div class="inspector-card-head">
+                <strong>${escapeAskHtml(action.title || '工作流提案')}</strong>
+                <span class="agent-workflow-result-status ${statusClass}">${escapeAskHtml(statusText)}</span>
+            </div>
+            <pre class="inspector-diff-pre">${diffLines}</pre>
+        </div>
+    `;
+}
+
+function syncConfiguredModelBadges(statuses) {
+    const configuredMap = {
+        'gpt-4': Boolean(statuses?.openaiStatus),
+        'claude': Boolean(statuses?.claudeStatus),
+        'gemini': Boolean(statuses?.geminiStatus),
+        'deepseek': Boolean(statuses?.deepseekStatus),
+        'qwen': Boolean(statuses?.qwenStatus),
+        'kimi': Boolean(statuses?.kimiStatus),
+        'doubao': Boolean(statuses?.doubaoStatus),
+        'zhipu': Boolean(statuses?.zhipuStatus)
+    };
+    let configuredExternalCount = 0;
+    Object.entries(configuredMap).forEach(([modelId, isReady]) => {
+        if (isReady) configuredExternalCount += 1;
+        const btn = document.querySelector(`.model-btn[data-model="${modelId}"]`);
+        btn?.classList.toggle('is-configured', isReady);
+    });
+    const badge = document.getElementById('apiConfiguredBadge');
+    if (badge) {
+        badge.textContent = `${4 + configuredExternalCount}/12`;
+    }
+}
+
+function enhanceMessageDOM(messageDiv, role, content, model, chatId) {
+    if (!messageDiv) return;
+    const contentDiv = messageDiv.querySelector('.message-content');
+    if (!contentDiv) return;
+
+    if (role === 'user') {
+        const tools = document.createElement('div');
+        tools.className = 'user-msg-tools';
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'atlas-msg-action-btn';
+        editBtn.textContent = translateUI('编辑');
+        editBtn.addEventListener('click', () => {
+            if (!elements.messageInput || state.isResponding) return;
+            elements.messageInput.value = String(content || '');
+            autoResizeTextarea();
+            elements.messageInput.focus();
+            showToast(translateUI('已填回输入框，可修改后重新发送'));
+        });
+        const copyUserBtn = document.createElement('button');
+        copyUserBtn.type = 'button';
+        copyUserBtn.className = 'atlas-msg-action-btn';
+        copyUserBtn.textContent = translateUI('复制');
+        copyUserBtn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(String(content || ''));
+                showToast(translateUI('已复制到剪贴板'));
+            } catch (_) {}
+        });
+        tools.append(editBtn, copyUserBtn);
+        contentDiv.appendChild(tools);
+        return;
+    }
+
+    // Format assistant plain prose container with safe Markdown & interactive code blocks
+    const attachCodeBlockHandlers = (scopeEl) => {
+        scopeEl.querySelectorAll('[data-code-copy]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                const code = btn.closest('.atlas-code-block')?.querySelector('code')?.textContent || '';
+                try {
+                    await navigator.clipboard.writeText(code);
+                    btn.textContent = translateUI('已复制');
+                    window.setTimeout(() => { btn.textContent = translateUI('复制代码'); }, 1400);
+                } catch (_) {}
+            });
+        });
+        scopeEl.querySelectorAll('[data-code-artifact]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const block = btn.closest('.atlas-code-block');
+                const code = block?.querySelector('code')?.textContent || '';
+                const lang = block?.dataset.lang || 'text';
+                openArtifactInInspector(code, lang);
+            });
+        });
+    };
+
+    const isArenaOrWorkflow = Boolean(contentDiv.querySelector('.atlas-arena-grid, .agent-workflow-result'));
+    if (isArenaOrWorkflow) {
+        contentDiv.querySelectorAll('.atlas-arena-col-body').forEach((colBody) => {
+            const rawColText = colBody.textContent || '';
+            if (rawColText.trim()) {
+                colBody.classList.add('atlas-markdown-body');
+                colBody.innerHTML = renderMarkdownSafe(rawColText);
+                attachCodeBlockHandlers(colBody);
+            }
+        });
+    } else if (typeof content === 'string' && content.trim()) {
+        const children = Array.from(contentDiv.children);
+        const textNode = children.find((el) => el.tagName === 'DIV' && !el.className);
+        if (textNode) {
+            textNode.className = 'atlas-markdown-body';
+            textNode.innerHTML = renderMarkdownSafe(content);
+            attachCodeBlockHandlers(textNode);
+            const firstCode = textNode.querySelector('.atlas-code-block code');
+            if (firstCode && (firstCode.textContent || '').split('\n').length >= 3) {
+                const bodyEl = document.getElementById('artifactCodeBody');
+                const langEl = document.getElementById('artifactLangBadge');
+                const emptyEl = document.getElementById('inspectorArtifactEmpty');
+                const viewEl = document.getElementById('inspectorArtifactView');
+                if (bodyEl && viewEl) {
+                    bodyEl.textContent = firstCode.textContent;
+                    if (langEl) langEl.textContent = firstCode.closest('.atlas-code-block')?.dataset.lang || 'text';
+                    if (emptyEl) emptyEl.hidden = true;
+                    viewEl.hidden = false;
+                }
+            }
+        }
+    }
+
+    // Add assistant header strip + Regenerate action button
+    if (!contentDiv.querySelector('.assistant-turn-meta')) {
+        const metaRow = document.createElement('div');
+        metaRow.className = 'assistant-turn-meta';
+        const spec = ATLAS_BUILTIN_MODELS[model];
+        const modelLabel = spec ? `${spec.name} · ${spec.context}` : (model || 'ATLAS').toUpperCase();
+        metaRow.innerHTML = `<span class="assistant-model-badge">${escapeAskHtml(modelLabel)}</span>`;
+        contentDiv.prepend(metaRow);
+    }
+
+    const actionsBar = contentDiv.querySelector('.atlas-msg-actions');
+    if (actionsBar && !actionsBar.querySelector('[data-regen-btn]')) {
+        const regenBtn = document.createElement('button');
+        regenBtn.type = 'button';
+        regenBtn.className = 'atlas-msg-action-btn';
+        regenBtn.dataset.regenBtn = 'true';
+        regenBtn.textContent = translateUI('重新生成');
+        regenBtn.addEventListener('click', () => {
+            if (state.isResponding) return;
+            const chat = state.chats.find((c) => c.id === (chatId || state.currentChatId));
+            if (!chat || !chat.messages.length) return;
+            const lastUser = [...chat.messages].reverse().find((m) => m.role === 'user');
+            if (!lastUser || !lastUser.content) return;
+            if (chat.messages[chat.messages.length - 1]?.role === 'assistant') {
+                chat.messages.pop();
+            }
+            if (chat.messages[chat.messages.length - 1]?.role === 'user') {
+                chat.messages.pop();
+            }
+            saveChatsToStorage();
+            loadChat(chat.id);
+            elements.messageInput.value = lastUser.content;
+            autoResizeTextarea();
+            sendMessage();
+        });
+        actionsBar.prepend(regenBtn);
+    }
+}
+
+function applyThreadSearchAndGrouping() {
+    const chatListEl = elements.chatList;
+    if (!chatListEl) return;
+    const query = (document.getElementById('threadSearchInput')?.value || '').trim().toLowerCase();
+
+    chatListEl.querySelectorAll('.chat-group-label').forEach((el) => el.remove());
+
+    const rows = Array.from(chatListEl.querySelectorAll('.chat-row'));
+    const now = Date.now();
+    const dayMs = 24 * 60 * 60 * 1000;
+    let lastBucket = '';
+
+    rows.forEach((row) => {
+        const titleEl = row.querySelector('.chat-title');
+        const btn = row.querySelector('.chat-item');
+        const title = (titleEl?.textContent || '').toLowerCase();
+        const chatObj = state.chats.find((c) => c.title === titleEl?.textContent) ||
+            state.chats.find((c) => c.id === btn?.dataset.chatId);
+        const snippet = chatObj
+            ? chatObj.messages.map((m) => m.content || '').join(' ').toLowerCase()
+            : '';
+        const matches = !query || title.includes(query) || snippet.includes(query);
+        row.hidden = !matches;
+        if (!matches) return;
+
+        const ts = chatObj?.updatedAt || chatObj?.createdAt || now;
+        const ageDays = Math.max(0, (now - ts) / dayMs);
+        const bucket = ageDays < 1 ? '今天' : ageDays < 7 ? '7 天内' : '更早';
+        if (bucket !== lastBucket) {
+            lastBucket = bucket;
+            const labelEl = document.createElement('div');
+            labelEl.className = 'chat-group-label';
+            labelEl.textContent = translateUI(bucket);
+            chatListEl.insertBefore(labelEl, row);
+        }
+    });
+}
+
+function initWorkbenchFeatures() {
+    const container = document.getElementById('askContainer');
+    const collapseBtn = document.getElementById('askSidebarCollapse');
+    const searchInput = document.getElementById('threadSearchInput');
+    const menuTrigger = document.getElementById('modelMenuTrigger');
+    const menuPopover = document.getElementById('modelMenuPopover');
+    const openApiFromMenu = document.getElementById('openApiFromModelMenu');
+    const inspector = document.getElementById('askInspector');
+    const inspectorToggle = document.getElementById('inspectorToggleBtn');
+    const inspectorClose = document.getElementById('inspectorCloseBtn');
+    const contextPill = document.getElementById('contextInspectorPill');
+    const slashMenu = document.getElementById('slashCommandMenu');
+    const slashTrigger = document.getElementById('slashTriggerBtn');
+    const mentionMenu = document.getElementById('contextMentionMenu');
+    const mentionTrigger = document.getElementById('mentionTriggerBtn');
+    const mentionList = document.getElementById('contextMentionList');
+    const stopBtn = document.getElementById('stopStreamBtn');
+    const dropZone = document.getElementById('composerDropZone');
+
+    // 1. Desktop sidebar collapse persistence
+    try {
+        if (window.innerWidth > 960 && localStorage.getItem('atlas_ask_sidebar_collapsed') === '1') {
+            container?.classList.add('is-sidebar-collapsed');
+        }
+    } catch (_) {}
+    collapseBtn?.addEventListener('click', () => {
+        if (!container) return;
+        const collapsed = container.classList.toggle('is-sidebar-collapsed');
+        try { localStorage.setItem('atlas_ask_sidebar_collapsed', collapsed ? '1' : '0'); } catch (_) {}
+    });
+
+    // 2. Live search & time grouping observer
+    searchInput?.addEventListener('input', applyThreadSearchAndGrouping);
+    if (elements.chatList) {
+        let groupingTimer = null;
+        const obs = new MutationObserver((mutations) => {
+            const addedRow = mutations.some((m) => Array.from(m.addedNodes).some((n) => n.classList?.contains('chat-row')));
+            if (!addedRow) return;
+            window.clearTimeout(groupingTimer);
+            groupingTimer = window.setTimeout(applyThreadSearchAndGrouping, 0);
+        });
+        obs.observe(elements.chatList, { childList: true });
+        applyThreadSearchAndGrouping();
+    }
+
+    // 3. Model Menu Popover & Trigger Badge Sync
+    const syncModelTriggerBadge = (modelId) => {
+        const btn = document.querySelector(`.model-btn[data-model="${modelId}"]`);
+        const iconHost = document.getElementById('activeModelBadgeIcon');
+        const nameEl = document.getElementById('activeModelBadgeName');
+        const metaEl = document.getElementById('activeModelBadgeMeta');
+        if (iconHost) iconHost.innerHTML = getModelIcon(modelId);
+        if (nameEl) nameEl.textContent = btn?.querySelector('.model-name')?.textContent || modelId;
+        if (metaEl) metaEl.textContent = btn?.dataset.meta || '';
+    };
+    syncModelTriggerBadge(state.currentModel);
+
+    const setModelMenuOpen = (open) => {
+        if (!menuPopover || !menuTrigger) return;
+        menuPopover.hidden = !open;
+        menuTrigger.setAttribute('aria-expanded', String(open));
+    };
+    menuTrigger?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setModelMenuOpen(Boolean(menuPopover?.hidden));
+    });
+    elements.modelBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            syncModelTriggerBadge(btn.dataset.model);
+            setModelMenuOpen(false);
+        });
+    });
+    openApiFromMenu?.addEventListener('click', () => {
+        setModelMenuOpen(false);
+        openAPIModal();
+    });
+
+    // 4. Right Split Inspector Drawer & Tabs
+    const setInspectorOpen = (open, tabKey) => {
+        if (!inspector) return;
+        inspector.hidden = !open;
+        inspectorToggle?.setAttribute('aria-expanded', String(open));
+        if (tabKey) activateInspectorTab(tabKey);
+    };
+    inspectorToggle?.addEventListener('click', () => setInspectorOpen(Boolean(inspector?.hidden)));
+    inspectorClose?.addEventListener('click', () => setInspectorOpen(false));
+    contextPill?.addEventListener('click', () => setInspectorOpen(true, 'context'));
+    document.querySelectorAll('[data-inspector-tab]').forEach((tab) => {
+        tab.addEventListener('click', () => activateInspectorTab(tab.dataset.inspectorTab));
+    });
+    const syncPolicyInspectorLabel = () => {
+        const polSel = document.getElementById('workApprovalPolicy');
+        const polLabel = document.getElementById('inspectorPolicyLabel');
+        if (polSel && polLabel) {
+            polLabel.textContent = polSel.options[polSel.selectedIndex]?.text || polSel.value;
+        }
+    };
+    document.getElementById('workApprovalPolicy')?.addEventListener('change', syncPolicyInspectorLabel);
+    syncPolicyInspectorLabel();
+
+    document.getElementById('artifactCopyBtn')?.addEventListener('click', async () => {
+        const code = document.getElementById('artifactCodeBody')?.textContent || '';
+        if (!code) return;
+        try {
+            await navigator.clipboard.writeText(code);
+            showToast(translateUI('产物代码已复制'));
+        } catch (_) {}
+    });
+    document.getElementById('artifactDownloadBtn')?.addEventListener('click', () => {
+        const code = document.getElementById('artifactCodeBody')?.textContent || '';
+        const lang = (document.getElementById('artifactLangBadge')?.textContent || 'txt').trim();
+        if (!code) return;
+        const extMap = { javascript: 'js', typescript: 'ts', python: 'py', swift: 'swift', json: 'json', html: 'html', css: 'css', markdown: 'md', bash: 'sh', sql: 'sql' };
+        const ext = extMap[lang] || 'txt';
+        const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `atlas-artifact.${ext}`;
+        a.click();
+        URL.revokeObjectURL(url);
+    });
+
+    // 5. AtlasOS Context Summary Sync (Sidebar stats + Composer pill + Quick Mentions)
+    const refreshOsStatsAndMentions = () => {
+        const ctx = window.AtlasOS && typeof window.AtlasOS.buildPromptContextSummary === 'function'
+            ? window.AtlasOS.buildPromptContextSummary()
+            : { memoryCount: 0, taskCount: 0, refs: [] };
+        const memEl = document.getElementById('sidebarMemoryStat');
+        const taskEl = document.getElementById('sidebarTaskStat');
+        const shortEl = document.getElementById('composerXrayShort');
+        if (memEl) memEl.textContent = `${translateUI('记忆')} · ${ctx.memoryCount || 0}`;
+        if (taskEl) taskEl.textContent = `${translateUI('任务')} · ${ctx.taskCount || 0}`;
+        if (shortEl) shortEl.textContent = `${ctx.memoryCount || 0} 记忆 · ${ctx.taskCount || 0} 任务`;
+
+        const quickWrap = document.getElementById('inspectorQuickMentions');
+        if (quickWrap) {
+            const refs = (ctx.refs || []).slice(0, 8);
+            quickWrap.innerHTML = refs.length
+                ? refs.map((r) => `<button type="button" class="mention-item-btn" data-insert-mention="[@${escapeAskHtml(r.type)}: ${escapeAskHtml(r.title)}] "><strong>@${escapeAskHtml(r.type)}</strong><span>${escapeAskHtml(r.title)}</span></button>`).join('')
+                : `<p class="inspector-muted-note">${escapeAskHtml(translateUI('暂无工作台记录，可在首页或记忆页添加。'))}</p>`;
+            quickWrap.querySelectorAll('[data-insert-mention]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    insertTextAtCursor(btn.dataset.insertMention);
+                });
+            });
+        }
+    };
+    refreshOsStatsAndMentions();
+    window.setTimeout(refreshOsStatsAndMentions, 500);
+
+    const insertTextAtCursor = (snippet) => {
+        const input = elements.messageInput;
+        if (!input) return;
+        const start = input.selectionStart ?? input.value.length;
+        const end = input.selectionEnd ?? input.value.length;
+        const before = input.value.slice(0, start);
+        const after = input.value.slice(end);
+        input.value = `${before}${snippet}${after}`;
+        const nextPos = start + snippet.length;
+        input.setSelectionRange(nextPos, nextPos);
+        autoResizeTextarea();
+        input.focus();
+    };
+
+    // 6. Interactive / Slash Command Palette & @ Mention Palette (Claude Code pattern)
+    let activeSlashIdx = 0;
+    const setSlashMenuOpen = (open, filterText = '') => {
+        if (!slashMenu) return;
+        const pills = Array.from(slashMenu.querySelectorAll('.atlas-skill-pill'));
+        if (!open) {
+            slashMenu.hidden = true;
+            slashTrigger?.setAttribute('aria-expanded', 'false');
+            return;
+        }
+        if (mentionMenu) mentionMenu.hidden = true;
+        const q = filterText.trim().toLowerCase();
+        let visibleCount = 0;
+        pills.forEach((pill) => {
+            const cmd = (pill.dataset.slashSkill || '').trim().toLowerCase();
+            const label = pill.textContent.toLowerCase();
+            const show = !q || cmd.includes(q) || label.includes(q);
+            pill.hidden = !show;
+            pill.classList.remove('is-kbd-active');
+            if (show) visibleCount += 1;
+        });
+        if (!visibleCount) {
+            slashMenu.hidden = true;
+            return;
+        }
+        activeSlashIdx = 0;
+        const firstVisible = pills.find((p) => !p.hidden);
+        firstVisible?.classList.add('is-kbd-active');
+        slashMenu.hidden = false;
+        slashTrigger?.setAttribute('aria-expanded', 'true');
+    };
+
+    const setMentionMenuOpen = (open, filterText = '') => {
+        if (!mentionMenu || !mentionList) return;
+        if (!open) {
+            mentionMenu.hidden = true;
+            mentionTrigger?.setAttribute('aria-expanded', 'false');
+            return;
+        }
+        if (slashMenu) slashMenu.hidden = true;
+        const ctx = window.AtlasOS && typeof window.AtlasOS.buildPromptContextSummary === 'function'
+            ? window.AtlasOS.buildPromptContextSummary()
+            : { refs: [] };
+        const q = filterText.trim().toLowerCase();
+        const items = [
+            ...(ctx.refs || []).map((r) => ({ type: r.type, title: r.title })),
+            ...(state.pendingAttachments || []).map((a) => ({ type: '附件', title: a.file.name }))
+        ].filter((item) => !q || item.title.toLowerCase().includes(q) || item.type.toLowerCase().includes(q));
+
+        mentionList.innerHTML = items.length
+            ? items.slice(0, 8).map((item, idx) => `<button type="button" class="mention-item-btn${idx === 0 ? ' is-kbd-active' : ''}" data-mention-value="[@${escapeAskHtml(item.type)}: ${escapeAskHtml(item.title)}] "><strong>@${escapeAskHtml(item.type)}</strong><span>${escapeAskHtml(item.title)}</span></button>`).join('')
+            : `<div class="mention-empty">${escapeAskHtml(translateUI('未找到匹配的个人记忆、任务或附件'))}</div>`;
+
+        mentionList.querySelectorAll('[data-mention-value]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const raw = elements.messageInput?.value || '';
+                elements.messageInput.value = raw.replace(/@[^\s@]*$/, '') + btn.dataset.mentionValue;
+                setMentionMenuOpen(false);
+                autoResizeTextarea();
+                elements.messageInput.focus();
+            });
+        });
+        mentionMenu.hidden = false;
+        mentionTrigger?.setAttribute('aria-expanded', 'true');
+    };
+
+    slashTrigger?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setSlashMenuOpen(Boolean(slashMenu?.hidden));
+    });
+    mentionTrigger?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setMentionMenuOpen(Boolean(mentionMenu?.hidden));
+    });
+    slashMenu?.querySelectorAll('.atlas-skill-pill').forEach((pill) => {
+        pill.addEventListener('click', () => setSlashMenuOpen(false));
+    });
+
+    elements.messageInput?.addEventListener('input', () => {
+        const v = elements.messageInput.value;
+        const slashMatch = v.match(/^\/([a-z]*)$/i);
+        if (slashMatch) {
+            setSlashMenuOpen(true, `/${slashMatch[1]}`);
+            return;
+        }
+        if (slashMenu && !slashMenu.hidden) setSlashMenuOpen(false);
+
+        const mentionMatch = v.match(/(?:^|\s)@([^\s@]*)$/);
+        if (mentionMatch) {
+            setMentionMenuOpen(true, mentionMatch[1]);
+        } else if (mentionMenu && !mentionMenu.hidden) {
+            setMentionMenuOpen(false);
+        }
+    });
+
+    elements.messageInput?.addEventListener('keydown', (e) => {
+        const isSlashOpen = slashMenu && !slashMenu.hidden;
+        const isMentionOpen = mentionMenu && !mentionMenu.hidden;
+        if (!isSlashOpen && !isMentionOpen) return;
+
+        const containerEl = isSlashOpen ? slashMenu : mentionList;
+        const items = Array.from(containerEl.querySelectorAll('button:not([hidden])'));
+        if (!items.length) return;
+
+        let cur = items.findIndex((el) => el.classList.contains('is-kbd-active'));
+        if (cur < 0) cur = 0;
+
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            e.stopPropagation();
+            items[cur].classList.remove('is-kbd-active');
+            items[(cur + 1) % items.length].classList.add('is-kbd-active');
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            e.stopPropagation();
+            items[cur].classList.remove('is-kbd-active');
+            items[(cur - 1 + items.length) % items.length].classList.add('is-kbd-active');
+        } else if (e.key === 'Enter' || e.key === 'Tab') {
+            e.preventDefault();
+            e.stopPropagation();
+            items[cur].click();
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            setSlashMenuOpen(false);
+            setMentionMenuOpen(false);
+        }
+    }, { capture: true });
+
+    // 7. Stop Stream button + Drag-and-Drop Attachments + Outside dismissal + Shortcuts
+    stopBtn?.addEventListener('click', () => {
+        if (state.activeAbortController) {
+            state.activeAbortController.abort();
+            showToast(translateUI('正在停止当前响应…'));
+        }
+    });
+
+    if (dropZone) {
+        dropZone.addEventListener('dragover', (e) => {
+            if (e.dataTransfer?.types?.includes('Files')) {
+                e.preventDefault();
+                dropZone.classList.add('is-drag-over');
+            }
+        });
+        dropZone.addEventListener('dragleave', (e) => {
+            if (!dropZone.contains(e.relatedTarget)) {
+                dropZone.classList.remove('is-drag-over');
+            }
+        });
+        dropZone.addEventListener('drop', (e) => {
+            dropZone.classList.remove('is-drag-over');
+            const files = Array.from(e.dataTransfer?.files || []);
+            if (files.length) {
+                e.preventDefault();
+                addAttachments(files);
+            }
+        });
+    }
+
+    document.addEventListener('pointerdown', (e) => {
+        if (menuPopover && !menuPopover.hidden && !e.target.closest('#modelMenuWrap')) {
+            setModelMenuOpen(false);
+        }
+        if (slashMenu && !slashMenu.hidden && !e.target.closest('#slashCommandMenu') && !e.target.closest('#slashTriggerBtn')) {
+            setSlashMenuOpen(false);
+        }
+        if (mentionMenu && !mentionMenu.hidden && !e.target.closest('#contextMentionMenu') && !e.target.closest('#mentionTriggerBtn')) {
+            setMentionMenuOpen(false);
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
+            e.preventDefault();
+            setInspectorOpen(Boolean(inspector?.hidden));
+        } else if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'o') {
+            e.preventDefault();
+            createNewChat();
+        } else if (e.key === 'Escape') {
+            setModelMenuOpen(false);
+            setSlashMenuOpen(false);
+            setMentionMenuOpen(false);
+        }
+    });
+}
+
 // 页面加载时初始化
-document.addEventListener('DOMContentLoaded', init);
+document.addEventListener('DOMContentLoaded', () => {
+    init();
+    initWorkbenchFeatures();
+});

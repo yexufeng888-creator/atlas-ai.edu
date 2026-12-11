@@ -771,32 +771,3 @@ html body.has-global-nav .atlas-g-btn-primary:hover {
   background: #183e50 !important;
   transform: none;
 }
-
-/* The conversation workspace retains its high-contrast dark canvas. */
-html body.page-ask :is(.ask-container, .ask-main) {
-  background: #181b1e;
-}
-html body.page-ask .ask-sidebar {
-  background: #111518;
-  border-color: #303a40;
-}
-html body.page-ask .chat-topbar {
-  background: #20262a;
-  border-color: #303a40;
-}
-html body.page-ask .welcome-title {
-  color: #f0f3f4 !important;
-  background: none !important;
-  -webkit-text-fill-color: currentColor !important;
-  letter-spacing: 0;
-}
-html body.page-ask :is(.new-chat-btn, .model-btn.active) {
-  border-radius: 8px;
-  background: #31596a !important;
-  color: #fff !important;
-  box-shadow: none !important;
-}
-html body.page-ask :is(.suggestion-card, .input-box, .chat-mode-switch, .reasoning-trigger) {
-  border-radius: 10px;
-  box-shadow: none;
-}

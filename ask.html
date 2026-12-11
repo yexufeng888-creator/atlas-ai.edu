@@ -3,315 +3,534 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="与 ATLAS 对话，或将目标交给 Agent 工作流处理。">
-    <title>对话与 Agent 工作 - ATLAS</title>
+    <meta name="description" content="ATLAS 智能工作台：融合多轮对话、Codex 工程工作流、双模型对比 Arena 与实时上下文检查器，直连个人长期记忆。">
+    <title>对话与工程工作台 - ATLAS</title>
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
+    <link rel="stylesheet" href="assets/css/atlas-v3-tokens.css?v=20261206-v3">
     <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261204e">
-    <link rel="stylesheet" href="assets/css/ask.css?v=20261211b">
-    <link rel="stylesheet" href="assets/css/atlas-design.css?v=20261206-design1">
+    <link rel="stylesheet" href="assets/css/atlas-design.css?v=20261211c">
     <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261206-scroll4">
+    <link rel="stylesheet" href="assets/css/ask.css?v=20261211d">
 </head>
 <body class="has-global-nav" data-auth-required="true">
     <nav class="global-nav"></nav>
 
-    <!-- AI Ask Container -->
-    <div class="ask-container">
-        <!-- Sidebar -->
+    <div class="ask-container" id="askContainer">
+        <!-- Left Sidebar Rail: ChatGPT Thread Search, Time Groups & ATLAS Status -->
         <aside class="ask-sidebar" id="chatSidebar" aria-labelledby="chatHistoryTitle">
             <div class="sidebar-header">
                 <div class="sidebar-title-row">
-                    <h2 id="chatHistoryTitle">对话历史</h2>
-                    <button class="ask-sidebar-close" id="askSidebarClose" type="button" aria-label="关闭对话历史">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-                    </button>
-                </div>
-                <button class="new-chat-btn" id="newChatBtn" type="button">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12 5v14M5 12h14"/>
-                    </svg>
-                    新对话
-                </button>
-            </div>
-            <div class="chat-list" id="chatList" role="list" aria-labelledby="chatHistoryTitle">
-                <!-- 对话历史将动态生成 -->
-            </div>
-
-            <!-- API 设置按钮 -->
-            <button class="api-settings-btn" id="apiSettingsBtn" type="button">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="3"/>
-                    <path d="M12 1v6m0 6v6M6 6l4.24 4.24M17.76 17.76L13.52 13.52M1 12h6m6 0h6M6 18l4.24-4.24M17.76 6.24L13.52 10.48"/>
-                </svg>
-                API 设置
-            </button>
-        </aside>
-
-        <!-- Main Chat Area -->
-        <main class="ask-main">
-            <header class="chat-topbar">
-                <button class="ask-sidebar-toggle" id="askSidebarToggle" type="button" aria-label="打开对话历史" aria-controls="chatSidebar" aria-expanded="false">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-                </button>
-                <div class="chat-topbar-center">
-                    <span class="chat-topbar-label">工作模式</span>
-                    <div class="chat-mode-switch" role="group" aria-label="选择工作模式">
-                        <button class="chat-mode-btn active" type="button" data-chat-mode="chat" aria-pressed="true">
-                            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 4.5h13v9h-7l-4 3v-3h-2z"/><path d="M6.5 8h7M6.5 10.5h4.5"/></svg>
-                            <span>对话</span>
+                    <div class="sidebar-brand-group">
+                        <h2 id="chatHistoryTitle">对话历史</h2>
+                    </div>
+                    <div class="sidebar-header-actions">
+                        <button class="ask-sidebar-collapse" id="askSidebarCollapse" type="button" aria-label="折叠侧边栏" title="折叠或展开侧边栏">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
                         </button>
-                        <button class="chat-mode-btn" type="button" data-chat-mode="agent" aria-pressed="false">
-                            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h12M4 10h7M4 14.5h5"/><path d="m13 13 2 2 3.5-4"/></svg>
-                            <span>Agent / Work 工程</span>
-                        </button>
-                        <button class="chat-mode-btn" type="button" data-chat-mode="arena" aria-pressed="false">
-                            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="6.5" height="12" rx="1.5"/><rect x="11" y="4" width="6.5" height="12" rx="1.5"/></svg>
-                            <span>双模型对比 Arena</span>
+                        <button class="ask-sidebar-close" id="askSidebarClose" type="button" aria-label="关闭对话历史">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
                         </button>
                     </div>
-                    <select id="personaSelector" class="atlas-ask-persona-select" aria-label="对话角色人格" title="切换 6 大角色人格">
-                        <option value="general">角色：通用助理</option>
-                        <option value="code">角色：代码审查</option>
-                        <option value="architect">角色：架构设计</option>
-                        <option value="editor">角色：表达精炼</option>
-                        <option value="translator">角色：双语互译</option>
-                        <option value="planner">角色：行动拆解</option>
-                    </select>
-                    <select id="workApprovalPolicy" class="atlas-ask-persona-select" aria-label="Work 审批策略" title="设置 Work 模式写入权限" hidden>
-                        <option value="ask_first">策略：Ask First (确认写入)</option>
-                        <option value="read_only">策略：Read-Only (只读审查)</option>
-                        <option value="auto_apply">策略：Auto Apply (自动应用)</option>
-                    </select>
                 </div>
+
+                <button class="new-chat-btn" id="newChatBtn" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    <span>新对话</span>
+                    <kbd class="btn-kbd" aria-hidden="true">⌘⇧O</kbd>
+                </button>
+
+                <div class="sidebar-search-wrap">
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.5 13.5 3.5 3.5"/></svg>
+                    <input type="search" id="threadSearchInput" class="sidebar-search-input" placeholder="搜索历史对话…" aria-label="搜索历史对话" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="chat-list" id="chatList" role="list" aria-labelledby="chatHistoryTitle"></div>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-os-summary" id="sidebarOsSummary">
+                    <a href="memory.html" class="sidebar-os-chip" title="查看 AtlasOS 长期记忆">
+                        <span class="os-dot"></span>
+                        <span id="sidebarMemoryStat">长期记忆</span>
+                    </a>
+                    <a href="home.html" class="sidebar-os-chip" title="查看工作台活跃任务">
+                        <span id="sidebarTaskStat">活跃任务</span>
+                    </a>
+                </div>
+                <button class="api-settings-btn" id="apiSettingsBtn" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/>
+                    </svg>
+                    <span>API 与模型网关</span>
+                    <span class="api-count-badge" id="apiConfiguredBadge">4+</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Center Stage: Minimal Topbar + Centered Stream + Unified Composer -->
+        <main class="ask-main">
+            <header class="chat-topbar">
+                <div class="chat-topbar-left">
+                    <button class="ask-sidebar-toggle" id="askSidebarToggle" type="button" aria-label="展开对话历史" aria-controls="chatSidebar" aria-expanded="false" title="展开侧边栏">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+                    </button>
+
+                    <!-- ChatGPT-style Clean Model Selector Dropdown -->
+                    <div class="model-menu-wrap" id="modelMenuWrap">
+                        <button class="model-menu-trigger" id="modelMenuTrigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="modelMenuPopover">
+                            <span class="model-trigger-icon" id="activeModelBadgeIcon">
+                                <img class="model-icon-atlas-img" src="assets/img/atlas-astryv-logo.png" alt="">
+                            </span>
+                            <span class="model-trigger-label" id="activeModelBadgeName">Astryv 128K</span>
+                            <span class="model-trigger-meta" id="activeModelBadgeMeta">本地极速</span>
+                            <svg class="model-trigger-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+                        </button>
+
+                        <div class="model-menu-popover" id="modelMenuPopover" hidden>
+                            <div class="model-menu-header">
+                                <span>选择推理引擎与外部模型</span>
+                                <button type="button" class="model-menu-config-link" id="openApiFromModelMenu">API 密钥 →</button>
+                            </div>
+                            <div class="model-selector" id="modelSelector" role="group" aria-label="AI 模型">
+                                <div class="model-group-label">ATLAS 自研引擎 · 原生上下文</div>
+                                <div class="model-group-grid">
+                                    <button class="model-btn active" type="button" data-model="atlas-astryv" data-meta="128K · 本地极速" title="Atlas Astryv · 128K 轻量极速 (0 云端Token)" aria-pressed="true">
+                                        <img class="model-icon-atlas-img" src="assets/img/atlas-astryv-logo.png" alt="">
+                                        <span class="model-btn-copy">
+                                            <span class="model-name">Astryv 128K</span>
+                                            <small>端侧零延迟 · 日常快速问答</small>
+                                        </span>
+                                        <span class="model-cap-tag">128K</span>
+                                    </button>
+                                    <button class="model-btn" type="button" data-model="atlas-kerovi" data-meta="256K · 专业推理" title="Atlas Kerovi · 256K 专业推理 (0 云端Token)" aria-pressed="false">
+                                        <img class="model-icon-atlas-img" src="assets/img/atlas-kerovi-logo.png" alt="">
+                                        <span class="model-btn-copy">
+                                            <span class="model-name">Kerovi 256K</span>
+                                            <small>高性价比多文档综合推理</small>
+                                        </span>
+                                        <span class="model-cap-tag">256K</span>
+                                    </button>
+                                    <button class="model-btn" type="button" data-model="atlas-velqor" data-meta="512K · 深度工程" title="Atlas Velqor · 512K 深度智能" aria-pressed="false">
+                                        <img class="model-icon-atlas-img" src="assets/img/atlas-velqor-logo.png" alt="">
+                                        <span class="model-btn-copy">
+                                            <span class="model-name">Velqor 512K</span>
+                                            <small>代码重构、长文档与架构</small>
+                                        </span>
+                                        <span class="model-cap-tag">512K</span>
+                                    </button>
+                                    <button class="model-btn" type="button" data-model="atlas-orvynt" data-meta="1M · 红队旗舰" title="Atlas Orvynt · 1M 旗舰智能" aria-pressed="false">
+                                        <img class="model-icon-atlas-img" src="assets/img/atlas-orvynt-logo.png" alt="">
+                                        <span class="model-btn-copy">
+                                            <span class="model-name">Orvynt 1M</span>
+                                            <small>旗舰级 Max 推理光谱与规划</small>
+                                        </span>
+                                        <span class="model-cap-tag">1M</span>
+                                    </button>
+                                </div>
+
+                                <div class="model-group-label">外部模型直连 · BYOK</div>
+                                <div class="model-group-grid model-group-external">
+                                    <button class="model-btn" type="button" data-model="gpt-4" data-meta="OpenAI · BYOK" title="OpenAI GPT-4" aria-pressed="false">
+                                        <span class="model-icon model-icon-openai"><i></i></span>
+                                        <span class="model-name">GPT-4</span>
+                                    </button>
+                                    <button class="model-btn" type="button" data-model="claude" data-meta="Anthropic · BYOK" title="Anthropic Claude" aria-pressed="false">
+                                        <span class="model-icon model-icon-claude"><i></i></span>
+                                        <span class="model-name">Claude</span>
+                                    </button>
+                                    <button class="model-btn" type="button" data-model="gemini" data-meta="Google · BYOK" title="Google Gemini" aria-pressed="false">
+                                        <span class="model-icon model-icon-gemini"><i></i></span>
+                                        <span class="model-name">Gemini</span>
+                                    </button>
+                                    <button class="model-btn" type="button" data-model="deepseek" data-meta="DeepSeek · BYOK" title="DeepSeek" aria-pressed="false">
+                                        <span class="model-icon model-icon-deepseek"><i></i></span>
+                                        <span class="model-name">DeepSeek</span>
+                                    </button>
+                                    <button class="model-btn" type="button" data-model="qwen" data-meta="百炼 · BYOK" title="通义千问" aria-pressed="false">
+                                        <span class="model-icon model-icon-qwen"><i></i></span>
+                                        <span class="model-name">通义千问</span>
+                                    </button>
+                                    <button class="model-btn" type="button" data-model="kimi" data-meta="Moonshot · BYOK" title="Kimi" aria-pressed="false">
+                                        <span class="model-icon model-icon-kimi"><i></i></span>
+                                        <span class="model-name">Kimi</span>
+                                    </button>
+                                    <button class="model-btn" type="button" data-model="doubao" data-meta="火山方舟 · BYOK" title="豆包" aria-pressed="false">
+                                        <span class="model-icon model-icon-doubao"><i></i></span>
+                                        <span class="model-name">豆包</span>
+                                    </button>
+                                    <button class="model-btn" type="button" data-model="zhipu" data-meta="GLM · BYOK" title="智谱清言 GLM" aria-pressed="false">
+                                        <span class="model-icon model-icon-zhipu"><i></i></span>
+                                        <span class="model-name">智谱 GLM</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chat-topbar-center">
+                        <span class="chat-topbar-label">工作模式</span>
+                        <div class="chat-mode-switch" role="group" aria-label="选择工作模式">
+                            <button class="chat-mode-btn active" type="button" data-chat-mode="chat" aria-pressed="true">
+                                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 4.5h13v9h-7l-4 3v-3h-2z"/><path d="M6.5 8h7M6.5 10.5h4.5"/></svg>
+                                <span>对话</span>
+                            </button>
+                            <button class="chat-mode-btn" type="button" data-chat-mode="agent" aria-pressed="false">
+                                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h12M4 10h7M4 14.5h5"/><path d="m13 13 2 2 3.5-4"/></svg>
+                                <span>Codex / Work</span>
+                            </button>
+                            <button class="chat-mode-btn" type="button" data-chat-mode="arena" aria-pressed="false">
+                                <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="6.5" height="12" rx="1.5"/><rect x="11" y="4" width="6.5" height="12" rx="1.5"/></svg>
+                                <span>Arena 对比</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="chat-topbar-right">
                     <a class="atlas-native-handoff-btn" id="askOpenNativeBtn" href="atlas://ask" title="带着当前问题切换至 macOS / iOS 原生端（可直接调用 Apple Silicon 本地模型）">
                         <span>↗ Mac 端继续</span>
                     </a>
+                    <button class="inspector-toggle-btn" id="inspectorToggleBtn" type="button" aria-label="打开工作台检查器" aria-expanded="false" aria-controls="askInspector" title="上下文 X-Ray · 产物 Artifacts · Diff (⌘\)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>
+                        <span>工作台</span>
+                    </button>
                     <button class="chat-topbar-new" id="newChatTopBtn" type="button" aria-label="新对话" title="新对话">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                     </button>
                 </div>
             </header>
-            <!-- Welcome Screen -->
-            <div class="welcome-screen" id="welcomeScreen">
-                <div class="welcome-content">
-                    <img src="assets/img/atlas-logo.jpg" alt="ATLAS" class="welcome-logo">
-                    <h1 class="welcome-title" id="welcomeTitle">今天想聊些什么？</h1>
-                    <p class="welcome-subtitle" id="welcomeSubtitle">选择一个 AI 模型开始对话</p>
 
-                    <!-- 快捷建议 -->
-                    <div class="quick-suggestions">
-                        <button class="suggestion-card" data-prompt="帮我写一封专业的求职邮件" data-chat-prompt="帮我写一封专业的求职邮件" data-agent-prompt="为本周的求职申请制定计划并拆解成待办任务">
-                            <span class="suggestion-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>
-                            <span class="suggestion-text">帮我写一封专业的求职邮件</span>
-                        </button>
-                        <button class="suggestion-card" data-prompt="解释一下量子计算的基本原理" data-chat-prompt="解释一下量子计算的基本原理" data-agent-prompt="整理一份量子计算入门学习计划并生成阶段任务">
-                            <span class="suggestion-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14" r="5"/><path d="m14 10 5-5M13.5 6.5l4 4M8 9l-3-3"/></svg></span>
-                            <span class="suggestion-text">解释量子计算的基本原理</span>
-                        </button>
-                        <button class="suggestion-card" data-prompt="给我一些提高工作效率的建议" data-chat-prompt="给我一些提高工作效率的建议" data-agent-prompt="制定一份提升工作效率的行动计划并拆解成待办任务">
-                            <span class="suggestion-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 9-12h-7l1-8Z"/></svg></span>
-                            <span class="suggestion-text">提高工作效率的建议</span>
-                        </button>
-                        <button class="suggestion-card" data-prompt="帮我规划一次周末旅行" data-chat-prompt="帮我规划一次周末旅行" data-agent-prompt="规划周末旅行准备事项并生成待办清单">
-                            <span class="suggestion-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-7-7 18-3-8-8-3Z"/><path d="m11 14 4-4"/></svg></span>
-                            <span class="suggestion-text">帮我规划周末旅行</span>
-                        </button>
+            <!-- Workspace Stage: Empty Welcome OR Active Conversation -->
+            <div class="ask-stage-scroll" id="askStageScroll">
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div class="welcome-content">
+                        <div class="welcome-identity">
+                            <span class="welcome-brand-mark">
+                                <img src="assets/img/atlas-logo.jpg" alt="ATLAS" class="welcome-logo">
+                            </span>
+                            <span class="welcome-mode-kicker" id="welcomeModeKicker">ATLAS Personal Intelligence · Chat &amp; Codex</span>
+                        </div>
+                        <h1 class="welcome-title" id="welcomeTitle">今天想解决什么问题？</h1>
+                        <p class="welcome-subtitle" id="welcomeSubtitle">直连你的 AtlasOS 记忆与任务上下文，输入 <kbd>/</kbd> 唤起技能或 <kbd>@</kbd> 引用个人工作台数据。</p>
+
+                        <div class="quick-suggestions">
+                            <button class="suggestion-card" type="button" data-prompt="帮我写一封专业的求职邮件" data-chat-prompt="帮我写一封专业的求职邮件" data-agent-prompt="为本周的求职申请制定计划并拆解成待办任务">
+                                <span class="suggestion-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>
+                                <span class="suggestion-copy">
+                                    <span class="suggestion-text">帮我写一封专业的求职邮件</span>
+                                    <small>结构化表达 · 角色精炼</small>
+                                </span>
+                            </button>
+                            <button class="suggestion-card" type="button" data-prompt="/review 审查这段逻辑的边界条件并输出可运行测试方案" data-chat-prompt="/review 审查这段逻辑的边界条件并输出可运行测试方案" data-agent-prompt="审查当前重点项目潜在技术风险并生成待确认检查清单">
+                                <span class="suggestion-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 9-3 3 3 3M16 9l3 3-3 3M13 6l-2 12"/></svg></span>
+                                <span class="suggestion-copy">
+                                    <span class="suggestion-text">代码边界审查与测试拆解</span>
+                                    <small>/review · Artifacts 代码预览</small>
+                                </span>
+                            </button>
+                            <button class="suggestion-card" type="button" data-prompt="/architect 设计一套兼顾低延迟与本地隐私的数据同步方案" data-chat-prompt="/architect 设计一套兼顾低延迟与本地隐私的数据同步方案" data-agent-prompt="制定一份提升工作效率的行动计划并拆解成待办任务">
+                                <span class="suggestion-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 7l8 4 8-4-8-4Z"/><path d="m4 12 8 4 8-4M4 17l8 4 8-4"/></svg></span>
+                                <span class="suggestion-copy">
+                                    <span class="suggestion-text">架构推演与工程计划</span>
+                                    <small>/architect · 6 档深度光谱</small>
+                                </span>
+                            </button>
+                            <button class="suggestion-card" type="button" data-prompt="/triage 基于我当前的待办和记忆梳理今日最高优先级事项" data-chat-prompt="/triage 基于我当前的待办和记忆梳理今日最高优先级事项" data-agent-prompt="规划今日最高优先级待办并生成需审批的执行建议">
+                                <span class="suggestion-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+                                <span class="suggestion-copy">
+                                    <span class="suggestion-text">结合个人记忆梳理今日分诊</span>
+                                    <small>/triage · 挂载 AtlasOS 上下文</small>
+                                </span>
+                            </button>
+                        </div>
                     </div>
                 </div>
+
+                <!-- Message Stream -->
+                <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions text" style="display: none;"></div>
             </div>
 
-            <!-- Chat Messages -->
-            <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions text" style="display: none;">
-                <!-- 消息将动态生成 -->
-            </div>
-
-            <!-- Input Area -->
-            <div class="input-area">
-                <div class="agent-workflow-notice" id="agentWorkflowNotice" role="status" hidden>
-                    <span class="agent-workflow-notice-icon" aria-hidden="true">
-                        <svg viewBox="0 0 20 20"><path d="M4 5.5h12M4 10h7M4 14.5h5"/><path d="m13 13 2 2 3.5-4"/></svg>
-                    </span>
-                    <p><strong>Agent 工作流</strong>会将目标交给 ATLAS Planner/Curator，生成待确认建议，不会直接回答或自动执行。你可以在回复卡片中审核并决定。推理深度仅适用于对话模式。</p>
-                </div>
-
-                <div class="atlas-slash-skill-strip" id="slashSkillStrip" role="group" aria-label="内置斜杠技能捷径 (SKILL.md)">
-                    <button type="button" class="atlas-skill-pill" data-slash-skill="/triage ">/triage 分诊</button>
-                    <button type="button" class="atlas-skill-pill" data-slash-skill="/review ">/review 代码审查</button>
-                    <button type="button" class="atlas-skill-pill" data-slash-skill="/research ">/research 深度调研</button>
-                    <button type="button" class="atlas-skill-pill" data-slash-skill="/architect ">/architect 架构</button>
-                    <button type="button" class="atlas-skill-pill" data-slash-skill="/distill ">/distill 提炼记忆</button>
-                    <button type="button" class="atlas-skill-pill" data-slash-skill="/audit ">/audit 风险审计</button>
-                    <button type="button" class="atlas-skill-pill" data-slash-skill="/brief ">/brief 每日晨报</button>
-                    <button type="button" class="atlas-skill-pill" data-slash-skill="/handoff ">/handoff 交接摘要</button>
-                </div>
-
-                <details class="reasoning-control" id="reasoningControl" data-level="medium">
-                    <summary class="reasoning-trigger" aria-label="推理深度">
-                        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 1.4 5.2L17 9l-5.6 1.8L10 16l-1.4-5.2L3 9l5.6-1.8L10 2Z"/><path d="m16 13 .7 2.3L19 16l-2.3.7L16 19l-.7-2.3L13 16l2.3-.7L16 13Z"/></svg>
-                        <span class="reasoning-trigger-label">6 档推理深度</span>
-                        <span class="reasoning-current" id="reasoningDepthValue">Medium · 均衡</span>
-                        <svg class="reasoning-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
-                    </summary>
-                    <div class="reasoning-popover">
-                        <div class="reasoning-popover-heading">
-                            <div>
-                                <span>ATLAS 6-Level Reasoning Spectrum</span>
-                                <strong id="reasoningDepthLabel">Medium · 均衡</strong>
-                            </div>
-                            <span class="reasoning-popover-badge">与原生端同步</span>
-                        </div>
-                        <div class="reasoning-slider-wrap">
-                            <input
-                                type="range"
-                                id="reasoningDepthSlider"
-                                min="0"
-                                max="5"
-                                step="1"
-                                value="1"
-                                aria-label="推理深度"
-                                aria-valuetext="Medium · 均衡"
-                                aria-describedby="reasoningDepthHelp"
-                            >
-                            <div class="reasoning-slider-markers" aria-hidden="true">
-                                <span></span><span></span><span></span><span></span><span></span><span></span>
-                            </div>
-                        </div>
-                        <div class="reasoning-level-labels" aria-hidden="true">
-                            <span>Fast</span>
-                            <span>Medium</span>
-                            <span>High</span>
-                            <span>Extra</span>
-                            <span>Ultra</span>
-                            <span>Max</span>
-                        </div>
-                        <p class="reasoning-help" id="reasoningDepthHelp">Astryv 上限 High · Kerovi 上限 Extra · Velqor 上限 Ultra · Orvynt 完整解锁 Max 红队深度。</p>
+            <!-- Centered Grounded Composer (ChatGPT + Claude Code style) -->
+            <div class="input-area" id="composerDropZone">
+                <div class="composer-shell">
+                    <!-- Agent Workflow Policy Notice (Only shown in Codex/Work mode) -->
+                    <div class="agent-workflow-notice" id="agentWorkflowNotice" role="status" hidden>
+                        <span class="agent-workflow-notice-icon" aria-hidden="true">
+                            <svg viewBox="0 0 20 20"><path d="M4 5.5h12M4 10h7M4 14.5h5"/><path d="m13 13 2 2 3.5-4"/></svg>
+                        </span>
+                        <p><strong>Codex / Agent 工程模式</strong>：目标提交到 Planner 管道，按当前审批策略生成结构化建议与 Diff，高风险变更均需人工确认后应用。</p>
                     </div>
-                </details>
 
-                <!-- Dual-Model Arena Pair Picker -->
-                <div class="atlas-arena-bar" id="arenaPairBar" hidden>
-                    <span class="atlas-arena-label">同题分屏对比：</span>
-                    <select id="arenaLeftModel" class="atlas-ask-persona-select" aria-label="对比左侧模型">
-                        <option value="atlas-astryv">Astryv 128K (本地)</option>
-                        <option value="atlas-kerovi">Kerovi 256K</option>
-                        <option value="atlas-velqor">Velqor 512K</option>
-                        <option value="atlas-orvynt" selected>Orvynt 1M</option>
-                        <option value="gpt-4">OpenAI GPT-4</option>
-                        <option value="claude">Anthropic Claude</option>
-                        <option value="gemini">Google Gemini</option>
-                        <option value="deepseek">DeepSeek</option>
-                        <option value="qwen">通义千问</option>
-                        <option value="kimi">Kimi</option>
-                        <option value="doubao">豆包</option>
-                        <option value="zhipu">智谱 GLM</option>
-                    </select>
-                    <span class="atlas-arena-vs">VS</span>
-                    <select id="arenaRightModel" class="atlas-ask-persona-select" aria-label="对比右侧模型">
-                        <option value="atlas-astryv">Astryv 128K (本地)</option>
-                        <option value="atlas-kerovi">Kerovi 256K</option>
-                        <option value="atlas-velqor">Velqor 512K</option>
-                        <option value="atlas-orvynt">Orvynt 1M</option>
-                        <option value="gpt-4">OpenAI GPT-4</option>
-                        <option value="claude" selected>Anthropic Claude</option>
-                        <option value="gemini">Google Gemini</option>
-                        <option value="deepseek">DeepSeek</option>
-                        <option value="qwen">通义千问</option>
-                        <option value="kimi">Kimi</option>
-                        <option value="doubao">豆包</option>
-                        <option value="zhipu">智谱 GLM</option>
-                    </select>
-                    <span class="atlas-arena-tip">未配外部 Key 时自动降级为内置上下文对比</span>
+                    <!-- Dual-Model Arena Bar (Only shown in Arena mode) -->
+                    <div class="atlas-arena-bar" id="arenaPairBar" hidden>
+                        <span class="atlas-arena-label">同题分屏对比</span>
+                        <select id="arenaLeftModel" class="atlas-ask-persona-select" aria-label="对比左侧模型">
+                            <option value="atlas-astryv">Astryv 128K (本地)</option>
+                            <option value="atlas-kerovi">Kerovi 256K</option>
+                            <option value="atlas-velqor">Velqor 512K</option>
+                            <option value="atlas-orvynt" selected>Orvynt 1M</option>
+                            <option value="gpt-4">OpenAI GPT-4</option>
+                            <option value="claude">Anthropic Claude</option>
+                            <option value="gemini">Google Gemini</option>
+                            <option value="deepseek">DeepSeek</option>
+                            <option value="qwen">通义千问</option>
+                            <option value="kimi">Kimi</option>
+                            <option value="doubao">豆包</option>
+                            <option value="zhipu">智谱 GLM</option>
+                        </select>
+                        <span class="atlas-arena-vs">VS</span>
+                        <select id="arenaRightModel" class="atlas-ask-persona-select" aria-label="对比右侧模型">
+                            <option value="atlas-astryv">Astryv 128K (本地)</option>
+                            <option value="atlas-kerovi">Kerovi 256K</option>
+                            <option value="atlas-velqor">Velqor 512K</option>
+                            <option value="atlas-orvynt">Orvynt 1M</option>
+                            <option value="gpt-4">OpenAI GPT-4</option>
+                            <option value="claude" selected>Anthropic Claude</option>
+                            <option value="gemini">Google Gemini</option>
+                            <option value="deepseek">DeepSeek</option>
+                            <option value="qwen">通义千问</option>
+                            <option value="kimi">Kimi</option>
+                            <option value="doubao">豆包</option>
+                            <option value="zhipu">智谱 GLM</option>
+                        </select>
+                        <span class="atlas-arena-tip">未配外部 Key 自动降级为端侧对比</span>
+                    </div>
+
+                    <!-- Floating Command Palette: / Slash Skills (Claude Code signature) -->
+                    <div class="composer-palette" id="slashCommandMenu" hidden>
+                        <div class="composer-palette-header">
+                            <span>斜杠技能命令 · SKILL.md</span>
+                            <kbd>↑ ↓ 选择 · Enter 插入 · Esc 关闭</kbd>
+                        </div>
+                        <div class="atlas-slash-skill-strip" id="slashSkillStrip" role="group" aria-label="内置斜杠技能捷径 (SKILL.md)">
+                            <button type="button" class="atlas-skill-pill" data-slash-skill="/triage " data-desc="整理并分诊待办优先级，建议先执行 / 后移项目">
+                                <code>/triage</code><span>待办分诊</span>
+                            </button>
+                            <button type="button" class="atlas-skill-pill" data-slash-skill="/review " data-desc="审查代码质量、边界缺陷与测试覆盖缺口">
+                                <code>/review</code><span>代码审查</span>
+                            </button>
+                            <button type="button" class="atlas-skill-pill" data-slash-skill="/research " data-desc="结构化深度调研，列出多维论证与置信度">
+                                <code>/research</code><span>深度调研</span>
+                            </button>
+                            <button type="button" class="atlas-skill-pill" data-slash-skill="/architect " data-desc="系统架构设计，包含边界权衡与迁移风险">
+                                <code>/architect</code><span>架构设计</span>
+                            </button>
+                            <button type="button" class="atlas-skill-pill" data-slash-skill="/distill " data-desc="从文本提炼可沉淀的永久事实与偏好规则">
+                                <code>/distill</code><span>提炼记忆</span>
+                            </button>
+                            <button type="button" class="atlas-skill-pill" data-slash-skill="/audit " data-desc="检查凭据暴露、越权边界与回归风险">
+                                <code>/audit</code><span>风险审计</span>
+                            </button>
+                            <button type="button" class="atlas-skill-pill" data-slash-skill="/brief " data-desc="综合近期记忆、日程与未完成项生成晨报">
+                                <code>/brief</code><span>每日晨报</span>
+                            </button>
+                            <button type="button" class="atlas-skill-pill" data-slash-skill="/handoff " data-desc="总结当前工作进展与待办，便于跨端无缝交接">
+                                <code>/handoff</code><span>跨端交接</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Floating Context Mention Palette: @ Memory / Tasks / Attachments -->
+                    <div class="composer-palette" id="contextMentionMenu" hidden>
+                        <div class="composer-palette-header">
+                            <span>@ 引用个人上下文 · AtlasOS</span>
+                            <kbd>点击直接插入提示词 · Esc 关闭</kbd>
+                        </div>
+                        <div class="mention-list" id="contextMentionList"></div>
+                    </div>
+
+                    <!-- Main Unified Composer Card -->
+                    <div class="input-box">
+                        <div class="attachment-tray" id="attachmentList" role="list" aria-label="待发送附件" aria-live="polite" hidden></div>
+
+                        <textarea
+                            id="messageInput"
+                            aria-label="输入消息"
+                            aria-describedby="composerNote attachmentHelp"
+                            placeholder="询问任何问题，输入 / 唤起内置技能，或输入 @ 引用记忆与任务…"
+                            rows="1"
+                        ></textarea>
+
+                        <div class="input-box-toolbar">
+                            <div class="input-box-tools">
+                                <button class="composer-icon-btn attachment-btn" id="attachmentButton" type="button" aria-label="添加图片、PDF 或代码文件" aria-controls="attachmentInput" title="上传附件 (支持拖拽)">
+                                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
+                                </button>
+                                <button class="composer-icon-btn" id="slashTriggerBtn" type="button" aria-label="技能命令菜单" aria-expanded="false" aria-controls="slashCommandMenu" title="插入 / 斜杠技能 (SKILL.md)">
+                                    <span class="mono-glyph">/</span>
+                                </button>
+                                <button class="composer-icon-btn" id="mentionTriggerBtn" type="button" aria-label="引用记忆或任务" aria-expanded="false" aria-controls="contextMentionMenu" title="@ 引用个人记忆与活跃任务">
+                                    <span class="mono-glyph">@</span>
+                                </button>
+
+                                <!-- Reasoning Spectrum Control (Claude Thinking / Codex Reasoning Effort) -->
+                                <details class="reasoning-control" id="reasoningControl" data-level="medium">
+                                    <summary class="reasoning-trigger" aria-label="推理深度">
+                                        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 1.4 5.2L17 9l-5.6 1.8L10 16l-1.4-5.2L3 9l5.6-1.8L10 2Z"/></svg>
+                                        <span class="reasoning-trigger-label">思考深度</span>
+                                        <span class="reasoning-current" id="reasoningDepthValue">Medium · 均衡</span>
+                                        <svg class="reasoning-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+                                    </summary>
+                                    <div class="reasoning-popover">
+                                        <div class="reasoning-popover-heading">
+                                            <div>
+                                                <span>ATLAS 6-Level Reasoning Spectrum</span>
+                                                <strong id="reasoningDepthLabel">Medium · 均衡</strong>
+                                            </div>
+                                            <span class="reasoning-popover-badge">与原生端同步</span>
+                                        </div>
+                                        <div class="reasoning-slider-wrap">
+                                            <input
+                                                type="range"
+                                                id="reasoningDepthSlider"
+                                                min="0"
+                                                max="5"
+                                                step="1"
+                                                value="1"
+                                                aria-label="推理深度"
+                                                aria-valuetext="Medium · 均衡"
+                                                aria-describedby="reasoningDepthHelp"
+                                            >
+                                            <div class="reasoning-slider-markers" aria-hidden="true">
+                                                <span></span><span></span><span></span><span></span><span></span><span></span>
+                                            </div>
+                                        </div>
+                                        <div class="reasoning-level-labels" aria-hidden="true">
+                                            <span>Fast</span>
+                                            <span>Medium</span>
+                                            <span>High</span>
+                                            <span>Extra</span>
+                                            <span>Ultra</span>
+                                            <span>Max</span>
+                                        </div>
+                                        <p class="reasoning-help" id="reasoningDepthHelp">Astryv 上限 High · Kerovi 上限 Extra · Velqor 上限 Ultra · Orvynt 完整解锁 Max 红队深度。</p>
+                                    </div>
+                                </details>
+
+                                <!-- Persona Selector & Claude-Code Approval Policy -->
+                                <select id="personaSelector" class="atlas-ask-persona-select composer-pill-select" aria-label="对话角色人格" title="切换 6 大角色人格">
+                                    <option value="general">角色：通用助理</option>
+                                    <option value="code">角色：代码审查</option>
+                                    <option value="architect">角色：架构设计</option>
+                                    <option value="editor">角色：表达精炼</option>
+                                    <option value="translator">角色：双语互译</option>
+                                    <option value="planner">角色：行动拆解</option>
+                                </select>
+                                <select id="workApprovalPolicy" class="atlas-ask-persona-select composer-pill-select policy-pill" aria-label="Work 审批策略" title="设置 Codex / Work 模式写入权限" hidden>
+                                    <option value="ask_first">权限：Ask First (审批写入)</option>
+                                    <option value="read_only">权限：Read-Only (只读审查)</option>
+                                    <option value="auto_apply">权限：Auto Apply (自动应用)</option>
+                                </select>
+                            </div>
+
+                            <div class="input-box-submit">
+                                <button class="composer-context-chip" id="contextInspectorPill" type="button" title="在右侧工作台查看完整 Context X-Ray">
+                                    <span class="ctx-dot"></span>
+                                    <span id="composerXrayShort">上下文已挂载</span>
+                                </button>
+                                <button class="atlas-voice-btn" id="voiceDictateBtn" type="button" aria-label="语音输入" aria-pressed="false" title="浏览器语音速记输入">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
+                                </button>
+                                <button class="send-btn stop-stream-btn" id="stopStreamBtn" type="button" aria-label="停止生成" title="停止当前输出" hidden>
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" stroke="none"/></svg>
+                                </button>
+                                <button class="send-btn" id="sendBtn" type="button" disabled aria-label="发送消息">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <input class="attachment-input" id="attachmentInput" type="file" accept="image/jpeg,image/png,image/webp,.pdf,.txt,.md,.csv,.json" multiple aria-label="选择图片或文件">
+
+                    <!-- Single Quiet Footer Line (Tooltip popover keeps limits non-intrusive) -->
+                    <div class="composer-meta-footer">
+                        <p class="composer-note" id="composerNote">ATLAS 可能会出错，重要更改前将请求你的确认 · Enter 发送 / Shift+Enter 换行</p>
+                        <details class="attachment-info-disclosure">
+                            <summary title="查看附件限制与隐私说明">附件说明</summary>
+                            <p class="attachment-note" id="attachmentHelp">每次最多10张图片和10个文件；图片单张≤5 MB、文件单个≤10 MB，合计≤50 MB。</p>
+                        </details>
+                    </div>
                 </div>
-
-                <!-- Model Selector -->
-                <div class="model-selector" id="modelSelector" role="group" aria-label="AI 模型">
-                    <button class="model-btn active" type="button" data-model="atlas-astryv" title="Atlas Astryv · 128K 轻量极速 (0 云端Token)" aria-pressed="true">
-                        <img class="model-icon-atlas-img" src="assets/img/atlas-astryv-logo.png" alt="">
-                        <span class="model-name">Astryv 128K</span>
-                    </button>
-                    <button class="model-btn" type="button" data-model="atlas-kerovi" title="Atlas Kerovi · 256K 专业推理 (0 云端Token)" aria-pressed="false">
-                        <img class="model-icon-atlas-img" src="assets/img/atlas-kerovi-logo.png" alt="">
-                        <span class="model-name">Kerovi 256K</span>
-                    </button>
-                    <button class="model-btn" type="button" data-model="atlas-velqor" title="Atlas Velqor · 512K 深度智能" aria-pressed="false">
-                        <img class="model-icon-atlas-img" src="assets/img/atlas-velqor-logo.png" alt="">
-                        <span class="model-name">Velqor 512K</span>
-                    </button>
-                    <button class="model-btn" type="button" data-model="atlas-orvynt" title="Atlas Orvynt · 1M 旗舰智能" aria-pressed="false">
-                        <img class="model-icon-atlas-img" src="assets/img/atlas-orvynt-logo.png" alt="">
-                        <span class="model-name">Orvynt 1M</span>
-                    </button>
-                    <button class="model-btn" type="button" data-model="gpt-4" title="OpenAI GPT-4" aria-pressed="false">
-                        <span class="model-icon model-icon-openai"><i></i></span>
-                        <span class="model-name">GPT-4</span>
-                    </button>
-                    <button class="model-btn" type="button" data-model="claude" title="Anthropic Claude" aria-pressed="false">
-                        <span class="model-icon model-icon-claude"><i></i></span>
-                        <span class="model-name">Claude</span>
-                    </button>
-                    <button class="model-btn" type="button" data-model="gemini" title="Google Gemini" aria-pressed="false">
-                        <span class="model-icon model-icon-gemini"><i></i></span>
-                        <span class="model-name">Gemini</span>
-                    </button>
-                    <button class="model-btn" type="button" data-model="deepseek" title="DeepSeek" aria-pressed="false">
-                        <span class="model-icon model-icon-deepseek"><i></i></span>
-                        <span class="model-name">DeepSeek</span>
-                    </button>
-                    <button class="model-btn" type="button" data-model="qwen" title="通义千问" aria-pressed="false">
-                        <span class="model-icon model-icon-qwen"><i></i></span>
-                        <span class="model-name">通义千问</span>
-                    </button>
-                    <button class="model-btn" type="button" data-model="kimi" title="Kimi" aria-pressed="false">
-                        <span class="model-icon model-icon-kimi"><i></i></span>
-                        <span class="model-name">Kimi</span>
-                    </button>
-                    <button class="model-btn" type="button" data-model="doubao" title="豆包" aria-pressed="false">
-                        <span class="model-icon model-icon-doubao"><i></i></span>
-                        <span class="model-name">豆包</span>
-                    </button>
-                    <button class="model-btn" type="button" data-model="zhipu" title="智谱清言 GLM" aria-pressed="false">
-                        <span class="model-icon" style="background:linear-gradient(135deg,#6366f1,#38bdf8);"><i></i></span>
-                        <span class="model-name">智谱 GLM</span>
-                    </button>
-                </div>
-
-                <div class="attachment-tray" id="attachmentList" role="list" aria-label="待发送附件" aria-live="polite" hidden></div>
-
-                <!-- Context X-Ray Bar -->
-                <details class="atlas-xray-bar" id="atlasXrayBar">
-                    <summary>
-                        <span id="atlasXraySummaryText">Context X-Ray · 个人长期记忆与活跃任务已就绪</span>
-                        <span class="atlas-mono-badge" style="font-size:0.68rem;">查看推理上下文 ▾</span>
-                    </summary>
-                    <div class="atlas-xray-chips" id="atlasXrayChips"></div>
-                </details>
-
-                <!-- Input Box -->
-                <div class="input-box">
-                    <button class="attachment-btn" id="attachmentButton" type="button" aria-label="添加图片或文件" aria-controls="attachmentInput" title="添加图片或文件">
-                        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
-                    </button>
-                    <button class="atlas-voice-btn" id="voiceDictateBtn" type="button" aria-label="语音输入" aria-pressed="false" title="浏览器语音速记输入">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
-                    </button>
-                    <textarea
-                        id="messageInput"
-                        aria-label="输入消息"
-                        aria-describedby="composerNote attachmentHelp"
-                        placeholder="输入消息... (Shift + Enter 换行，Enter 发送)"
-                        rows="1"
-                    ></textarea>
-                    <button class="send-btn" id="sendBtn" type="button" disabled aria-label="发送消息">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-                        </svg>
-                    </button>
-                </div>
-                <input class="attachment-input" id="attachmentInput" type="file" accept="image/jpeg,image/png,image/webp,.pdf,.txt,.md,.csv,.json" multiple aria-label="选择图片或文件">
-                <p class="attachment-note" id="attachmentHelp">每次最多10张图片和10个文件；图片单张≤5 MB、文件单个≤10 MB，合计≤50 MB。文档每个最多提取10万字、总量最多10万字；PDF最多50页，扫描版PDF不做OCR。附件会发送给当前模型，原件不保存到对话历史。</p>
-                <p class="composer-note" id="composerNote">AI 可能会犯错，请核查重要信息。</p>
             </div>
         </main>
+
+        <!-- Right Split Workbench Pane (Codex / Claude Artifacts + Context X-Ray + Pipeline Diff) -->
+        <aside class="ask-inspector" id="askInspector" aria-label="工作台检查器" hidden>
+            <div class="inspector-header">
+                <div class="inspector-tabs" role="tablist" aria-label="检查器视图">
+                    <button type="button" class="inspector-tab active" role="tab" aria-selected="true" data-inspector-tab="context">上下文 X-Ray</button>
+                    <button type="button" class="inspector-tab" role="tab" aria-selected="false" data-inspector-tab="artifact">产物 Artifacts</button>
+                    <button type="button" class="inspector-tab" role="tab" aria-selected="false" data-inspector-tab="pipeline">执行 &amp; Diff</button>
+                </div>
+                <button type="button" class="inspector-close" id="inspectorCloseBtn" aria-label="关闭工作台检查器">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                </button>
+            </div>
+
+            <div class="inspector-body">
+                <!-- Panel 1: Context X-Ray -->
+                <section class="inspector-panel active" data-inspector-panel="context">
+                    <details class="atlas-xray-bar" id="atlasXrayBar" open>
+                        <summary>
+                            <span id="atlasXraySummaryText">Context X-Ray · 个人长期记忆与活跃任务已就绪</span>
+                            <span class="atlas-mono-badge">已挂载</span>
+                        </summary>
+                        <div class="atlas-xray-chips" id="atlasXrayChips"></div>
+                    </details>
+
+                    <div class="inspector-card">
+                        <div class="inspector-card-head">
+                            <strong>快速 @ 引用至提问</strong>
+                            <small>点击将记忆或任务嵌入当前输入框</small>
+                        </div>
+                        <div class="inspector-quick-mentions" id="inspectorQuickMentions"></div>
+                    </div>
+                </section>
+
+                <!-- Panel 2: Artifacts / Code Preview -->
+                <section class="inspector-panel" data-inspector-panel="artifact" hidden>
+                    <div class="inspector-empty" id="inspectorArtifactEmpty">
+                        <p>尚未选中代码片段或结构化文档产物。</p>
+                        <small>在对话回复中点击任意代码块右上角「工作台预览」，或让 ATLAS 生成代码/方案后自动呈现在此处。</small>
+                    </div>
+                    <div class="inspector-artifact-view" id="inspectorArtifactView" hidden>
+                        <div class="inspector-artifact-meta">
+                            <span class="artifact-lang-badge" id="artifactLangBadge">markdown</span>
+                            <div class="artifact-actions">
+                                <button type="button" class="inspector-mini-btn" id="artifactCopyBtn">复制</button>
+                                <button type="button" class="inspector-mini-btn" id="artifactDownloadBtn">导出文件</button>
+                            </div>
+                        </div>
+                        <pre class="inspector-artifact-code"><code id="artifactCodeBody"></code></pre>
+                    </div>
+                </section>
+
+                <!-- Panel 3: Codex Pipeline & Diff -->
+                <section class="inspector-panel" data-inspector-panel="pipeline" hidden>
+                    <div class="inspector-card">
+                        <div class="inspector-card-head">
+                            <strong>Codex / Work 5 步受控流水线</strong>
+                            <small id="inspectorPolicyLabel">策略：Ask First</small>
+                        </div>
+                        <ol class="inspector-pipeline-list" id="inspectorPipelineList">
+                            <li><strong>1. Inspecting</strong><span>检索 AtlasOS 长期记忆、任务状态与附件上下文</span></li>
+                            <li><strong>2. Planning</strong><span>基于推理深度光谱拆解可执行步骤</span></li>
+                            <li><strong>3. Clarification</strong><span>存在歧义时请求用户明确目标约束</span></li>
+                            <li><strong>4. Pending Diff</strong><span>生成结构化工作台变更提议等待审批</span></li>
+                            <li><strong>5. Verified Snapshot</strong><span>用户确认后持久化同步并支持只读快照</span></li>
+                        </ol>
+                    </div>
+                    <div class="inspector-diff-container" id="inspectorDiffContainer">
+                        <div class="inspector-empty">
+                            <p>暂无待审查的结构化变更 Diff。</p>
+                            <small>切换到「Codex / Work」模式发送工程目标，待审提案与写入边界将汇总在此处。</small>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </aside>
     </div>
 
     <!-- API Settings Modal -->
@@ -322,158 +541,137 @@
                 <button class="modal-close" id="modalClose" type="button" aria-label="关闭 API 设置">&times;</button>
             </div>
             <div class="modal-body">
-                <p class="modal-description">配置模型 API 密钥。对话将由你选择的服务商直接处理；Agent 工作流与个人状态由 Supabase 承载。</p>
-                <p class="api-note api-security-note">密钥保存在当前浏览器。使用外部模型时，对话消息和 API Key 会直接发送给对应服务商，费用按服务商账户结算；请勿在公共设备保存密钥或发送敏感信息。</p>
-                <p class="api-note">国内模型直连需要服务商允许当前网站跨域（CORS）；如连接失败，请检查网络和跨域配置。</p>
-
-                <!-- OpenAI API -->
-                <div class="api-config">
-                    <div class="api-header">
-                        <span class="api-icon model-icon-openai"><i></i></span>
-                        <h3>OpenAI (GPT-4)</h3>
-                        <span class="api-status" id="openaiStatus">未配置</span>
-                    </div>
-                    <label class="api-field-label" for="openaiKey">API Key</label>
-                    <input
-                        type="password"
-                        class="api-input"
-                        id="openaiKey"
-                        placeholder="sk-..."
-                        aria-label="OpenAI API Key"
-                        autocomplete="off"
-                    >
-                    <label class="api-field-label" for="openaiModel">模型 ID</label>
-                    <input class="api-input" id="openaiModel" type="text" placeholder="gpt-4o" aria-label="OpenAI 模型 ID" autocomplete="off" spellcheck="false">
-                    <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer" class="api-link">获取 API Key →</a>
+                <div class="api-notes-stack">
+                    <p class="modal-description">配置模型 API 密钥。对话将由你选择的服务商直接处理；Agent 工作流与个人状态由 Supabase 承载。</p>
+                    <p class="api-note api-security-note">密钥保存在当前浏览器。使用外部模型时，对话消息和 API Key 会直接发送给对应服务商，费用按服务商账户结算；请勿在公共设备保存密钥或发送敏感信息。</p>
+                    <p class="api-note">国内模型直连需要服务商允许当前网站跨域（CORS）；如连接失败，请检查网络和跨域配置。</p>
                 </div>
 
-                <!-- Anthropic API -->
-                <div class="api-config">
-                    <div class="api-header">
-                        <span class="api-icon model-icon-claude"><i></i></span>
-                        <h3>Anthropic (Claude)</h3>
-                        <span class="api-status" id="claudeStatus">未配置</span>
+                <div class="api-provider-grid">
+                    <div class="api-config">
+                        <div class="api-header">
+                            <span class="api-icon model-icon-openai"><i></i></span>
+                            <h3>OpenAI (GPT-4)</h3>
+                            <span class="api-status" id="openaiStatus">未配置</span>
+                        </div>
+                        <label class="api-field-label" for="openaiKey">API Key</label>
+                        <input type="password" class="api-input" id="openaiKey" placeholder="sk-..." aria-label="OpenAI API Key" autocomplete="off">
+                        <label class="api-field-label" for="openaiModel">模型 ID</label>
+                        <input class="api-input" id="openaiModel" type="text" placeholder="gpt-4o" aria-label="OpenAI 模型 ID" autocomplete="off" spellcheck="false">
+                        <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer" class="api-link">获取 API Key →</a>
                     </div>
-                    <label class="api-field-label" for="claudeKey">API Key</label>
-                    <input
-                        type="password"
-                        class="api-input"
-                        id="claudeKey"
-                        placeholder="sk-ant-..."
-                        aria-label="Anthropic API Key"
-                        autocomplete="off"
-                    >
-                    <label class="api-field-label" for="claudeModel">模型 ID</label>
-                    <input class="api-input" id="claudeModel" type="text" placeholder="claude-sonnet-4-20250514" aria-label="Claude 模型 ID" autocomplete="off" spellcheck="false">
-                    <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" class="api-link">获取 API Key →</a>
-                </div>
 
-                <!-- Google API -->
-                <div class="api-config">
-                    <div class="api-header">
-                        <span class="api-icon model-icon-gemini"><i></i></span>
-                        <h3>Google (Gemini)</h3>
-                        <span class="api-status" id="geminiStatus">未配置</span>
+                    <div class="api-config">
+                        <div class="api-header">
+                            <span class="api-icon model-icon-claude"><i></i></span>
+                            <h3>Anthropic (Claude)</h3>
+                            <span class="api-status" id="claudeStatus">未配置</span>
+                        </div>
+                        <label class="api-field-label" for="claudeKey">API Key</label>
+                        <input type="password" class="api-input" id="claudeKey" placeholder="sk-ant-..." aria-label="Anthropic API Key" autocomplete="off">
+                        <label class="api-field-label" for="claudeModel">模型 ID</label>
+                        <input class="api-input" id="claudeModel" type="text" placeholder="claude-sonnet-4-20250514" aria-label="Claude 模型 ID" autocomplete="off" spellcheck="false">
+                        <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" class="api-link">获取 API Key →</a>
                     </div>
-                    <label class="api-field-label" for="geminiKey">API Key</label>
-                    <input
-                        type="password"
-                        class="api-input"
-                        id="geminiKey"
-                        placeholder="AI..."
-                        aria-label="Google Gemini API Key"
-                        autocomplete="off"
-                    >
-                    <label class="api-field-label" for="geminiModel">模型 ID</label>
-                    <input class="api-input" id="geminiModel" type="text" placeholder="gemini-2.5-flash" aria-label="Gemini 模型 ID" autocomplete="off" spellcheck="false">
-                    <a href="https://makersuite.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="api-link">获取 API Key →</a>
-                </div>
 
-                <div class="api-config">
-                    <div class="api-header">
-                        <span class="api-icon model-icon-deepseek"><i></i></span>
-                        <h3>DeepSeek</h3>
-                        <span class="api-status" id="deepseekStatus">未配置</span>
+                    <div class="api-config">
+                        <div class="api-header">
+                            <span class="api-icon model-icon-gemini"><i></i></span>
+                            <h3>Google (Gemini)</h3>
+                            <span class="api-status" id="geminiStatus">未配置</span>
+                        </div>
+                        <label class="api-field-label" for="geminiKey">API Key</label>
+                        <input type="password" class="api-input" id="geminiKey" placeholder="AI..." aria-label="Google Gemini API Key" autocomplete="off">
+                        <label class="api-field-label" for="geminiModel">模型 ID</label>
+                        <input class="api-input" id="geminiModel" type="text" placeholder="gemini-2.5-flash" aria-label="Gemini 模型 ID" autocomplete="off" spellcheck="false">
+                        <a href="https://makersuite.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="api-link">获取 API Key →</a>
                     </div>
-                    <label class="api-field-label" for="deepseekKey">API Key</label>
-                    <input class="api-input" id="deepseekKey" type="password" placeholder="sk-..." aria-label="DeepSeek API Key" autocomplete="off">
-                    <label class="api-field-label" for="deepseekModel">模型 ID</label>
-                    <input class="api-input" id="deepseekModel" type="text" placeholder="deepseek-flash" aria-label="DeepSeek 模型 ID" autocomplete="off" spellcheck="false">
-                    <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer" class="api-link">获取 API Key →</a>
-                </div>
 
-                <div class="api-config">
-                    <div class="api-header">
-                        <span class="api-icon model-icon-qwen"><i></i></span>
-                        <h3>通义千问</h3>
-                        <span class="api-status" id="qwenStatus">未配置</span>
+                    <div class="api-config">
+                        <div class="api-header">
+                            <span class="api-icon model-icon-deepseek"><i></i></span>
+                            <h3>DeepSeek</h3>
+                            <span class="api-status" id="deepseekStatus">未配置</span>
+                        </div>
+                        <label class="api-field-label" for="deepseekKey">API Key</label>
+                        <input class="api-input" id="deepseekKey" type="password" placeholder="sk-..." aria-label="DeepSeek API Key" autocomplete="off">
+                        <label class="api-field-label" for="deepseekModel">模型 ID</label>
+                        <input class="api-input" id="deepseekModel" type="text" placeholder="deepseek-flash" aria-label="DeepSeek 模型 ID" autocomplete="off" spellcheck="false">
+                        <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer" class="api-link">获取 API Key →</a>
                     </div>
-                    <label class="api-field-label" for="qwenKey">阿里云百炼 API Key</label>
-                    <input class="api-input" id="qwenKey" type="password" placeholder="sk-..." aria-label="通义千问 API Key" autocomplete="off">
-                    <label class="api-field-label" for="qwenModel">模型 ID</label>
-                    <input class="api-input" id="qwenModel" type="text" placeholder="qwen-plus" aria-label="通义千问模型 ID" autocomplete="off" spellcheck="false">
-                    <label class="api-field-label" for="qwenBaseUrl">兼容模式 Base URL</label>
-                    <input class="api-input" id="qwenBaseUrl" type="url" aria-label="通义千问兼容模式 Base URL" autocomplete="url" spellcheck="false">
-                    <p class="api-note">默认 Base URL 仍可用。API Key 与 Base URL 地域需一致；使用北京地域 Workspace 域名时，请填写控制台提供的 https://&lt;WorkspaceId&gt;.cn-beijing.maas.aliyuncs.com/compatible-mode/v1。</p>
-                    <a href="https://bailian.console.aliyun.com/?tab=model#/api-key" target="_blank" rel="noopener noreferrer" class="api-link">获取 API Key →</a>
-                </div>
 
-                <div class="api-config">
-                    <div class="api-header">
-                        <span class="api-icon model-icon-kimi"><i></i></span>
-                        <h3>Kimi（月之暗面）</h3>
-                        <span class="api-status" id="kimiStatus">未配置</span>
+                    <div class="api-config">
+                        <div class="api-header">
+                            <span class="api-icon model-icon-qwen"><i></i></span>
+                            <h3>通义千问</h3>
+                            <span class="api-status" id="qwenStatus">未配置</span>
+                        </div>
+                        <label class="api-field-label" for="qwenKey">阿里云百炼 API Key</label>
+                        <input class="api-input" id="qwenKey" type="password" placeholder="sk-..." aria-label="通义千问 API Key" autocomplete="off">
+                        <label class="api-field-label" for="qwenModel">模型 ID</label>
+                        <input class="api-input" id="qwenModel" type="text" placeholder="qwen-plus" aria-label="通义千问模型 ID" autocomplete="off" spellcheck="false">
+                        <label class="api-field-label" for="qwenBaseUrl">兼容模式 Base URL</label>
+                        <input class="api-input" id="qwenBaseUrl" type="url" aria-label="通义千问兼容模式 Base URL" autocomplete="url" spellcheck="false">
+                        <p class="api-note">默认 Base URL 仍可用。API Key 与 Base URL 地域需一致；使用北京地域 Workspace 域名时，请填写控制台提供的 https://&lt;WorkspaceId&gt;.cn-beijing.maas.aliyuncs.com/compatible-mode/v1。</p>
+                        <a href="https://bailian.console.aliyun.com/?tab=model#/api-key" target="_blank" rel="noopener noreferrer" class="api-link">获取 API Key →</a>
                     </div>
-                    <label class="api-field-label" for="kimiKey">API Key</label>
-                    <input class="api-input" id="kimiKey" type="password" placeholder="sk-..." aria-label="Kimi API Key" autocomplete="off">
-                    <label class="api-field-label" for="kimiModel">模型 ID</label>
-                    <input class="api-input" id="kimiModel" type="text" placeholder="kimi-k2.6" aria-label="Kimi 模型 ID" autocomplete="off" spellcheck="false">
-                    <a href="https://platform.moonshot.cn/console/api-keys" target="_blank" rel="noopener noreferrer" class="api-link">获取 API Key →</a>
-                </div>
 
-                <div class="api-config">
-                    <div class="api-header">
-                        <span class="api-icon model-icon-doubao"><i></i></span>
-                        <h3>豆包（火山方舟）</h3>
-                        <span class="api-status" id="doubaoStatus">未配置</span>
+                    <div class="api-config">
+                        <div class="api-header">
+                            <span class="api-icon model-icon-kimi"><i></i></span>
+                            <h3>Kimi（月之暗面）</h3>
+                            <span class="api-status" id="kimiStatus">未配置</span>
+                        </div>
+                        <label class="api-field-label" for="kimiKey">API Key</label>
+                        <input class="api-input" id="kimiKey" type="password" placeholder="sk-..." aria-label="Kimi API Key" autocomplete="off">
+                        <label class="api-field-label" for="kimiModel">模型 ID</label>
+                        <input class="api-input" id="kimiModel" type="text" placeholder="kimi-k2.6" aria-label="Kimi 模型 ID" autocomplete="off" spellcheck="false">
+                        <a href="https://platform.moonshot.cn/console/api-keys" target="_blank" rel="noopener noreferrer" class="api-link">获取 API Key →</a>
                     </div>
-                    <label class="api-field-label" for="doubaoKey">火山方舟 API Key</label>
-                    <input class="api-input" id="doubaoKey" type="password" placeholder="..." aria-label="豆包 API Key" autocomplete="off">
-                    <label class="api-field-label" for="doubaoBaseUrl">API Base URL</label>
-                    <input class="api-input" id="doubaoBaseUrl" type="url" aria-label="豆包 API Base URL" autocomplete="url" spellcheck="false">
-                    <label class="api-field-label" for="doubaoModel">模型 ID</label>
-                    <input class="api-input" id="doubaoModel" type="text" placeholder="doubao-seed-2-1-pro-260915" aria-label="豆包模型 ID" autocomplete="off" spellcheck="false">
-                    <p class="api-note">API Key 模式填写模型列表中的 Model ID。默认使用北京地域 API 地址，模型与 API Key 的地域需与 Base URL 一致。</p>
-                    <a href="https://ark.volcengine.com/region:cn-beijing/apiKey" target="_blank" rel="noopener noreferrer" class="api-link">管理 API Key →</a>
-                    <a href="https://ark.volcengine.com/region:cn-beijing/docs/model-list" target="_blank" rel="noopener noreferrer" class="api-link">查看模型列表 →</a>
-                </div>
 
-                <!-- 智谱清言 GLM -->
-                <div class="api-config">
-                    <div class="api-header">
-                        <span class="api-icon" style="background:linear-gradient(135deg,#6366f1,#38bdf8);"><i></i></span>
-                        <h3>智谱清言 (GLM)</h3>
-                        <span class="api-status" id="zhipuStatus">未配置</span>
+                    <div class="api-config">
+                        <div class="api-header">
+                            <span class="api-icon model-icon-doubao"><i></i></span>
+                            <h3>豆包（火山方舟）</h3>
+                            <span class="api-status" id="doubaoStatus">未配置</span>
+                        </div>
+                        <label class="api-field-label" for="doubaoKey">火山方舟 API Key</label>
+                        <input class="api-input" id="doubaoKey" type="password" placeholder="..." aria-label="豆包 API Key" autocomplete="off">
+                        <label class="api-field-label" for="doubaoBaseUrl">API Base URL</label>
+                        <input class="api-input" id="doubaoBaseUrl" type="url" aria-label="豆包 API Base URL" autocomplete="url" spellcheck="false">
+                        <label class="api-field-label" for="doubaoModel">模型 ID</label>
+                        <input class="api-input" id="doubaoModel" type="text" placeholder="doubao-seed-2-1-pro-260915" aria-label="豆包模型 ID" autocomplete="off" spellcheck="false">
+                        <p class="api-note">API Key 模式填写模型列表中的 Model ID。默认使用北京地域 API 地址，模型与 API Key 的地域需与 Base URL 一致。</p>
+                        <div class="api-links-row">
+                            <a href="https://ark.volcengine.com/region:cn-beijing/apiKey" target="_blank" rel="noopener noreferrer" class="api-link">管理 API Key →</a>
+                            <a href="https://ark.volcengine.com/region:cn-beijing/docs/model-list" target="_blank" rel="noopener noreferrer" class="api-link">查看模型列表 →</a>
+                        </div>
                     </div>
-                    <label class="api-field-label" for="zhipuKey">智谱 API Key</label>
-                    <input class="api-input" id="zhipuKey" type="password" placeholder="..." aria-label="智谱 GLM API Key" autocomplete="off">
-                    <label class="api-field-label" for="zhipuModel">模型 ID</label>
-                    <input class="api-input" id="zhipuModel" type="text" placeholder="glm-4-plus" aria-label="智谱模型 ID" autocomplete="off" spellcheck="false">
-                    <a href="https://open.bigmodel.cn/usercenter/apikeys" target="_blank" rel="noopener noreferrer" class="api-link">获取 API Key →</a>
-                </div>
 
-                <!-- ATLAS 本地/混合模型网关 -->
-                <div class="api-config">
-                    <div class="api-header">
-                        <img class="model-icon-atlas-img" src="assets/img/atlas-brand-logo.png" alt="">
-                        <h3>ATLAS 本地模型网关</h3>
-                        <span class="api-status active" id="atlasGatewayStatus">混合就绪</span>
+                    <div class="api-config">
+                        <div class="api-header">
+                            <span class="api-icon model-icon-zhipu"><i></i></span>
+                            <h3>智谱清言 (GLM)</h3>
+                            <span class="api-status" id="zhipuStatus">未配置</span>
+                        </div>
+                        <label class="api-field-label" for="zhipuKey">智谱 API Key</label>
+                        <input class="api-input" id="zhipuKey" type="password" placeholder="..." aria-label="智谱 GLM API Key" autocomplete="off">
+                        <label class="api-field-label" for="zhipuModel">模型 ID</label>
+                        <input class="api-input" id="zhipuModel" type="text" placeholder="glm-4-plus" aria-label="智谱模型 ID" autocomplete="off" spellcheck="false">
+                        <a href="https://open.bigmodel.cn/usercenter/apikeys" target="_blank" rel="noopener noreferrer" class="api-link">获取 API Key →</a>
                     </div>
-                    <label class="api-field-label" for="atlasGatewayUrl">本地 OpenAI 兼容网关地址 (Apple Silicon MLX / Cloud)</label>
-                    <input class="api-input" id="atlasGatewayUrl" type="url" placeholder="http://127.0.0.1:8788/v1/chat/completions" aria-label="ATLAS 本地模型网关地址" autocomplete="url" spellcheck="false">
-                    <p class="api-note">当你在 Mac 运行 ATLAS 本地网关时自动直连 Astryv / Kerovi / Velqor / Orvynt；离线时仍可基于个人 AtlasOS 上下文进行结构化推理预览。</p>
-                </div>
 
+                    <div class="api-config api-config-wide">
+                        <div class="api-header">
+                            <img class="model-icon-atlas-img" src="assets/img/atlas-brand-logo.png" alt="">
+                            <h3>ATLAS 本地模型网关</h3>
+                            <span class="api-status active" id="atlasGatewayStatus">混合就绪</span>
+                        </div>
+                        <label class="api-field-label" for="atlasGatewayUrl">本地 OpenAI 兼容网关地址 (Apple Silicon MLX / Cloud)</label>
+                        <input class="api-input" id="atlasGatewayUrl" type="url" placeholder="http://127.0.0.1:8788/v1/chat/completions" aria-label="ATLAS 本地模型网关地址" autocomplete="url" spellcheck="false">
+                        <p class="api-note">当你在 Mac 运行 ATLAS 本地网关时自动直连 Astryv / Kerovi / Velqor / Orvynt；离线时仍可基于个人 AtlasOS 上下文进行结构化推理预览。</p>
+                    </div>
+                </div>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" id="modalCancel" type="button">取消</button>
@@ -481,6 +679,7 @@
             </div>
         </section>
     </div>
+
     <div class="ask-toast" id="askToast" role="status" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -493,6 +692,6 @@
     <script src="assets/js/atlas-scroll.js?v=20261206-scroll4" defer></script>
     <script src="assets/js/secondary-page-i18n.js?v=20261204e"></script>
     <script src="assets/js/secondary-dashboard-i18n.js?v=20261204e"></script>
-    <script src="assets/js/ask.js?v=20261211b"></script>
+    <script src="assets/js/ask.js?v=20261211d"></script>
 </body>
 </html>
