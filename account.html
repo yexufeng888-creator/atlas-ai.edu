@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="description" content="管理 ATLAS 订阅权益、历史订单、已绑定跨端设备、每日邮件简报与账号安全设置。">
     <title>订阅、订单与设备中心 - ATLAS</title>
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
@@ -231,11 +232,26 @@
                         <p class="atlas-portal-empty">暂无已发布的只读快照。</p>
                     </div>
                 </section>
+
+                <!-- 8. Cloud Support Tickets -->
+                <section class="atlas-portal-card is-wide" aria-labelledby="portalSupportTitle">
+                    <div class="atlas-portal-card-head">
+                        <div>
+                            <h2 id="portalSupportTitle">我的客服工单与官方支持</h2>
+                            <p>在官网客服中心或订阅售后提交的工单均会关联当前账号；可在此直接查看状态或继续对话。</p>
+                        </div>
+                        <a class="atlas-portal-btn-secondary" href="contact.html">前往客服工单台 →</a>
+                    </div>
+
+                    <div class="atlas-portal-list" id="portalSupportList">
+                        <p class="atlas-portal-empty">暂无历史客服工单记录。</p>
+                    </div>
+                </section>
             </div>
         </div>
     </main>
 
-    <script src="assets/js/atlas-shell.js?v=20261211d"></script>
+    <script src="assets/js/atlas-shell.js?v=20261211e"></script>
     <script src="assets/js/atlas-scroll.js?v=20261206-scroll4" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="assets/js/supabase-config.js?v=20261204e"></script>
@@ -243,6 +259,6 @@
     <script src="assets/js/atlas-ai-config.js?v=20261204e"></script>
     <script src="assets/js/atlas-sync-core.js?v=20261204e"></script>
     <script src="assets/js/atlas-os-state.js?v=20261211d"></script>
-    <script src="assets/js/atlas-account-center.js?v=20261211d"></script>
+    <script src="assets/js/atlas-account-center.js?v=20261211e"></script>
 </body>
 </html>

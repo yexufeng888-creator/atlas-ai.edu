@@ -25,6 +25,7 @@
   const usageTokens = document.getElementById('portalUsageTokens');
   const usageLatency = document.getElementById('portalUsageLatency');
   const auditList = document.getElementById('portalAuditList');
+  const supportList = document.getElementById('portalSupportList');
 
   const mfaBadge = document.getElementById('portalMfaBadge');
   const mfaFactorsList = document.getElementById('portalMfaFactorsList');
@@ -431,10 +432,67 @@
     } catch (_) {}
   }
 
+  async function renderSupportTickets() {
+    if (!supportList) return;
+    const cfg = window.ATLAS_SUPABASE_CONFIG || {};
+    const client = window.atlasSupabase;
+    if (!cfg.url || !cfg.publishableKey || !client?.auth) return;
+    try {
+      const { data } = await client.auth.getSession();
+      const token = data?.session?.access_token;
+      if (!token) return;
+      const fnName = window.ATLAS_AI_CONFIG?.apiFunctionName || 'atlas-os-api';
+      const url = `${String(cfg.url).replace(/\/+$/, '')}/functions/v1/${fnName}/v1/support/tickets`;
+      const res = await fetch(url, {
+        method: 'GET',
+        headers: { apikey: cfg.publishableKey, Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) return;
+      const body = await res.json().catch(() => null);
+      const tickets = Array.isArray(body?.tickets) ? body.tickets : [];
+      supportList.replaceChildren();
+      if (!tickets.length) {
+        const empty = document.createElement('p');
+        empty.className = 'atlas-portal-empty';
+        empty.textContent = '当前账户下暂无客服工单记录；遇到账单或安装问题可在右侧随时创建工单。';
+        supportList.appendChild(empty);
+        return;
+      }
+      const statusMap = {
+        open: '等待处理',
+        ai_replied: 'AI 工程师已首响',
+        waiting_human: '人工专席处理中',
+        waiting_user: '团队已回复',
+        resolved: '已解决',
+        closed: '已关闭'
+      };
+      for (const t of tickets.slice(0, 8)) {
+        const row = document.createElement('div');
+        row.className = 'atlas-portal-list-row';
+        const info = document.createElement('div');
+        const strong = document.createElement('strong');
+        strong.textContent = `${t.id} · ${t.subject || '客服工单'}`;
+        const meta = document.createElement('span');
+        const ts = t.updated_at ? new Date(t.updated_at).toLocaleString() : '—';
+        meta.textContent = `状态：${statusMap[t.status] || t.status} · 分类：${t.category || 'general'} · 更新于 ${ts}`;
+        info.append(strong, meta);
+
+        const link = document.createElement('a');
+        link.className = 'atlas-portal-btn-secondary';
+        link.href = `contact.html?ticket=${encodeURIComponent(t.id)}`;
+        link.textContent = '查看对话 →';
+
+        row.append(info, link);
+        supportList.appendChild(row);
+      }
+    } catch (_) {}
+  }
+
   refreshBillingBtn?.addEventListener('click', () => {
     renderBilling();
     renderUsageAndAudit();
-    setStatus('正在刷新权益、配额与订单状态…', 'info');
+    renderSupportTickets();
+    setStatus('正在刷新权益、配额、工单与订单状态…', 'info');
   });
 
   async function bootPortal() {
@@ -456,7 +514,7 @@
       if (window.AtlasOS?.syncFromCloud) {
         await window.AtlasOS.syncFromCloud().catch(() => {});
       }
-      await Promise.all([renderBilling(), renderDevices(), renderShares(), renderMfa(), renderUsageAndAudit()]);
+      await Promise.all([renderBilling(), renderDevices(), renderShares(), renderMfa(), renderUsageAndAudit(), renderSupportTickets()]);
     } catch (err) {
       setStatus(err?.message || '账户中心加载失败', 'error');
     }

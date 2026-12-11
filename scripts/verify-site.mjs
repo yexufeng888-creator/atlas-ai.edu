@@ -106,6 +106,15 @@ for (const page of htmlPages) {
     if (html.includes('api.example.invalid')) {
         errors.push(`${page} still contains placeholder api.example.invalid`);
     }
+    if (/href=["']\s*javascript:/i.test(html)) {
+        errors.push(`${page} contains disallowed javascript: href`);
+    }
+    const blankTargets = Array.from(html.matchAll(/<a\b[^>]*target=["']_blank["'][^>]*>/gi), (m) => m[0]);
+    for (const tag of blankTargets) {
+        if (!/rel=["'][^"']*noopener/i.test(tag)) {
+            errors.push(`${page} contains target="_blank" link without rel="noopener": ${tag.slice(0, 90)}`);
+        }
+    }
     const assetRefs = Array.from(html.matchAll(/(?:href|src)=["'](assets\/[^"'?#]+)/g), (m) => m[1]);
     for (const rel of assetRefs) {
         if (!fs.existsSync(path.join(rootDir, rel))) {

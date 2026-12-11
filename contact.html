@@ -3,232 +3,298 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="联系 ATLAS 团队：产品反馈、企业合作与加入我们。">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="description" content="ATLAS 官方线上客服与工单支持中心：支持 AI 智能客服秒级初筛与转人工工程师跟进、账单与 14 天退款申请、macOS / iOS 技术故障排查与企业合作咨询。">
     <link rel="canonical" href="https://wwwatlasai.com/contact.html">
-    <title>联系我们 - ATLAS</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>线上客服与联系我们 - ATLAS</title>
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
     <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261204e">
     <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261206-scroll4">
+    <link rel="stylesheet" href="assets/css/resources.css?v=20261204e">
+    <link rel="stylesheet" href="assets/css/atlas-design.css?v=20261206-design1">
+    <link rel="stylesheet" href="assets/css/atlas-v3-tokens.css?v=20261206-v3">
+    <link rel="stylesheet" href="assets/css/atlas-public-3.css?v=20261211d">
+    <link rel="stylesheet" href="assets/css/atlas-support.css?v=20261211e">
     <style>
-        :root {
-            --contact-bg: #ffffff;
-            --contact-surface: #f9fafb;
-            --contact-border: #e5e7eb;
-            --contact-text: #111827;
-            --contact-muted: #6b7280;
-        }
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --contact-bg: #0b0d12;
-                --contact-surface: #151922;
-                --contact-border: rgba(255, 255, 255, 0.12);
-                --contact-text: #f3f4f6;
-                --contact-muted: #9ca3af;
-            }
-        }
         .contact-section {
-            padding: 5rem 1.5rem 6rem;
-            background: var(--contact-bg);
-            color: var(--contact-text);
+            padding: 2.5rem 1.5rem 5.5rem;
         }
         .contact-grid {
-            max-width: 1000px;
+            max-width: 1120px;
             margin: 0 auto;
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 3.5rem;
+            grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr);
+            gap: 2.25rem;
+            align-items: start;
         }
-        .contact-input {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 0.78rem 0.9rem;
-            border: 1px solid var(--contact-border);
-            border-radius: 0.65rem;
-            font-size: 1rem;
-            font-family: inherit;
-            background: var(--contact-surface);
-            color: var(--contact-text);
+        .contact-info-list {
+            display: grid;
+            gap: 1rem;
         }
-        .contact-input:focus {
-            outline: 2px solid #0071e3;
-            outline-offset: 1px;
+        .contact-info-card {
+            background: var(--sup-surface);
+            border: 1px solid var(--sup-border);
+            border-radius: 1.05rem;
+            padding: 1.15rem 1.25rem;
+            display: flex;
+            gap: 0.9rem;
+            align-items: flex-start;
         }
-        .contact-status {
-            min-height: 1.4rem;
-            font-size: 0.92rem;
-            line-height: 1.5;
-            color: #059669;
+        .contact-info-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 0.7rem;
+            background: var(--sup-surface-soft);
+            border: 1px solid var(--sup-border);
+            color: var(--sup-accent);
+            display: grid;
+            place-items: center;
+            flex: 0 0 36px;
         }
-        @media (max-width: 768px) {
-            .contact-section {
-                padding: 3.5rem 1.25rem 4.5rem;
-            }
+        .contact-info-card h3 {
+            margin: 0 0 0.25rem;
+            font-size: 0.95rem;
+            font-weight: 650;
+            color: var(--sup-text);
+        }
+        .contact-info-card p {
+            margin: 0;
+            font-size: 0.84rem;
+            line-height: 1.55;
+            color: var(--sup-muted);
+        }
+        .contact-info-card a {
+            color: var(--sup-accent);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .contact-info-card a:hover {
+            text-decoration: underline;
+        }
+        @media (max-width: 900px) {
             .contact-grid {
                 grid-template-columns: 1fr;
-                gap: 2.5rem;
+                gap: 1.75rem;
             }
         }
     </style>
-    <link rel="stylesheet" href="assets/css/atlas-design.css?v=20261206-design1">
-    <link rel="stylesheet" href="assets/css/atlas-v3-tokens.css?v=20261206-v3">
-    <link rel="stylesheet" href="assets/css/atlas-public-3.css?v=20261206a">
-    <meta property="og:title" content="联系我们 - ATLAS">
-    <meta property="og:description" content="联系 ATLAS 团队：产品反馈、企业合作与加入我们。">
+    <meta property="og:title" content="线上客服与联系我们 - ATLAS">
+    <meta property="og:description" content="ATLAS 真实线上客服中心：即时工单创建、AI 工程师一线排查与人工专席跟进。">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://wwwatlasai.com/contact.html">
     <meta property="og:image" content="https://wwwatlasai.com/assets/img/atlas-hero-lightveil-poster.jpg">
 </head>
-<body class="has-global-nav">
+<body class="has-global-nav resource-page">
     <nav class="global-nav"></nav>
 
-    <!-- Page Hero -->
-    <section class="page-hero" style="background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.16), transparent 48%), linear-gradient(160deg, #0b1120 0%, #111b2e 55%, #0f172a 100%); color: #f8fafc; padding: 7.5rem 1.5rem 5rem; text-align: center; position: relative; overflow: hidden; border-bottom: 1px solid rgba(148, 163, 184, 0.16);">
-        <div style="position: relative; z-index: 10; max-width: 800px; margin: 0 auto;">
-            <div style="font-size: 0.875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: #38bdf8; margin-bottom: 1rem;">联系</div>
-            <h1 style="font-size: clamp(2.25rem, 5vw, 3.75rem); font-weight: 700; line-height: 1.1; margin-bottom: 1.25rem; letter-spacing: -0.02em;">联系我们</h1>
-            <p style="font-size: 1.15rem; color: #cbd5e1; line-height: 1.5; max-width: 600px; margin: 0 auto;">我们随时准备听取你的意见与合作建议</p>
-        </div>
-    </section>
+    <header class="resource-hero">
+        <p class="resource-eyebrow">ATLAS CLOUD SUPPORT</p>
+        <h1>线上客服与工单支持。</h1>
+        <p>每次提交均直连云端工单库并经 Cloudflare Turnstile 人机防护。AI 工程师秒级初筛常见故障，需要专席处理的问题可一键转接团队工程师。</p>
+    </header>
 
-    <!-- Page Content -->
     <section class="contact-section">
         <div class="contact-grid">
-            <div>
-                <h2 style="font-size: 1.65rem; font-weight: 700; margin-bottom: 1.5rem;">发送消息</h2>
-                <form id="contactForm" style="display: grid; gap: 1.25rem;">
-                    <div>
-                        <label for="contactName" style="display: block; font-weight: 600; margin-bottom: 0.45rem;">姓名</label>
-                        <input id="contactName" class="contact-input" type="text" required placeholder="你的称呼">
+            <!-- Left: Real Cloud Helpdesk Ticket Console -->
+            <div class="atlas-support-console" id="atlasContactHelpdesk">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+                    <div class="atlas-support-tabs" role="tablist" aria-label="客服模式切换">
+                        <button type="button" class="atlas-support-tab is-active" id="supTabCreateBtn">提交新工单</button>
+                        <button type="button" class="atlas-support-tab" id="supTabListBtn">我的工单与查进度</button>
                     </div>
-                    <div>
-                        <label for="contactEmail" style="display: block; font-weight: 600; margin-bottom: 0.45rem;">邮箱</label>
-                        <input id="contactEmail" class="contact-input" type="email" required placeholder="name@example.com">
-                    </div>
-                    <div>
-                        <label for="contactMessage" style="display: block; font-weight: 600; margin-bottom: 0.45rem;">消息</label>
-                        <textarea id="contactMessage" class="contact-input" rows="5" required placeholder="请描述你的需求、职位申请或问题详情…"></textarea>
-                    </div>
-                    <button type="submit" style="background: #0071e3; color: white; padding: 0.85rem 2rem; border: none; border-radius: 980px; font-size: 1rem; font-weight: 600; cursor: pointer;">发送消息</button>
-                    <p id="contactStatus" class="contact-status" role="status" aria-live="polite"></p>
-                </form>
-            </div>
+                    <span class="atlas-support-badge">Turnstile 验证 + 端到端留存</span>
+                </div>
 
-            <div>
-                <h2 style="font-size: 1.65rem; font-weight: 700; margin-bottom: 1.5rem;">其他联系方式</h2>
-                <div style="display: grid; gap: 1.75rem;">
-                    <div>
-                        <div style="font-size: 1.75rem; margin-bottom: 0.35rem;">📧</div>
-                        <h3 style="font-weight: 600; margin-bottom: 0.25rem;">支持与合作邮箱</h3>
-                        <a href="mailto:yexufeng888@gmail.com" style="color: #0071e3; text-decoration: none;">yexufeng888@gmail.com</a>
+                <!-- Panel 1: Create Support Ticket -->
+                <div id="supPanelCreate" class="atlas-support-panel">
+                    <form id="contactForm" style="display:grid;gap:1rem;">
+                        <div class="atlas-support-row-2">
+                            <div class="atlas-support-field">
+                                <label for="contactName">您的称呼</label>
+                                <input id="contactName" class="atlas-support-input" type="text" maxlength="80" required placeholder="例如：林峰">
+                            </div>
+                            <div class="atlas-support-field">
+                                <label for="contactEmail">联系邮箱</label>
+                                <input id="contactEmail" class="atlas-support-input" type="email" maxlength="160" required placeholder="you@example.com">
+                            </div>
+                        </div>
+
+                        <div class="atlas-support-row-2">
+                            <div class="atlas-support-field">
+                                <label for="contactCategory">问题分类</label>
+                                <select id="contactCategory" class="atlas-support-select">
+                                    <option value="general">一般产品咨询</option>
+                                    <option value="technical">安装与技术故障（macOS / iOS / Web）</option>
+                                    <option value="billing">订阅、订单与 14 天退款申请</option>
+                                    <option value="account">账户登录、TOTP 验证与数据同步</option>
+                                    <option value="enterprise">团队部署、合作与职位申请</option>
+                                    <option value="privacy">隐私权利、数据导出与合规</option>
+                                    <option value="security">安全漏洞与可疑行为报告</option>
+                                    <option value="feedback">产品功能建议反馈</option>
+                                </select>
+                            </div>
+                            <div class="atlas-support-field">
+                                <label for="contactPriority">紧急程度</label>
+                                <select id="contactPriority" class="atlas-support-select">
+                                    <option value="normal">普通 · 标准响应</option>
+                                    <option value="high">较急 · 影响核心使用或结账</option>
+                                    <option value="urgent">紧急 · 账户安全或生产阻断</option>
+                                    <option value="low">较低 · 建议与灵感探讨</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="atlas-support-field">
+                            <label for="contactSubject">工单主题</label>
+                            <input id="contactSubject" class="atlas-support-input" type="text" maxlength="180" required placeholder="用一句话概括您遇到的问题或需求">
+                        </div>
+
+                        <div class="atlas-support-field">
+                            <label for="contactMessage">详细描述（请附带系统版本、订单号 ord_... 或报错提示，切勿填写密码）</label>
+                            <textarea id="contactMessage" class="atlas-support-textarea" rows="5" maxlength="4000" required placeholder="请描述具体经过、期望结果或技术细节…"></textarea>
+                        </div>
+
+                        <label style="display:flex;align-items:center;gap:0.55rem;font-size:0.82rem;color:var(--sup-muted);cursor:pointer;">
+                            <input type="checkbox" id="contactEscalateOnly">
+                            <span>跳过 AI 一线智能排查，直接标记为「等待人工工程师回复」</span>
+                        </label>
+
+                        <div class="atlas-support-turnstile-wrap">
+                            <div id="contactTurnstileWidget"></div>
+                        </div>
+
+                        <p id="contactStatus" class="atlas-support-status" role="status" aria-live="polite" hidden></p>
+
+                        <div class="atlas-support-actions">
+                            <button type="submit" id="contactSubmitBtn" class="atlas-support-btn-primary">提交客服工单 →</button>
+                            <a href="help-center.html" class="atlas-support-btn-secondary">先看帮助中心与常见问题</a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Panel 2: Ticket Lookup & History -->
+                <div id="supPanelList" class="atlas-support-panel" hidden>
+                    <form id="supLookupForm" style="display:grid;gap:0.75rem;padding:1rem;border-radius:0.9rem;background:var(--sup-surface-soft);border:1px solid var(--sup-border);">
+                        <strong style="font-size:0.86rem;">凭工单号与访问密钥免登录查询</strong>
+                        <div class="atlas-support-row-2">
+                            <input id="supLookupId" class="atlas-support-input" type="text" maxlength="32" placeholder="工单号（例如：TKT-8H2K9Q）" required>
+                            <input id="supLookupToken" class="atlas-support-input" type="text" maxlength="128" placeholder="建单访问密钥（atlas_tkt_... 已登录可留空）">
+                        </div>
+                        <div class="atlas-support-actions">
+                            <button type="submit" class="atlas-support-btn-primary">查询工单详情 →</button>
+                        </div>
+                    </form>
+
+                    <div id="supStaffScopeWrap" class="atlas-support-staff-bar" hidden>
+                        <button type="button" id="supStaffScopeBtn" class="atlas-support-btn-secondary">切换到全站客服队列</button>
                     </div>
-                    <div>
-                        <div style="font-size: 1.75rem; margin-bottom: 0.35rem;">📍</div>
-                        <h3 style="font-weight: 600; margin-bottom: 0.25rem;">运营地址</h3>
-                        <p style="color: var(--contact-muted);">上海市闵行区金领古科技产业园区</p>
+
+                    <p id="supListStatus" class="atlas-support-status" role="status" aria-live="polite" hidden></p>
+                    <div id="supTicketsList" class="atlas-ticket-list"></div>
+                </div>
+
+                <!-- Panel 3: Live Ticket Conversation Thread -->
+                <div id="supPanelThread" class="atlas-support-panel" hidden>
+                    <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0.75rem;">
+                        <div>
+                            <button type="button" id="supThreadBackBtn" class="atlas-support-btn-secondary" style="margin-bottom:0.6rem;padding:0.35rem 0.8rem;font-size:0.78rem;">← 返回工单列表</button>
+                            <h2 id="supThreadTitle" style="margin:0;font-size:1.05rem;">工单详情</h2>
+                            <p id="supThreadMeta" style="margin:0.25rem 0 0;font-size:0.78rem;color:var(--sup-muted);"></p>
+                        </div>
+                        <div id="supThreadStatusBadge"></div>
                     </div>
-                    <div>
-                        <div style="font-size: 1.75rem; margin-bottom: 0.35rem;">💬</div>
-                        <h3 style="font-weight: 600; margin-bottom: 0.25rem;">服务时段与帮助中心</h3>
-                        <p style="color: var(--contact-muted); margin-bottom: 0.35rem;">周一至周五 09:00–18:00 (GMT+8)</p>
-                        <a href="help-center.html" style="color: #0071e3; text-decoration: none;">访问帮助中心与常见问题 →</a>
+
+                    <div id="supThreadSecretBox" class="atlas-ticket-secret-box" hidden>
+                        <strong style="font-size:0.82rem;">请保存此单次专属访问凭据（未登录状态下用于随时查看人工回复）：</strong>
+                        <div class="atlas-ticket-secret-row">
+                            <code id="supThreadSecretCode" class="atlas-ticket-secret-code"></code>
+                            <button type="button" id="supCopySecretBtn" class="atlas-support-btn-secondary" style="padding:0.38rem 0.85rem;font-size:0.76rem;">复制凭据</button>
+                        </div>
                     </div>
-                    <div>
-                        <div style="font-size: 1.75rem; margin-bottom: 0.35rem;">🔗</div>
-                        <h3 style="font-weight: 600; margin-bottom: 0.25rem;">开源与社区反馈</h3>
-                        <a href="https://github.com/yexufeng888-creator/atlas-ai.edu" target="_blank" rel="noopener noreferrer" style="color: #0071e3; text-decoration: none;">GitHub · @yexufeng888-creator</a>
-                    </div>
+
+                    <p id="supThreadStatusBanner" class="atlas-support-status" role="status" aria-live="polite" hidden></p>
+
+                    <div id="supThreadMessages" class="atlas-ticket-thread"></div>
+
+                    <form id="supReplyForm" style="display:grid;gap:0.75rem;">
+                        <textarea id="supReplyInput" class="atlas-support-textarea" rows="3" maxlength="4000" placeholder="继续向 ATLAS 客服补充说明或回复问题…" required></textarea>
+                        <div class="atlas-support-actions">
+                            <button type="submit" class="atlas-support-btn-primary">发送回复 →</button>
+                            <button type="button" id="supReplyEscalateBtn" class="atlas-support-btn-secondary">请求人工专席介入</button>
+                            <button type="button" id="supReplyResolveBtn" class="atlas-support-btn-secondary">标记已解决</button>
+                        </div>
+                    </form>
                 </div>
             </div>
+
+            <!-- Right: Verified Direct Contact & Service Guarantees -->
+            <aside class="contact-info-list" aria-label="其他官方支持渠道与说明">
+                <div class="contact-info-card">
+                    <div class="contact-info-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                    </div>
+                    <div>
+                        <h3>官方支持与法务合规邮箱</h3>
+                        <p style="margin-bottom:0.35rem;">大附件、安全披露或正式合作信函可直接联系：</p>
+                        <a href="mailto:yexufeng888@gmail.com">yexufeng888@gmail.com</a>
+                    </div>
+                </div>
+
+                <div class="contact-info-card">
+                    <div class="contact-info-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    </div>
+                    <div>
+                        <h3>人工服务时段与工单保障</h3>
+                        <p>AI 智能客服工程师 7×24 小时秒级初筛排障；人工支持团队工作时间为周一至周五 09:00–18:00 (GMT+8)。</p>
+                    </div>
+                </div>
+
+                <div class="contact-info-card">
+                    <div class="contact-info-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l7 3v5c0 4.9-3.1 9.2-7 10.6C8.1 20.2 5 15.9 5 11V6l7-3z"/><path d="M9.5 12.2l1.8 1.8 3.4-3.6"/></svg>
+                    </div>
+                    <div>
+                        <h3>工单数据隔离与防滥用保护</h3>
+                        <p>每份工单仅限提交账号或持有单次加密密钥的访客查看与续聊；Personal API Token 与第三方脚本均无法读取或枚举用户工单。</p>
+                    </div>
+                </div>
+
+                <div class="contact-info-card">
+                    <div class="contact-info-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s-6-4.35-6-10a6 6 0 1 1 12 0c0 5.65-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>
+                    </div>
+                    <div>
+                        <h3>运营主体与研发中心</h3>
+                        <p>Atlas Intelligence (Shanghai) Inc. · 上海市闵行区金领谷科技产业园区</p>
+                    </div>
+                </div>
+
+                <div class="contact-info-card">
+                    <div class="contact-info-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                    </div>
+                    <div>
+                        <h3>帮助中心、API 与账户门户</h3>
+                        <p style="margin-bottom:0.4rem;">自助排查 FAQ、订阅订单管理与 MCP 接入：</p>
+                        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+                            <a href="help-center.html">帮助中心 →</a>
+                            <a href="account.html">账户与订单 →</a>
+                            <a href="developers.html">开发者文档 →</a>
+                        </div>
+                    </div>
+                </div>
+            </aside>
         </div>
     </section>
 
-    <script src="assets/js/atlas-shell.js?v=20261206-v3"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script src="assets/js/supabase-config.js?v=20261204e"></script>
+    <script src="assets/js/supabase-auth.js?v=20261204e"></script>
+    <script src="assets/js/atlas-ai-config.js?v=20261204e"></script>
+    <script src="assets/js/atlas-turnstile.js?v=20261204e"></script>
+    <script src="assets/js/atlas-shell.js?v=20261211e"></script>
     <script src="assets/js/atlas-scroll.js?v=20261206-scroll4" defer></script>
-    <script>
-        (function () {
-            const params = new URLSearchParams(window.location.search);
-            const role = params.get('role');
-            const topic = params.get('topic');
-            const msgBox = document.getElementById('contactMessage');
-            const form = document.getElementById('contactForm');
-            const status = document.getElementById('contactStatus');
-
-            const lang = (window.ATLAS?.Shell?.currentLang || document.documentElement.lang || 'zh-cn').toLowerCase();
-            const contactCopy = ({
-                'zh-hk': {
-                    role: (r) => `【職位申請】申請職位：${r}\n自我介紹與作品連結：\n`,
-                    team: '【團隊版諮詢】團隊人數與需求說明：\n',
-                    subject: (n) => `[ATLAS 網站聯絡] 來自 ${n}`,
-                    body: (n, e, b) => `姓名：${n}\n聯絡電郵：${e}\n\n留言內容：\n${b}`,
-                    status: '正在為你開啟電郵客戶端草稿，同時已自動複製留言正文方便直接寄送至 yexufeng888@gmail.com。'
-                },
-                'zh-tw': {
-                    role: (r) => `【職位申請】應徵職位：${r}\n自我介紹與作品連結：\n`,
-                    team: '【團隊版諮詢】團隊人數與需求說明：\n',
-                    subject: (n) => `[ATLAS 網站聯絡] 來自 ${n}`,
-                    body: (n, e, b) => `姓名：${n}\n聯絡電子郵件：${e}\n\n留言內容：\n${b}`,
-                    status: '正在為您開啟電子郵件草稿，同時已自動複製留言正文方便直接寄送至 yexufeng888@gmail.com。'
-                },
-                en: {
-                    role: (r) => `[Career Application] Role: ${r}\nIntroduction & portfolio link:\n`,
-                    team: '[Team & Enterprise Inquiry] Team size and requirements:\n',
-                    subject: (n) => `[ATLAS Contact] Message from ${n}`,
-                    body: (n, e, b) => `Name: ${n}\nEmail: ${e}\n\nMessage:\n${b}`,
-                    status: 'Opening your email client draft and copying your message so you can send directly to yexufeng888@gmail.com.'
-                },
-                ja: {
-                    role: (r) => `【採用応募】応募ポジション：${r}\n自己紹介・ポートフォリオ URL：\n`,
-                    team: '【チーム・法人導入相談】チーム規模とご要望：\n',
-                    subject: (n) => `[ATLAS お問い合わせ] ${n} 様より`,
-                    body: (n, e, b) => `お名前：${n}\nメールアドレス：${e}\n\nお問い合わせ内容：\n${b}`,
-                    status: 'メール作成画面を開き、送信内容をクリップボードにコピーしました（宛先: yexufeng888@gmail.com）。'
-                },
-                ko: {
-                    role: (r) => `[채용 지원] 지원 포지션: ${r}\n자기소개 및 포트폴리오 링크:\n`,
-                    team: '[팀 및 엔터프라이즈 문의] 팀 규모 및 요구 사항:\n',
-                    subject: (n) => `[ATLAS 문의] ${n}님의 메시지`,
-                    body: (n, e, b) => `이름: ${n}\n이메일: ${e}\n\n문의 내용:\n${b}`,
-                    status: '이메일 작성 창을 열고 내용을 클립보드에 복사했습니다 (수신: yexufeng888@gmail.com).'
-                }
-            })[lang] || {
-                role: (r) => `【职位申请】申请岗位：${r}\n自我介绍与作品链接：\n`,
-                team: '【团队版咨询】团队人数与需求说明：\n',
-                subject: (n) => `[ATLAS 网站联系] 来自 ${n}`,
-                body: (n, e, b) => `姓名：${n}\n联系邮箱：${e}\n\n留言内容：\n${b}`,
-                status: '正在为您打开邮件客户端草稿，同时已自动复制留言正文方便直接发送至 yexufeng888@gmail.com。'
-            };
-
-            if (role && msgBox && !msgBox.value) {
-                msgBox.value = contactCopy.role(role);
-            } else if (topic === 'team' && msgBox && !msgBox.value) {
-                msgBox.value = contactCopy.team;
-            }
-
-            if (form) {
-                form.addEventListener('submit', async (event) => {
-                    event.preventDefault();
-                    const name = document.getElementById('contactName').value.trim();
-                    const email = document.getElementById('contactEmail').value.trim();
-                    const body = msgBox.value.trim();
-                    if (!name || !email || !body) return;
-
-                    const subject = encodeURIComponent(contactCopy.subject(name));
-                    const content = contactCopy.body(name, email, body);
-                    const mailtoUrl = `mailto:yexufeng888@gmail.com?subject=${subject}&body=${encodeURIComponent(content)}`;
-
-                    try {
-                        if (navigator.clipboard && navigator.clipboard.writeText) {
-                            await navigator.clipboard.writeText(content);
-                        }
-                    } catch (_) {}
-
-                    status.textContent = contactCopy.status;
-                    window.location.href = mailtoUrl;
-                });
-            }
-        })();
-    </script>
 </body>
 </html>

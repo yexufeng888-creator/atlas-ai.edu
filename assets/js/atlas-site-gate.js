@@ -506,23 +506,30 @@
             return;
         }
 
-        // Background tamper check against authoritative Edge HMAC secret.
+        // Strict verification against authoritative Edge HMAC secret.
         try {
             const check = await callSecurityEndpoint('/api/security/verify-gate-pass', {
                 gate_token: existingPass.gate_token,
             });
-            if (check && check.valid === false) {
+            if (!check || check.valid !== true) {
                 clearStoredPass();
                 showGateOverlay({ previewOnly: false, mode });
             }
-        } catch (_) {
-            // Do not hard-lock an already verified same-tab navigation on transient offline blips.
+        } catch (err) {
+            if (err && (err.status === 401 || err.status === 403)) {
+                clearStoredPass();
+                showGateOverlay({ previewOnly: false, mode });
+            }
         }
     }
 
     global.AtlasSiteGate = Object.freeze({
         enforce,
         clearPass: clearStoredPass,
+        getGateToken: () => {
+            const pass = readStoredPass();
+            return pass ? pass.gate_token : '';
+        },
         showPreview: () => showGateOverlay({ previewOnly: true }),
     });
 

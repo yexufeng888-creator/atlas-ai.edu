@@ -51,6 +51,24 @@ import {
     searchUserEntities,
     summarizeUsageAndAudit
 } from './cloud-services.mjs';
+import {
+    clientFingerprintHash,
+    enforceRateLimit,
+    verifyAndConsumeTurnstile
+} from './security.mjs';
+import {
+    MAX_AI_REPLIES_PER_TICKET,
+    SUPPORT_STATUSES,
+    generateSupportTicketId,
+    generateTicketAccessToken,
+    isSupportStaff,
+    notifySupportTeamEmail,
+    runSupportAiReply,
+    runSupportAssistantQuickAnswer,
+    validateTicketSubmission,
+    verifyTicketAccess,
+    withoutTicketSecret
+} from './support.mjs';
 
 export class APIError extends Error {
     constructor(status, message, details = null) {
@@ -2061,7 +2079,17 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
             }
         }
 
+        const clientHash = await clientFingerprintHash(request);
+
         if (path === '/api/analyze' && method === 'POST') {
+            await enforceRateLimit({
+                db,
+                scope: 'analyze',
+                subject: clientHash,
+                windowSeconds: 300,
+                maxHits: 30,
+                APIError
+            });
             try {
                 return { status: 200, body: { analysis: analyzeNaturalInput(payload.text) } };
             } catch (error) {
@@ -2069,40 +2097,55 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
             }
         }
         if (path === '/api/security/verify-turnstile' && method === 'POST') {
-            try {
-                const secretKey = String(getEnv('TURNSTILE_SECRET_KEY') || '').trim();
-                const allowedHosts = String(getEnv('TURNSTILE_ALLOWED_HOSTNAMES') || '')
-                    .split(',')
-                    .map((item) => item.trim())
-                    .filter(Boolean);
-                const verified = await verifyTurnstileToken({
-                    secretKey,
-                    token: payload.turnstile_token,
-                    remoteIp: request.headers?.get?.('cf-connecting-ip') || '',
-                    allowedHostnames: allowedHosts,
-                    fetchFn
-                });
-                const signingSecret = String(getEnv('ATLAS_SITE_GATE_SECRET') || secretKey).trim();
-                const pass = await issueSiteGatePass({
-                    secretKey: signingSecret,
-                    hostname: verified.hostname || allowedHosts[0] || 'wwwatlasai.com',
-                    ttlSeconds: 3600
-                });
-                return {
-                    status: 200,
-                    body: {
-                        verified: true,
-                        ...pass
-                    }
-                };
-            } catch (err) {
-                if (err instanceof BillingError) {
-                    throw new APIError(err.status, err.message, err.details);
+            await enforceRateLimit({
+                db,
+                scope: 'turnstile',
+                subject: clientHash,
+                windowSeconds: 300,
+                maxHits: 20,
+                APIError
+            });
+            const secretKey = String(getEnv('TURNSTILE_SECRET_KEY') || '').trim();
+            const allowedHosts = String(getEnv('TURNSTILE_ALLOWED_HOSTNAMES') || '')
+                .split(',')
+                .map((item) => item.trim())
+                .filter(Boolean);
+            const expectedAction = typeof payload.action === 'string' && payload.action.trim()
+                ? payload.action.trim().slice(0, 64)
+                : '';
+            const verified = await verifyAndConsumeTurnstile({
+                secretKey,
+                token: payload.turnstile_token,
+                request,
+                expectedAction,
+                allowedHostnames: allowedHosts,
+                fetchFn,
+                db,
+                APIError
+            });
+            const signingSecret = String(getEnv('ATLAS_SITE_GATE_SECRET') || secretKey).trim();
+            const pass = await issueSiteGatePass({
+                secretKey: signingSecret,
+                hostname: verified.hostname || allowedHosts[0] || 'wwwatlasai.com',
+                ttlSeconds: 3600
+            });
+            return {
+                status: 200,
+                body: {
+                    verified: true,
+                    ...pass
                 }
-                throw err;
-            }
+            };
         }
         if (path === '/api/security/verify-gate-pass' && method === 'POST') {
+            await enforceRateLimit({
+                db,
+                scope: 'gate_pass',
+                subject: clientHash,
+                windowSeconds: 300,
+                maxHits: 60,
+                APIError
+            });
             const signingSecret = String(getEnv('ATLAS_SITE_GATE_SECRET') || getEnv('TURNSTILE_SECRET_KEY') || '').trim();
             const check = await verifySiteGatePass(payload.gate_token, signingSecret);
             return {
@@ -2111,6 +2154,14 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
             };
         }
         if (path === '/api/shares/public' && method === 'GET') {
+            await enforceRateLimit({
+                db,
+                scope: 'shares_public',
+                subject: clientHash,
+                windowSeconds: 300,
+                maxHits: 45,
+                APIError
+            });
             const slug = sanitizeShareSlug(query.get('slug') || payload.slug || '');
             if (!slug) throw new APIError(400, 'Valid share slug is required.');
             if (typeof db.findSharedSnapshot !== 'function') {
@@ -2126,6 +2177,420 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
             };
         }
 
+        // ── Customer Support Public + Ticket-Token / Owner Endpoints ─────────────
+        if (path === '/api/support/assistant' && method === 'POST') {
+            await enforceRateLimit({
+                db,
+                scope: 'support_assistant',
+                subject: clientHash,
+                windowSeconds: 600,
+                maxHits: 15,
+                APIError
+            });
+            const optionalAuth = await authenticateUser(request).catch(() => null);
+            const optionalSession = typeof optionalAuth === 'string'
+                ? { userId: optionalAuth, email: null, emailVerified: false, amr: [] }
+                : optionalAuth;
+            const isPat = Array.isArray(optionalSession?.amr) && optionalSession.amr.includes('pat');
+
+            let humanVerified = Boolean(optionalSession?.userId && !isPat);
+            if (!humanVerified && payload.turnstile_token) {
+                const allowedHosts = String(getEnv('TURNSTILE_ALLOWED_HOSTNAMES') || '')
+                    .split(',')
+                    .map((item) => item.trim())
+                    .filter(Boolean);
+                await verifyAndConsumeTurnstile({
+                    secretKey: String(getEnv('TURNSTILE_SECRET_KEY') || '').trim(),
+                    token: payload.turnstile_token,
+                    request,
+                    expectedAction: 'atlas_support_assistant',
+                    allowedHostnames: allowedHosts,
+                    fetchFn,
+                    db,
+                    APIError
+                });
+                humanVerified = true;
+            }
+            if (!humanVerified) {
+                const rawGate = payload.gate_token || request.headers?.get?.('x-site-gate') || '';
+                const signingSecret = String(getEnv('ATLAS_SITE_GATE_SECRET') || getEnv('TURNSTILE_SECRET_KEY') || '').trim();
+                if (rawGate && signingSecret) {
+                    const gateRes = await verifySiteGatePass(rawGate, signingSecret);
+                    if (gateRes?.valid === true) humanVerified = true;
+                }
+            }
+            if (!humanVerified) {
+                throw new APIError(403, '请先完成 Cloudflare Turnstile 人机验证后使用在线智能客服。', {
+                    code: 'human_verification_required'
+                });
+            }
+
+            const question = text(payload.question || payload.message, 'question', 1600);
+            if (!question || question.length < 2) {
+                throw new APIError(400, '请输入您想咨询的问题。');
+            }
+            const locale = text(payload.locale || 'zh-cn', 'locale', 16).toLowerCase() || 'zh-cn';
+            const reply = await runSupportAssistantQuickAnswer({
+                question,
+                history: Array.isArray(payload.history) ? payload.history : [],
+                locale,
+                getEnv,
+                fetchFn
+            });
+            return {
+                status: 200,
+                body: {
+                    answer: reply.answer || '在线智能客服暂时繁忙，您可直接点击下方按钮提交正式工单，系统将立即为您建单留存。',
+                    mode: reply.mode
+                }
+            };
+        }
+
+        if (path === '/api/support/tickets' && method === 'POST') {
+            if (typeof db.insertSupportTicket !== 'function' || typeof db.insertSupportMessage !== 'function') {
+                throw new APIError(503, 'Customer support storage is not enabled.');
+            }
+            await enforceRateLimit({
+                db,
+                scope: 'support_ticket_create',
+                subject: clientHash,
+                windowSeconds: 900,
+                maxHits: 6,
+                APIError
+            });
+
+            const optionalAuth = await authenticateUser(request).catch(() => null);
+            const optionalSession = typeof optionalAuth === 'string'
+                ? { userId: optionalAuth, email: null, emailVerified: false, amr: [] }
+                : optionalAuth;
+            if (Array.isArray(optionalSession?.amr) && optionalSession.amr.includes('pat')) {
+                throw new APIError(403, 'Personal API tokens cannot submit customer support tickets.');
+            }
+
+            const secretKey = String(getEnv('TURNSTILE_SECRET_KEY') || '').trim();
+            const allowedHosts = String(getEnv('TURNSTILE_ALLOWED_HOSTNAMES') || '')
+                .split(',')
+                .map((item) => item.trim())
+                .filter(Boolean);
+            await verifyAndConsumeTurnstile({
+                secretKey,
+                token: payload.turnstile_token,
+                request,
+                expectedAction: 'atlas_support_ticket',
+                allowedHostnames: allowedHosts,
+                fetchFn,
+                db,
+                APIError
+            });
+
+            const clean = validateTicketSubmission(payload, optionalSession, { APIError, text });
+            const ticketId = generateSupportTicketId();
+            const accessToken = generateTicketAccessToken();
+            const secretHash = await sha256Hex(accessToken);
+            const nowIso = new Date().toISOString();
+
+            const savedTicket = await db.insertSupportTicket({
+                id: ticketId,
+                user_id: optionalSession?.userId || null,
+                requester_name: clean.requester_name,
+                requester_email: clean.requester_email,
+                category: clean.category,
+                priority: clean.priority,
+                subject: clean.subject,
+                status: clean.escalate_only ? 'waiting_human' : 'open',
+                source_page: clean.source_page,
+                locale: clean.locale,
+                ticket_secret_hash: secretHash,
+                ai_reply_count: 0,
+                email_notified: false,
+                metadata: { client_hash: clientHash },
+                created_at: nowIso,
+                updated_at: nowIso
+            });
+
+            const userMessage = await db.insertSupportMessage({
+                id: makeId('msg'),
+                ticket_id: ticketId,
+                sender_role: 'user',
+                sender_label: clean.requester_name,
+                body: clean.message,
+                metadata: { source_page: clean.source_page },
+                created_at: nowIso
+            });
+
+            const messages = [userMessage];
+            let finalTicket = savedTicket;
+
+            if (!clean.escalate_only) {
+                const aiAnswer = await runSupportAiReply({
+                    ticket: savedTicket,
+                    messages,
+                    question: clean.message,
+                    getEnv,
+                    fetchFn
+                });
+                if (aiAnswer) {
+                    const aiMsgIso = new Date().toISOString();
+                    const aiMsg = await db.insertSupportMessage({
+                        id: makeId('msg'),
+                        ticket_id: ticketId,
+                        sender_role: 'ai_support',
+                        sender_label: 'ATLAS 智能客服工程师',
+                        body: aiAnswer,
+                        metadata: { kind: 'first_response' },
+                        created_at: aiMsgIso
+                    });
+                    messages.push(aiMsg);
+                    if (typeof db.updateSupportTicket === 'function') {
+                        finalTicket = (await db.updateSupportTicket(ticketId, {
+                            status: 'ai_replied',
+                            ai_reply_count: 1,
+                            updated_at: aiMsgIso
+                        })) || { ...savedTicket, status: 'ai_replied', ai_reply_count: 1 };
+                    }
+                } else if (typeof db.updateSupportTicket === 'function') {
+                    finalTicket = (await db.updateSupportTicket(ticketId, {
+                        status: 'waiting_human',
+                        updated_at: new Date().toISOString()
+                    })) || { ...savedTicket, status: 'waiting_human' };
+                }
+            }
+
+            const emailNotified = await notifySupportTeamEmail({
+                ticket: finalTicket,
+                initialMessage: clean.message,
+                getEnv,
+                fetchFn
+            });
+            if (emailNotified && typeof db.updateSupportTicket === 'function') {
+                finalTicket = (await db.updateSupportTicket(ticketId, {
+                    email_notified: true
+                })) || { ...finalTicket, email_notified: true };
+            }
+
+            if (optionalSession?.userId) {
+                await recordAudit(
+                    optionalSession.userId,
+                    optionalSession,
+                    'support_ticket_created',
+                    ticketId,
+                    `Submitted support ticket (${clean.category}): ${clean.subject}`
+                );
+            }
+
+            return {
+                status: 201,
+                body: {
+                    ticket: withoutTicketSecret(finalTicket),
+                    ticket_token: accessToken,
+                    messages,
+                    ai_replied: messages.some((m) => m.sender_role === 'ai_support'),
+                    email_notified: emailNotified
+                }
+            };
+        }
+
+        if (path === '/api/support/tickets/lookup' && method === 'POST') {
+            if (typeof db.findSupportTicket !== 'function' || typeof db.listSupportMessages !== 'function') {
+                throw new APIError(503, 'Customer support storage is not enabled.');
+            }
+            await enforceRateLimit({
+                db,
+                scope: 'support_ticket_lookup',
+                subject: clientHash,
+                windowSeconds: 600,
+                maxHits: 30,
+                APIError
+            });
+            const ticketId = text(payload.ticket_id, 'ticket_id', 32).toUpperCase();
+            if (!/^TKT-[A-Z0-9]{6,16}$/.test(ticketId)) {
+                throw new APIError(400, '无效的工单编号格式（示例：TKT-XXXXXXXX）。');
+            }
+            const optionalAuth = await authenticateUser(request).catch(() => null);
+            const optionalSession = typeof optionalAuth === 'string'
+                ? { userId: optionalAuth, email: null, emailVerified: false, amr: [] }
+                : optionalAuth;
+            if (Array.isArray(optionalSession?.amr) && optionalSession.amr.includes('pat')) {
+                throw new APIError(403, 'Personal API tokens cannot access customer support tickets.');
+            }
+            const ticket = await db.findSupportTicket(ticketId);
+            const rawToken = payload.ticket_token || request.headers?.get?.('x-ticket-token') || '';
+            const access = await verifyTicketAccess({
+                ticket,
+                ticketToken: rawToken,
+                authSession: optionalSession,
+                getEnv,
+                APIError
+            });
+            const messages = await db.listSupportMessages(ticketId, 100);
+            return {
+                status: 200,
+                body: {
+                    ticket: withoutTicketSecret(ticket),
+                    messages,
+                    is_staff: access.isStaff
+                }
+            };
+        }
+
+        if (path === '/api/support/tickets/reply' && method === 'POST') {
+            if (typeof db.findSupportTicket !== 'function' || typeof db.insertSupportMessage !== 'function') {
+                throw new APIError(503, 'Customer support storage is not enabled.');
+            }
+            await enforceRateLimit({
+                db,
+                scope: 'support_ticket_reply',
+                subject: clientHash,
+                windowSeconds: 900,
+                maxHits: 20,
+                APIError
+            });
+            const ticketId = text(payload.ticket_id, 'ticket_id', 32).toUpperCase();
+            if (!/^TKT-[A-Z0-9]{6,16}$/.test(ticketId)) {
+                throw new APIError(400, '无效的工单编号。');
+            }
+            const optionalAuth = await authenticateUser(request).catch(() => null);
+            const optionalSession = typeof optionalAuth === 'string'
+                ? { userId: optionalAuth, email: null, emailVerified: false, amr: [] }
+                : optionalAuth;
+            if (Array.isArray(optionalSession?.amr) && optionalSession.amr.includes('pat')) {
+                throw new APIError(403, 'Personal API tokens cannot reply to support tickets.');
+            }
+            const ticket = await db.findSupportTicket(ticketId);
+            const rawToken = payload.ticket_token || request.headers?.get?.('x-ticket-token') || '';
+            const access = await verifyTicketAccess({
+                ticket,
+                ticketToken: rawToken,
+                authSession: optionalSession,
+                getEnv,
+                APIError
+            });
+            const escalateToHuman = payload.escalate_to_human === true;
+            const bodyText = text(
+                payload.message || (escalateToHuman ? '请求人工工程师介入跟进当前工单。' : ''),
+                'message',
+                4000
+            );
+            if (!bodyText || bodyText.length < 2) {
+                throw new APIError(400, '请输入回复内容。');
+            }
+
+            const nowIso = new Date().toISOString();
+            const userReply = await db.insertSupportMessage({
+                id: makeId('msg'),
+                ticket_id: ticketId,
+                sender_role: access.isStaff ? 'human_staff' : 'user',
+                sender_label: access.isStaff ? 'ATLAS 官方支持工程师' : ticket.requester_name,
+                body: bodyText,
+                metadata: escalateToHuman ? { escalate_to_human: true } : {},
+                created_at: nowIso
+            });
+
+            const existingMessages = typeof db.listSupportMessages === 'function'
+                ? await db.listSupportMessages(ticketId, 100)
+                : [userReply];
+            if (!existingMessages.some((m) => m.id === userReply.id)) {
+                existingMessages.push(userReply);
+            }
+
+            let nextStatus = access.isStaff
+                ? (SUPPORT_STATUSES.has(payload.next_status) ? payload.next_status : 'waiting_user')
+                : (escalateToHuman ? 'waiting_human' : 'open');
+            let nextAiCount = Number(ticket.ai_reply_count || 0);
+
+            if (!access.isStaff && escalateToHuman) {
+                const sysMsg = await db.insertSupportMessage({
+                    id: makeId('msg'),
+                    ticket_id: ticketId,
+                    sender_role: 'system',
+                    sender_label: '工单流转通知',
+                    body: `已为您优先转接人工支持队列。工作时间（周一至周五 09:00–18:00 GMT+8）将重点跟进工单 ${ticketId}，并在有新回复时通过工单与邮箱（${ticket.requester_email}）通知您。`,
+                    metadata: { event: 'escalated_human' },
+                    created_at: new Date().toISOString()
+                });
+                existingMessages.push(sysMsg);
+            } else if (!access.isStaff && payload.request_ai !== false && nextAiCount < MAX_AI_REPLIES_PER_TICKET) {
+                const aiAnswer = await runSupportAiReply({
+                    ticket,
+                    messages: existingMessages,
+                    question: bodyText,
+                    getEnv,
+                    fetchFn
+                });
+                if (aiAnswer) {
+                    const aiMsg = await db.insertSupportMessage({
+                        id: makeId('msg'),
+                        ticket_id: ticketId,
+                        sender_role: 'ai_support',
+                        sender_label: 'ATLAS 智能客服工程师',
+                        body: aiAnswer,
+                        metadata: { turn: nextAiCount + 1 },
+                        created_at: new Date().toISOString()
+                    });
+                    existingMessages.push(aiMsg);
+                    nextAiCount += 1;
+                    nextStatus = 'ai_replied';
+                }
+            }
+
+            const updatedTicket = typeof db.updateSupportTicket === 'function'
+                ? (await db.updateSupportTicket(ticketId, {
+                    status: nextStatus,
+                    ai_reply_count: nextAiCount,
+                    updated_at: new Date().toISOString()
+                }))
+                : { ...ticket, status: nextStatus, ai_reply_count: nextAiCount };
+
+            return {
+                status: 200,
+                body: {
+                    ticket: withoutTicketSecret(updatedTicket || ticket),
+                    messages: existingMessages
+                }
+            };
+        }
+
+        if (path === '/api/support/tickets/status' && method === 'POST') {
+            if (typeof db.findSupportTicket !== 'function' || typeof db.updateSupportTicket !== 'function') {
+                throw new APIError(503, 'Customer support storage is not enabled.');
+            }
+            const ticketId = text(payload.ticket_id, 'ticket_id', 32).toUpperCase();
+            if (!/^TKT-[A-Z0-9]{6,16}$/.test(ticketId)) {
+                throw new APIError(400, '无效的工单编号。');
+            }
+            const nextStatus = text(payload.status, 'status', 24).toLowerCase();
+            if (!SUPPORT_STATUSES.has(nextStatus)) {
+                throw new APIError(400, '无效的工单状态。');
+            }
+            const optionalAuth = await authenticateUser(request).catch(() => null);
+            const optionalSession = typeof optionalAuth === 'string'
+                ? { userId: optionalAuth, email: null, emailVerified: false, amr: [] }
+                : optionalAuth;
+            if (Array.isArray(optionalSession?.amr) && optionalSession.amr.includes('pat')) {
+                throw new APIError(403, 'Personal API tokens cannot modify support ticket status.');
+            }
+            const ticket = await db.findSupportTicket(ticketId);
+            const rawToken = payload.ticket_token || request.headers?.get?.('x-ticket-token') || '';
+            const access = await verifyTicketAccess({
+                ticket,
+                ticketToken: rawToken,
+                authSession: optionalSession,
+                getEnv,
+                APIError
+            });
+            if (!access.isStaff && !['waiting_human', 'resolved', 'closed', 'open'].includes(nextStatus)) {
+                throw new APIError(403, '无权将该工单变更为人工内部状态。');
+            }
+            const updated = await db.updateSupportTicket(ticketId, {
+                status: nextStatus,
+                updated_at: new Date().toISOString()
+            });
+            return {
+                status: 200,
+                body: { ticket: withoutTicketSecret(updated || ticket) }
+            };
+        }
+
         const authResult = await authenticateUser(request);
         const authSession = typeof authResult === 'string'
             ? { userId: authResult, email: null, phone: null, amr: [] }
@@ -2133,6 +2598,28 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
         const userId = authSession?.userId;
         if (!userId) throw new APIError(401, 'Please sign in to use ATLAS.');
         assertPatAuthorization(authSession, method, path, APIError);
+
+        if (path === '/api/support/tickets' && method === 'GET') {
+            if (typeof db.listSupportTickets !== 'function') {
+                throw new APIError(503, 'Customer support storage is not enabled.');
+            }
+            const staff = isSupportStaff(authSession, getEnv);
+            const includeAll = staff && query.get('scope') === 'all';
+            const statusFilter = text(query.get('status') || '', 'status', 24).toLowerCase();
+            const rows = await db.listSupportTickets({
+                userId,
+                includeAll,
+                status: SUPPORT_STATUSES.has(statusFilter) ? statusFilter : '',
+                limit: includeAll ? 50 : 25
+            });
+            return {
+                status: 200,
+                body: {
+                    tickets: (rows || []).map(withoutTicketSecret),
+                    is_staff: staff
+                }
+            };
+        }
 
         if (path === '/api/search' && (method === 'GET' || method === 'POST')) {
             const rawQ = method === 'GET' ? (query.get('q') || '') : (payload.q || payload.query || '');
@@ -2967,17 +3454,27 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                 throw new APIError(503, 'Billing ledger storage is not enabled.');
             }
             try {
+                await enforceRateLimit({
+                    db,
+                    scope: 'billing_checkout',
+                    subject: userId,
+                    windowSeconds: 900,
+                    maxHits: 10,
+                    APIError
+                });
                 const stepUpVerifiedAt = verifyStepUpOtpClaim(authSession);
                 const allowedHosts = String(getEnv('TURNSTILE_ALLOWED_HOSTNAMES') || '')
                     .split(',')
                     .map((item) => item.trim())
                     .filter(Boolean);
-                const turnstileRes = await verifyTurnstileToken({
+                const turnstileRes = await verifyAndConsumeTurnstile({
                     secretKey: getEnv('TURNSTILE_SECRET_KEY'),
                     token: payload.turnstile_token,
-                    remoteIp: request.headers?.get?.('cf-connecting-ip') || '',
+                    request,
                     allowedHostnames: allowedHosts,
-                    fetchFn
+                    fetchFn,
+                    db,
+                    APIError
                 });
 
                 const { tierId, billingCycle, currency, expectedAmountMinor } = resolvePlanPricing(

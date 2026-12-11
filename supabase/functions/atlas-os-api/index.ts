@@ -17,6 +17,12 @@ function responseHeaders(request) {
         "Content-Type": "application/json; charset=utf-8",
         "Cache-Control": "no-store",
         "Vary": "Origin",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "no-referrer",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+        "Cross-Origin-Resource-Policy": "cross-origin",
+        "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
     });
     if (origin && ALLOWED_ORIGINS.has(origin)) {
         headers.set("Access-Control-Allow-Origin", origin);
@@ -149,6 +155,7 @@ async function authenticatedUserId(request) {
     return {
         userId,
         email: typeof user?.email === "string" ? user.email : null,
+        emailVerified: Boolean(user?.email_confirmed_at),
         phone: typeof user?.phone === "string" ? user.phone : null,
         amr: Array.isArray(claims?.amr) ? claims.amr : [],
     };
@@ -604,6 +611,104 @@ const postgrestAdapter = {
         });
         return Array.isArray(rows) ? (rows[0] || null) : null;
     },
+
+    async consumeRateLimit(bucketKey, windowSeconds, maxHits) {
+        const rows = await databaseRequest("rpc/atlas_consume_rate_limit", {
+            method: "POST",
+            body: {
+                p_bucket: bucketKey,
+                p_window_seconds: windowSeconds,
+                p_max_hits: maxHits,
+            },
+        });
+        const entry = Array.isArray(rows) ? rows[0] : rows;
+        return entry || { allowed: true, current_hits: 1, retry_after_seconds: windowSeconds };
+    },
+
+    async consumeTurnstileToken(tokenHash, action, expiresAt) {
+        try {
+            await databaseRequest("atlas_turnstile_used_tokens", {
+                method: "POST",
+                body: {
+                    token_hash: tokenHash,
+                    action,
+                    expires_at: expiresAt,
+                },
+                prefer: "return=minimal",
+            });
+            return true;
+        } catch (err) {
+            if (err instanceof APIError && err.status === 409) {
+                return false;
+            }
+            throw err;
+        }
+    },
+
+    async insertSupportTicket(row) {
+        const rows = await databaseRequest("atlas_support_tickets", {
+            method: "POST",
+            body: row,
+            prefer: "return=representation",
+        });
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async findSupportTicket(ticketId) {
+        const query = new URLSearchParams({
+            select: "*",
+            id: `eq.${ticketId}`,
+            limit: "1",
+        });
+        const rows = await databaseRequest(`atlas_support_tickets?${query.toString()}`);
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async listSupportTickets({ userId = null, includeAll = false, status = "", limit = 30 } = {}) {
+        const query = new URLSearchParams({
+            select: "*",
+            order: "updated_at.desc",
+            limit: String(limit),
+        });
+        if (!includeAll && userId) {
+            query.set("user_id", `eq.${userId}`);
+        }
+        if (status) {
+            query.set("status", `eq.${status}`);
+        }
+        const rows = await databaseRequest(`atlas_support_tickets?${query.toString()}`);
+        return Array.isArray(rows) ? rows : [];
+    },
+
+    async updateSupportTicket(ticketId, patch) {
+        const query = new URLSearchParams({ id: `eq.${ticketId}` });
+        const rows = await databaseRequest(`atlas_support_tickets?${query.toString()}`, {
+            method: "PATCH",
+            body: patch,
+            prefer: "return=representation",
+        });
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async insertSupportMessage(row) {
+        const rows = await databaseRequest("atlas_support_messages", {
+            method: "POST",
+            body: row,
+            prefer: "return=representation",
+        });
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async listSupportMessages(ticketId, limit = 100) {
+        const query = new URLSearchParams({
+            select: "*",
+            ticket_id: `eq.${ticketId}`,
+            order: "created_at.asc",
+            limit: String(limit),
+        });
+        const rows = await databaseRequest(`atlas_support_messages?${query.toString()}`);
+        return Array.isArray(rows) ? rows : [];
+    },
 };
 
 const { dispatch } = createAuthoritativeHandler(postgrestAdapter, {
@@ -613,6 +718,7 @@ const { dispatch } = createAuthoritativeHandler(postgrestAdapter, {
 
 Deno.serve(async (request) => {
     const origin = request.headers.get("Origin");
+    const fetchSite = (request.headers.get("Sec-Fetch-Site") || "").trim().toLowerCase();
     const headers = responseHeaders(request);
     if (origin && !ALLOWED_ORIGINS.has(origin)) {
         return new Response(JSON.stringify({ error: "This website origin is not allowed." }), {
@@ -620,9 +726,18 @@ Deno.serve(async (request) => {
             headers,
         });
     }
+    if (!origin && fetchSite === "cross-site") {
+        return new Response(JSON.stringify({ error: "Cross-site requests without an allowed Origin are forbidden." }), {
+            status: 403,
+            headers,
+        });
+    }
     if (request.method === "OPTIONS") {
         headers.set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
-        headers.set("Access-Control-Allow-Headers", "Authorization, apikey, x-client-info, Content-Type, Idempotency-Key");
+        headers.set(
+            "Access-Control-Allow-Headers",
+            "Authorization, apikey, x-client-info, Content-Type, Idempotency-Key, X-Ticket-Token, X-Site-Gate"
+        );
         headers.set("Access-Control-Max-Age", "600");
         return new Response(null, { status: 204, headers });
     }
@@ -646,6 +761,10 @@ Deno.serve(async (request) => {
                     throw new APIError(413, "Request body is too large.");
                 }
                 if (raw.trim()) {
+                    const ctype = request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase();
+                    if (ctype !== "application/json") {
+                        throw new APIError(415, "Content-Type must be application/json.");
+                    }
                     try {
                         payload = objectPayload(JSON.parse(raw), "request");
                     } catch {

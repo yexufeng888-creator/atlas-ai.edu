@@ -966,6 +966,12 @@
     accountStyles.href = 'assets/css/atlas-account.css?v=20261211d';
     document.head.appendChild(accountStyles);
   }
+  if (!/^(test|debug)-/.test(slug) && !document.querySelector('link[href*="atlas-support.css"]')) {
+    const supportStyles = document.createElement('link');
+    supportStyles.rel = 'stylesheet';
+    supportStyles.href = 'assets/css/atlas-support.css?v=20261211e';
+    document.head.appendChild(supportStyles);
+  }
   if (!document.querySelector('script[src*="atlas-nav-account.js"]')) {
     const accountScript = document.createElement('script');
     accountScript.src = 'assets/js/atlas-nav-account.js?v=20261211b';
@@ -1067,8 +1073,15 @@
               ensureScript(
                 () => Boolean(window.AtlasSiteGate),
                 'script[src*="atlas-site-gate.js"]',
-                'assets/js/atlas-site-gate.js?v=20261211b',
-                () => {}
+                'assets/js/atlas-site-gate.js?v=20261211e',
+                () => {
+                  ensureScript(
+                    () => Boolean(window.AtlasSupport),
+                    'script[src*="atlas-support.js"]',
+                    'assets/js/atlas-support.js?v=20261211e',
+                    () => {}
+                  );
+                }
               );
             }
           );

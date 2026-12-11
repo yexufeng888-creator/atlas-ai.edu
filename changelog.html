@@ -34,6 +34,16 @@
             <h2>近期更新</h2>
             <div class="resource-timeline">
                 <article class="resource-release">
+                    <time datetime="2026-12-11">2026年12月11日 · 安全与客服升级</time>
+                    <h3>ATLAS 线上客服工单系统、Turnstile 反重放限流与云端检索/推理上线</h3>
+                    <ul>
+                        <li>上线真实 <strong>ATLAS Cloud Support</strong>（<a class="resource-link" href="contact.html">contact.html</a> 与全站悬浮客服入口）：支持工单入库、独占密钥查单、AI 客服工程师一线秒级排查、一键转人工工程师跟进及团队队列处理。</li>
+                        <li>安全架构与防人机升级：Edge API 新增数据库持久滑动窗口限流（<code>atlas_security_rate_limits</code>）、Cloudflare Turnstile 令牌反重放表、Strict <code>Content-Type</code> / <code>Sec-Fetch-Site</code> / 安全响应头，并收紧 Personal API Token 对账单、客服与设备网关的隔离边界。</li>
+                        <li>云端能力扩展：新增跨实体全文检索（<code>/v1/search</code> 接入全站 <code>⌘K</code> 命令中心）、托管云端推理 SSE（<code>/v1/chat</code>）、每日额度与审计台（<a class="resource-link" href="account.html">account.html</a>），同步更新帮助中心（<a class="resource-link" href="help-center.html">help-center.html</a>）即时智能答疑。</li>
+                    </ul>
+                    <a class="resource-link" href="contact.html">体验新版线上客服工单台 →</a>
+                </article>
+                <article class="resource-release">
                     <time datetime="2026-12-11">2026年12月11日</time>
                     <h3>ATLAS 2.0.1 macOS 性能大版本 &amp; 官网账户 / MCP / 双模型对比上线</h3>
                     <ul>
@@ -80,7 +90,7 @@
             <a class="resource-link" href="help-center.html" style="margin-left:1rem">帮助中心</a>
         </section>
     </main>
-    <script src="assets/js/atlas-shell.js?v=20261211d"></script>
+    <script src="assets/js/atlas-shell.js?v=20261211e"></script>
     <script src="assets/js/atlas-scroll.js?v=20261206-scroll4" defer></script>
 </body>
 </html>

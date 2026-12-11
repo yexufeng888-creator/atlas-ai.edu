@@ -38,11 +38,14 @@ export function assertPatAuthorization(authSession, method, path, APIError) {
         path.startsWith('/api/tokens') ||
         path.startsWith('/api/notifications/email') ||
         path.startsWith('/api/devices') ||
-        path === '/api/state' && method === 'POST'
+        path.startsWith('/api/support') ||
+        path.startsWith('/api/security') ||
+        path.startsWith('/api/connectors') ||
+        (path === '/api/state' && method === 'POST')
     ) {
         throw new APIError(
             403,
-            'Personal API tokens cannot access billing, email relay, device tokens, state import, or API token management.'
+            'Personal API tokens cannot access billing, email relay, device tokens, support, security, connectors, state import, or token management.'
         );
     }
     const scopes = Array.isArray(authSession.tokenScopes) ? authSession.tokenScopes : ['read'];
