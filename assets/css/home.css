@@ -64,10 +64,74 @@ body.dashboard-home {
     background: none !important;
     -webkit-background-clip: initial !important;
     -webkit-text-fill-color: currentColor !important;
-    font-size: clamp(2.4rem, 4.5vw, 4.5rem) !important;
-    letter-spacing: -0.055em;
-    line-height: 0.98;
+    font-size: clamp(2.1rem, 4.2vw, 3.6rem) !important;
+    letter-spacing: 0;
+    line-height: 1.08;
     text-align: left;
+}
+
+html:not([data-theme="dark"]) body.dashboard-home #welcomeTitle {
+    color: var(--atlas3-obsidian, #080a0e) !important;
+}
+
+.dashboard-home .dashboard-metrics-line {
+    grid-column: 1;
+    grid-row: 4;
+    max-width: none;
+    margin: 0;
+    color: var(--home-muted) !important;
+    font-size: 0.95rem !important;
+    line-height: 1.7;
+    text-align: left !important;
+}
+
+.dashboard-home .dashboard-metrics-line strong {
+    color: var(--home-blue);
+    font-size: 1.1rem;
+}
+
+.dashboard-home .dashboard-portal-actions {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 0.35rem;
+}
+
+.dashboard-portal-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 32px;
+    padding: 0 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(148, 163, 184, 0.1);
+    color: inherit;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.dashboard-portal-pill:hover {
+    border-color: rgba(82, 127, 255, 0.45);
+    background: rgba(82, 127, 255, 0.12);
+}
+
+.dashboard-portal-pill.is-primary {
+    border-color: rgba(39, 83, 214, 0.35);
+    background: rgba(39, 83, 214, 0.12);
+    color: #2753d6;
+    font-weight: 600;
+}
+
+html[data-theme="dark"] .dashboard-portal-pill.is-primary {
+    border-color: rgba(125, 163, 255, 0.35);
+    background: rgba(82, 127, 255, 0.16);
+    color: #93c5fd;
 }
 
 .dashboard-home .content-container > div:first-child > p:last-child {
@@ -131,15 +195,7 @@ body.dashboard-home {
 
 .dashboard-home .dashboard-card--focus,
 .dashboard-home .dashboard-card--insight {
-    background:
-        radial-gradient(circle at 90% 0%, rgba(76, 137, 255, 0.2), transparent 18rem),
-        linear-gradient(145deg, rgba(19, 31, 55, 0.92), rgba(12, 17, 28, 0.82));
-}
-
-.dashboard-home .dashboard-card--insight {
-    background:
-        radial-gradient(circle at 100% 0%, rgba(147, 103, 255, 0.19), transparent 17rem),
-        linear-gradient(145deg, var(--home-panel), rgba(12, 17, 28, 0.55));
+    background: linear-gradient(145deg, var(--home-panel), rgba(14, 19, 28, 0.85));
 }
 
 .dashboard-home .dashboard-card--activity {
@@ -382,7 +438,7 @@ body.dashboard-home {
 
 /* Keep the workspace introduction legible and aligned in both themes. */
 .dashboard-home .dashboard-intro {
-    grid-template-rows: auto auto auto auto !important;
+    grid-template-rows: auto auto auto auto auto !important;
     align-items: center !important;
 }
 
@@ -418,9 +474,8 @@ body.dashboard-home {
 }
 
 html:not([data-theme="dark"]) body.dashboard-home #welcomeTitle {
-    background: linear-gradient(100deg, #173454, #216db8 72%, #138b9c) !important;
-    -webkit-background-clip: text !important;
-    background-clip: text !important;
+    color: var(--atlas3-obsidian, #080a0e) !important;
+    background: none !important;
 }
 
 html:not([data-theme="dark"]) body.dashboard-home .dashboard-demo-note {

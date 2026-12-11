@@ -2525,6 +2525,85 @@
       return callEdgeApi('POST', `/api/connectors/${encodeURIComponent(id)}/webhook-proposal`, { title, body }, token);
     },
 
+    async searchEntities(query, { types = null, limit = 16 } = {}) {
+      const q = String(query || '').trim();
+      if (!q) return { query: '', count: 0, results: [] };
+      const session = await getCurrentSession();
+      if (!session?.access_token) return { query: q, count: 0, results: [], requires_auth: true };
+      return apiRequest('/api/search', {
+        method: 'POST',
+        body: { q, ...(Array.isArray(types) && types.length ? { types } : {}), limit }
+      });
+    },
+
+    async fetchUsageAndAudit() {
+      const session = await getCurrentSession();
+      if (!session?.access_token) return null;
+      return apiRequest('/api/usage', { method: 'GET' });
+    },
+
+    async invokeHostedChat({ model = 'atlas-astryv', reasoning_depth = 'medium', persona = 'general', messages = [], stream = true } = {}, { onToken = null, signal = null } = {}) {
+      const session = await getCurrentSession();
+      if (!session?.access_token) return null;
+      const baseUrl = String(window.ATLAS_SUPABASE_CONFIG?.url || '').replace(/\/+$/, '');
+      if (!baseUrl) return null;
+      const fnName = window.ATLAS_AI_CONFIG?.apiFunctionName || 'atlas-os-api';
+      const endpoint = `${baseUrl}/functions/v1/${fnName}/v1/chat`;
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        signal: signal || undefined,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`,
+          'Accept': 'text/event-stream, application/json'
+        },
+        body: JSON.stringify({ model, reasoning_depth, persona, messages, stream: Boolean(stream) })
+      });
+      if (!response.ok) {
+        const errBody = await response.json().catch(() => null);
+        const msg = errBody?.error || `Hosted inference returned HTTP ${response.status}`;
+        const err = new Error(msg);
+        err.status = response.status;
+        throw err;
+      }
+      const ctype = (response.headers.get('Content-Type') || '').toLowerCase();
+      if (ctype.includes('text/event-stream') && response.body && typeof response.body.getReader === 'function') {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let collected = '';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split(/\r?\n/);
+          buffer = lines.pop() || '';
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line.startsWith('data:')) continue;
+            const dataStr = line.slice(5).trim();
+            if (!dataStr || dataStr === '[DONE]') continue;
+            try {
+              const parsed = JSON.parse(dataStr);
+              const delta = parsed?.choices?.[0]?.delta?.content;
+              if (typeof delta === 'string' && delta.length > 0) {
+                collected += delta;
+                if (typeof onToken === 'function') onToken(collected);
+              }
+            } catch (_) {}
+          }
+        }
+        if (collected.trim()) {
+          return { reply: collected, streamed: true };
+        }
+      }
+      const data = await response.json().catch(() => null);
+      if (typeof data?.reply === 'string' && data.reply.trim()) {
+        return data;
+      }
+      return null;
+    },
+
     importData(payload) {
       const source = payload?.bundle && typeof payload.bundle === 'object' ? payload.bundle : payload;
       if (!source || typeof source !== 'object') {

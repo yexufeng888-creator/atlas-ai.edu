@@ -566,6 +566,44 @@ const postgrestAdapter = {
         });
         return Array.isArray(rows) && rows.length > 0;
     },
+
+    async listInferenceUsage(userId, limit = 120) {
+        const rows = await databaseRequest(
+            tablePath("atlas_inference_usage", userId, {
+                order: "created_at.desc",
+                limit: String(limit),
+            })
+        );
+        return Array.isArray(rows) ? rows : [];
+    },
+
+    async insertInferenceUsage(row) {
+        const rows = await databaseRequest("atlas_inference_usage", {
+            method: "POST",
+            body: row,
+            prefer: "return=representation",
+        });
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async listAuditEvents(userId, limit = 20) {
+        const rows = await databaseRequest(
+            tablePath("atlas_audit_events", userId, {
+                order: "created_at.desc",
+                limit: String(limit),
+            })
+        );
+        return Array.isArray(rows) ? rows : [];
+    },
+
+    async insertAuditEvent(row) {
+        const rows = await databaseRequest("atlas_audit_events", {
+            method: "POST",
+            body: row,
+            prefer: "return=representation",
+        });
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
 };
 
 const { dispatch } = createAuthoritativeHandler(postgrestAdapter, {
@@ -625,6 +663,16 @@ Deno.serve(async (request) => {
             envelope = await readEnvelope(request);
         }
         const result = await dispatch(request, envelope, authenticatedUserId);
+        if (result.stream) {
+            const streamHeaders = responseHeaders(request);
+            for (const [k, v] of Object.entries(result.headers || {})) {
+                streamHeaders.set(k, String(v));
+            }
+            return new Response(result.stream, {
+                status: result.status || 200,
+                headers: streamHeaders,
+            });
+        }
         return jsonResponse(request, result.body, result.status);
     } catch (error) {
         if (error instanceof APIError) {

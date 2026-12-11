@@ -1367,6 +1367,35 @@ html[data-theme="dark"] .atlas-dock-item.is-active {
   color: #ffffff;
 }
 
+html[data-theme="dark"] .atlas-neural-filter {
+  background: #131b26;
+  border-color: rgba(148, 184, 224, 0.2);
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .atlas-neural-filter.is-active,
+html[data-theme="dark"] .atlas-neural-filter:hover {
+  border-color: #527fff;
+  background: #2753d6;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .atlas-agent-btn-approve {
+  background: #3462e8;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .atlas-agent-btn-defer {
+  border-color: rgba(148, 184, 224, 0.22);
+  background: #171f2e;
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .atlas-agent-btn-defer:hover {
+  border-color: rgba(148, 184, 224, 0.38);
+  color: #ffffff;
+}
+
 @media (max-width: 920px) {
   .atlas-sandbox-shell,
   .atlas-neural-stage {

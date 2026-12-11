@@ -18,6 +18,13 @@
   const exportJsonBtn = document.getElementById('portalExportJsonBtn');
   const refreshBillingBtn = document.getElementById('portalRefreshBillingBtn');
   const sharesList = document.getElementById('portalSharesList');
+  const usageBadge = document.getElementById('portalUsageBadge');
+  const usageFill = document.getElementById('portalUsageFill');
+  const usageRemaining = document.getElementById('portalUsageRemaining');
+  const usageRequests = document.getElementById('portalUsageRequests');
+  const usageTokens = document.getElementById('portalUsageTokens');
+  const usageLatency = document.getElementById('portalUsageLatency');
+  const auditList = document.getElementById('portalAuditList');
 
   const mfaBadge = document.getElementById('portalMfaBadge');
   const mfaFactorsList = document.getElementById('portalMfaFactorsList');
@@ -381,9 +388,53 @@
     }
   });
 
+  async function renderUsageAndAudit() {
+    if (!window.AtlasOS?.fetchUsageAndAudit) return;
+    try {
+      const res = await window.AtlasOS.fetchUsageAndAudit();
+      const usage = res?.usage;
+      if (!usage) return;
+      const used = Number(usage.daily_used || 0);
+      const limit = Math.max(1, Number(usage.daily_limit || 40));
+      const pct = Math.min(100, Math.round((used / limit) * 100));
+      if (usageBadge) usageBadge.textContent = `${used} / ${limit} 今日`;
+      if (usageFill) usageFill.style.width = `${pct}%`;
+      if (usageRemaining) usageRemaining.textContent = `${usage.daily_remaining ?? Math.max(0, limit - used)} 次`;
+      if (usageRequests) usageRequests.textContent = `${usage.total_requests || 0} 次`;
+      if (usageTokens) usageTokens.textContent = Number(usage.total_tokens || 0).toLocaleString();
+      if (usageLatency) usageLatency.textContent = usage.avg_latency_ms ? `${usage.avg_latency_ms} ms` : '—';
+
+      if (auditList) {
+        const events = Array.isArray(usage.recent_audit) ? usage.recent_audit : [];
+        auditList.replaceChildren();
+        if (!events.length) {
+          const empty = document.createElement('p');
+          empty.className = 'atlas-portal-empty';
+          empty.textContent = '暂无最近云端调用或安全操作记录。';
+          auditList.appendChild(empty);
+          return;
+        }
+        for (const ev of events.slice(0, 8)) {
+          const row = document.createElement('div');
+          row.className = 'atlas-portal-list-row';
+          const info = document.createElement('div');
+          const strong = document.createElement('strong');
+          strong.textContent = ev.summary || ev.event_type || 'Audit event';
+          const meta = document.createElement('span');
+          const ts = ev.created_at ? new Date(ev.created_at).toLocaleString() : '—';
+          meta.textContent = `${ev.event_type || 'event'} · 来源：${ev.actor_type || 'session'} · ${ts}`;
+          info.append(strong, meta);
+          row.appendChild(info);
+          auditList.appendChild(row);
+        }
+      }
+    } catch (_) {}
+  }
+
   refreshBillingBtn?.addEventListener('click', () => {
     renderBilling();
-    setStatus('正在刷新权益与订单状态…', 'info');
+    renderUsageAndAudit();
+    setStatus('正在刷新权益、配额与订单状态…', 'info');
   });
 
   async function bootPortal() {
@@ -405,7 +456,7 @@
       if (window.AtlasOS?.syncFromCloud) {
         await window.AtlasOS.syncFromCloud().catch(() => {});
       }
-      await Promise.all([renderBilling(), renderDevices(), renderShares(), renderMfa()]);
+      await Promise.all([renderBilling(), renderDevices(), renderShares(), renderMfa(), renderUsageAndAudit()]);
     } catch (err) {
       setStatus(err?.message || '账户中心加载失败', 'error');
     }

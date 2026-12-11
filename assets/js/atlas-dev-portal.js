@@ -88,7 +88,7 @@
 
       for (const tok of tokens) {
         const row = document.createElement('div');
-        row.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem 1rem;border-radius:12px;border:1px solid rgba(29,29,31,.12);background:#fff;';
+        row.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem 1rem;border-radius:12px;border:1px solid var(--ap-border, rgba(29,29,31,.12));background:var(--ap-surface, #fff);color:var(--ap-text, #19212d);';
         const info = document.createElement('div');
         const strong = document.createElement('strong');
         strong.textContent = `${tok.name} (${tok.token_prefix})`;
@@ -97,7 +97,7 @@
           strong.style.opacity = '0.55';
         }
         const meta = document.createElement('div');
-        meta.style.cssText = 'font-size:.82rem;color:#6e6e73;margin-top:.2rem;';
+        meta.style.cssText = 'font-size:.82rem;color:var(--ap-muted, #6e6e73);margin-top:.2rem;';
         const scopesStr = Array.isArray(tok.scopes) ? tok.scopes.join(' + ') : 'read';
         meta.textContent = `权限：${scopesStr} · ${tok.revoked_at ? '已吊销' : tok.last_used_at ? `最近调用：${new Date(tok.last_used_at).toLocaleString()}` : '尚未调用'}`;
         info.append(strong, meta);
@@ -136,12 +136,12 @@
         <div>
           <p class="resource-eyebrow" style="color:#06c;margin-bottom:.35rem;">LIVE PERSONAL API &amp; MCP WORKBENCH</p>
           <h2 style="margin:0 0 .35rem;font-size:1.45rem;">个人 API Token 与 MCP 工具接入台</h2>
-          <p id="devAuthStateHint" style="margin:0;color:#6e6e73;font-size:.94rem;">正在检查当前会话状态…</p>
+          <p id="devAuthStateHint" style="margin:0;color:var(--ap-muted, #6e6e73);font-size:.94rem;">正在检查当前会话状态…</p>
         </div>
 
         <form id="devTokenForm" style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;">
-          <input id="devTokenNameInput" type="text" maxlength="80" placeholder="Token 名称（例如：Cursor MCP / Claude Desktop）" style="flex:1;min-width:210px;padding:.65rem .85rem;border-radius:10px;border:1px solid rgba(29,29,31,.2);font:inherit;" required>
-          <select id="devTokenScopeSelect" style="padding:.65rem .85rem;border-radius:10px;border:1px solid rgba(29,29,31,.2);font:inherit;">
+          <input id="devTokenNameInput" type="text" maxlength="80" placeholder="Token 名称（例如：Cursor MCP / Claude Desktop）" style="flex:1;min-width:210px;padding:.65rem .85rem;border-radius:10px;border:1px solid var(--ap-border, rgba(29,29,31,.2));background:var(--ap-surface, #fff);color:var(--ap-text, #19212d);font:inherit;" required>
+          <select id="devTokenScopeSelect" style="padding:.65rem .85rem;border-radius:10px;border:1px solid var(--ap-border, rgba(29,29,31,.2));background:var(--ap-surface, #fff);color:var(--ap-text, #19212d);font:inherit;">
             <option value="read,write">读写权限 (read + write)</option>
             <option value="read">仅只读 (read)</option>
           </select>
@@ -159,9 +159,15 @@
         <p class="resource-status" id="devConsoleStatus" role="status" aria-live="polite" style="margin:0;"></p>
         <div id="devTokensList" style="display:grid;gap:.6rem;"></div>
 
-        <div style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding-top:.5rem;border-top:1px solid rgba(29,29,31,.1);">
-          <button type="button" id="devRunTestBtn" class="resource-button" style="margin:0;">在线实测 GET /v1/tasks</button>
-          <a href="account.html" class="resource-link" style="font-weight:600;">管理绑定设备与订阅 →</a>
+        <div style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding-top:.5rem;border-top:1px solid var(--ap-border, rgba(29,29,31,.1));">
+          <select id="devTestEndpointSelect" aria-label="测试端点" style="padding:.58rem .75rem;border-radius:8px;border:1px solid var(--ap-border, rgba(29,29,31,.2));background:var(--ap-surface, #fff);color:var(--ap-text, #19212d);font:inherit;font-size:.84rem;">
+            <option value="/tasks">GET /v1/tasks</option>
+            <option value="/memories">GET /v1/memories</option>
+            <option value="/search?q=ATLAS">GET /v1/search?q=ATLAS</option>
+            <option value="/usage">GET /v1/usage</option>
+          </select>
+          <button type="button" id="devRunTestBtn" class="resource-button" style="margin:0;">发起在线实测</button>
+          <a href="account.html" class="resource-link" style="font-weight:600;">管理绑定设备、配额与审计 →</a>
         </div>
         <pre class="resource-code" id="devTestOutputBox" hidden><code id="devTestOutputCode"></code></pre>
 
@@ -241,16 +247,17 @@
           setStatus('请先登录或生成一个 Personal API Token。', true);
           return;
         }
-        const res = await fetch(`${API_BASE}/tasks`, {
+        const testPath = document.getElementById('devTestEndpointSelect')?.value || '/tasks';
+        const res = await fetch(`${API_BASE}${testPath}`, {
           method: 'GET',
           headers: { Authorization: headerVal }
         });
         const json = await res.json().catch(() => ({}));
         if (box && code) {
-          code.textContent = `HTTP ${res.status}\n` + JSON.stringify(json, null, 2);
+          code.textContent = `GET /v1${testPath} -> HTTP ${res.status}\n` + JSON.stringify(json, null, 2);
           box.hidden = false;
         }
-        setStatus(`实测请求完成：HTTP ${res.status}（返回 ${Array.isArray(json.tasks) ? json.tasks.length : 0} 条云端任务）`);
+        setStatus(`实测 GET /v1${testPath} 完成：HTTP ${res.status}`);
       } catch (err) {
         setStatus(err?.message || '在线实测请求失败', true);
       }

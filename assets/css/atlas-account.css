@@ -23,16 +23,28 @@
   gap: 0.5rem;
   min-height: 38px;
   padding: 0.2rem 0.55rem 0.2rem 0.25rem;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(15, 23, 42, 0.14);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.04);
+  color: #0f172a;
   cursor: pointer;
   font: inherit;
 }
 
 .atlas-account-trigger:hover,
 .atlas-account-trigger[aria-expanded="true"] {
+  border-color: rgba(37, 99, 235, 0.35);
+  background: rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="dark"] .atlas-account-trigger {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .atlas-account-trigger:hover,
+html[data-theme="dark"] .atlas-account-trigger[aria-expanded="true"] {
   border-color: rgba(147, 197, 253, 0.45);
   background: rgba(255, 255, 255, 0.12);
 }
@@ -171,15 +183,29 @@
 }
 
 .atlas-account-page {
-  --account-bg: #111827;
-  --account-bg-soft: #0b1220;
-  --account-border: rgba(148, 163, 184, 0.16);
-  --account-text: #f3f4f6;
-  --account-muted: #9ca3af;
+  --account-bg: #121923;
+  --account-bg-soft: #f2f4f7;
+  --account-surface: #ffffff;
+  --account-surface-soft: #e8ecf2;
+  --account-border: rgba(18, 25, 35, 0.11);
+  --account-text: #121923;
+  --account-muted: #5d6a7c;
+  --account-card-shadow: 0 12px 32px rgba(18, 25, 35, 0.06);
   width: min(100% - 2.5rem, 1120px);
   margin: 0 auto;
   padding: clamp(1.5rem, 4vh, 2.75rem) 0 4rem;
   color: var(--account-text);
+}
+
+html[data-theme="dark"] .atlas-account-page {
+  --account-bg: #11151d;
+  --account-bg-soft: #080a0e;
+  --account-surface: #11151d;
+  --account-surface-soft: #171d27;
+  --account-border: rgba(242, 244, 247, 0.11);
+  --account-text: #f2f4f7;
+  --account-muted: #93a1b5;
+  --account-card-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
 }
 
 .atlas-account-shell {
@@ -203,10 +229,16 @@
 
 .atlas-account-page-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1.25rem;
   margin-bottom: 1.75rem;
+}
+
+.atlas-account-page-header > div {
+  flex: 1 1 20rem;
+  min-width: 0;
 }
 
 .atlas-account-eyebrow,
@@ -239,24 +271,27 @@
   flex: 0 0 auto;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.55rem 0.75rem;
+  padding: 0.45rem 0.8rem;
   border: 1px solid var(--account-border);
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.58);
-  color: #cbd5e1;
-  font-size: 0.72rem;
+  background: var(--account-surface);
+  color: var(--account-text);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
-.atlas-account-sync-label span,
-.atlas-account-preview-caption span {
+.atlas-account-sync-label > span:first-child,
+.atlas-account-preview-caption > span:first-child {
+  flex: 0 0 auto;
   width: 0.45rem;
   height: 0.45rem;
   border-radius: 50%;
 }
 
-.atlas-account-sync-label span {
-  background: #7dd3fc;
-  box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.12);
+.atlas-account-sync-label > span:first-child {
+  background: #2753d6;
+  box-shadow: 0 0 0 3px rgba(39, 83, 214, 0.14);
 }
 
 .atlas-account-preview-caption span {
@@ -758,20 +793,27 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.42rem 0.85rem;
-  border: 1px solid rgba(148, 163, 184, 0.24);
+  border: 1px solid var(--account-border);
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.55);
-  color: #e2e8f0;
-  font-size: 0.76rem;
-  font-weight: 600;
+  background: var(--account-surface);
+  color: var(--account-text);
+  font-size: 0.78rem;
+  font-weight: 500;
   text-decoration: none;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
 }
 
 .atlas-portal-chip-link:hover,
 .atlas-portal-chip-link[aria-current="page"] {
-  border-color: rgba(125, 211, 252, 0.52);
-  background: rgba(37, 99, 235, 0.22);
+  border-color: #2753d6;
+  background: #2753d6;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .atlas-portal-chip-link:hover,
+html[data-theme="dark"] .atlas-portal-chip-link[aria-current="page"] {
+  border-color: rgba(125, 163, 255, 0.6);
+  background: rgba(52, 98, 232, 0.28);
   color: #ffffff;
 }
 
@@ -790,8 +832,8 @@
   padding: clamp(1.15rem, 2.5vw, 1.55rem);
   border: 1px solid var(--account-border);
   border-radius: 1rem;
-  background: linear-gradient(155deg, rgba(20, 29, 44, 0.96), rgba(13, 20, 32, 0.96));
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.2);
+  background: var(--account-surface);
+  box-shadow: var(--account-card-shadow);
 }
 
 .atlas-portal-card.is-wide {
@@ -810,7 +852,7 @@
   margin: 0;
   font-size: 1.08rem;
   font-weight: 650;
-  color: #f8fafc;
+  color: var(--account-text);
 }
 
 .atlas-portal-card-head p {
@@ -826,29 +868,41 @@
   gap: 0.35rem;
   padding: 0.28rem 0.72rem;
   border-radius: 999px;
-  border: 1px solid rgba(125, 211, 252, 0.3);
-  background: rgba(37, 99, 235, 0.2);
-  color: #bae6fd;
+  border: 1px solid rgba(39, 83, 214, 0.25);
+  background: rgba(39, 83, 214, 0.1);
+  color: #2753d6;
   font-size: 0.72rem;
   font-weight: 700;
   white-space: nowrap;
 }
 
+html[data-theme="dark"] .atlas-portal-badge {
+  border-color: rgba(125, 163, 255, 0.32);
+  background: rgba(52, 98, 232, 0.2);
+  color: #a8c0ff;
+}
+
 .atlas-portal-badge.is-ok {
-  border-color: rgba(52, 211, 153, 0.35);
-  background: rgba(6, 95, 70, 0.32);
-  color: #a7f3d0;
+  border-color: rgba(22, 163, 74, 0.32);
+  background: rgba(22, 163, 74, 0.12);
+  color: #16a34a;
+}
+
+html[data-theme="dark"] .atlas-portal-badge.is-ok {
+  border-color: rgba(76, 195, 138, 0.35);
+  background: rgba(76, 195, 138, 0.16);
+  color: #86efac;
 }
 
 .atlas-portal-badge.is-subtle {
-  border-color: rgba(148, 163, 184, 0.25);
-  background: rgba(15, 23, 42, 0.6);
-  color: #cbd5e1;
+  border-color: var(--account-border);
+  background: var(--account-surface-soft);
+  color: var(--account-muted);
 }
 
 .atlas-portal-kv {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 0.75rem;
   margin: 0;
 }
@@ -856,8 +910,8 @@
 .atlas-portal-kv div {
   padding: 0.7rem 0.85rem;
   border-radius: 0.75rem;
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid var(--account-border);
+  background: var(--account-surface-soft);
 }
 
 .atlas-portal-kv dt {
@@ -870,7 +924,34 @@
   margin: 0;
   font-size: 0.88rem;
   font-weight: 650;
-  color: #f8fafc;
+  color: var(--account-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.atlas-usage-meter-wrap {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.atlas-usage-meter-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--account-surface-soft);
+  border: 1px solid var(--account-border);
+  overflow: hidden;
+}
+
+.atlas-usage-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #2753d6;
+  transition: width 0.25s ease;
+}
+
+html[data-theme="dark"] .atlas-usage-meter-fill {
+  background: #527fff;
 }
 
 .atlas-portal-actions-row {
@@ -899,23 +980,30 @@
 
 .atlas-portal-btn-primary {
   border: none;
-  background: linear-gradient(135deg, #2563eb, #0284c7);
+  background: #2753d6;
   color: #ffffff;
 }
 
 .atlas-portal-btn-primary:hover {
   transform: translateY(-1px);
+  background: #1f46bd;
 }
 
 .atlas-portal-btn-secondary {
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  background: rgba(15, 23, 42, 0.55);
-  color: #e2e8f0;
+  border: 1px solid var(--account-border);
+  background: var(--account-surface-soft);
+  color: var(--account-text);
 }
 
 .atlas-portal-btn-danger {
-  border: 1px solid rgba(248, 113, 113, 0.35);
-  background: rgba(127, 29, 29, 0.2);
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+}
+
+html[data-theme="dark"] .atlas-portal-btn-danger {
+  border-color: rgba(248, 113, 113, 0.35);
+  background: rgba(127, 29, 29, 0.24);
   color: #fecaca;
 }
 
@@ -928,7 +1016,7 @@
 
 .atlas-portal-table-wrap {
   overflow-x: auto;
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  border: 1px solid var(--account-border);
   border-radius: 0.8rem;
 }
 
@@ -942,8 +1030,8 @@
 .atlas-portal-table th,
 .atlas-portal-table td {
   padding: 0.65rem 0.8rem;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-  color: #e2e8f0;
+  border-bottom: 1px solid var(--account-border);
+  color: var(--account-text);
   white-space: nowrap;
 }
 
@@ -951,7 +1039,7 @@
   font-size: 0.7rem;
   font-weight: 650;
   color: var(--account-muted);
-  background: rgba(15, 23, 42, 0.55);
+  background: var(--account-surface-soft);
 }
 
 .atlas-portal-list {
@@ -967,14 +1055,14 @@
   gap: 0.65rem;
   padding: 0.72rem 0.9rem;
   border-radius: 0.8rem;
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid var(--account-border);
+  background: var(--account-surface-soft);
 }
 
 .atlas-portal-list-row strong {
   display: block;
   font-size: 0.84rem;
-  color: #f8fafc;
+  color: var(--account-text);
 }
 
 .atlas-portal-list-row span {
@@ -997,10 +1085,10 @@
   width: 100%;
   min-height: 2.35rem;
   padding: 0.48rem 0.78rem;
-  border: 1px solid rgba(148, 163, 184, 0.26);
+  border: 1px solid var(--account-border);
   border-radius: 0.65rem;
-  background: rgba(15, 23, 42, 0.75);
-  color: #f8fafc;
+  background: var(--account-surface-soft);
+  color: var(--account-text);
   font: inherit;
   font-size: 0.82rem;
 }
@@ -1012,8 +1100,13 @@
   align-items: center;
   padding: 0.9rem;
   border-radius: 0.85rem;
-  border: 1px solid rgba(125, 211, 252, 0.25);
-  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid var(--account-border);
+  background: var(--account-surface-soft);
+  color: var(--account-text);
+}
+
+.atlas-mfa-qr-box[hidden] {
+  display: none !important;
 }
 
 .atlas-mfa-qr-box img {

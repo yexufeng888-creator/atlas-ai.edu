@@ -6,6 +6,8 @@ import { mapDirectRestRequest, sha256Hex } from './portal.mjs';
 function makeInMemoryPortalDb() {
     const tokens = [];
     const shares = [];
+    const usage = [];
+    const audit = [];
     const devices = [
         {
             user_id: 'user-1',
@@ -31,8 +33,24 @@ function makeInMemoryPortalDb() {
     return {
         tokens,
         shares,
+        usage,
+        audit,
         async listRows(table, userId) {
             if (table === 'atlas_tasks') return tasks.filter((t) => t.user_id === userId && !t.deleted_at);
+            if (table === 'atlas_memories') {
+                return [
+                    {
+                        id: 'mem-1',
+                        user_id: userId,
+                        title: 'ATLAS Architecture Review',
+                        content: 'Zero latency local RAG notes for Friday meeting',
+                        category: 'work',
+                        tags: ['architecture', 'v2'],
+                        updated_at: '2026-12-11T05:00:00Z',
+                        deleted_at: null
+                    }
+                ];
+            }
             return [];
         },
         async insertRow(table, row) {
@@ -43,6 +61,8 @@ function makeInMemoryPortalDb() {
             if (table === 'atlas_tasks') return tasks.find((t) => t.user_id === userId && t.id === entityId) || null;
             return null;
         },
+        async findPreferences() { return null; },
+        async isStateInitialized() { return true; },
         async findSyncOperation() { return null; },
         async recordSyncOperation() {},
         async getCursorSeq() { return 42; },
@@ -77,6 +97,20 @@ function makeInMemoryPortalDb() {
             if (idx < 0) return false;
             shares.splice(idx, 1);
             return true;
+        },
+        async listInferenceUsage(userId) {
+            return usage.filter((u) => u.user_id === userId);
+        },
+        async insertInferenceUsage(row) {
+            usage.push(row);
+            return row;
+        },
+        async listAuditEvents(userId) {
+            return audit.filter((a) => a.user_id === userId);
+        },
+        async insertAuditEvent(row) {
+            audit.push(row);
+            return row;
         }
     };
 }
@@ -237,4 +271,93 @@ test('mapDirectRestRequest normalizes v1 REST and public share routes', () => {
         path: '/api/shares/public'
     });
     assert.equal(mapDirectRestRequest('POST', '/functions/v1/atlas-os-api'), null);
+    assert.deepEqual(mapDirectRestRequest('GET', '/functions/v1/atlas-os-api/v1/search'), {
+        method: 'GET',
+        path: '/api/search'
+    });
+    assert.deepEqual(mapDirectRestRequest('GET', '/functions/v1/atlas-os-api/v1/usage'), {
+        method: 'GET',
+        path: '/api/usage'
+    });
+});
+
+test('Unified /api/search ranks exact & keyword hits across tasks and memories, supporting read PAT', async () => {
+    const db = makeInMemoryPortalDb();
+    const { dispatch } = createAuthoritativeHandler(db);
+    const patRead = async () => ({ userId: 'user-1', amr: ['pat'], tokenScopes: ['read'] });
+
+    const res = await dispatch(
+        { headers: new Headers() },
+        { method: 'GET', path: '/api/search', query: new URLSearchParams('q=architecture&types=memory,task'), payload: {} },
+        patRead
+    );
+    assert.equal(res.status, 200);
+    assert.equal(res.body.count, 1);
+    assert.equal(res.body.results[0].entity_type, 'memory');
+    assert.equal(res.body.results[0].id, 'mem-1');
+    assert.ok(res.body.results[0].score >= 60);
+});
+
+test('Hosted /api/chat relays authenticated inference with AtlasOS grounding, records /api/usage ledger & enforces quota', async () => {
+    const db = makeInMemoryPortalDb();
+    let capturedBody = null;
+    const fakeFetch = async (_url, opts) => {
+        capturedBody = JSON.parse(opts.body);
+        return new Response(
+            JSON.stringify({ choices: [{ message: { content: '已结合你的架构评审记忆给出建议：优先验证边界校验。' } }] }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+    };
+    const { dispatch } = createAuthoritativeHandler(db, {
+        getEnv: (k) => (k === 'DEEPSEEK_API_KEY' ? 'sk-test-secret' : ''),
+        fetchFn: fakeFetch
+    });
+    const jwtUser = async () => ({ userId: 'user-1', email: 'test@wwwatlasai.com', amr: [] });
+
+    const chatRes = await dispatch(
+        { headers: new Headers() },
+        {
+            method: 'POST',
+            path: '/api/chat',
+            query: new URLSearchParams(),
+            payload: {
+                model: 'atlas-orvynt',
+                reasoning_depth: 'high',
+                persona: 'architect',
+                messages: [{ role: 'user', content: '结合 architecture 记忆安排下一步' }]
+            }
+        },
+        jwtUser
+    );
+    assert.equal(chatRes.status, 200);
+    assert.ok(chatRes.body.reply.includes('边界校验'));
+    assert.ok(capturedBody.messages[0].content.includes('ATLAS Architecture Review'));
+    assert.equal(db.usage.length, 1);
+    assert.equal(db.audit.length, 1);
+    assert.equal(db.audit[0].event_type, 'hosted_chat');
+
+    const usageRes = await dispatch(
+        { headers: new Headers() },
+        { method: 'GET', path: '/api/usage', query: new URLSearchParams(), payload: {} },
+        jwtUser
+    );
+    assert.equal(usageRes.status, 200);
+    assert.equal(usageRes.body.usage.daily_used, 1);
+    assert.equal(usageRes.body.usage.daily_limit, 40);
+    assert.equal(usageRes.body.usage.daily_remaining, 39);
+    assert.equal(usageRes.body.usage.recent_audit[0].user_id, undefined);
+
+    // Quota exhaustion check for free tier (40/day)
+    const todayPrefix = new Date().toISOString().slice(0, 10);
+    for (let i = 0; i < 39; i += 1) {
+        db.usage.push({ id: `inf-q-${i}`, user_id: 'user-1', model: 'atlas-astryv', estimated_tokens: 50, latency_ms: 80, created_at: `${todayPrefix}T01:00:00Z` });
+    }
+    await assert.rejects(
+        dispatch(
+            { headers: new Headers() },
+            { method: 'POST', path: '/api/chat', query: new URLSearchParams(), payload: { model: 'atlas-astryv', messages: [{ role: 'user', content: 'quota check' }] } },
+            jwtUser
+        ),
+        (err) => err.status === 429
+    );
 });

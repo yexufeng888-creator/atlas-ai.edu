@@ -1,15 +1,12 @@
 body.atlas-app-page {
-    --app-motion-bg: #070a12;
-    --app-motion-panel: rgba(16, 22, 35, .78);
-    --app-motion-border: rgba(255, 255, 255, .1);
-    --app-motion-text: #f5f7fb;
-    --app-motion-muted: #8993a6;
-    --app-motion-blue: #63a4ff;
-    --app-motion-cyan: #67e8f9;
-    background:
-        radial-gradient(circle at 12% 4%, rgba(54, 104, 190, .2), transparent 31rem),
-        radial-gradient(circle at 90% 30%, rgba(113, 63, 183, .14), transparent 28rem),
-        var(--app-motion-bg) !important;
+    --app-motion-bg: #080a0e;
+    --app-motion-panel: rgba(18, 22, 30, .86);
+    --app-motion-border: rgba(242, 244, 247, .1);
+    --app-motion-text: #f2f4f7;
+    --app-motion-muted: #8d98a8;
+    --app-motion-blue: #527fff;
+    --app-motion-cyan: #7da3ff;
+    background: var(--app-motion-bg) !important;
     color: var(--app-motion-text) !important;
 }
 
@@ -57,10 +54,9 @@ body.atlas-app-page .page-eyebrow {
 }
 
 body.atlas-app-page .page-title {
-    background: linear-gradient(100deg, #fff 10%, var(--app-motion-blue) 65%, var(--app-motion-cyan));
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--app-motion-text);
+    background: none;
+    -webkit-text-fill-color: currentColor;
 }
 
 body.atlas-app-page .page-description,

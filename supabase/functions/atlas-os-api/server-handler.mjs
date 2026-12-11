@@ -44,6 +44,13 @@ import {
     sanitizeShareSlug,
     sha256Hex
 } from './portal.mjs';
+import {
+    buildHostedChatPrompt,
+    resolveDailyHostedQuota,
+    runUpstreamHostedChat,
+    searchUserEntities,
+    summarizeUsageAndAudit
+} from './cloud-services.mjs';
 
 export class APIError extends Error {
     constructor(status, message, details = null) {
@@ -2036,15 +2043,30 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
 
     async function dispatch(request, envelope, authenticateUser) {
         const { method, path, query, payload } = envelope;
+        async function recordAudit(userId, authSession, eventType, resource, summary, metadata = {}) {
+            if (typeof db.insertAuditEvent !== 'function') return;
+            try {
+                await db.insertAuditEvent({
+                    id: makeId('aud'),
+                    user_id: userId,
+                    event_type: String(eventType || 'event').slice(0, 64),
+                    actor_type: Array.isArray(authSession?.amr) && authSession.amr.includes('pat') ? 'pat' : 'session',
+                    resource: String(resource || '').slice(0, 160),
+                    summary: String(summary || '').slice(0, 280),
+                    metadata,
+                    created_at: new Date().toISOString()
+                });
+            } catch (_) {
+                // best-effort audit telemetry must never block user workflows
+            }
+        }
+
         if (path === '/api/analyze' && method === 'POST') {
             try {
                 return { status: 200, body: { analysis: analyzeNaturalInput(payload.text) } };
             } catch (error) {
                 throw new APIError(400, error instanceof Error ? error.message : 'Invalid analysis input.');
             }
-        }
-        if (path === '/api/chat' || path === '/api/usage') {
-            throw new APIError(410, 'ATLAS server chat was replaced; choose a configured browser model provider.');
         }
         if (path === '/api/security/verify-turnstile' && method === 'POST') {
             try {
@@ -2111,6 +2133,191 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
         const userId = authSession?.userId;
         if (!userId) throw new APIError(401, 'Please sign in to use ATLAS.');
         assertPatAuthorization(authSession, method, path, APIError);
+
+        if (path === '/api/search' && (method === 'GET' || method === 'POST')) {
+            const rawQ = method === 'GET' ? (query.get('q') || '') : (payload.q || payload.query || '');
+            const q = text(String(rawQ), 'query', 120);
+            if (!q) throw new APIError(400, 'Search query q is required.');
+            const rawTypes = method === 'GET'
+                ? (query.get('types') ? query.get('types').split(',') : null)
+                : (Array.isArray(payload.types) ? payload.types : null);
+            const rawLimit = method === 'GET' ? Number(query.get('limit') || 18) : Number(payload.limit || 18);
+            const state = await getState(userId);
+            const results = searchUserEntities(q, state, { types: rawTypes, limit: rawLimit });
+            return {
+                status: 200,
+                body: {
+                    query: q,
+                    count: results.length,
+                    results
+                }
+            };
+        }
+
+        if (path === '/api/usage' && method === 'GET') {
+            const [usageRows, auditRows, entitlement] = await Promise.all([
+                typeof db.listInferenceUsage === 'function' ? db.listInferenceUsage(userId, 120) : Promise.resolve([]),
+                typeof db.listAuditEvents === 'function' ? db.listAuditEvents(userId, 20) : Promise.resolve([]),
+                typeof db.getUserEntitlement === 'function' ? db.getUserEntitlement(userId) : Promise.resolve(null)
+            ]);
+            const summary = summarizeUsageAndAudit({
+                usageRows,
+                auditRows,
+                entitlement,
+                withoutUserId
+            });
+            return { status: 200, body: { usage: summary } };
+        }
+
+        if (path === '/api/chat' && method === 'POST') {
+            const modelId = text(payload.model || 'atlas-astryv', 'model', 80) || 'atlas-astryv';
+            const reasoningDepth = text(payload.reasoning_depth || 'medium', 'reasoning_depth', 24).toLowerCase() || 'medium';
+            const persona = text(payload.persona || 'general', 'persona', 32).toLowerCase() || 'general';
+            const rawMessages = Array.isArray(payload.messages) ? payload.messages : [];
+            if (!rawMessages.length || rawMessages.length > 24) {
+                throw new APIError(400, 'messages must contain between 1 and 24 turns.');
+            }
+            const cleanMessages = rawMessages.map((m) => ({
+                role: m?.role === 'assistant' ? 'assistant' : 'user',
+                content: text(String(m?.content || ''), 'message content', 16000)
+            })).filter((m) => m.content);
+            if (!cleanMessages.length || cleanMessages[cleanMessages.length - 1].role !== 'user') {
+                throw new APIError(400, 'Final message turn must be a non-empty user prompt.');
+            }
+
+            const [entitlement, recentUsage, state] = await Promise.all([
+                typeof db.getUserEntitlement === 'function' ? db.getUserEntitlement(userId) : Promise.resolve(null),
+                typeof db.listInferenceUsage === 'function' ? db.listInferenceUsage(userId, 200) : Promise.resolve([]),
+                getState(userId)
+            ]);
+
+            const dayPrefix = new Date().toISOString().slice(0, 10);
+            const dailyLimit = resolveDailyHostedQuota(entitlement);
+            const dailyUsed = (recentUsage || []).filter((r) => String(r?.created_at || '').startsWith(dayPrefix)).length;
+            if (dailyUsed >= dailyLimit) {
+                throw new APIError(429, `Daily hosted inference quota reached (${dailyUsed}/${dailyLimit}). Add a BYOK key or upgrade plan.`);
+            }
+
+            const { modelSpec, systemPrompt, contextRefs } = buildHostedChatPrompt({
+                messages: cleanMessages,
+                modelId,
+                reasoningDepth,
+                persona,
+                state
+            });
+
+            const wantStream = Boolean(payload.stream);
+            const startedAt = Date.now();
+            const deepseekKey = String(getEnv('DEEPSEEK_API_KEY') || '').trim();
+            const openaiKey = String(getEnv('OPENAI_API_KEY') || '').trim();
+
+            const upstream = await runUpstreamHostedChat({
+                messages: cleanMessages,
+                systemPrompt,
+                modelSpec,
+                reasoningDepth,
+                stream: wantStream,
+                deepseekKey,
+                openaiKey,
+                fetchFn
+            });
+
+            if (!upstream.configured) {
+                throw new APIError(503, 'Server hosted AI relay key is not configured.');
+            }
+            if (!upstream.response.ok) {
+                throw new APIError(
+                    upstream.response.status === 429 ? 429 : 502,
+                    `Hosted AI upstream failed (HTTP ${upstream.response.status}).`
+                );
+            }
+
+            const inputChars = cleanMessages.reduce((sum, m) => sum + m.content.length, 0);
+            const ctype = (upstream.response.headers?.get?.('Content-Type') || '').toLowerCase();
+
+            const recordUsage = async (outputText) => {
+                const outputChars = String(outputText || '').length;
+                const estimatedTokens = Math.max(32, Math.round((inputChars + outputChars) * 0.75));
+                const latencyMs = Math.max(40, Date.now() - startedAt);
+                if (typeof db.insertInferenceUsage === 'function') {
+                    await db.insertInferenceUsage({
+                        id: makeId('inf'),
+                        user_id: userId,
+                        model: modelId,
+                        reasoning_depth: reasoningDepth,
+                        input_chars: inputChars,
+                        output_chars: outputChars,
+                        estimated_tokens: estimatedTokens,
+                        latency_ms: latencyMs,
+                        source: 'cloud_relay',
+                        created_at: new Date().toISOString()
+                    }).catch(() => {});
+                }
+                await recordAudit(
+                    userId,
+                    authSession,
+                    'hosted_chat',
+                    modelId,
+                    `Cloud inference (${reasoningDepth}) · ${estimatedTokens} est. tokens`,
+                    { context_refs: contextRefs.length }
+                );
+                return { estimatedTokens, latencyMs };
+            };
+
+            if (wantStream && ctype.includes('text/event-stream') && upstream.response.body) {
+                let collected = '';
+                const decoder = new TextDecoder();
+                const transform = new TransformStream({
+                    transform(chunk, controller) {
+                        controller.enqueue(chunk);
+                        try {
+                            const txt = decoder.decode(chunk, { stream: true });
+                            for (const line of txt.split(/\r?\n/)) {
+                                const t = line.trim();
+                                if (!t.startsWith('data:') || t === 'data: [DONE]') continue;
+                                const parsed = JSON.parse(t.slice(5).trim());
+                                const delta = parsed?.choices?.[0]?.delta?.content;
+                                if (typeof delta === 'string') collected += delta;
+                            }
+                        } catch (_) {}
+                    },
+                    async flush() {
+                        await recordUsage(collected);
+                    }
+                });
+                return {
+                    status: 200,
+                    stream: upstream.response.body.pipeThrough(transform),
+                    headers: {
+                        'Content-Type': 'text/event-stream; charset=utf-8',
+                        'X-Atlas-Context-Count': String(contextRefs.length)
+                    }
+                };
+            }
+
+            const data = await upstream.response.json().catch(() => null);
+            const reply = String(data?.choices?.[0]?.message?.content || '').trim();
+            if (!reply) {
+                throw new APIError(502, 'Hosted AI upstream returned an empty completion.');
+            }
+            const stats = await recordUsage(reply);
+            return {
+                status: 200,
+                body: {
+                    reply,
+                    model: modelId,
+                    upstream_model: upstream.upstreamModel,
+                    context_refs: contextRefs,
+                    usage: {
+                        estimated_tokens: stats.estimatedTokens,
+                        latency_ms: stats.latencyMs,
+                        daily_used: dailyUsed + 1,
+                        daily_limit: dailyLimit,
+                        daily_remaining: Math.max(0, dailyLimit - dailyUsed - 1)
+                    }
+                }
+            };
+        }
 
         if (path === '/api/state' && method === 'GET') {
             return { status: 200, body: await getState(userId) };
@@ -2651,6 +2858,7 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                 created_at: nowIso
             });
             delete clean.token_hash;
+            await recordAudit(userId, authSession, 'token_issued', clean.id, `Issued PAT "${name}" (${scopes.join('+')})`);
             return {
                 status: 201,
                 body: {
@@ -2666,6 +2874,7 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
             }
             const revoked = await db.revokeApiToken(userId, tokenMatch[1], new Date().toISOString());
             if (!revoked) throw new APIError(404, 'API token not found or already revoked.');
+            await recordAudit(userId, authSession, 'token_revoked', tokenMatch[1], `Revoked PAT ${tokenMatch[1]}`);
             return { status: 200, body: { revoked: true, id: tokenMatch[1] } };
         }
         if (path === '/api/shares' && method === 'GET') {
@@ -2690,6 +2899,7 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                 ...clean,
                 created_at: new Date().toISOString()
             });
+            await recordAudit(userId, authSession, 'share_created', slug, `Published public share (${clean.kind}): ${clean.title}`);
             return {
                 status: 201,
                 body: {
@@ -2705,6 +2915,7 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
             }
             const deleted = await db.deleteSharedSnapshot(userId, shareMatch[1]);
             if (!deleted) throw new APIError(404, 'Shared snapshot not found.');
+            await recordAudit(userId, authSession, 'share_deleted', shareMatch[1], `Deleted shared snapshot ${shareMatch[1]}`);
             return { status: 200, body: { deleted: true, slug: shareMatch[1] } };
         }
 

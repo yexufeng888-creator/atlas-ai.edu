@@ -206,6 +206,9 @@
   let statusPillsEl = null;
   let currentItems = [];
   let selectedIndex = 0;
+  let remoteSearchTimer = null;
+  let remoteSearchQuery = '';
+  let remoteSearchResults = [];
 
   function ensureDialog() {
     if (dialogEl) return dialogEl;
@@ -251,6 +254,23 @@
 
     inputEl.addEventListener('input', () => {
       selectedIndex = 0;
+      const q = (inputEl.value || '').trim();
+      if (remoteSearchTimer) window.clearTimeout(remoteSearchTimer);
+      if (q.length >= 2 && !/^(task:|\/task\s+|\/ask\s+|mem:|任务[:：]|记忆[:：])/i.test(q) && window.AtlasOS?.searchEntities) {
+        remoteSearchTimer = window.setTimeout(async () => {
+          try {
+            const res = await window.AtlasOS.searchEntities(q, { limit: 6 });
+            if ((inputEl?.value || '').trim() === q && Array.isArray(res?.results)) {
+              remoteSearchQuery = q;
+              remoteSearchResults = res.results;
+              renderPaletteList();
+            }
+          } catch (_) {}
+        }, 220);
+      } else {
+        remoteSearchQuery = '';
+        remoteSearchResults = [];
+      }
       renderPaletteList();
     });
 
@@ -471,6 +491,23 @@
           run() {
             closeCommandPalette();
             window.location.href = 'memory.html';
+          }
+        }))
+      });
+    }
+
+    // 4b. Remote Cloud Full-Text Search Matches (/api/search)
+    if (query && remoteSearchQuery === query && remoteSearchResults.length) {
+      groups.push({
+        title: '云端全文检索命中 (AtlasOS Search)',
+        items: remoteSearchResults.slice(0, 6).map((hit) => ({
+          badge: String(hit.entity_type || 'ITEM').toUpperCase(),
+          badgeClass: hit.entity_type === 'memory' ? 'is-memory' : hit.entity_type === 'task' ? 'is-task' : 'is-agent',
+          title: hit.title,
+          meta: hit.snippet || hit.route || 'AtlasOS 云端实体',
+          run() {
+            closeCommandPalette();
+            window.location.href = hit.route || 'home.html';
           }
         }))
       });

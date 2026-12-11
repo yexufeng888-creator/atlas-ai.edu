@@ -10,8 +10,8 @@
     <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261206-scroll4">
     <link rel="stylesheet" href="assets/css/atlas-design.css?v=20261206-design1">
     <link rel="stylesheet" href="assets/css/atlas-v3-tokens.css?v=20261206-v3">
-    <link rel="stylesheet" href="assets/css/atlas-public-3.css?v=20261206a">
-    <link rel="stylesheet" href="assets/css/atlas-account.css?v=20261211a">
+    <link rel="stylesheet" href="assets/css/atlas-public-3.css?v=20261211d">
+    <link rel="stylesheet" href="assets/css/atlas-account.css?v=20261211d">
 </head>
 <body class="has-global-nav" data-auth-required="true">
     <nav class="global-nav"></nav>
@@ -140,7 +140,7 @@
                         <span class="atlas-portal-badge is-subtle" id="portalEmailTargetBadge">未绑定邮箱</span>
                     </div>
 
-                    <p style="margin:0;font-size:0.8rem;color:#cbd5e1;line-height:1.6;" id="portalBriefPreviewText">点击下方按钮立即根据云端任务与收集箱生成今日 Morning Brief，并通过服务端邮件中继发送至你的登录邮箱。</p>
+                    <p style="margin:0;font-size:0.8rem;color:var(--account-muted, #5d6a7c);line-height:1.6;" id="portalBriefPreviewText">点击下方按钮立即根据云端任务与收集箱生成今日 Morning Brief，并通过服务端邮件中继发送至你的登录邮箱。</p>
 
                     <div class="atlas-portal-actions-row">
                         <button type="button" class="atlas-portal-btn-primary" id="portalSendBriefBtn">生成并试发今日简报邮件</button>
@@ -178,7 +178,46 @@
                     </div>
                 </section>
 
-                <!-- 6. Shared Snapshots -->
+                <!-- 6. Cloud Inference Usage Quota & Security Audit Log -->
+                <section class="atlas-portal-card is-wide" aria-labelledby="portalUsageTitle">
+                    <div class="atlas-portal-card-head">
+                        <div>
+                            <h2 id="portalUsageTitle">云端推理配额与安全审计记录</h2>
+                            <p>展示今日托管云端引擎调用额度、近 30 日 Token 估算、平均延迟以及关键安全操作日志。</p>
+                        </div>
+                        <span class="atlas-portal-badge is-subtle" id="portalUsageBadge">0 / 40 今日</span>
+                    </div>
+
+                    <div class="atlas-usage-meter-wrap">
+                        <div class="atlas-usage-meter-bar">
+                            <span class="atlas-usage-meter-fill" id="portalUsageFill" style="width: 0%;"></span>
+                        </div>
+                        <dl class="atlas-portal-kv atlas-usage-kv">
+                            <div>
+                                <dt>今日剩余配额</dt>
+                                <dd id="portalUsageRemaining">40 次</dd>
+                            </div>
+                            <div>
+                                <dt>累计推理次数</dt>
+                                <dd id="portalUsageRequests">0 次</dd>
+                            </div>
+                            <div>
+                                <dt>累计估算 Token</dt>
+                                <dd id="portalUsageTokens">0</dd>
+                            </div>
+                            <div>
+                                <dt>平均端云延迟</dt>
+                                <dd id="portalUsageLatency">—</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <div class="atlas-portal-list" id="portalAuditList">
+                        <p class="atlas-portal-empty">暂无最近安全与云端调用审计事件。</p>
+                    </div>
+                </section>
+
+                <!-- 7. Shared Snapshots -->
                 <section class="atlas-portal-card is-wide" aria-labelledby="portalSharesTitle">
                     <div class="atlas-portal-card-head">
                         <div>
@@ -196,14 +235,14 @@
         </div>
     </main>
 
-    <script src="assets/js/atlas-shell.js?v=20261206-v3"></script>
+    <script src="assets/js/atlas-shell.js?v=20261211d"></script>
     <script src="assets/js/atlas-scroll.js?v=20261206-scroll4" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="assets/js/supabase-config.js?v=20261204e"></script>
     <script src="assets/js/supabase-auth.js?v=20261204e"></script>
     <script src="assets/js/atlas-ai-config.js?v=20261204e"></script>
     <script src="assets/js/atlas-sync-core.js?v=20261204e"></script>
-    <script src="assets/js/atlas-os-state.js?v=20261211a"></script>
-    <script src="assets/js/atlas-account-center.js?v=20261211a"></script>
+    <script src="assets/js/atlas-os-state.js?v=20261211d"></script>
+    <script src="assets/js/atlas-account-center.js?v=20261211d"></script>
 </body>
 </html>

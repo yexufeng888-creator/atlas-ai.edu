@@ -44,7 +44,7 @@
 
     const motionStyles = document.createElement('link');
     motionStyles.rel = 'stylesheet';
-    motionStyles.href = 'assets/css/app-motion.css?v=20261203f';
+    motionStyles.href = 'assets/css/app-motion.css?v=20261211d';
     document.head.appendChild(motionStyles);
 
     const motionScript = document.createElement('script');
@@ -55,7 +55,7 @@
   if (/^settings(-|$)/.test(slug)) {
     const settingsStyles = document.createElement('link');
     settingsStyles.rel = 'stylesheet';
-    settingsStyles.href = 'assets/css/settings-ui.css?v=20261203f';
+    settingsStyles.href = 'assets/css/settings-ui.css?v=20261211d';
     document.head.appendChild(settingsStyles);
 
     const settingsScript = document.createElement('script');
@@ -963,7 +963,7 @@
   if (!document.querySelector('link[href*="atlas-account.css"]')) {
     const accountStyles = document.createElement('link');
     accountStyles.rel = 'stylesheet';
-    accountStyles.href = 'assets/css/atlas-account.css?v=20261211b';
+    accountStyles.href = 'assets/css/atlas-account.css?v=20261211d';
     document.head.appendChild(accountStyles);
   }
   if (!document.querySelector('script[src*="atlas-nav-account.js"]')) {
@@ -978,7 +978,7 @@
     if (!document.querySelector('link[href*="atlas-dynamic-os.css"]')) {
       const osStyles = document.createElement('link');
       osStyles.rel = 'stylesheet';
-      osStyles.href = 'assets/css/atlas-dynamic-os.css?v=20261206-ui1';
+      osStyles.href = 'assets/css/atlas-dynamic-os.css?v=20261211d';
       document.head.appendChild(osStyles);
     }
     const appendScriptOnce = (selector, src, onDone) => {
@@ -1006,7 +1006,7 @@
       if (!window.ATLAS_I18N) {
         appendScriptOnce('script[src*="atlas-site-i18n.js"]', 'assets/js/atlas-site-i18n.js?v=20261204e');
       }
-      appendScriptOnce('script[src*="atlas-command-palette.js"]', 'assets/js/atlas-command-palette.js?v=20261204e');
+      appendScriptOnce('script[src*="atlas-command-palette.js"]', 'assets/js/atlas-command-palette.js?v=20261211d');
       appendScriptOnce('script[src*="atlas-highcraft-ui.js"]', 'assets/js/atlas-highcraft-ui.js?v=20261206-ui3');
       if (document.querySelector('[data-atlas-reflective-pass]')) {
         appendScriptOnce('script[src*="atlas-reflective-pass.js"]', 'assets/js/atlas-reflective-pass.js?v=20261204e');
@@ -1018,7 +1018,7 @@
     const loadStateEngine = () => {
       if (!window.AtlasOS && !document.querySelector('script[src*="atlas-os-state.js"]')) {
         const stateScript = document.createElement('script');
-        stateScript.src = 'assets/js/atlas-os-state.js?v=20261211b';
+        stateScript.src = 'assets/js/atlas-os-state.js?v=20261211d';
         stateScript.onload = loadInteractiveModules;
         document.body.appendChild(stateScript);
       } else {

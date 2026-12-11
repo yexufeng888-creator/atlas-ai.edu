@@ -2062,7 +2062,37 @@ async function callAtlasModel(modelId, messages, reasoningDepth, attachments = [
                 if (typeof text === 'string' && text.trim()) return text;
             }
         } catch (_) {
-            // Fall back cleanly to local structured RAG preview when local gateway daemon isn't running
+            // Fall back cleanly to cloud relay or local structured preview
+        }
+    }
+
+    if (window.AtlasOS && typeof window.AtlasOS.invokeHostedChat === 'function' && (!attachments || attachments.length === 0)) {
+        try {
+            const hosted = await window.AtlasOS.invokeHostedChat(
+                {
+                    model: modelId,
+                    reasoning_depth: reasoningDepth,
+                    persona: state.currentPersona || 'general',
+                    messages: messages.slice(-14),
+                    stream: true
+                },
+                {
+                    onToken,
+                    signal: state.activeAbortController?.signal
+                }
+            );
+            if (hosted?.context_refs?.length) {
+                state.lastContextRefs = hosted.context_refs;
+            }
+            if (hosted?.reply && hosted.reply.trim()) {
+                return hosted.reply;
+            }
+        } catch (err) {
+            if (err && err.name === 'AbortError') throw err;
+            if (err && err.status === 429) {
+                throw new Error(translateUI('今日云端托管推理额度已用完，可在右上角 API 设置配置自有模型密钥。'));
+            }
+            // Fall through smoothly when signed out or upstream relay unavailable
         }
     }
 

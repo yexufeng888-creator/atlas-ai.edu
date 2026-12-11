@@ -23,10 +23,9 @@ body.atlas-app-page[class*="page-settings"] .page-header {
 }
 
 body.atlas-app-page[class*="page-settings"] .page-title {
-    background: linear-gradient(105deg, #fff 12%, #c8d9f7 75%);
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--settings-text);
+    background: none;
+    -webkit-text-fill-color: currentColor;
 }
 
 body.atlas-app-page[class*="page-settings"] .page-description {
