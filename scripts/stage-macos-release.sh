@@ -53,3 +53,30 @@ fi
 echo "==> Generating SHA256SUMS.txt..."
 (cd "${OUT_DIR}" && shasum -a 256 "${DMG_NAME}" > SHA256SUMS.txt)
 cat "${OUT_DIR}/SHA256SUMS.txt"
+
+SHA_HEX="$(awk '{print $1}' "${OUT_DIR}/SHA256SUMS.txt")"
+DMG_BYTES="$(stat -f%z "${DMG_PATH}")"
+SIZE_MB="$(python3 -c "print(f'{int(${DMG_BYTES}) / 1_000_000:.1f} MB')")"
+BUILD_NUM="$(defaults read "${APP_PATH}/Contents/Info.plist" CFBundleVersion 2>/dev/null || echo "${VERSION//./}")"
+ISO_NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+cat > "${OUT_DIR}/latest.json" <<EOF
+{
+  "product": "ATLAS for macOS",
+  "version": "${VERSION}",
+  "build": "${BUILD_NUM}",
+  "released_at": "${ISO_NOW}",
+  "minimum_os": "14.0",
+  "architectures": ["arm64", "x86_64"],
+  "macos": {
+    "filename": "${DMG_NAME}",
+    "url": "https://wwwatlasai.com/assets/downloads/${DMG_NAME}",
+    "relative_path": "assets/downloads/${DMG_NAME}",
+    "size_bytes": ${DMG_BYTES},
+    "size_label": "${SIZE_MB}",
+    "sha256": "${SHA_HEX}",
+    "signing": "Apple Development (App Sandbox · Hardened Runtime)"
+  }
+}
+EOF
+echo "==> Wrote ${OUT_DIR}/latest.json (${VERSION}, ${SIZE_MB})"

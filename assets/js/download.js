@@ -1,19 +1,19 @@
 (function (window, document) {
   'use strict';
 
-  const PKG_SEGMENTS = ['assets', 'downloads', 'ATLAS-2.0-macOS-Universal.dmg'];
-  const PKG_NAME = 'ATLAS-2.0-macOS-Universal.dmg';
+  const PKG_SEGMENTS = ['assets', 'downloads', 'ATLAS-2.0.1-macOS-Universal.dmg'];
+  const PKG_NAME = 'ATLAS-2.0.1-macOS-Universal.dmg';
 
   const COPY = {
     'zh-cn': {
       title: '下载 ATLAS 2.0 - macOS 原生客户端与多端发布说明',
       description: '通过人机安全验证后下载 ATLAS 2.0 macOS Universal 原生客户端（.dmg，兼容 Apple Silicon 与 Intel）；查看 iOS 端（包括 iPhone、iPhone Duo 与 iPad）审批与上线说明。',
       hero: {
-        pill: 'ATLAS 2.0 (Build 2.0)，macOS Universal 已开放下载',
-        title: '下载 ATLAS 2.0<br>原生空间工作台',
+        pill: 'ATLAS 2.0.1 (Build 201)，macOS Universal 已开放下载',
+        title: '下载 ATLAS 2.0.1<br>原生空间工作台',
         lead: '面向 macOS 的 SwiftUI 原生客户端现已打包上线，支持 Apple Silicon 与 Intel 双架构。每次下载均通过 Cloudflare Turnstile 人机验证与服务端签发保护。iOS 端（涵盖 iPhone、iPhone Duo 与 iPad）正式推出时间将根据 Apple 官方审批时间而定。',
         primaryCta: '人机验证并下载 macOS (.dmg)',
-        primaryCtaUnlocked: '立即下载 ATLAS 2.0 (.dmg)',
+        primaryCtaUnlocked: '立即下载 ATLAS 2.0.1 (.dmg)',
         secondaryCta: 'iPhone / iPhone Duo / iPad',
         tertiaryCta: 'SHA-256 校验',
         metaArch: 'Universal arm64 + x86_64',
@@ -50,15 +50,15 @@
         step1: '1. 人机验证',
         step2: '2. Edge 验签',
         step3: '3. 释放下载',
-        statusWaiting: '请完成上方人机验证以解锁 ATLAS-2.0-macOS-Universal.dmg (15.6 MB)。',
+        statusWaiting: '请完成上方人机验证以解锁 ATLAS-2.0.1-macOS-Universal.dmg (35.8 MB)。',
         statusVerifying: '正在向 ATLAS Edge 服务端核验 Cloudflare Turnstile 单次凭证…',
-        statusUnlocked: '人机验证已通过，可立即安全下载 ATLAS-2.0-macOS-Universal.dmg。',
-        statusDownloading: '安全验证已通过，正在启动 ATLAS-2.0-macOS-Universal.dmg 下载…',
+        statusUnlocked: '人机验证已通过，可立即安全下载 ATLAS-2.0.1-macOS-Universal.dmg。',
+        statusDownloading: '安全验证已通过，正在启动 ATLAS-2.0.1-macOS-Universal.dmg 下载…',
         statusFileProto: '检测到本地 file:// 协议：请在 http(s)://（如 https://wwwatlasai.com 或 localhost）下完成 Cloudflare Turnstile 验证后下载。',
         statusUnconfigured: '未检测到 Cloudflare Turnstile 配置，安装包已保持锁定。',
         statusFailed: '人机验证未通过或已过期，请点击下方重新完成验证。',
         vaultBtnLocked: '完成人机验证后下载 (.dmg)',
-        vaultBtnUnlocked: '立即下载 .dmg 安装包 (15.6 MB)',
+        vaultBtnUnlocked: '立即下载 .dmg 安装包 (35.8 MB)',
         refreshBtn: '重新加载验证'
       },
       modal: {
@@ -66,7 +66,7 @@
         sub: '通过 Cloudflare Turnstile 与 ATLAS Edge 校验后将自动开始传输安装包。',
         statusWaiting: '请完成上方验证组件，校验成功后将自动触发安全下载。',
         downloadBtn: '等待验证完成',
-        downloadBtnReady: '立即下载 .dmg (15.6 MB)'
+        downloadBtnReady: '立即下载 .dmg (35.8 MB)'
       },
       ios: {
         title: 'ATLAS for iOS / iPadOS',
@@ -112,7 +112,7 @@
         guideTitle: 'macOS 三步安装与首次授权',
         guideSub: '适用于 macOS 14.0+（含 Sonoma / Sequoia / Tahoe 及后续版本）',
         steps: [
-          '<strong>挂载镜像并拖入应用程序：</strong>双击打开 <code class="dl-inline-code">ATLAS-2.0-macOS-Universal.dmg</code>，将 <strong>ATLAS.app</strong> 拖动到右侧 <code class="dl-inline-code">Applications</code> 文件夹。',
+          '<strong>挂载镜像并拖入应用程序：</strong>双击打开 <code class="dl-inline-code">ATLAS-2.0.1-macOS-Universal.dmg</code>，将 <strong>ATLAS.app</strong> 拖动到右侧 <code class="dl-inline-code">Applications</code> 文件夹。',
           '<strong>处理 Gatekeeper 安全提示：</strong>如系统提示「无法打开，因为 Apple 无法检查其是否包含恶意软件」，请先点击「完成」，再前往 <strong>系统设置 → 隐私与安全性 → 仍要打开</strong> 确认执行。',
           '<strong>命令行快捷选项（高级用户）：</strong>将应用放入应用程序目录后，亦可运行 <code class="dl-inline-code">xattr -rd com.apple.quarantine /Applications/ATLAS.app</code> 清除浏览器下载隔离标记。'
         ]
@@ -122,7 +122,7 @@
         colOs: '系统要求',
         colMode: '分发途径与上线说明',
         rows: [
-          ['<strong>Mac (macOS)</strong>', 'macOS 14.0+ (arm64 + x86_64)', '官网通过 Cloudflare Turnstile 验证后直接下载 DMG（15.6 MB）'],
+          ['<strong>Mac (macOS)</strong>', 'macOS 14.0+ (arm64 + x86_64)', '官网通过 Cloudflare Turnstile 验证后直接下载 DMG（35.8 MB）'],
           ['<strong>iPhone</strong>', 'iOS 17.0+', 'App Store 提交审核，正式推出时间依据 Apple 官方审批时间而定'],
           ['<strong>iPhone Duo</strong>', 'iOS (双屏折叠自适应)', '与 iOS 主版本统筹送审，推出时间依据 Apple 官方审批时间而定'],
           ['<strong>iPad</strong>', 'iPadOS 17.0+', '支持横竖分栏与台前调度，推出时间依据 Apple 官方审批时间而定']
@@ -154,11 +154,11 @@
       title: '下載 ATLAS 2.0 - macOS 原生用戶端與多端發佈說明',
       description: '通過人機安全驗證後下載 ATLAS 2.0 macOS Universal 原生用戶端（.dmg，相容 Apple Silicon 與 Intel）；查看 iOS 端（包括 iPhone、iPhone Duo 與 iPad）審批與上線說明。',
       hero: {
-        pill: 'ATLAS 2.0 (Build 2.0)，macOS Universal 已開放下載',
-        title: '下載 ATLAS 2.0<br>原生空間工作台',
+        pill: 'ATLAS 2.0.1 (Build 201)，macOS Universal 已開放下載',
+        title: '下載 ATLAS 2.0.1<br>原生空間工作台',
         lead: '面向 macOS 的 SwiftUI 原生用戶端現已打包上線，支援 Apple Silicon 與 Intel 雙架構。每次取得安裝包均經 Cloudflare Turnstile 人機驗證與伺服器端簽發保護。iOS 端（涵蓋 iPhone、iPhone Duo 與 iPad）正式推出時間將嚴格根據 Apple 官方審批時間而定。',
         primaryCta: '人機驗證並下載 macOS (.dmg)',
-        primaryCtaUnlocked: '立即下載 ATLAS 2.0 (.dmg)',
+        primaryCtaUnlocked: '立即下載 ATLAS 2.0.1 (.dmg)',
         secondaryCta: 'iPhone / iPhone Duo / iPad',
         tertiaryCta: 'SHA-256 校驗',
         metaArch: 'Universal arm64 + x86_64',
@@ -195,15 +195,15 @@
         step1: '1. 人機驗證',
         step2: '2. Edge 驗簽',
         step3: '3. 釋放下戴',
-        statusWaiting: '請完成上方人機驗證以解鎖 ATLAS-2.0-macOS-Universal.dmg (15.6 MB)。',
+        statusWaiting: '請完成上方人機驗證以解鎖 ATLAS-2.0.1-macOS-Universal.dmg (35.8 MB)。',
         statusVerifying: '正在向 ATLAS Edge 伺服器核驗 Cloudflare Turnstile 單次憑證…',
-        statusUnlocked: '人機驗證已通過，可立即安全下載 ATLAS-2.0-macOS-Universal.dmg。',
-        statusDownloading: '安全驗證已通過，正在啟動 ATLAS-2.0-macOS-Universal.dmg 下載…',
+        statusUnlocked: '人機驗證已通過，可立即安全下載 ATLAS-2.0.1-macOS-Universal.dmg。',
+        statusDownloading: '安全驗證已通過，正在啟動 ATLAS-2.0.1-macOS-Universal.dmg 下載…',
         statusFileProto: '偵測到本機 file:// 協議：請於 http(s)://（如 https://wwwatlasai.com 或 localhost）下完成 Cloudflare Turnstile 驗證後下載。',
         statusUnconfigured: '未偵測到 Cloudflare Turnstile 設定，安裝包維持鎖定。',
         statusFailed: '人機驗證未通過或已過期，請點擊下方重新完成驗證。',
         vaultBtnLocked: '完成人機驗證後下載 (.dmg)',
-        vaultBtnUnlocked: '立即下載 .dmg 安裝包 (15.6 MB)',
+        vaultBtnUnlocked: '立即下載 .dmg 安裝包 (35.8 MB)',
         refreshBtn: '重新載入驗證'
       },
       modal: {
@@ -211,7 +211,7 @@
         sub: '通過 Cloudflare Turnstile 與 ATLAS Edge 校驗後將自動開始傳輸安裝包。',
         statusWaiting: '請完成上方驗證元件，校驗成功後將自動觸發安全下載。',
         downloadBtn: '等待驗證完成',
-        downloadBtnReady: '立即下載 .dmg (15.6 MB)'
+        downloadBtnReady: '立即下載 .dmg (35.8 MB)'
       },
       ios: {
         title: 'ATLAS for iOS / iPadOS',
@@ -257,7 +257,7 @@
         guideTitle: 'macOS 三步安裝與首次授權',
         guideSub: '適用於 macOS 14.0+（含 Sequoia / Tahoe 及後續版本）',
         steps: [
-          '<strong>掛載映像並拖入應用程式：</strong>雙擊開啟 <code class="dl-inline-code">ATLAS-2.0-macOS-Universal.dmg</code>，將 <strong>ATLAS.app</strong> 拖曳至右側 <code class="dl-inline-code">Applications</code> 資料夾。',
+          '<strong>掛載映像並拖入應用程式：</strong>雙擊開啟 <code class="dl-inline-code">ATLAS-2.0.1-macOS-Universal.dmg</code>，將 <strong>ATLAS.app</strong> 拖曳至右側 <code class="dl-inline-code">Applications</code> 資料夾。',
           '<strong>處理 Gatekeeper 安全提示：</strong>如系統提示無法驗證開發者，請先點擊「完成」，再前往 <strong>系統設定 → 私隱與保安 → 仍要開啟</strong> 確認執行。',
           '<strong>命令列快捷選項（進階用戶）：</strong>將應用放入應用程式目錄後，亦可執行 <code class="dl-inline-code">xattr -rd com.apple.quarantine /Applications/ATLAS.app</code> 清除下載隔離標記。'
         ]
@@ -267,7 +267,7 @@
         colOs: '系統要求',
         colMode: '分發途徑與上線說明',
         rows: [
-          ['<strong>Mac (macOS)</strong>', 'macOS 14.0+ (arm64 + x86_64)', '官網經 Cloudflare Turnstile 驗證後直接下載 DMG（15.6 MB）'],
+          ['<strong>Mac (macOS)</strong>', 'macOS 14.0+ (arm64 + x86_64)', '官網經 Cloudflare Turnstile 驗證後直接下載 DMG（35.8 MB）'],
           ['<strong>iPhone</strong>', 'iOS 17.0+', 'App Store 提交審核，正式推出時間依 Apple 官方審批時間而定'],
           ['<strong>iPhone Duo</strong>', 'iOS (雙屏摺疊自適應)', '與 iOS 主版本統籌送審，推出時間依 Apple 官方審批時間而定'],
           ['<strong>iPad</strong>', 'iPadOS 17.0+', '支援橫豎分欄與幕前調度，推出時間依 Apple 官方審批時間而定']
@@ -299,11 +299,11 @@
       title: '下載 ATLAS 2.0 - macOS 原生用戶端與多端發布說明',
       description: '通過人機安全驗證後下載 ATLAS 2.0 macOS Universal 原生用戶端（.dmg，相容 Apple Silicon 與 Intel）；查看 iOS 端（包括 iPhone、iPhone Duo 與 iPad）審核與上線說明。',
       hero: {
-        pill: 'ATLAS 2.0 (Build 2.0)，macOS Universal 已開放下載',
-        title: '下載 ATLAS 2.0<br>原生空間工作台',
+        pill: 'ATLAS 2.0.1 (Build 201)，macOS Universal 已開放下載',
+        title: '下載 ATLAS 2.0.1<br>原生空間工作台',
         lead: '面向 macOS 的 SwiftUI 原生用戶端現已打包上線，支援 Apple Silicon 與 Intel 雙架構。每次取得安裝檔均經 Cloudflare Turnstile 人機驗證與伺服器端簽發保護。iOS 端（涵蓋 iPhone、iPhone Duo 與 iPad）正式推出時間將依 Apple 官方審核時間而定。',
         primaryCta: '人機驗證並下載 macOS (.dmg)',
-        primaryCtaUnlocked: '立即下載 ATLAS 2.0 (.dmg)',
+        primaryCtaUnlocked: '立即下載 ATLAS 2.0.1 (.dmg)',
         secondaryCta: 'iPhone / iPhone Duo / iPad',
         tertiaryCta: 'SHA-256 校驗',
         metaArch: 'Universal arm64 + x86_64',
@@ -340,15 +340,15 @@
         step1: '1. 人機驗證',
         step2: '2. Edge 驗簽',
         step3: '3. 釋放下戴',
-        statusWaiting: '請完成上方人機驗證以解鎖 ATLAS-2.0-macOS-Universal.dmg (15.6 MB)。',
+        statusWaiting: '請完成上方人機驗證以解鎖 ATLAS-2.0.1-macOS-Universal.dmg (35.8 MB)。',
         statusVerifying: '正在向 ATLAS Edge 伺服器核驗 Cloudflare Turnstile 單次憑證…',
-        statusUnlocked: '人機驗證已通過，可立即安全下載 ATLAS-2.0-macOS-Universal.dmg。',
-        statusDownloading: '安全驗證已通過，正在啟動 ATLAS-2.0-macOS-Universal.dmg 下載…',
+        statusUnlocked: '人機驗證已通過，可立即安全下載 ATLAS-2.0.1-macOS-Universal.dmg。',
+        statusDownloading: '安全驗證已通過，正在啟動 ATLAS-2.0.1-macOS-Universal.dmg 下載…',
         statusFileProto: '偵測到本機 file:// 通訊協定：請於 http(s)://（如 https://wwwatlasai.com 或 localhost）下完成 Cloudflare Turnstile 驗證後下載。',
         statusUnconfigured: '未偵測到 Cloudflare Turnstile 設定，安裝檔維持鎖定。',
         statusFailed: '人機驗證未通過或已過期，請點擊下方重新完成驗證。',
         vaultBtnLocked: '完成人機驗證後下載 (.dmg)',
-        vaultBtnUnlocked: '立即下載 .dmg 安裝檔 (15.6 MB)',
+        vaultBtnUnlocked: '立即下載 .dmg 安裝檔 (35.8 MB)',
         refreshBtn: '重新載入驗證'
       },
       modal: {
@@ -356,7 +356,7 @@
         sub: '通過 Cloudflare Turnstile 與 ATLAS Edge 校驗後將自動開始傳輸安裝檔。',
         statusWaiting: '請完成上方驗證元件，校驗成功後將自動觸發安全下載。',
         downloadBtn: '等待驗證完成',
-        downloadBtnReady: '立即下載 .dmg (15.6 MB)'
+        downloadBtnReady: '立即下載 .dmg (35.8 MB)'
       },
       ios: {
         title: 'ATLAS for iOS / iPadOS',
@@ -402,7 +402,7 @@
         guideTitle: 'macOS 三步安裝與首次授權',
         guideSub: '適用於 macOS 14.0+（含 Sequoia / Tahoe 及後續版本）',
         steps: [
-          '<strong>掛載映像並拖入應用程式：</strong>雙擊開啟 <code class="dl-inline-code">ATLAS-2.0-macOS-Universal.dmg</code>，將 <strong>ATLAS.app</strong> 拖曳至右側 <code class="dl-inline-code">Applications</code> 資料夾。',
+          '<strong>掛載映像並拖入應用程式：</strong>雙擊開啟 <code class="dl-inline-code">ATLAS-2.0.1-macOS-Universal.dmg</code>，將 <strong>ATLAS.app</strong> 拖曳至右側 <code class="dl-inline-code">Applications</code> 資料夾。',
           '<strong>處理 Gatekeeper 安全提示：</strong>若系統提示無法驗證開發者，請先點擊「完成」，再前往 <strong>系統設定 → 隱私權與安全性 → 仍要開啟</strong> 確認執行。',
           '<strong>終端機快捷選項（進階使用者）：</strong>將應用放入應用程式目錄後，亦可執行 <code class="dl-inline-code">xattr -rd com.apple.quarantine /Applications/ATLAS.app</code> 清除下載隔離標記。'
         ]
@@ -412,7 +412,7 @@
         colOs: '系統需求',
         colMode: '分發途徑與上線說明',
         rows: [
-          ['<strong>Mac (macOS)</strong>', 'macOS 14.0+ (arm64 + x86_64)', '官網經 Cloudflare Turnstile 驗證後直接下載 DMG（15.6 MB）'],
+          ['<strong>Mac (macOS)</strong>', 'macOS 14.0+ (arm64 + x86_64)', '官網經 Cloudflare Turnstile 驗證後直接下載 DMG（35.8 MB）'],
           ['<strong>iPhone</strong>', 'iOS 17.0+', 'App Store 提交審核，正式推出時間依 Apple 官方審核進度而定'],
           ['<strong>iPhone Duo</strong>', 'iOS (雙螢幕摺疊自適應)', '與 iOS 主版本統籌送審，推出時間依 Apple 官方審核進度而定'],
           ['<strong>iPad</strong>', 'iPadOS 17.0+', '支援橫豎分欄與幕前調度，推出時間依 Apple 官方審核進度而定']
@@ -444,11 +444,11 @@
       title: 'Download ATLAS 2.0 - Native macOS & Apple Ecosystem',
       description: 'Complete human verification to download ATLAS 2.0 Universal native macOS (.dmg for Apple Silicon & Intel). View iOS approval notice for iPhone, iPhone Duo, and iPad.',
       hero: {
-        pill: 'ATLAS 2.0 (Build 2.0), macOS Universal Ready',
-        title: 'Download ATLAS 2.0<br>Native Spatial Workspace',
+        pill: 'ATLAS 2.0.1 (Build 201), macOS Universal Ready',
+        title: 'Download ATLAS 2.0.1<br>Native Spatial Workspace',
         lead: 'The native SwiftUI desktop app for macOS is ready for direct download on Apple Silicon and Intel Macs after passing Cloudflare Turnstile human verification. iOS releases, covering iPhone, iPhone Duo, and iPad, depend strictly on Apple App Review approval timing.',
         primaryCta: 'Verify & Download macOS (.dmg)',
-        primaryCtaUnlocked: 'Download ATLAS 2.0 (.dmg)',
+        primaryCtaUnlocked: 'Download ATLAS 2.0.1 (.dmg)',
         secondaryCta: 'iPhone / iPhone Duo / iPad',
         tertiaryCta: 'SHA-256 Checksum',
         metaArch: 'Universal arm64 + x86_64',
@@ -485,15 +485,15 @@
         step1: '1. Human Check',
         step2: '2. Edge Verify',
         step3: '3. Unlock DMG',
-        statusWaiting: 'Complete the Turnstile check above to unlock ATLAS-2.0-macOS-Universal.dmg (15.6 MB).',
+        statusWaiting: 'Complete the Turnstile check above to unlock ATLAS-2.0.1-macOS-Universal.dmg (35.8 MB).',
         statusVerifying: 'Verifying one-time Turnstile token with ATLAS Edge server…',
-        statusUnlocked: 'Verification succeeded. You may now download ATLAS-2.0-macOS-Universal.dmg.',
-        statusDownloading: 'Verification confirmed. Starting download of ATLAS-2.0-macOS-Universal.dmg…',
+        statusUnlocked: 'Verification succeeded. You may now download ATLAS-2.0.1-macOS-Universal.dmg.',
+        statusDownloading: 'Verification confirmed. Starting download of ATLAS-2.0.1-macOS-Universal.dmg…',
         statusFileProto: 'Local file:// origin detected. Open via https://wwwatlasai.com or http://localhost to run Cloudflare Turnstile verification.',
         statusUnconfigured: 'Turnstile site key is unavailable. Binary download remains locked.',
         statusFailed: 'Human verification failed or expired. Please reload and verify again.',
         vaultBtnLocked: 'Complete Verification to Download (.dmg)',
-        vaultBtnUnlocked: 'Download .dmg Now (15.6 MB)',
+        vaultBtnUnlocked: 'Download .dmg Now (35.8 MB)',
         refreshBtn: 'Reload Verification'
       },
       modal: {
@@ -501,7 +501,7 @@
         sub: 'Your macOS Universal installer will start downloading immediately after Cloudflare Turnstile and server validation pass.',
         statusWaiting: 'Complete the challenge above to authorize and begin the download.',
         downloadBtn: 'Awaiting Verification',
-        downloadBtnReady: 'Download .dmg Now (15.6 MB)'
+        downloadBtnReady: 'Download .dmg Now (35.8 MB)'
       },
       ios: {
         title: 'ATLAS for iOS / iPadOS',
@@ -547,7 +547,7 @@
         guideTitle: '3-Step macOS Install & Approval',
         guideSub: 'For macOS 14.0+ (Sonoma, Sequoia, and newer)',
         steps: [
-          '<strong>Mount & Drag to Applications:</strong> Open <code class="dl-inline-code">ATLAS-2.0-macOS-Universal.dmg</code> and drag <strong>ATLAS.app</strong> into the <code class="dl-inline-code">Applications</code> alias.',
+          '<strong>Mount & Drag to Applications:</strong> Open <code class="dl-inline-code">ATLAS-2.0.1-macOS-Universal.dmg</code> and drag <strong>ATLAS.app</strong> into the <code class="dl-inline-code">Applications</code> alias.',
           '<strong>Approve in macOS Gatekeeper:</strong> If macOS warns that the developer cannot be verified, click Done and open <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>.',
           '<strong>Optional Terminal Method:</strong> After copying ATLAS.app to /Applications, clear the quarantine attribute via <code class="dl-inline-code">xattr -rd com.apple.quarantine /Applications/ATLAS.app</code>.'
         ]
@@ -557,7 +557,7 @@
         colOs: 'Minimum OS',
         colMode: 'Distribution & Release Status',
         rows: [
-          ['<strong>Mac (macOS)</strong>', 'macOS 14.0+ (arm64 + x86_64)', 'Direct Universal DMG download (15.6 MB) after Turnstile human check'],
+          ['<strong>Mac (macOS)</strong>', 'macOS 14.0+ (arm64 + x86_64)', 'Direct Universal DMG download (35.8 MB) after Turnstile human check'],
           ['<strong>iPhone</strong>', 'iOS 17.0+', 'Submitted for App Store review; release timing depends on Apple approval'],
           ['<strong>iPhone Duo</strong>', 'iOS (Foldable Dual-Screen)', 'Coordinated iOS submission; release timing depends on Apple approval'],
           ['<strong>iPad</strong>', 'iPadOS 17.0+', 'Split workspace & Stage Manager; release timing depends on Apple approval']
@@ -589,11 +589,11 @@
       title: 'ATLAS 2.0 をダウンロード - macOS ネイティブ版 & iOS 案内',
       description: 'Cloudflare Turnstile 人間認証後に ATLAS 2.0 macOS Universal ネイティブアプリ（.dmg）をダウンロード。iPhone・iPhone Duo・iPad 対応 iOS 版の審査スケジュールも掲載。',
       hero: {
-        pill: 'ATLAS 2.0 (Build 2.0) · macOS Universal 公開中 · iOS 審査中',
+        pill: 'ATLAS 2.0.1 (Build 201) · macOS Universal 公開中 · iOS 審査中',
         title: 'ATLAS 2.0 をダウンロード<br>空間ネイティブ作業基盤',
         lead: 'Apple Silicon / Intel 両対応の SwiftUI ネイティブ macOS クライアントを公開しています。ダウンロード前には Cloudflare Turnstile とサーバー署名検証による人間認証が必要です。iOS 版（iPhone・iPhone Duo・iPad）の公開時期は Apple の公式審査スケジュールに準じます。',
         primaryCta: '人間認証して macOS 版 (.dmg) を取得',
-        primaryCtaUnlocked: '今すぐダウンロード ATLAS 2.0 (.dmg)',
+        primaryCtaUnlocked: '今すぐダウンロード ATLAS 2.0.1 (.dmg)',
         secondaryCta: 'iPhone · Duo · iPad 状況',
         tertiaryCta: 'SHA-256 検証',
         metaArch: 'Universal arm64 + x86_64',
@@ -630,15 +630,15 @@
         step1: '1. 人間認証',
         step2: '2. Edge 検証',
         step3: '3. 配布解除',
-        statusWaiting: '上の Turnstile 認証を完了すると ATLAS-2.0-macOS-Universal.dmg (15.6 MB) が解除されます。',
+        statusWaiting: '上の Turnstile 認証を完了すると ATLAS-2.0.1-macOS-Universal.dmg (35.8 MB) が解除されます。',
         statusVerifying: 'ATLAS Edge サーバーで Turnstile トークンを検証中…',
         statusUnlocked: '認証が完了しました。今すぐ安全にダウンロードできます。',
-        statusDownloading: '認証を確認しました。ATLAS-2.0-macOS-Universal.dmg のダウンロードを開始しています…',
+        statusDownloading: '認証を確認しました。ATLAS-2.0.1-macOS-Universal.dmg のダウンロードを開始しています…',
         statusFileProto: 'ローカル file:// 環境のため認証できません。https://wwwatlasai.com または localhost 経由でアクセスしてください。',
         statusUnconfigured: 'Turnstile 設定が見つからないためダウンロードはロックされています。',
         statusFailed: '認証に失敗したか期限切れです。もう一度お試しください。',
         vaultBtnLocked: '認証を完了してダウンロード (.dmg)',
-        vaultBtnUnlocked: '.dmg を今すぐダウンロード (15.6 MB)',
+        vaultBtnUnlocked: '.dmg を今すぐダウンロード (35.8 MB)',
         refreshBtn: '認証を再読み込み'
       },
       modal: {
@@ -646,7 +646,7 @@
         sub: 'Cloudflare Turnstile と ATLAS Edge サーバー検証を通過すると自動でダウンロードが始まります。',
         statusWaiting: '上のウィジェットを完了してダウンロードを許可してください。',
         downloadBtn: '認証完了待ち',
-        downloadBtnReady: '.dmg をダウンロード (15.6 MB)'
+        downloadBtnReady: '.dmg をダウンロード (35.8 MB)'
       },
       ios: {
         title: 'ATLAS for iOS / iPadOS',
@@ -692,7 +692,7 @@
         guideTitle: 'macOS 3ステップ導入手順',
         guideSub: 'macOS 14.0 以降向け',
         steps: [
-          '<strong>DMG を開いて Applications へコピー：</strong><code class="dl-inline-code">ATLAS-2.0-macOS-Universal.dmg</code> を開き、<strong>ATLAS.app</strong> を <code class="dl-inline-code">Applications</code> へドラッグします。',
+          '<strong>DMG を開いて Applications へコピー：</strong><code class="dl-inline-code">ATLAS-2.0.1-macOS-Universal.dmg</code> を開き、<strong>ATLAS.app</strong> を <code class="dl-inline-code">Applications</code> へドラッグします。',
           '<strong>Gatekeeper の初回許可：</strong>「開発元を検証できないため開けません」と表示された場合は「完了」を押し、<strong>システム設定 → プライバシーとセキュリティ → このまま開く</strong> を選択してください。',
           '<strong>ターミナルでの解除（任意）：</strong>Applications へ配置後、<code class="dl-inline-code">xattr -rd com.apple.quarantine /Applications/ATLAS.app</code> を実行することもできます。'
         ]
@@ -702,7 +702,7 @@
         colOs: '最小 OS 要件',
         colMode: '配布方法・ステータス',
         rows: [
-          ['<strong>Mac (macOS)</strong>', 'macOS 14.0+ (arm64 + x86_64)', 'Turnstile 人間認証完了後に Universal DMG（15.6 MB）を直接配布'],
+          ['<strong>Mac (macOS)</strong>', 'macOS 14.0+ (arm64 + x86_64)', 'Turnstile 人間認証完了後に Universal DMG（35.8 MB）を直接配布'],
           ['<strong>iPhone</strong>', 'iOS 17.0+', 'App Store 審査提出中（公開時期は Apple 審査状況に準拠）'],
           ['<strong>iPhone Duo</strong>', 'iOS（折りたたみデュアル画面）', 'iOS 版と統合審査提出（公開時期は Apple 審査状況に準拠）'],
           ['<strong>iPad</strong>', 'iPadOS 17.0+', '3カラム＆ステージマネージャ対応（公開時期は Apple 審査状況に準拠）']
@@ -734,11 +734,11 @@
       title: 'ATLAS 2.0 다운로드 - macOS 네이티브 및 iOS 출시 안내',
       description: 'Cloudflare Turnstile 사람 확인 보안 인증 후 ATLAS 2.0 macOS Universal 앱(.dmg)을 다운로드하세요. iPhone, iPhone Duo, iPad 심사 일정 안내 포함.',
       hero: {
-        pill: 'ATLAS 2.0 (Build 2.0) · macOS Universal 준비 완료 · iOS 심사 대기',
+        pill: 'ATLAS 2.0.1 (Build 201) · macOS Universal 준비 완료 · iOS 심사 대기',
         title: 'ATLAS 2.0 다운로드<br>네이티브 공간 워크스페이스',
         lead: 'Apple Silicon 및 Intel Mac을 지원하는 SwiftUI 네이티브 클라이언트를 다운로드하세요. 모든 설치 파일 요청은 Cloudflare Turnstile 사람 확인 보안 검증을 거칩니다. iPhone, iPhone Duo, iPad용 iOS 출시 일정은 Apple 공식 심사 승인 일정에 따라 결정됩니다.',
         primaryCta: '보안 인증 후 macOS (.dmg) 다운로드',
-        primaryCtaUnlocked: 'ATLAS 2.0 지금 다운로드 (.dmg)',
+        primaryCtaUnlocked: 'ATLAS 2.0.1 지금 다운로드 (.dmg)',
         secondaryCta: 'iPhone · Duo · iPad 일정',
         tertiaryCta: 'SHA-256 무결성',
         metaArch: 'Universal arm64 + x86_64',
@@ -775,15 +775,15 @@
         step1: '1. 사람 확인',
         step2: '2. Edge 검증',
         step3: '3. 다운로드 해제',
-        statusWaiting: '위 보안 인증을 완료하면 ATLAS-2.0-macOS-Universal.dmg (15.6 MB)가 잠금 해제됩니다.',
+        statusWaiting: '위 보안 인증을 완료하면 ATLAS-2.0.1-macOS-Universal.dmg (35.8 MB)가 잠금 해제됩니다.',
         statusVerifying: 'ATLAS Edge 서버에서 Turnstile 토큰을 검증하는 중…',
         statusUnlocked: '보안 인증이 완료되었습니다. 지금 안전하게 다운로드할 수 있습니다.',
-        statusDownloading: '인증이 확인되어 ATLAS-2.0-macOS-Universal.dmg 다운로드를 시작합니다…',
+        statusDownloading: '인증이 확인되어 ATLAS-2.0.1-macOS-Universal.dmg 다운로드를 시작합니다…',
         statusFileProto: '로컬 file:// 환경에서는 Turnstile 인증이 제한됩니다. https://wwwatlasai.com 또는 localhost에서 접속해 주세요.',
         statusUnconfigured: 'Turnstile 구성이 확인되지 않아 다운로드가 잠금 상태로 유지됩니다.',
         statusFailed: '인증에 실패했거나 만료되었습니다. 다시 시도해 주세요.',
         vaultBtnLocked: '인증 완료 후 다운로드 (.dmg)',
-        vaultBtnUnlocked: '.dmg 지금 다운로드 (15.6 MB)',
+        vaultBtnUnlocked: '.dmg 지금 다운로드 (35.8 MB)',
         refreshBtn: '인증 다시 불러오기'
       },
       modal: {
@@ -791,7 +791,7 @@
         sub: 'Cloudflare Turnstile과 ATLAS Edge 검증이 완료되면 설치 파일이 자동으로 다운로드됩니다.',
         statusWaiting: '위의 보안 확인 위젯을 완료하면 다운로드가 즉시 시작됩니다.',
         downloadBtn: '인증 완료 대기 중',
-        downloadBtnReady: '.dmg 지금 다운로드 (15.6 MB)'
+        downloadBtnReady: '.dmg 지금 다운로드 (35.8 MB)'
       },
       ios: {
         title: 'ATLAS for iOS / iPadOS',
@@ -837,7 +837,7 @@
         guideTitle: 'macOS 3단계 설치 및 실행',
         guideSub: 'macOS 14.0 이상 지원',
         steps: [
-          '<strong>DMG 마운트 및 응용 프로그램 복사:</strong> <code class="dl-inline-code">ATLAS-2.0-macOS-Universal.dmg</code>를 열고 <strong>ATLAS.app</strong>을 <code class="dl-inline-code">Applications</code> 폴더로 드래그합니다.',
+          '<strong>DMG 마운트 및 응용 프로그램 복사:</strong> <code class="dl-inline-code">ATLAS-2.0.1-macOS-Universal.dmg</code>를 열고 <strong>ATLAS.app</strong>을 <code class="dl-inline-code">Applications</code> 폴더로 드래그합니다.',
           '<strong>Gatekeeper 보안 허용:</strong> 개발자를 확인할 수 없다는 경고가 표시되면 완료를 누른 뒤 <strong>시스템 설정 → 개인정보 보호 및 보안 → 확인 없이 열기</strong>를 클릭하세요.',
           '<strong>터미널 옵션(선택):</strong> 응용 프로그램 폴더로 복사한 후 <code class="dl-inline-code">xattr -rd com.apple.quarantine /Applications/ATLAS.app</code> 명령으로 격리 속성을 제거할 수 있습니다.'
         ]
@@ -847,7 +847,7 @@
         colOs: '최소 OS',
         colMode: '배포 방식 및 출시 상태',
         rows: [
-          ['<strong>Mac (macOS)</strong>', 'macOS 14.0+ (arm64 + x86_64)', 'Turnstile 사람 확인 인증 후 DMG (15.6 MB) 직접 다운로드'],
+          ['<strong>Mac (macOS)</strong>', 'macOS 14.0+ (arm64 + x86_64)', 'Turnstile 사람 확인 인증 후 DMG (35.8 MB) 직접 다운로드'],
           ['<strong>iPhone</strong>', 'iOS 17.0+', 'App Store 심사 제출, 출시 일정은 Apple 승인 기준'],
           ['<strong>iPhone Duo</strong>', 'iOS (폴더블 듀얼 디스플레이)', 'iOS 통합 라인업 심사 제출, Apple 승인 일정 기준'],
           ['<strong>iPad</strong>', 'iPadOS 17.0+', '분할 워크스페이스 및 스테이지 매니저, Apple 승인 일정 기준']

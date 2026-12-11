@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>ATLAS for macOS Updates</title>
+    <link>https://wwwatlasai.com/download.html</link>
+    <description>Official ATLAS macOS Universal releases and release notes.</description>
+    <language>zh-CN</language>
+    <item>
+      <title>ATLAS 2.0.1 (Build 201)</title>
+      <pubDate>Fri, 11 Dec 2026 14:55:00 +0800</pubDate>
+      <sparkle:version>201</sparkle:version>
+      <sparkle:shortVersionString>2.0.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[
+        <ul>
+          <li>修复 macOS 根视图 100Hz 空载循环重建问题，将空载 CPU 占用从 63.5% 降至 0.0%。</li>
+          <li>新增 Keychain 读取内存缓存、预计算概览趋势曲线与日历 O(1) 索引，大幅提升滚动顺滑度。</li>
+        </ul>
+      ]]></description>
+      <enclosure
+        url="https://wwwatlasai.com/assets/downloads/ATLAS-2.0.1-macOS-Universal.dmg"
+        length="35829886"
+        type="application/x-apple-diskimage"
+      />
+    </item>
+  </channel>
+</rss>

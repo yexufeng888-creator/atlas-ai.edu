@@ -1,0 +1,22 @@
+{
+  "product": "ATLAS for macOS",
+  "version": "2.0.1",
+  "build": "201",
+  "released_at": "2026-12-11T14:55:00+08:00",
+  "minimum_os": "14.0",
+  "architectures": ["arm64", "x86_64"],
+  "macos": {
+    "filename": "ATLAS-2.0.1-macOS-Universal.dmg",
+    "url": "https://wwwatlasai.com/assets/downloads/ATLAS-2.0.1-macOS-Universal.dmg",
+    "relative_path": "assets/downloads/ATLAS-2.0.1-macOS-Universal.dmg",
+    "size_bytes": 35829886,
+    "size_label": "35.8 MB",
+    "sha256": "fb482c899d22646ce2145e83b24273bd27a4a6ca69df3624edcd3c80c8987593",
+    "signing": "Apple Development (App Sandbox · Hardened Runtime)"
+  },
+  "release_notes": [
+    "Eliminated the ~100Hz root SwiftUI transaction invalidation loop on macOS, cutting idle CPU usage from 63.5% down to 0.0%.",
+    "Added thread-safe in-memory Keychain read/write caching and avoided per-scroll-frame transform/hover re-rasterization hitches.",
+    "Precomputed 7-day overview trend points and O(1) calendar day indexes for smoother navigation across Overview, Insights, and Workspace."
+  ]
+}

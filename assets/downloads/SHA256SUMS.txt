@@ -1,1 +1,1 @@
-84373f6c8a45d5a6605bf6d7260dddfe4fed79fa4711fc459446cbf4aa414059  ATLAS-2.0-macOS-Universal.dmg
+fb482c899d22646ce2145e83b24273bd27a4a6ca69df3624edcd3c80c8987593  ATLAS-2.0.1-macOS-Universal.dmg
