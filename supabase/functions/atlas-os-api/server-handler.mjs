@@ -35,6 +35,15 @@ import {
     verifyStoreKitSignedTransaction,
     verifyTurnstileToken
 } from './billing.mjs';
+import {
+    assertPatAuthorization,
+    generatePersonalApiToken,
+    makeShareSlug,
+    normalizeShareInput,
+    sanitizeScopes,
+    sanitizeShareSlug,
+    sha256Hex
+} from './portal.mjs';
 
 export class APIError extends Error {
     constructor(status, message, details = null) {
@@ -2079,6 +2088,21 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                 body: check
             };
         }
+        if (path === '/api/shares/public' && method === 'GET') {
+            const slug = sanitizeShareSlug(query.get('slug') || payload.slug || '');
+            if (!slug) throw new APIError(400, 'Valid share slug is required.');
+            if (typeof db.findSharedSnapshot !== 'function') {
+                throw new APIError(503, 'Shared snapshots storage is not enabled.');
+            }
+            const snapshot = await db.findSharedSnapshot(slug);
+            if (!snapshot || (snapshot.expires_at && Date.parse(snapshot.expires_at) <= Date.now())) {
+                throw new APIError(404, 'Shared snapshot was not found or has expired.');
+            }
+            return {
+                status: 200,
+                body: { share: withoutUserId(snapshot) }
+            };
+        }
 
         const authResult = await authenticateUser(request);
         const authSession = typeof authResult === 'string'
@@ -2086,6 +2110,7 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
             : authResult;
         const userId = authSession?.userId;
         if (!userId) throw new APIError(401, 'Please sign in to use ATLAS.');
+        assertPatAuthorization(authSession, method, path, APIError);
 
         if (path === '/api/state' && method === 'GET') {
             return { status: 200, body: await getState(userId) };
@@ -2562,6 +2587,127 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                 throw err;
             }
         }
+        if (path === '/api/devices' && method === 'GET') {
+            const [devices, syncSeq] = await Promise.all([
+                typeof db.listDevicePushTokens === 'function' ? db.listDevicePushTokens(userId) : Promise.resolve([]),
+                typeof db.getCursorSeq === 'function' ? db.getCursorSeq(userId) : Promise.resolve(0)
+            ]);
+            return {
+                status: 200,
+                body: {
+                    devices: (devices || []).map(withoutUserId),
+                    sync_seq: syncSeq
+                }
+            };
+        }
+        if (path === '/api/tokens' && method === 'GET') {
+            if (typeof db.listApiTokens !== 'function') {
+                throw new APIError(503, 'Personal API token storage is not enabled.');
+            }
+            const rows = await db.listApiTokens(userId);
+            return {
+                status: 200,
+                body: {
+                    tokens: (rows || []).map((row) => {
+                        const clean = withoutUserId(row);
+                        delete clean.token_hash;
+                        return clean;
+                    })
+                }
+            };
+        }
+        if (path === '/api/tokens' && method === 'POST') {
+            if (typeof db.insertApiToken !== 'function') {
+                throw new APIError(503, 'Personal API token storage is not enabled.');
+            }
+            const name = text(payload.name, 'name', 80);
+            if (!name) throw new APIError(400, 'Token name is required.');
+            const scopes = sanitizeScopes(payload.scopes);
+            if (!scopes) throw new APIError(400, 'scopes must contain read or write.');
+            const existing = typeof db.listApiTokens === 'function' ? await db.listApiTokens(userId) : [];
+            const activeCount = (existing || []).filter((t) => !t.revoked_at).length;
+            if (activeCount >= 10) {
+                throw new APIError(409, 'Maximum 10 active personal API tokens allowed; revoke an unused token first.');
+            }
+            const generated = generatePersonalApiToken();
+            const tokenHash = await sha256Hex(generated.plaintext);
+            const nowIso = new Date().toISOString();
+            const saved = await db.insertApiToken({
+                id: generated.id,
+                user_id: userId,
+                name,
+                token_prefix: generated.prefix,
+                token_hash: tokenHash,
+                scopes,
+                created_at: nowIso,
+                last_used_at: null,
+                revoked_at: null
+            });
+            const clean = withoutUserId(saved || {
+                id: generated.id,
+                name,
+                token_prefix: generated.prefix,
+                scopes,
+                created_at: nowIso
+            });
+            delete clean.token_hash;
+            return {
+                status: 201,
+                body: {
+                    token: clean,
+                    plaintext_token: generated.plaintext
+                }
+            };
+        }
+        const tokenMatch = path.match(/^\/api\/tokens\/([A-Za-z0-9_-]{4,80})$/);
+        if (tokenMatch && method === 'DELETE') {
+            if (typeof db.revokeApiToken !== 'function') {
+                throw new APIError(503, 'Personal API token storage is not enabled.');
+            }
+            const revoked = await db.revokeApiToken(userId, tokenMatch[1], new Date().toISOString());
+            if (!revoked) throw new APIError(404, 'API token not found or already revoked.');
+            return { status: 200, body: { revoked: true, id: tokenMatch[1] } };
+        }
+        if (path === '/api/shares' && method === 'GET') {
+            if (typeof db.listSharedSnapshots !== 'function') {
+                throw new APIError(503, 'Shared snapshots storage is not enabled.');
+            }
+            const rows = await db.listSharedSnapshots(userId, 20);
+            return {
+                status: 200,
+                body: { shares: (rows || []).map(withoutUserId) }
+            };
+        }
+        if (path === '/api/shares' && method === 'POST') {
+            if (typeof db.insertSharedSnapshot !== 'function') {
+                throw new APIError(503, 'Shared snapshots storage is not enabled.');
+            }
+            const clean = normalizeShareInput(payload, { APIError, text });
+            const slug = makeShareSlug();
+            const created = await db.insertSharedSnapshot({
+                slug,
+                user_id: userId,
+                ...clean,
+                created_at: new Date().toISOString()
+            });
+            return {
+                status: 201,
+                body: {
+                    share: withoutUserId(created || { slug, ...clean }),
+                    share_url: `https://wwwatlasai.com/share.html?s=${slug}`
+                }
+            };
+        }
+        const shareMatch = path.match(/^\/api\/shares\/([A-Za-z0-9_-]{8,48})$/);
+        if (shareMatch && method === 'DELETE') {
+            if (typeof db.deleteSharedSnapshot !== 'function') {
+                throw new APIError(503, 'Shared snapshots storage is not enabled.');
+            }
+            const deleted = await db.deleteSharedSnapshot(userId, shareMatch[1]);
+            if (!deleted) throw new APIError(404, 'Shared snapshot not found.');
+            return { status: 200, body: { deleted: true, slug: shareMatch[1] } };
+        }
+
         if (path === '/api/devices/push-token' && method === 'POST') {
             const deviceId = sanitizeDeviceId(payload.device_id, '');
             if (!deviceId || deviceId.length < 4) {

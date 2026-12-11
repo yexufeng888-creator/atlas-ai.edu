@@ -1,5 +1,6 @@
 import { APIError, createAuthoritativeHandler, objectPayload } from "./server-handler.mjs";
 import { decodeVerifiedJwtClaims } from "./billing.mjs";
+import { mapDirectRestRequest, sha256Hex } from "./portal.mjs";
 
 const MAX_REQUEST_BYTES = 5 * 1024 * 1024;
 const ALLOWED_ORIGINS = new Set([
@@ -93,6 +94,20 @@ async function authenticatedUserId(request) {
     const authorization = request.headers.get("Authorization") ?? "";
     const match = authorization.match(/^Bearer\s+(.+)$/i);
     if (!match || match[1].length > 8192) return null;
+
+    if (match[1].startsWith("atlas_pat_")) {
+        const tokenHash = await sha256Hex(match[1]);
+        const tokenRow = await postgrestAdapter.findApiTokenByHash(tokenHash);
+        if (!tokenRow || tokenRow.revoked_at) return null;
+        postgrestAdapter.touchApiTokenUsage(tokenRow.id, new Date().toISOString()).catch(() => {});
+        return {
+            userId: tokenRow.user_id,
+            email: null,
+            phone: null,
+            amr: ["pat"],
+            tokenScopes: Array.isArray(tokenRow.scopes) ? tokenRow.scopes : ["read"],
+        };
+    }
 
     const supabaseUrl = requiredEnv("SUPABASE_URL").replace(/\/+$/, "");
     const publicKey = projectKey("SUPABASE_PUBLISHABLE_KEYS", [
@@ -454,6 +469,103 @@ const postgrestAdapter = {
             method: "DELETE",
         });
     },
+
+    async listDevicePushTokens(userId) {
+        const rows = await databaseRequest(
+            tablePath("atlas_device_push_tokens", userId, { order: "updated_at.desc" })
+        );
+        return Array.isArray(rows) ? rows : [];
+    },
+
+    async listApiTokens(userId) {
+        const rows = await databaseRequest(
+            tablePath("atlas_api_tokens", userId, {
+                select: "id,user_id,name,token_prefix,scopes,created_at,last_used_at,revoked_at",
+                order: "created_at.desc",
+                limit: "25",
+            })
+        );
+        return Array.isArray(rows) ? rows : [];
+    },
+
+    async insertApiToken(row) {
+        const rows = await databaseRequest("atlas_api_tokens", {
+            method: "POST",
+            body: row,
+            prefer: "return=representation",
+        });
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async findApiTokenByHash(tokenHash) {
+        const query = new URLSearchParams({
+            select: "id,user_id,scopes,revoked_at",
+            token_hash: `eq.${tokenHash}`,
+            revoked_at: "is.null",
+            limit: "1",
+        });
+        const rows = await databaseRequest(`atlas_api_tokens?${query.toString()}`);
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async touchApiTokenUsage(id, ts) {
+        const query = new URLSearchParams({ id: `eq.${id}` });
+        await databaseRequest(`atlas_api_tokens?${query.toString()}`, {
+            method: "PATCH",
+            body: { last_used_at: ts },
+        });
+    },
+
+    async revokeApiToken(userId, id, ts) {
+        const path = tablePath("atlas_api_tokens", userId, {
+            id: `eq.${id}`,
+            revoked_at: "is.null",
+        });
+        const rows = await databaseRequest(path, {
+            method: "PATCH",
+            body: { revoked_at: ts },
+            prefer: "return=representation",
+        });
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async findSharedSnapshot(slug) {
+        const query = new URLSearchParams({
+            select: "*",
+            slug: `eq.${slug}`,
+            limit: "1",
+        });
+        const rows = await databaseRequest(`atlas_shared_snapshots?${query.toString()}`);
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async listSharedSnapshots(userId, limit = 20) {
+        const rows = await databaseRequest(
+            tablePath("atlas_shared_snapshots", userId, {
+                order: "created_at.desc",
+                limit: String(limit),
+            })
+        );
+        return Array.isArray(rows) ? rows : [];
+    },
+
+    async insertSharedSnapshot(row) {
+        const rows = await databaseRequest("atlas_shared_snapshots", {
+            method: "POST",
+            body: row,
+            prefer: "return=representation",
+        });
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async deleteSharedSnapshot(userId, slug) {
+        const path = tablePath("atlas_shared_snapshots", userId, { slug: `eq.${slug}` });
+        const rows = await databaseRequest(path, {
+            method: "DELETE",
+            prefer: "return=representation",
+        });
+        return Array.isArray(rows) && rows.length > 0;
+    },
 };
 
 const { dispatch } = createAuthoritativeHandler(postgrestAdapter, {
@@ -476,15 +588,42 @@ Deno.serve(async (request) => {
         headers.set("Access-Control-Max-Age", "600");
         return new Response(null, { status: 204, headers });
     }
-    if (request.method === "GET" && new URL(request.url).pathname.endsWith("/health")) {
+    const reqUrl = new URL(request.url);
+    if (request.method === "GET" && reqUrl.pathname.endsWith("/health")) {
         return jsonResponse(request, { status: "ok" });
     }
-    if (request.method !== "POST") {
+
+    const directRoute = mapDirectRestRequest(request.method, reqUrl.pathname);
+    if (!directRoute && request.method !== "POST") {
         return jsonResponse(request, { error: "Method not allowed." }, 405);
     }
 
     try {
-        const envelope = await readEnvelope(request);
+        let envelope;
+        if (directRoute) {
+            let payload = {};
+            if (["POST", "PATCH", "PUT"].includes(request.method)) {
+                const raw = await request.text();
+                if (new TextEncoder().encode(raw).byteLength > MAX_REQUEST_BYTES) {
+                    throw new APIError(413, "Request body is too large.");
+                }
+                if (raw.trim()) {
+                    try {
+                        payload = objectPayload(JSON.parse(raw), "request");
+                    } catch {
+                        throw new APIError(400, "Invalid JSON request body.");
+                    }
+                }
+            }
+            envelope = {
+                method: directRoute.method,
+                path: directRoute.path,
+                query: reqUrl.searchParams,
+                payload,
+            };
+        } else {
+            envelope = await readEnvelope(request);
+        }
         const result = await dispatch(request, envelope, authenticatedUserId);
         return jsonResponse(request, result.body, result.status);
     } catch (error) {
