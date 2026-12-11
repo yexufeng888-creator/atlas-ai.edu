@@ -753,7 +753,7 @@ body {
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
     color: white;
 }
 
@@ -2673,5 +2673,210 @@ body {
 
     .attachment-chip {
         max-width: min(13.5rem, 100%);
+    }
+}
+
+
+/* ============================================================
+   ATLAS Ask Arena, Voice Input, Native Handoff & Share Toolbar
+   ============================================================ */
+.chat-topbar-right {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.atlas-native-handoff-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .36rem .72rem;
+    border-radius: 999px;
+    border: 1px solid rgba(103, 232, 249, .32);
+    background: rgba(103, 232, 249, .09);
+    color: #bae6fd;
+    font-size: .72rem;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.atlas-native-handoff-btn:hover {
+    background: rgba(103, 232, 249, .18);
+    color: #fff;
+}
+
+.atlas-arena-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .55rem;
+    padding: .65rem .85rem;
+    margin-bottom: .65rem;
+    border-radius: .85rem;
+    border: 1px solid rgba(103, 164, 255, .28);
+    background: rgba(30, 58, 138, .16);
+}
+
+.atlas-arena-bar[hidden] {
+    display: none;
+}
+
+.atlas-arena-label {
+    font-size: .75rem;
+    font-weight: 700;
+    color: #bae6fd;
+}
+
+.atlas-arena-vs {
+    font-size: .72rem;
+    font-weight: 800;
+    color: #7dd3fc;
+    padding: .15rem .45rem;
+    border-radius: 999px;
+    background: rgba(103, 232, 249, .14);
+}
+
+.atlas-arena-tip {
+    margin-left: auto;
+    font-size: .7rem;
+    color: var(--ask-muted);
+}
+
+.atlas-arena-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .85rem;
+    margin-bottom: .7rem;
+}
+
+.atlas-arena-col {
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+    padding: .85rem;
+    border-radius: .85rem;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(15, 23, 42, .65);
+    min-width: 0;
+}
+
+.atlas-arena-col.is-winner {
+    border-color: rgba(52, 211, 153, .65);
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, .28);
+}
+
+.atlas-arena-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .45rem;
+    padding-bottom: .45rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .09);
+    font-size: .78rem;
+}
+
+.atlas-arena-col-head strong {
+    color: #f8fafc;
+}
+
+.atlas-arena-col-head span {
+    font-size: .68rem;
+    color: #7dd3fc;
+    font-variant-numeric: tabular-nums;
+}
+
+.atlas-arena-col-body {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: .86rem;
+    line-height: 1.65;
+    color: #e2e8f0;
+}
+
+.atlas-arena-vote-btn {
+    align-self: flex-start;
+    margin-top: auto;
+    padding: .3rem .65rem;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, .3);
+    background: rgba(255, 255, 255, .06);
+    color: #e2e8f0;
+    font: inherit;
+    font-size: .7rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.atlas-arena-vote-btn.is-picked {
+    border-color: rgba(52, 211, 153, .7);
+    background: rgba(16, 185, 129, .24);
+    color: #a7f3d0;
+}
+
+.atlas-voice-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .06);
+    color: #cbd5e1;
+    cursor: pointer;
+}
+
+.atlas-voice-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.atlas-voice-btn.is-listening {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, .22);
+    color: #fecaca;
+}
+
+.atlas-msg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin-top: .65rem;
+}
+
+.atlas-msg-action-btn {
+    padding: .28rem .65rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    background: rgba(255, 255, 255, .05);
+    color: #cbd5e1;
+    font: inherit;
+    font-size: .69rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.atlas-msg-action-btn:hover {
+    border-color: rgba(103, 232, 249, .45);
+    color: #fff;
+}
+
+@media (max-width: 768px) {
+    .atlas-native-handoff-btn {
+        display: none;
+    }
+
+    .atlas-arena-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .atlas-arena-tip {
+        display: none;
     }
 }

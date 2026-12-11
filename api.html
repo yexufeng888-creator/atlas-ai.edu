@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="ATLAS API 页面：查看接口形态示意与发布状态。">
-    <title>API 接口 - ATLAS</title>
+    <meta name="description" content="ATLAS Personal REST API 接口参考：通过个人 API Token 读写任务、记忆、每日简报与开放格式导出。">
+    <title>API 接口与在线调试 - ATLAS</title>
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
     <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261204e">
     <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261206-scroll4">
@@ -24,34 +24,40 @@
     <header class="resource-hero">
         <p class="resource-eyebrow">API REFERENCE</p>
         <h1>接口，有据可依。</h1>
-        <p>这里介绍 API 的概念与设计示例。请注意：本页没有提供可调用的生产 API 或 API 密钥申请流程。</p>
+        <p>面向个人自动化、CLI 工具与 MCP 客户端的标准 REST API（Bearer Personal API Token 鉴权）。</p>
     </header>
     <main class="resource-main">
         <nav class="resource-tabs" aria-label="资源导航">
             <a href="blog.html">博客</a><a href="help-center.html">帮助中心</a><a href="developers.html">开发者文档</a><a href="api.html" aria-current="page">API 接口</a><a href="community.html">社区论坛</a><a href="changelog.html">更新日志</a>
         </nav>
         <section class="resource-callout">
-            <h2>尚未开放线上 API</h2>
-            <p>本页面的资源路径和请求样例只用于说明接口形态，不对应可访问的服务。请勿向任何猜测的域名或路径发送用户信息或凭据。若 API 正式开放，将在此公布真实基础地址、认证方式、版本与使用限制。</p>
+            <h2>Base URL 与鉴权边界</h2>
+            <p>生产环境基础地址为 <code>https://qyxsknignotmouyrhqqw.supabase.co/functions/v1/atlas-os-api/v1</code>。请使用在下方生成的 <code>atlas_pat_...</code> 个人 API Token 通过 <code>Authorization: Bearer ...</code> 调用；所有 PAT 默认被禁止访问账单、设备推送或账号修改接口。</p>
         </section>
+
+        <section class="resource-section" id="atlasDevConsoleMount" aria-label="个人 API Token 与在线调试台"></section>
+
         <section class="resource-section" aria-labelledby="endpoint-heading">
-            <h2 id="endpoint-heading">接口形态示例</h2>
-            <p class="resource-lede">以下示例为概念说明，不是已部署的 API 契约。</p>
+            <h2 id="endpoint-heading">可用标准接口列表</h2>
+            <p class="resource-lede">所有写入请求支持可选的 <code>Idempotency-Key</code> 请求头防重，并通过 Supabase RLS 与服务端归属校验。</p>
             <article class="resource-card">
-                <p><strong>GET</strong> <code>/v1/tasks</code></p>
-                <p>示意：读取当前授权范围内的任务集合。真实分页、筛选和返回字段需以正式接口文档为准。</p>
+                <p><strong>GET / POST</strong> <code>/v1/tasks</code> · <strong>PATCH / DELETE</strong> <code>/v1/tasks/:id</code></p>
+                <p>查询或创建/更新工作台待办任务，支持优先级（<code>high</code> / <code>medium</code> / <code>low</code>）与状态流转。</p>
             </article>
             <article class="resource-card" style="margin-top:1rem">
-                <p><strong>POST</strong> <code>/v1/tasks</code></p>
-                <p>示意：创建任务。真实字段校验、权限和幂等行为尚未在此定义。</p>
+                <p><strong>GET / POST</strong> <code>/v1/memories</code> · <strong>GET</strong> <code>/v1/export?format=json|ics</code></p>
+                <p>检索或写入个人长期记忆节点，或导出完整 JSON 备份与 Apple / Google 日历兼容 <code>.ics</code> 文件。</p>
+            </article>
+            <article class="resource-card" style="margin-top:1rem">
+                <p><strong>GET / POST</strong> <code>/v1/briefings</code> · <strong>POST</strong> <code>/v1/analyze</code></p>
+                <p>读取或生成当日个人工作台简报，或调用自然语言意图拆解器提取任务时间与项目归属。</p>
             </article>
         </section>
         <section class="resource-section">
-            <h2>请求格式示意</h2>
-            <p class="resource-lede">命令使用保留域名 <code>api.example.invalid</code>，按设计不可解析，避免误调用真实服务。</p>
+            <h2>静态 cURL 请求结构参考</h2>
             <pre class="resource-code"><code id="api-sample">curl --request GET \
-  --url https://api.example.invalid/v1/tasks \
-  --header 'Accept: application/json'</code></pre>
+  --url https://qyxsknignotmouyrhqqw.supabase.co/functions/v1/atlas-os-api/v1/tasks \
+  --header 'Authorization: Bearer atlas_pat_your_token_here'</code></pre>
             <button class="resource-button" type="button" data-copy-target="api-sample" data-copy-status="#api-copy-status">复制示例</button>
             <p class="resource-status" id="api-copy-status" role="status" aria-live="polite"></p>
         </section>
@@ -70,8 +76,13 @@
             </article>
         </section>
     </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script src="assets/js/supabase-config.js?v=20261204e"></script>
+    <script src="assets/js/supabase-auth.js?v=20261204e"></script>
+    <script src="assets/js/atlas-ai-config.js?v=20261204e"></script>
     <script src="assets/js/atlas-shell.js?v=20261206-v3"></script>
     <script src="assets/js/atlas-scroll.js?v=20261206-scroll4" defer></script>
     <script src="assets/js/resources.js?v=20261204e"></script>
+    <script src="assets/js/atlas-dev-portal.js?v=20261211a" defer></script>
 </body>
 </html>

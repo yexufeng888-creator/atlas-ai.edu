@@ -38,6 +38,7 @@
         'community.html',
         'developers.html',
         'api.html',
+        'share.html',
         '404.html',
         // Auth and checkout pages already embed dedicated form/step-up Turnstile widgets directly inside the card.
         'login.html',

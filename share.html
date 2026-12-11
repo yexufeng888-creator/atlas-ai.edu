@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="查看由 ATLAS 共享的只读对话摘要、双模型盲测对比与晨间简报快照。">
+    <title>共享快照 - ATLAS</title>
+    <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
+    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261204e">
+    <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261206-scroll4">
+    <link rel="stylesheet" href="assets/css/atlas-design.css?v=20261206-design1">
+    <link rel="stylesheet" href="assets/css/atlas-v3-tokens.css?v=20261206-v3">
+    <link rel="stylesheet" href="assets/css/atlas-public-3.css?v=20261206a">
+    <link rel="stylesheet" href="assets/css/atlas-account.css?v=20261211a">
+    <meta name="robots" content="noindex">
+</head>
+<body class="has-global-nav">
+    <nav class="global-nav"></nav>
+    <main class="atlas-account-page">
+        <div class="atlas-account-shell" style="max-width: 900px;">
+            <div class="atlas-portal-top-actions">
+                <a class="atlas-account-back-link" href="ask.html">
+                    <span aria-hidden="true">←</span> 进入 Ask 工作台
+                </a>
+                <a class="atlas-portal-chip-link" href="download.html">下载 macOS 2.0.1</a>
+            </div>
+
+            <article class="atlas-share-card" id="atlasShareRoot">
+                <header class="atlas-share-header">
+                    <div class="atlas-share-badges">
+                        <span class="atlas-portal-badge" id="shareKindBadge">SHARED SNAPSHOT</span>
+                        <span class="atlas-portal-badge is-subtle" id="shareModelBadge">ATLAS</span>
+                    </div>
+                    <h1 id="shareTitle">正在读取共享快照…</h1>
+                    <p class="atlas-share-meta" id="shareMeta">由 ATLAS 端到端安全生成 · 只读访问</p>
+                </header>
+
+                <p class="atlas-account-page-status" id="shareStatus" role="status" aria-live="polite" hidden></p>
+
+                <section class="atlas-share-body" id="shareBody" hidden>
+                    <div class="atlas-share-prompt" id="sharePromptBox" hidden>
+                        <span class="atlas-share-label">提问 / 上下文</span>
+                        <p id="sharePromptText"></p>
+                    </div>
+
+                    <div class="atlas-share-arena" id="shareArenaBox" hidden>
+                        <div class="atlas-share-arena-col">
+                            <div class="atlas-share-arena-head">
+                                <strong id="shareArenaLeftModel">Model A</strong>
+                                <span id="shareArenaLeftMeta"></span>
+                            </div>
+                            <div class="atlas-share-markdown" id="shareArenaLeftText"></div>
+                        </div>
+                        <div class="atlas-share-arena-col">
+                            <div class="atlas-share-arena-head">
+                                <strong id="shareArenaRightModel">Model B</strong>
+                                <span id="shareArenaRightMeta"></span>
+                            </div>
+                            <div class="atlas-share-markdown" id="shareArenaRightText"></div>
+                        </div>
+                    </div>
+
+                    <div class="atlas-share-markdown" id="shareSummaryText"></div>
+                </section>
+
+                <footer class="atlas-share-footer" id="shareFooter" hidden>
+                    <div class="atlas-share-actions">
+                        <button type="button" class="atlas-portal-btn-primary" id="shareContinueWebBtn">在 Ask 中继续探讨 →</button>
+                        <a class="atlas-portal-btn-secondary" id="shareOpenNativeBtn" href="atlas://ask">在 Mac 原生端继续</a>
+                        <button type="button" class="atlas-portal-btn-secondary" id="shareCopyMdBtn">复制 Markdown</button>
+                    </div>
+                    <span class="atlas-share-footnote" id="shareExpiryNote"></span>
+                </footer>
+            </article>
+        </div>
+    </main>
+
+    <script src="assets/js/atlas-shell.js?v=20261206-v3"></script>
+    <script src="assets/js/atlas-scroll.js?v=20261206-scroll4" defer></script>
+    <script src="assets/js/supabase-config.js?v=20261204e"></script>
+    <script src="assets/js/atlas-share.js?v=20261211a"></script>
+</body>
+</html>

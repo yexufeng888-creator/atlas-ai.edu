@@ -12,6 +12,9 @@
           { "/": "/life.html", "comment": "ATLAS LifeSpace" },
           { "/": "/agents.html", "comment": "ATLAS Agents Center" },
           { "/": "/settings.html", "comment": "ATLAS Settings" },
+          { "/": "/account.html", "comment": "ATLAS Account & Entitlements" },
+          { "/": "/benchmarks.html", "comment": "ATLAS Model Benchmarks" },
+          { "/": "/pricing.html", "comment": "ATLAS Plans & Pricing" },
           { "/": "/reset-password.html", "comment": "Password recovery deep link" },
           { "/": "/login.html", "comment": "Authentication flow" }
         ]

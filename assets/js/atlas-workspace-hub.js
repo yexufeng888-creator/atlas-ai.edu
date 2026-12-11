@@ -702,7 +702,17 @@
     });
   }
 
+  function syncDemoNoticesWithAuth() {
+    const isSynced = Boolean(window.AtlasOS?.getSyncStatus?.()?.isAuthenticated);
+    document.querySelectorAll('.page-demo-notice, .settings-notice, .knowledge-graph-note').forEach((el) => {
+      el.hidden = isSynced;
+    });
+  }
+
   function bootWorkspaceHub() {
+    syncDemoNoticesWithAuth();
+    window.addEventListener('atlas:state-change', syncDemoNoticesWithAuth);
+    window.addEventListener('atlas-os-state-changed', syncDemoNoticesWithAuth);
     if (document.getElementById('atlasLiveLifeMount') || document.getElementById('atlasPortabilityPanel')) return;
     const slug = getSlug();
     if (slug === 'home') mountHomeOrbitalHub();

@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="ATLAS 开发者文档：了解当前示例范围、API 设计说明和集成准备事项。">
-    <title>开发者文档 - ATLAS</title>
+    <meta name="description" content="ATLAS 开发者文档与 MCP 接入台：生成个人 API Token，快速将个人记忆、任务与晨报能力接入 Claude Desktop、Cursor 或本地工作流。">
+    <title>开发者文档与 MCP 接入台 - ATLAS</title>
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
     <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261204e">
     <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261206-scroll4">
@@ -22,19 +22,21 @@
 <body class="has-global-nav resource-page">
     <nav class="global-nav"></nav>
     <header class="resource-hero">
-        <p class="resource-eyebrow">FOR DEVELOPERS</p>
-        <h1>为构建而准备。</h1>
-        <p>探索 ATLAS 的开发者说明、接口设计示例和集成注意事项。当前页面不代表线上 API 已经开放。</p>
+        <p class="resource-eyebrow">DEVELOPERS &amp; MCP CONSOLE</p>
+        <h1>把 ATLAS 接入你的开发流。</h1>
+        <p>签发仅作用于自己账户的 Personal API Token，将个人记忆库、任务和每日简报直连 Claude Desktop、Cursor、Antigravity 或脚本命令行。</p>
     </header>
     <main class="resource-main">
         <nav class="resource-tabs" aria-label="资源导航">
             <a href="blog.html">博客</a><a href="help-center.html">帮助中心</a><a href="developers.html" aria-current="page">开发者文档</a><a href="api.html">API 接口</a><a href="community.html">社区论坛</a><a href="changelog.html">更新日志</a>
         </nav>
         <section class="resource-callout" id="status">
-            <h2>当前状态：公开 API 尚未在此页面提供</h2>
-            <p>下方路径、请求体和命令均为静态文档示例，不要将它们用于生产数据，也不要向示例地址发送凭据。开放使用前，运营方需发布正式 API 基础地址、认证方式、版本政策、速率限制和服务条款。</p>
-            <a class="resource-button" href="api.html">查看 API 设计示例 <span aria-hidden="true">→</span></a>
+            <h2>个人 API 与 MCP 桥接已开放</h2>
+            <p>标准 REST 端点已运行在 <code>https://qyxsknignotmouyrhqqw.supabase.co/functions/v1/atlas-os-api/v1</code>，支持使用下方生成的 <code>atlas_pat_...</code> 个人令牌访问 <code>/v1/tasks</code>、<code>/v1/memories</code>、<code>/v1/briefings</code> 与 <code>/v1/export</code>（受安全边界隔离，PAT 无法修改账单或安全设置）。</p>
+            <a class="resource-button" href="api.html">查看完整 REST 接口参考 <span aria-hidden="true">→</span></a>
         </section>
+
+        <section class="resource-section" id="atlasDevConsoleMount" aria-label="个人 API Token 与 MCP 配置生成器"></section>
         <section class="resource-section" id="getting-started">
             <h2>集成前检查清单</h2>
             <p class="resource-lede">在正式接入任何账户或数据前，请先核验服务可用性与安全边界。</p>
@@ -72,7 +74,12 @@
             <a class="resource-button" href="mailto:yexufeng888@gmail.com?subject=ATLAS%20%E5%BC%80%E5%8F%91%E8%80%85%E5%92%A8%E8%AF%A2">联系开发者支持 <span aria-hidden="true">→</span></a>
         </section>
     </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script src="assets/js/supabase-config.js?v=20261204e"></script>
+    <script src="assets/js/supabase-auth.js?v=20261204e"></script>
+    <script src="assets/js/atlas-ai-config.js?v=20261204e"></script>
     <script src="assets/js/atlas-shell.js?v=20261206-v3"></script>
     <script src="assets/js/atlas-scroll.js?v=20261206-scroll4" defer></script>
+    <script src="assets/js/atlas-dev-portal.js?v=20261211a" defer></script>
 </body>
 </html>

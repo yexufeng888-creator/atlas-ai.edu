@@ -219,29 +219,134 @@
   }
 
   function updateDailyBrief() {
+    const syncMeta = window.AtlasOS?.getSyncStatus?.();
+    const isSyncedLive = Boolean(syncMeta?.isAuthenticated);
+    const liveState = isSyncedLive && window.AtlasOS?.getState ? window.AtlasOS.getState() : null;
+    const demoNote = document.querySelector('.dashboard-demo-note');
+    if (demoNote) demoNote.hidden = isSyncedLive;
+
     const now = new Date();
     const currentMinutes = now.getHours() * 60 + now.getMinutes();
     const nextEvent = dailyEvents
       .filter((event) => event.minutes >= currentMinutes)
       .sort((first, second) => first.minutes - second.minutes)[0];
-    const remainingTasks = tasks
-      .filter((task) => !task.isComplete)
-      .sort((first, second) => first.priority - second.priority);
-    const priorityTask = remainingTasks[0];
+
+    let remainingCount = 0;
+    let priorityTitle = '';
+    if (liveState && Array.isArray(liveState.tasks)) {
+      const priorityWeight = { high: 1, medium: 2, low: 3 };
+      const openTasks = liveState.tasks
+        .filter((t) => t.status !== 'done' && !t.archived_at && !t.deleted_at)
+        .sort((a, b) => (priorityWeight[a.priority] || 9) - (priorityWeight[b.priority] || 9));
+      remainingCount = openTasks.length;
+      priorityTitle = openTasks[0]?.title || '';
+    } else {
+      const remainingTasks = tasks
+        .filter((task) => !task.isComplete)
+        .sort((first, second) => first.priority - second.priority);
+      remainingCount = remainingTasks.length;
+      priorityTitle = remainingTasks[0]?.taskName || '';
+    }
 
     briefElements.eyebrow.textContent = briefLanguage.eyebrow;
     briefElements.title.textContent = briefLanguage.title;
-    briefElements.badge.textContent = briefLanguage.badge;
-    briefElements.summary.textContent = briefLanguage.summary(remainingTasks.length, nextEvent);
+    briefElements.badge.textContent = isSyncedLive
+      ? (locale.startsWith('en') ? '● Live Cloud Sync' : '● 云端实时同步')
+      : briefLanguage.badge;
+    briefElements.badge.style.background = isSyncedLive ? 'rgba(16, 185, 129, 0.14)' : '';
+    briefElements.badge.style.color = isSyncedLive ? '#059669' : '';
+    briefElements.summary.textContent = briefLanguage.summary(remainingCount, nextEvent);
     briefElements.focusLabel.textContent = briefLanguage.focusLabel;
-    briefElements.focus.textContent = priorityTask ? priorityTask.taskName : briefLanguage.noFocus;
+    briefElements.focus.textContent = priorityTitle || briefLanguage.noFocus;
     briefElements.nextLabel.textContent = briefLanguage.nextLabel;
     briefElements.next.textContent = nextEvent
       ? `${nextEvent.time} · ${nextEvent.title}`
       : briefLanguage.noNext;
-    briefElements.recommendation.textContent = briefLanguage.recommendation(priorityTask?.taskName);
+    briefElements.recommendation.textContent = briefLanguage.recommendation(priorityTitle);
     briefElements.tasksLink.textContent = briefLanguage.tasksLink;
     briefElements.calendarLink.textContent = briefLanguage.calendarLink;
+
+    if (isSyncedLive && liveState) {
+      const countEl = document.getElementById('taskCount');
+      if (countEl) countEl.textContent = String(remainingCount);
+      renderLiveFocusTasks(liveState.tasks || []);
+    }
+  }
+
+  function renderLiveFocusTasks(liveTasks) {
+    const container = document.querySelector('.dashboard-card--focus .card-content');
+    if (!container) return;
+    const priorityMap = {
+      high: { label: '高', bg: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', rank: 1 },
+      medium: { label: '中', bg: 'rgba(245, 158, 11, 0.1)', color: '#f59e0b', rank: 2 },
+      low: { label: '低', bg: 'rgba(37, 99, 235, 0.1)', color: '#2563eb', rank: 3 }
+    };
+    const sorted = liveTasks
+      .filter((t) => !t.archived_at && !t.deleted_at)
+      .slice()
+      .sort((a, b) => {
+        if ((a.status === 'done') !== (b.status === 'done')) return a.status === 'done' ? 1 : -1;
+        return (priorityMap[a.priority]?.rank || 9) - (priorityMap[b.priority]?.rank || 9);
+      })
+      .slice(0, 6);
+
+    container.replaceChildren();
+    if (!sorted.length) {
+      const empty = document.createElement('p');
+      empty.style.cssText = 'margin:0;font-size:0.86rem;color:#64748b;';
+      empty.textContent = locale.startsWith('en')
+        ? 'No cloud tasks yet. Press ⌘K or use the inbox to capture one.'
+        : '云端工作台暂无待办任务，可用 ⌘K 或下方收集箱快速创建。';
+      container.appendChild(empty);
+      return;
+    }
+
+    for (const item of sorted) {
+      const isDone = item.status === 'done';
+      const prio = priorityMap[item.priority] || priorityMap.medium;
+      const row = document.createElement('div');
+      row.className = `task-item${isDone ? ' is-complete' : ''}`;
+
+      const btn = document.createElement('button');
+      btn.className = `task-checkbox${isDone ? ' checked' : ''}`;
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(isDone));
+      btn.setAttribute('aria-label', `${isDone ? language.reopen : language.complete}: ${item.title}`);
+
+      const copyDiv = document.createElement('div');
+      copyDiv.className = 'task-copy';
+      const titleDiv = document.createElement('div');
+      titleDiv.style.cssText = `font-weight:600;margin-bottom:0.25rem;${isDone ? 'text-decoration:line-through;' : ''}`;
+      titleDiv.textContent = item.title;
+      const metaDiv = document.createElement('div');
+      metaDiv.style.cssText = 'font-size:0.75rem;color:#6b7280;';
+      metaDiv.textContent = isDone ? '已完成' : (item.due_date || item.project || '待排期');
+      copyDiv.append(titleDiv, metaDiv);
+
+      const badge = document.createElement('span');
+      badge.style.cssText = isDone
+        ? 'padding:0.25rem 0.75rem;background:rgba(16,185,129,0.1);color:#10b981;border-radius:999px;font-size:0.75rem;font-weight:600;'
+        : `padding:0.25rem 0.75rem;background:${prio.bg};color:${prio.color};border-radius:999px;font-size:0.75rem;font-weight:600;`;
+      badge.textContent = isDone ? '✓' : prio.label;
+
+      const toggleLive = () => {
+        try {
+          window.AtlasOS?.toggleTaskStatus?.(item.id);
+          updateDailyBrief();
+        } catch (err) {
+          window.AtlasOS?.toast?.(err?.message || '无法更新任务');
+        }
+      };
+      btn.addEventListener('click', (e) => { e.stopPropagation(); toggleLive(); });
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        e.stopPropagation();
+        toggleLive();
+      });
+
+      row.append(btn, copyDiv, badge);
+      container.appendChild(row);
+    }
   }
 
   tasks.forEach((task) => setTaskState(task, task.isComplete));
@@ -330,6 +435,16 @@
   }
 
   renderHeatmapSection();
-  window.addEventListener('atlas-os-state-changed', renderHeatmapSection);
-  window.setTimeout(renderHeatmapSection, 600);
+  window.addEventListener('atlas-os-state-changed', () => {
+    renderHeatmapSection();
+    updateDailyBrief();
+  });
+  window.addEventListener('atlas:state-change', () => {
+    renderHeatmapSection();
+    updateDailyBrief();
+  });
+  window.setTimeout(() => {
+    renderHeatmapSection();
+    updateDailyBrief();
+  }, 600);
 })(window, document);

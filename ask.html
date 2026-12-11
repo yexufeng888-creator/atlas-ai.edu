@@ -7,7 +7,7 @@
     <title>对话与 Agent 工作 - ATLAS</title>
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
     <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261204e">
-    <link rel="stylesheet" href="assets/css/ask.css?v=20261204e">
+    <link rel="stylesheet" href="assets/css/ask.css?v=20261211b">
     <link rel="stylesheet" href="assets/css/atlas-design.css?v=20261206-design1">
     <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261206-scroll4">
 </head>
@@ -63,6 +63,10 @@
                             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h12M4 10h7M4 14.5h5"/><path d="m13 13 2 2 3.5-4"/></svg>
                             <span>Agent / Work 工程</span>
                         </button>
+                        <button class="chat-mode-btn" type="button" data-chat-mode="arena" aria-pressed="false">
+                            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="6.5" height="12" rx="1.5"/><rect x="11" y="4" width="6.5" height="12" rx="1.5"/></svg>
+                            <span>双模型对比 Arena</span>
+                        </button>
                     </div>
                     <select id="personaSelector" class="atlas-ask-persona-select" aria-label="对话角色人格" title="切换 6 大角色人格">
                         <option value="general">角色：通用助理</option>
@@ -78,9 +82,14 @@
                         <option value="auto_apply">策略：Auto Apply (自动应用)</option>
                     </select>
                 </div>
-                <button class="chat-topbar-new" id="newChatTopBtn" type="button" aria-label="新对话" title="新对话">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                </button>
+                <div class="chat-topbar-right">
+                    <a class="atlas-native-handoff-btn" id="askOpenNativeBtn" href="atlas://ask" title="带着当前问题切换至 macOS / iOS 原生端（可直接调用 Apple Silicon 本地模型）">
+                        <span>↗ Mac 端继续</span>
+                    </a>
+                    <button class="chat-topbar-new" id="newChatTopBtn" type="button" aria-label="新对话" title="新对话">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
+                </div>
             </header>
             <!-- Welcome Screen -->
             <div class="welcome-screen" id="welcomeScreen">
@@ -179,6 +188,41 @@
                     </div>
                 </details>
 
+                <!-- Dual-Model Arena Pair Picker -->
+                <div class="atlas-arena-bar" id="arenaPairBar" hidden>
+                    <span class="atlas-arena-label">同题分屏对比：</span>
+                    <select id="arenaLeftModel" class="atlas-ask-persona-select" aria-label="对比左侧模型">
+                        <option value="atlas-astryv">Astryv 128K (本地)</option>
+                        <option value="atlas-kerovi">Kerovi 256K</option>
+                        <option value="atlas-velqor">Velqor 512K</option>
+                        <option value="atlas-orvynt" selected>Orvynt 1M</option>
+                        <option value="gpt-4">OpenAI GPT-4</option>
+                        <option value="claude">Anthropic Claude</option>
+                        <option value="gemini">Google Gemini</option>
+                        <option value="deepseek">DeepSeek</option>
+                        <option value="qwen">通义千问</option>
+                        <option value="kimi">Kimi</option>
+                        <option value="doubao">豆包</option>
+                        <option value="zhipu">智谱 GLM</option>
+                    </select>
+                    <span class="atlas-arena-vs">VS</span>
+                    <select id="arenaRightModel" class="atlas-ask-persona-select" aria-label="对比右侧模型">
+                        <option value="atlas-astryv">Astryv 128K (本地)</option>
+                        <option value="atlas-kerovi">Kerovi 256K</option>
+                        <option value="atlas-velqor">Velqor 512K</option>
+                        <option value="atlas-orvynt">Orvynt 1M</option>
+                        <option value="gpt-4">OpenAI GPT-4</option>
+                        <option value="claude" selected>Anthropic Claude</option>
+                        <option value="gemini">Google Gemini</option>
+                        <option value="deepseek">DeepSeek</option>
+                        <option value="qwen">通义千问</option>
+                        <option value="kimi">Kimi</option>
+                        <option value="doubao">豆包</option>
+                        <option value="zhipu">智谱 GLM</option>
+                    </select>
+                    <span class="atlas-arena-tip">未配外部 Key 时自动降级为内置上下文对比</span>
+                </div>
+
                 <!-- Model Selector -->
                 <div class="model-selector" id="modelSelector" role="group" aria-label="AI 模型">
                     <button class="model-btn active" type="button" data-model="atlas-astryv" title="Atlas Astryv · 128K 轻量极速 (0 云端Token)" aria-pressed="true">
@@ -246,6 +290,9 @@
                 <div class="input-box">
                     <button class="attachment-btn" id="attachmentButton" type="button" aria-label="添加图片或文件" aria-controls="attachmentInput" title="添加图片或文件">
                         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
+                    </button>
+                    <button class="atlas-voice-btn" id="voiceDictateBtn" type="button" aria-label="语音输入" aria-pressed="false" title="浏览器语音速记输入">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
                     </button>
                     <textarea
                         id="messageInput"
@@ -441,11 +488,11 @@
     <script src="assets/js/supabase-auth.js?v=20261204e"></script>
     <script src="assets/js/atlas-ai-config.js?v=20261204e"></script>
     <script src="assets/js/atlas-sync-core.js?v=20261204e"></script>
-    <script src="assets/js/atlas-os-state.js?v=20261204e"></script>
-    <script src="assets/js/atlas-shell.js?v=20261206-v3"></script>
+    <script src="assets/js/atlas-os-state.js?v=20261211b"></script>
+    <script src="assets/js/atlas-shell.js?v=20261211b"></script>
     <script src="assets/js/atlas-scroll.js?v=20261206-scroll4" defer></script>
     <script src="assets/js/secondary-page-i18n.js?v=20261204e"></script>
     <script src="assets/js/secondary-dashboard-i18n.js?v=20261204e"></script>
-    <script src="assets/js/ask.js?v=20261204e"></script>
+    <script src="assets/js/ask.js?v=20261211b"></script>
 </body>
 </html>

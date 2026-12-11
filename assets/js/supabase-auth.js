@@ -68,7 +68,8 @@
 
     function getOAuthProvider(button) {
         const explicit = button.dataset.oauthProvider;
-        if (explicit === 'google' || explicit === 'github') return explicit;
+        if (explicit === 'google' || explicit === 'github' || explicit === 'apple') return explicit;
+        if (button.classList.contains('apple-btn')) return 'apple';
         if (button.classList.contains('google-btn')) return 'google';
         if (button.classList.contains('github-btn')) return 'github';
         return null;
@@ -251,7 +252,7 @@
 
             const labelEl = button.querySelector('span');
             const originalLabel = labelEl ? labelEl.textContent : '';
-            const providerName = provider === 'google' ? 'Google' : 'GitHub';
+            const providerName = provider === 'apple' ? 'Apple' : provider === 'google' ? 'Google' : 'GitHub';
             setBusy(button, true, `正在跳转 ${providerName}…`);
             try {
                 const redirectTo = new URL('login.html', window.location.href).href;

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="管理 ATLAS 订阅权益、历史订单、已绑定跨端设备、每日邮件简报与账号安全设置。">
+    <title>订阅、订单与设备中心 - ATLAS</title>
+    <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
+    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261204e">
+    <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261206-scroll4">
+    <link rel="stylesheet" href="assets/css/atlas-design.css?v=20261206-design1">
+    <link rel="stylesheet" href="assets/css/atlas-v3-tokens.css?v=20261206-v3">
+    <link rel="stylesheet" href="assets/css/atlas-public-3.css?v=20261206a">
+    <link rel="stylesheet" href="assets/css/atlas-account.css?v=20261211a">
+</head>
+<body class="has-global-nav" data-auth-required="true">
+    <nav class="global-nav"></nav>
+    <main class="atlas-account-page">
+        <div class="atlas-account-shell">
+            <div class="atlas-portal-top-actions">
+                <a class="atlas-account-back-link" href="home.html">
+                    <span aria-hidden="true">←</span> 返回工作台
+                </a>
+                <nav class="atlas-portal-nav-pills" aria-label="账户子导航">
+                    <a class="atlas-portal-chip-link" href="account.html" aria-current="page">订阅与设备中心</a>
+                    <a class="atlas-portal-chip-link" href="profile.html">编辑昵称与头像</a>
+                    <a class="atlas-portal-chip-link" href="developers.html">API Token / MCP</a>
+                    <a class="atlas-portal-chip-link" href="pricing.html">升级方案</a>
+                </nav>
+            </div>
+
+            <header class="atlas-account-page-header">
+                <div>
+                    <p class="atlas-account-eyebrow">ACCOUNT &amp; ENTITLEMENT PORTAL</p>
+                    <h1>订阅、订单与跨端设备中心</h1>
+                    <p>集中管理 Web（Creem）与 Apple App Store 跨端会员权益、最近订单凭证、推送设备令牌、每日简报邮件与两步安全验证。</p>
+                </div>
+                <span class="atlas-account-sync-label" id="portalSyncLabel">
+                    <span aria-hidden="true"></span>
+                    <span id="portalIdentitySummary">正在验证会话…</span>
+                </span>
+            </header>
+
+            <p class="atlas-account-page-status" id="portalGlobalStatus" role="status" aria-live="polite"></p>
+
+            <div class="atlas-portal-grid">
+                <!-- 1. Billing Entitlement -->
+                <section class="atlas-portal-card" aria-labelledby="portalBillingTitle">
+                    <div class="atlas-portal-card-head">
+                        <div>
+                            <h2 id="portalBillingTitle">会员权益与订阅来源</h2>
+                            <p>Web 结账（Creem）与 macOS / iOS App Store StoreKit 2 订阅同号自动互通。</p>
+                        </div>
+                        <span class="atlas-portal-badge" id="portalTierBadge">加载中…</span>
+                    </div>
+
+                    <dl class="atlas-portal-kv">
+                        <div>
+                            <dt>当前等级</dt>
+                            <dd id="portalPlanTier">Free</dd>
+                        </div>
+                        <div>
+                            <dt>计费周期</dt>
+                            <dd id="portalPlanCycle">—</dd>
+                        </div>
+                        <div>
+                            <dt>开通渠道</dt>
+                            <dd id="portalPlanProvider">—</dd>
+                        </div>
+                        <div>
+                            <dt>有效期至</dt>
+                            <dd id="portalPlanPeriodEnd">—</dd>
+                        </div>
+                    </dl>
+
+                    <div class="atlas-portal-actions-row">
+                        <a class="atlas-portal-btn-primary" href="pricing.html">对比或升级方案 →</a>
+                        <a class="atlas-portal-btn-secondary" href="atlas://subscription">在原生客户端打开</a>
+                        <a class="atlas-portal-btn-secondary" href="contact.html">发票 / 退款支持</a>
+                    </div>
+                </section>
+
+                <!-- 2. Connected Devices -->
+                <section class="atlas-portal-card" aria-labelledby="portalDevicesTitle">
+                    <div class="atlas-portal-card-head">
+                        <div>
+                            <h2 id="portalDevicesTitle">跨端设备与实时活动令牌</h2>
+                            <p>已注册 APNs / 灵动岛推送与云端增量游标的设备列表；停用旧设备立即生效。</p>
+                        </div>
+                        <span class="atlas-portal-badge is-subtle" id="portalSyncCursorBadge">Sync #0</span>
+                    </div>
+
+                    <div class="atlas-portal-list" id="portalDevicesList">
+                        <p class="atlas-portal-empty">正在读取设备记录…</p>
+                    </div>
+
+                    <div class="atlas-portal-actions-row">
+                        <a class="atlas-portal-btn-secondary" href="download.html">下载 macOS 2.0.1 (.dmg)</a>
+                        <a class="atlas-portal-btn-secondary" href="atlas://overview">唤起 Mac 客户端</a>
+                    </div>
+                </section>
+
+                <!-- 3. Billing Order History -->
+                <section class="atlas-portal-card is-wide" aria-labelledby="portalOrdersTitle">
+                    <div class="atlas-portal-card-head">
+                        <div>
+                            <h2 id="portalOrdersTitle">最近订阅订单记录</h2>
+                            <p>展示最近 10 笔通过服务端验签记录的结账订单。</p>
+                        </div>
+                        <button type="button" class="atlas-portal-btn-secondary" id="portalRefreshBillingBtn">刷新账单状态</button>
+                    </div>
+
+                    <div class="atlas-portal-table-wrap">
+                        <table class="atlas-portal-table">
+                            <thead>
+                                <tr>
+                                    <th>订单编号</th>
+                                    <th>方案等级</th>
+                                    <th>周期</th>
+                                    <th>金额</th>
+                                    <th>渠道</th>
+                                    <th>状态</th>
+                                    <th>创建时间</th>
+                                </tr>
+                            </thead>
+                            <tbody id="portalOrdersBody">
+                                <tr><td colspan="7" style="text-align:center;color:#94a3b8;">正在加载订单记录…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 4. Daily Email Briefing & Calendar / Data Export -->
+                <section class="atlas-portal-card" aria-labelledby="portalBriefTitle">
+                    <div class="atlas-portal-card-head">
+                        <div>
+                            <h2 id="portalBriefTitle">每日邮件简报与日历导出</h2>
+                            <p>生成今日任务摘要并直发账户邮箱，或导出开放格式日程/备份。</p>
+                        </div>
+                        <span class="atlas-portal-badge is-subtle" id="portalEmailTargetBadge">未绑定邮箱</span>
+                    </div>
+
+                    <p style="margin:0;font-size:0.8rem;color:#cbd5e1;line-height:1.6;" id="portalBriefPreviewText">点击下方按钮立即根据云端任务与收集箱生成今日 Morning Brief，并通过服务端邮件中继发送至你的登录邮箱。</p>
+
+                    <div class="atlas-portal-actions-row">
+                        <button type="button" class="atlas-portal-btn-primary" id="portalSendBriefBtn">生成并试发今日简报邮件</button>
+                        <button type="button" class="atlas-portal-btn-secondary" id="portalExportIcsBtn">导出日程 (.ics)</button>
+                        <button type="button" class="atlas-portal-btn-secondary" id="portalExportJsonBtn">导出全量备份 (.json)</button>
+                    </div>
+                </section>
+
+                <!-- 5. 2FA Authenticator (TOTP) Security -->
+                <section class="atlas-portal-card" aria-labelledby="portalMfaTitle">
+                    <div class="atlas-portal-card-head">
+                        <div>
+                            <h2 id="portalMfaTitle">两步安全验证（Authenticator TOTP）</h2>
+                            <p>基于标准时间动态口令，保护高敏感个人记忆、账单与 MCP Token。</p>
+                        </div>
+                        <span class="atlas-portal-badge is-subtle" id="portalMfaBadge">检测中…</span>
+                    </div>
+
+                    <div class="atlas-portal-list" id="portalMfaFactorsList"></div>
+
+                    <div class="atlas-mfa-qr-box" id="portalMfaEnrollBox" hidden>
+                        <img id="portalMfaQrImg" alt="两步验证二维码">
+                        <div style="flex:1;min-width:190px;display:grid;gap:0.5rem;">
+                            <strong style="font-size:0.84rem;">请用 Apple 密码 / Google Authenticator / 1Password 扫码</strong>
+                            <input class="atlas-portal-input" id="portalMfaCodeInput" type="text" inputmode="numeric" maxlength="6" placeholder="输入 6 位动态验证码完成绑定">
+                            <div class="atlas-portal-actions-row">
+                                <button type="button" class="atlas-portal-btn-primary" id="portalMfaVerifyBtn">验证并启用</button>
+                                <button type="button" class="atlas-portal-btn-secondary" id="portalMfaCancelBtn">取消</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="atlas-portal-actions-row">
+                        <button type="button" class="atlas-portal-btn-secondary" id="portalMfaStartBtn">绑定 TOTP 验证器</button>
+                    </div>
+                </section>
+
+                <!-- 6. Shared Snapshots -->
+                <section class="atlas-portal-card is-wide" aria-labelledby="portalSharesTitle">
+                    <div class="atlas-portal-card-head">
+                        <div>
+                            <h2 id="portalSharesTitle">我发布的公开快照链接</h2>
+                            <p>在 Ask 工作台或双模型对比生成只读分享链接后，可在此随时复制或撤回。</p>
+                        </div>
+                        <a class="atlas-portal-btn-secondary" href="ask.html">前往 Ask 创建分享</a>
+                    </div>
+
+                    <div class="atlas-portal-list" id="portalSharesList">
+                        <p class="atlas-portal-empty">暂无已发布的只读快照。</p>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script src="assets/js/atlas-shell.js?v=20261206-v3"></script>
+    <script src="assets/js/atlas-scroll.js?v=20261206-scroll4" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script src="assets/js/supabase-config.js?v=20261204e"></script>
+    <script src="assets/js/supabase-auth.js?v=20261204e"></script>
+    <script src="assets/js/atlas-ai-config.js?v=20261204e"></script>
+    <script src="assets/js/atlas-sync-core.js?v=20261204e"></script>
+    <script src="assets/js/atlas-os-state.js?v=20261211a"></script>
+    <script src="assets/js/atlas-account-center.js?v=20261211a"></script>
+</body>
+</html>

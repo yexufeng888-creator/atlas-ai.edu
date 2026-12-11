@@ -224,6 +224,10 @@
     items = parsed;
   }
 
+  function isCloudInboxActive() {
+    return Boolean(window.AtlasOS?.getSyncStatus?.()?.isAuthenticated && window.AtlasOS?.addInboxItem);
+  }
+
   function createItemElement(item) {
     const row = document.createElement('li');
     row.className = 'capture-inbox__item';
@@ -244,6 +248,15 @@
     promoteButton.type = 'button';
     promoteButton.textContent = locale.startsWith('en') ? 'Promote to Task' : '转为待办 →';
     promoteButton.addEventListener('click', () => {
+      if (isCloudInboxActive() && item._cloud) {
+        const task = window.AtlasOS.promoteInboxItem(item.id);
+        renderItems();
+        setStatus(locale.startsWith('en') ? 'Promoted & synced to cloud task.' : `已升级并云端同步为待办：「${task?.title || item.text}」`);
+        if (typeof window.AtlasOS.toast === 'function') {
+          window.AtlasOS.toast(`已升级为云端任务：「${task?.title || item.text}」`);
+        }
+        return;
+      }
       if (window.AtlasOS) {
         const analysis = window.AtlasOS.analyzeInput(item.text);
         const task = window.AtlasOS.addTask({
@@ -273,12 +286,31 @@
     return row;
   }
 
+  function currentDisplayItems() {
+    if (isCloudInboxActive()) {
+      const cloudList = (window.AtlasOS.getState()?.inbox || [])
+        .filter((i) => !i.deleted_at && i.status !== 'promoted')
+        .map((i) => ({ id: i.id, text: i.text, _cloud: true }));
+      return cloudList.slice(0, maxItems);
+    }
+    return items;
+  }
+
   function renderItems() {
-    list.replaceChildren(...items.map(createItemElement));
-    count.textContent = `${items.length} / ${maxItems}`;
-    empty.hidden = items.length > 0 || storageUnavailable;
-    input.disabled = storageUnavailable || items.length >= maxItems;
-    submitButton.disabled = storageUnavailable || items.length >= maxItems;
+    const cloudMode = isCloudInboxActive();
+    const activeItems = currentDisplayItems();
+    if (elements.privacy) {
+      elements.privacy.textContent = cloudMode
+        ? (locale.startsWith('en')
+          ? 'Synced with your ATLAS Cloud account across Web, Mac, iPhone, and iPad.'
+          : '● 已接入云端实时同步：此处新增与升级的待办将自动同步至 Mac / iPhone / iPad。')
+        : language.privacy;
+    }
+    list.replaceChildren(...activeItems.map(createItemElement));
+    count.textContent = `${activeItems.length} / ${maxItems}`;
+    empty.hidden = activeItems.length > 0 || storageUnavailable;
+    input.disabled = storageUnavailable || activeItems.length >= maxItems;
+    submitButton.disabled = storageUnavailable || activeItems.length >= maxItems;
   }
 
   function saveItems(nextItems) {
@@ -313,8 +345,18 @@
       input.focus();
       return;
     }
-    if (items.length >= maxItems) {
+    const activeItems = currentDisplayItems();
+    if (activeItems.length >= maxItems) {
       setStatus(language.full, true);
+      return;
+    }
+
+    if (isCloudInboxActive()) {
+      window.AtlasOS.addInboxItem(text);
+      form.reset();
+      renderItems();
+      setStatus(locale.startsWith('en') ? 'Saved and queued for cloud sync.' : '已写入云端收集箱并排队同步至多端。');
+      input.focus();
       return;
     }
 
@@ -326,6 +368,12 @@
   }
 
   function removeItem(id) {
+    if (isCloudInboxActive()) {
+      window.AtlasOS.deleteInboxItem(id);
+      renderItems();
+      setStatus(language.removed);
+      return;
+    }
     if (!items.some((item) => item.id === id)) {
       setStatus(language.missingItem, true);
       return;
@@ -335,6 +383,9 @@
       setStatus(language.removed);
     }
   }
+
+  window.addEventListener('atlas:state-change', renderItems);
+  window.addEventListener('atlas-os-state-changed', renderItems);
 
   elements.eyebrow.textContent = language.eyebrow;
   elements.title.textContent = language.title;

@@ -181,12 +181,40 @@ const elements = {
 };
 
 // 初始化
+function syncNativeHandoffLink() {
+    const btn = document.getElementById('askOpenNativeBtn');
+    if (!btn) return;
+    const draft = elements.messageInput?.value.trim();
+    const activeChat = state.chats.find((c) => c.id === state.currentChatId);
+    const lastUserMsg = activeChat?.messages?.slice().reverse().find((m) => m.role === 'user')?.content || '';
+    const q = (draft || lastUserMsg || '').slice(0, 600);
+    btn.href = q ? `atlas://ask?q=${encodeURIComponent(q)}` : 'atlas://ask';
+}
+
 function init() {
     loadChatsFromStorage();
     mergeCloudThreads();
     selectModel(getInitialModel());
     selectReasoningDepth(state.reasoningDepth);
-    selectMode('chat');
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const isArenaQuery = urlParams.get('arena') === '1';
+    const leftParam = urlParams.get('a');
+    const rightParam = urlParams.get('b');
+    if (leftParam) {
+        const leftSel = document.getElementById('arenaLeftModel');
+        if (leftSel && Array.from(leftSel.options).some((o) => o.value === leftParam)) {
+            leftSel.value = leftParam;
+        }
+    }
+    if (rightParam) {
+        const rightSel = document.getElementById('arenaRightModel');
+        if (rightSel && Array.from(rightSel.options).some((o) => o.value === rightParam)) {
+            rightSel.value = rightParam;
+        }
+    }
+
+    selectMode(isArenaQuery ? 'arena' : 'chat');
     setupEventListeners();
     updateAPIStatus();
     syncContextXrayBar();
@@ -199,7 +227,7 @@ function init() {
         mergeCloudThreads();
     }, 400);
     try {
-        const prefill = window.sessionStorage.getItem('atlas-prefill-ask');
+        const prefill = window.sessionStorage.getItem('atlas-prefill-ask') || urlParams.get('q') || '';
         if (prefill && elements.messageInput) {
             window.sessionStorage.removeItem('atlas-prefill-ask');
             elements.messageInput.value = prefill;
@@ -209,6 +237,7 @@ function init() {
         // ignore storage restrictions
     }
     autoResizeTextarea();
+    syncNativeHandoffLink();
 }
 
 function escapeAskHtml(value) {
@@ -311,7 +340,62 @@ function setupEventListeners() {
     });
 
     // 输入框自动调整高度
-    elements.messageInput.addEventListener('input', autoResizeTextarea);
+    elements.messageInput.addEventListener('input', () => {
+        autoResizeTextarea();
+        syncNativeHandoffLink();
+    });
+
+    // Web Speech API 语音速记输入
+    const voiceBtn = document.getElementById('voiceDictateBtn');
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let activeRecognition = null;
+    if (voiceBtn) {
+        voiceBtn.addEventListener('click', () => {
+            if (!SpeechRec) {
+                showToast(translateUI('当前浏览器暂不支持 Web 语音识别，建议使用 Safari / Chrome 或 Mac 原生客户端'));
+                return;
+            }
+            if (activeRecognition) {
+                try { activeRecognition.stop(); } catch (_) {}
+                return;
+            }
+            const rec = new SpeechRec();
+            activeRecognition = rec;
+            rec.lang = document.documentElement.lang || 'zh-CN';
+            rec.interimResults = false;
+            rec.maxAlternatives = 1;
+            voiceBtn.classList.add('is-listening');
+            voiceBtn.setAttribute('aria-pressed', 'true');
+            const initialVal = elements.messageInput.value;
+            rec.onresult = (event) => {
+                const transcript = Array.from(event.results || [])
+                    .map((r) => r[0]?.transcript || '')
+                    .join('')
+                    .trim();
+                if (transcript) {
+                    const sep = initialVal && !initialVal.endsWith(' ') ? ' ' : '';
+                    elements.messageInput.value = `${initialVal}${sep}${transcript}`;
+                    autoResizeTextarea();
+                    syncNativeHandoffLink();
+                }
+            };
+            rec.onerror = (event) => {
+                showToast(`${translateUI('语音识别未完成：')}${event.error || 'permission'}`);
+            };
+            rec.onend = () => {
+                activeRecognition = null;
+                voiceBtn.classList.remove('is-listening');
+                voiceBtn.setAttribute('aria-pressed', 'false');
+            };
+            try {
+                rec.start();
+            } catch (err) {
+                activeRecognition = null;
+                voiceBtn.classList.remove('is-listening');
+                voiceBtn.setAttribute('aria-pressed', 'false');
+            }
+        });
+    }
 
     // 模型选择
     elements.modelBtns.forEach(btn => {
@@ -422,10 +506,11 @@ function updateComposerNote() {
 }
 
 function selectMode(mode) {
-    if (mode !== 'chat' && mode !== 'agent') return;
+    if (mode !== 'chat' && mode !== 'agent' && mode !== 'arena') return;
 
     state.currentMode = mode;
     const isAgentMode = mode === 'agent';
+    const isArenaMode = mode === 'arena';
     elements.modeBtns.forEach((button) => {
         const isSelected = button.dataset.chatMode === mode;
         button.classList.toggle('active', isSelected);
@@ -433,7 +518,12 @@ function selectMode(mode) {
     });
     const policySelect = document.getElementById('workApprovalPolicy');
     if (policySelect) policySelect.hidden = !isAgentMode;
+    const arenaBar = document.getElementById('arenaPairBar');
+    if (arenaBar) arenaBar.hidden = !isArenaMode;
     updateAttachmentPresentation();
+    if (elements.modelSelector) {
+        elements.modelSelector.hidden = isArenaMode || (isAgentMode && state.pendingAttachments.length === 0);
+    }
     if (elements.reasoningControl) {
         elements.reasoningControl.hidden = isAgentMode;
         if (isAgentMode) elements.reasoningControl.open = false;
@@ -444,24 +534,26 @@ function selectMode(mode) {
     if (elements.messageInput) {
         elements.messageInput.placeholder = isAgentMode
             ? translateUI('描述要完成的工作，Agent 会整理成待确认建议…')
-            : translateUI('输入消息... (Shift + Enter 换行，Enter 发送)');
+            : isArenaMode
+                ? translateUI('输入问题，同时发送给左右两个模型并排对比响应速度与质量…')
+                : translateUI('输入消息... (Shift + Enter 换行，Enter 发送)');
         elements.messageInput.setAttribute(
             'aria-label',
-            translateUI(isAgentMode
-                ? '描述要完成的工作，Agent 会整理成待确认建议…'
-                : '输入消息... (Shift + Enter 换行，Enter 发送)')
+            elements.messageInput.placeholder
         );
     }
     updateComposerNote();
     if (elements.welcomeTitle) {
         elements.welcomeTitle.textContent = translateUI(
-            isAgentMode ? '想把什么交给 Agent？' : '今天想聊些什么？'
+            isAgentMode ? '想把什么交给 Agent？' : isArenaMode ? '双模型同题分屏盲测' : '今天想聊些什么？'
         );
     }
     if (elements.welcomeSubtitle) {
         elements.welcomeSubtitle.textContent = translateUI(isAgentMode
             ? '描述一个目标，Planner 会拆解并提交待确认动作。'
-            : '选择一个 AI 模型开始对话');
+            : isArenaMode
+                ? '在下方选定对比的两组模型（支持 Atlas 与第三方 BYOK 同台较量）'
+                : '选择一个 AI 模型开始对话');
     }
 
     elements.suggestionCards.forEach((card) => {
@@ -944,9 +1036,116 @@ function populateMessageContent(
     }
 
     const bodyText = document.createElement('div');
-    bodyText.style.whiteSpace = 'pre-wrap';
-    bodyText.textContent = content;
-    contentDiv.appendChild(bodyText);
+    if (workflow?.type === 'arena-pair' && workflow.left && workflow.right) {
+        const arenaGrid = document.createElement('div');
+        arenaGrid.className = 'atlas-arena-grid';
+
+        const sides = [
+            { key: 'left', data: workflow.left },
+            { key: 'right', data: workflow.right }
+        ];
+        sides.forEach(({ key, data }) => {
+            const col = document.createElement('div');
+            col.className = `atlas-arena-col${workflow.winner === key ? ' is-winner' : ''}`;
+            const head = document.createElement('div');
+            head.className = 'atlas-arena-col-head';
+            const titleStrong = document.createElement('strong');
+            titleStrong.textContent = data.label || data.model || key;
+            const metaSpan = document.createElement('span');
+            metaSpan.textContent = data.latencyMs ? `${data.latencyMs} ms` : '—';
+            head.append(titleStrong, metaSpan);
+
+            const colBody = document.createElement('div');
+            colBody.className = 'atlas-arena-col-body';
+            colBody.textContent = data.text || '';
+
+            const voteBtn = document.createElement('button');
+            voteBtn.type = 'button';
+            voteBtn.className = `atlas-arena-vote-btn${workflow.winner === key ? ' is-picked' : ''}`;
+            voteBtn.textContent = workflow.winner === key ? '✓ 本轮优选' : '设为优选';
+            voteBtn.addEventListener('click', () => {
+                workflow.winner = key;
+                if (typeof onWorkflowUpdate === 'function') onWorkflowUpdate();
+                contentDiv.replaceChildren();
+                populateMessageContent(contentDiv, role, content, model, contextRefs, workflow, onWorkflowUpdate, attachmentMeta);
+            });
+
+            col.append(head, colBody, voteBtn);
+            arenaGrid.appendChild(col);
+        });
+        contentDiv.appendChild(arenaGrid);
+    } else {
+        bodyText.style.whiteSpace = 'pre-wrap';
+        bodyText.textContent = content;
+        contentDiv.appendChild(bodyText);
+    }
+
+    const msgActions = document.createElement('div');
+    msgActions.className = 'atlas-msg-actions';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'atlas-msg-action-btn';
+    copyBtn.textContent = translateUI('复制 Markdown');
+    copyBtn.addEventListener('click', async () => {
+        const mdText = workflow?.type === 'arena-pair'
+            ? `## ${workflow.prompt || 'Arena 对比'}\n\n### ${workflow.left.label}\n${workflow.left.text}\n\n### ${workflow.right.label}\n${workflow.right.text}`
+            : String(content || '');
+        try {
+            await navigator.clipboard.writeText(mdText);
+            showToast(translateUI('已复制 Markdown 内容'));
+        } catch (_) {}
+    });
+
+    const shareBtn = document.createElement('button');
+    shareBtn.type = 'button';
+    shareBtn.className = 'atlas-msg-action-btn';
+    shareBtn.textContent = translateUI('生成只读分享链接');
+    shareBtn.addEventListener('click', async () => {
+        if (!window.AtlasOS?.createShare) {
+            showToast(translateUI('请先登录 ATLAS 账户后再生成公开分享链接'));
+            return;
+        }
+        shareBtn.disabled = true;
+        shareBtn.textContent = translateUI('生成中…');
+        try {
+            const isArena = workflow?.type === 'arena-pair';
+            const activeChat = state.chats.find((c) => c.id === state.currentChatId);
+            const fallbackUserPrompt = activeChat?.messages
+                ?.slice()
+                .reverse()
+                .find((m) => m.role === 'user')?.content || '';
+            const resolvedPrompt = workflow?.prompt || fallbackUserPrompt;
+            const titleBase = (resolvedPrompt || String(content || '').split('\n')[0] || 'ATLAS 问答快照')
+                .replace(/^[#*\-\d.\s]+/, '')
+                .slice(0, 72);
+            const res = await window.AtlasOS.createShare({
+                kind: isArena ? 'arena' : 'chat',
+                title: titleBase || 'ATLAS 对话快照',
+                model: isArena ? `${workflow.left.label} vs ${workflow.right.label}` : (ATLAS_BUILTIN_MODELS[model]?.name || model || 'ATLAS'),
+                summary: isArena ? `对比模型：${workflow.left.label} (${workflow.left.latencyMs}ms) vs ${workflow.right.label} (${workflow.right.latencyMs}ms)` : String(content || ''),
+                payload: isArena
+                    ? {
+                        prompt: resolvedPrompt,
+                        left: { model: workflow.left.label, latencyMs: workflow.left.latencyMs, text: workflow.left.text },
+                        right: { model: workflow.right.label, latencyMs: workflow.right.latencyMs, text: workflow.right.text }
+                    }
+                    : { prompt: resolvedPrompt }
+            });
+            const url = res?.share_url || `${window.location.origin}/share.html?s=${res?.share?.slug || ''}`;
+            await navigator.clipboard.writeText(url).catch(() => {});
+            shareBtn.textContent = translateUI('✓ 已复制分享链接');
+            showToast(`${translateUI('分享链接已复制：')}${url}`);
+        } catch (err) {
+            shareBtn.textContent = translateUI('生成只读分享链接');
+            showToast(err instanceof Error ? err.message : translateUI('生成分享失败（需先登录账户）'));
+        } finally {
+            shareBtn.disabled = false;
+        }
+    });
+
+    msgActions.append(copyBtn, shareBtn);
+    contentDiv.appendChild(msgActions);
 
     if (window.AtlasOS && typeof window.AtlasOS.addTask === 'function') {
         const actionCard = document.createElement('div');
@@ -1121,7 +1320,40 @@ async function getAIResponse(chatId, model, mode = state.currentMode, attachment
         let responseWorkflow = null;
         let responseModel = model;
 
-        if (mode === 'agent') {
+        if (mode === 'arena') {
+            const leftModel = document.getElementById('arenaLeftModel')?.value || 'atlas-orvynt';
+            const rightModel = document.getElementById('arenaRightModel')?.value || 'claude';
+            const history = getChatHistory(chatId);
+            const userPromptText = history.slice().reverse().find((m) => m.role === 'user')?.content || '';
+            const labelFor = (m) => ATLAS_BUILTIN_MODELS[m]?.name || m.toUpperCase();
+
+            const runOne = async (targetModel) => {
+                const startMs = performance.now();
+                try {
+                    const out = await callSelectedModel(targetModel, history, reasoningDepth, attachments, null);
+                    return { model: targetModel, label: labelFor(targetModel), latencyMs: Math.max(20, Math.round(performance.now() - startMs)), text: out };
+                } catch (err) {
+                    const msg = err instanceof Error ? err.message : String(err);
+                    return {
+                        model: targetModel,
+                        label: labelFor(targetModel),
+                        latencyMs: Math.max(20, Math.round(performance.now() - startMs)),
+                        text: `[${msg}] 可在左侧“API 设置”配置该模型 Key，或在下拉菜单切换已启用的模型重新对比。`
+                    };
+                }
+            };
+
+            const [leftRes, rightRes] = await Promise.all([runOne(leftModel), runOne(rightModel)]);
+            responseModel = `${leftModel} vs ${rightModel}`;
+            response = `${leftRes.label} (${leftRes.latencyMs}ms) vs ${rightRes.label} (${rightRes.latencyMs}ms)`;
+            responseWorkflow = {
+                type: 'arena-pair',
+                prompt: userPromptText,
+                left: leftRes,
+                right: rightRes,
+                winner: null
+            };
+        } else if (mode === 'agent') {
             const userMessages = currentChat?.messages.filter((message) => message.role === 'user') || [];
             const latestUserMessage = userMessages[userMessages.length - 1];
             if (!latestUserMessage) throw new Error(translateUI('找不到要提交给 Agent 的工作目标'));

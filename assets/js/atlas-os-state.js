@@ -2360,6 +2360,73 @@
       return res;
     },
 
+    async listDevices() {
+      const session = await getCurrentSession();
+      if (!session?.access_token) return { devices: [], sync_seq: 0 };
+      return apiRequest('/api/devices', { method: 'GET' });
+    },
+
+    async deleteDeviceToken(deviceId, tokenKind = 'live_activity') {
+      const session = await getCurrentSession();
+      if (!session?.access_token) throw new Error('请先登录您的 ATLAS 账户');
+      return apiRequest(
+        `/api/devices/push-token?device_id=${encodeURIComponent(deviceId)}&token_kind=${encodeURIComponent(tokenKind)}`,
+        { method: 'DELETE' }
+      );
+    },
+
+    async listApiTokens() {
+      const session = await getCurrentSession();
+      if (!session?.access_token) return { tokens: [] };
+      return apiRequest('/api/tokens', { method: 'GET' });
+    },
+
+    async createApiToken(name, scopes = ['read', 'write']) {
+      const session = await getCurrentSession();
+      if (!session?.access_token) throw new Error('请先登录您的 ATLAS 账户后再生成个人 API Token');
+      return apiRequest('/api/tokens', { method: 'POST', body: { name, scopes } });
+    },
+
+    async revokeApiToken(tokenId) {
+      const session = await getCurrentSession();
+      if (!session?.access_token) throw new Error('请先登录您的 ATLAS 账户');
+      return apiRequest(`/api/tokens/${encodeURIComponent(tokenId)}`, { method: 'DELETE' });
+    },
+
+    async listShares() {
+      const session = await getCurrentSession();
+      if (!session?.access_token) return { shares: [] };
+      return apiRequest('/api/shares', { method: 'GET' });
+    },
+
+    async createShare({ kind = 'chat', title, model = 'ATLAS', summary = '', payload = {}, expires_in_days = 30 }) {
+      const session = await getCurrentSession();
+      if (!session?.access_token) throw new Error('请先登录您的 ATLAS 账户后再创建分享链接');
+      return apiRequest('/api/shares', {
+        method: 'POST',
+        body: { kind, title, model, summary, payload, expires_in_days }
+      });
+    },
+
+    async deleteShare(slug) {
+      const session = await getCurrentSession();
+      if (!session?.access_token) throw new Error('请先登录您的 ATLAS 账户');
+      return apiRequest(`/api/shares/${encodeURIComponent(slug)}`, { method: 'DELETE' });
+    },
+
+    async sendBriefingEmail({ subject, summary, recipientEmail = null }) {
+      const session = await getCurrentSession();
+      if (!session?.access_token) throw new Error('请先登录您的 ATLAS 账户后再发送简报邮件');
+      const body = {
+        scenario: 'morning_brief',
+        deduplication_key: `brief-${nowIso().slice(0, 10)}-${Date.now()}`,
+        subject: subject || `ATLAS 每日简报 · ${nowIso().slice(0, 10)}`,
+        template_data: { summary },
+        ...(recipientEmail ? { recipient_email: recipientEmail } : {})
+      };
+      return apiRequest('/api/notifications/email', { method: 'POST', body });
+    },
+
     getActivityHeatmapSummary(weeks = 13) {
       const totalDays = Math.max(7, Number(weeks || 13) * 7);
       const today = new Date();

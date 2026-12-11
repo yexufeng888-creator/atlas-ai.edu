@@ -8,6 +8,7 @@
     const copyByLocale = {
         'zh-cn': {
             account: '账户',
+            accountCenter: '订阅、订单与设备中心',
             profile: '编辑头像与昵称',
             changeAvatar: '更换头像',
             signOut: '退出登录',
@@ -22,6 +23,7 @@
         },
         'zh-hk': {
             account: '帳戶',
+            accountCenter: '訂閱、訂單與裝置中心',
             profile: '編輯頭像與暱稱',
             changeAvatar: '更換頭像',
             signOut: '登出',
@@ -36,6 +38,7 @@
         },
         'zh-tw': {
             account: '帳戶',
+            accountCenter: '訂閱、訂單與裝置中心',
             profile: '編輯頭像與暱稱',
             changeAvatar: '更換頭像',
             signOut: '登出',
@@ -50,6 +53,7 @@
         },
         en: {
             account: 'Account',
+            accountCenter: 'Billing, Orders & Devices',
             profile: 'Edit avatar and name',
             changeAvatar: 'Change avatar',
             signOut: 'Sign out',
@@ -64,6 +68,7 @@
         },
         ja: {
             account: 'アカウント',
+            accountCenter: 'プラン・注文・デバイス管理',
             profile: 'アバターと名前を編集',
             changeAvatar: 'アバターを変更',
             signOut: 'ログアウト',
@@ -78,6 +83,7 @@
         },
         ko: {
             account: '계정',
+            accountCenter: '구독·주문 및 기기 센터',
             profile: '프로필 사진 및 이름 편집',
             changeAvatar: '프로필 사진 변경',
             signOut: '로그아웃',
@@ -267,6 +273,10 @@
         tierBadge.textContent = 'Free Plan';
         identity.append(identityName, identityEmail, tierBadge);
 
+        const accountCenterLink = document.createElement('a');
+        accountCenterLink.href = 'account.html';
+        accountCenterLink.textContent = copy.accountCenter || '订阅与设备中心';
+
         const avatarButton = document.createElement('button');
         avatarButton.type = 'button';
         avatarButton.dataset.changeAvatar = '';
@@ -294,7 +304,7 @@
         status.setAttribute('role', 'status');
         status.setAttribute('aria-live', 'polite');
 
-        menu.append(identity, avatarButton, editorLink, signOutButton, status);
+        menu.append(identity, accountCenterLink, editorLink, avatarButton, signOutButton, status);
         control.append(trigger, menu, fileInput);
 
         trigger.addEventListener('click', (event) => {
@@ -304,6 +314,7 @@
         avatarButton.addEventListener('click', () => fileInput.click());
         signOutButton.addEventListener('click', signOut);
         fileInput.addEventListener('change', handleAvatarSelection);
+        accountCenterLink.addEventListener('click', () => setMenuOpen(false));
         editorLink.addEventListener('click', () => setMenuOpen(false));
         image.addEventListener('error', () => {
             image.hidden = true;
