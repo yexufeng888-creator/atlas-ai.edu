@@ -1,0 +1,26 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "ZRWP64AFB4.com.yexufeng.atlasai"
+        ],
+        "components": [
+          { "/": "/home.html", "comment": "ATLAS Personal Dashboard" },
+          { "/": "/ask.html", "comment": "ATLAS Ask & Chat" },
+          { "/": "/memory.html", "comment": "ATLAS Memory Vault" },
+          { "/": "/life.html", "comment": "ATLAS LifeSpace" },
+          { "/": "/agents.html", "comment": "ATLAS Agents Center" },
+          { "/": "/settings.html", "comment": "ATLAS Settings" },
+          { "/": "/reset-password.html", "comment": "Password recovery deep link" },
+          { "/": "/login.html", "comment": "Authentication flow" }
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": [
+      "ZRWP64AFB4.com.yexufeng.atlasai"
+    ]
+  }
+}

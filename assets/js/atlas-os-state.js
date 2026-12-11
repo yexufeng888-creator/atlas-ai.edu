@@ -2190,6 +2190,119 @@
       return doc;
     },
 
+    upsertThread(data) {
+      const id = data?.id && /^[A-Za-z0-9_-]{1,80}$/.test(data.id) ? data.id : uid('thr');
+      const ts = nowIso();
+      const existingIdx = (currentState.threads || []).findIndex((t) => t.id === id);
+      const existing = existingIdx >= 0 ? currentState.threads[existingIdx] : null;
+      const thread = {
+        ...(existing || {}),
+        id,
+        title: String(data?.title || existing?.title || '新对话').slice(0, 160),
+        mode: String(data?.mode || existing?.mode || '对话模式').slice(0, 32),
+        reasoning_depth: String(data?.reasoning_depth || existing?.reasoning_depth || 'medium').slice(0, 24),
+        persona: String(data?.persona || existing?.persona || 'general').slice(0, 32),
+        archived_at: data?.archived_at ?? existing?.archived_at ?? null,
+        version: existing ? (existing.version ?? 1) : 1,
+        created_at: existing?.created_at || data?.created_at || ts,
+        updated_at: ts,
+        sync_status: 'pending_upload'
+      };
+      if (!Array.isArray(currentState.threads)) currentState.threads = [];
+      if (existingIdx >= 0) {
+        currentState.threads[existingIdx] = thread;
+      } else {
+        currentState.threads.unshift(thread);
+      }
+      saveLocalState(currentState);
+      const snapKey = `thread:${id}`;
+      enqueueMutation({
+        entity_type: 'thread',
+        entity_id: id,
+        operation: existing && existing.version ? 'update' : 'create',
+        base_version: existing ? (existing.version ?? 1) : 0,
+        base_snapshot: existing ? (currentState.snapshots[snapKey] || null) : null,
+        payload: {
+          id: thread.id,
+          title: thread.title,
+          mode: thread.mode,
+          reasoning_depth: thread.reasoning_depth,
+          persona: thread.persona,
+          archived_at: thread.archived_at
+        }
+      });
+      return thread;
+    },
+
+    deleteThread(threadId) {
+      if (!threadId || !/^[A-Za-z0-9_-]{1,80}$/.test(threadId)) return;
+      const existing = (currentState.threads || []).find((t) => t.id === threadId);
+      currentState.threads = (currentState.threads || []).filter((t) => t.id !== threadId);
+      saveLocalState(currentState);
+      if (existing) {
+        const snapKey = `thread:${threadId}`;
+        enqueueMutation({
+          entity_type: 'thread',
+          entity_id: threadId,
+          operation: 'delete',
+          base_version: existing.version ?? 1,
+          base_snapshot: currentState.snapshots[snapKey] || null,
+          payload: {}
+        });
+      } else {
+        notify();
+      }
+    },
+
+    syncThreadMessage(threadId, msg) {
+      if (!threadId || !/^[A-Za-z0-9_-]{1,80}$/.test(threadId)) return null;
+      const msgId = msg?.id && /^[A-Za-z0-9_-]{1,80}$/.test(msg.id) ? msg.id : uid('msg');
+      const role = ['user', 'assistant', 'system'].includes(msg?.role) ? msg.role : 'user';
+      const content = String(msg?.content || '').slice(0, 40_000);
+      if (!content) return null;
+      enqueueMutation({
+        entity_type: 'message',
+        entity_id: msgId,
+        operation: 'create',
+        base_version: 0,
+        base_snapshot: null,
+        payload: {
+          id: msgId,
+          thread_id: threadId,
+          role,
+          content,
+          reasoning_used: msg?.reasoning_used ? String(msg.reasoning_used).slice(0, 64) : null,
+          is_work_mode: Boolean(msg?.is_work_mode),
+          created_at: msg?.created_at || nowIso()
+        }
+      });
+      return msgId;
+    },
+
+    async fetchThreadMessages(threadId) {
+      if (!threadId || !/^[A-Za-z0-9_-]{1,80}$/.test(threadId)) return [];
+      const session = await getCurrentSession();
+      if (!session?.access_token || !syncStatusMeta.isOnline) return [];
+      const res = await apiRequest(`/api/threads/${encodeURIComponent(threadId)}/messages`, { method: 'GET' });
+      return Array.isArray(res?.messages) ? res.messages : [];
+    },
+
+    async fetchBillingStatus() {
+      const session = await getCurrentSession();
+      if (!session?.access_token || !syncStatusMeta.isOnline) return null;
+      try {
+        const res = await apiRequest('/api/billing/status', { method: 'GET' });
+        if (res?.entitlement) {
+          currentState.billing_entitlement = res.entitlement;
+          saveLocalState(currentState);
+          window.dispatchEvent(new CustomEvent('atlas:billing-change', { detail: res }));
+        }
+        return res;
+      } catch {
+        return null;
+      }
+    },
+
     async exportData(format = 'json') {
       const session = await getCurrentSession();
       if (session?.access_token && syncStatusMeta.isOnline) {

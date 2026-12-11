@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="十九款主流 AI 模型最新综合跑分榜单，覆盖十一家模型家族与 Atlas 2 自研系列实测得分对比。">
+    <title>模型跑分榜单 - ATLAS</title>
+    <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
+    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261204e">
+    <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261206-scroll4">
+    <link rel="stylesheet" href="assets/css/atlas-design.css?v=20261206-design1">
+    <link rel="stylesheet" href="assets/css/atlas-v3-tokens.css?v=20261206-v3">
+    <link rel="stylesheet" href="assets/css/atlas-public-3.css?v=20261206a">
+    <link rel="stylesheet" href="assets/css/benchmarks.css?v=20261209a">
+    <link rel="canonical" href="https://wwwatlasai.com/benchmarks.html">
+    <meta property="og:title" content="模型跑分榜单 - ATLAS">
+    <meta property="og:description" content="十九款主流 AI 模型最新综合跑分榜单，覆盖十一家模型家族与 Atlas 2 自研系列实测得分对比。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://wwwatlasai.com/benchmarks.html">
+    <meta property="og:image" content="https://wwwatlasai.com/assets/img/atlas-hero-lightveil-poster.jpg">
+</head>
+<body class="has-global-nav">
+    <a class="bm-skip" href="#main">跳至主要内容</a>
+    <nav class="global-nav"></nav>
+
+    <main class="bm-main" id="main">
+        <section class="bm-hero" aria-labelledby="bm-hero-title">
+            <div class="bm-container">
+                <div class="bm-hero-grid">
+                    <div class="bm-hero-copy">
+                        <h1 id="bm-hero-title" data-bm="heroTitle"><span class="bm-hero-break">十九款模型</span> <span class="bm-hero-break">最新跑分榜单</span></h1>
+                        <p class="bm-lead" data-bm="heroLead">汇总十一家主流模型家族内部综合评测成绩（覆盖推理深度、代码工程、长上下文与工具协同），呈现从 Claude Fable 5.2 的 92 分到 GLM-5.3 的 55 分完整位次。</p>
+                        <div class="bm-hero-actions">
+                            <a class="bm-btn" href="#leaderboard" data-bm="heroPrimary">查看完整榜单</a>
+                            <a class="bm-btn bm-btn--quiet" href="ask.html" data-bm="heroSecondary">进入 Ask 对话测试</a>
+                        </div>
+                    </div>
+
+                    <div class="bm-podium-plate" aria-label="榜首与 Atlas 自研模型摘要">
+                        <ol class="bm-podium-list">
+                            <li class="bm-podium-item">
+                                <span class="bm-rank-num">01</span>
+                                <span class="bm-logo-box"><img src="assets/img/model-logos/claude-color.svg" alt="" width="28" height="28"></span>
+                                <span class="bm-podium-meta">
+                                    <span class="bm-podium-name">Claude Fable 5.2</span>
+                                    <span class="bm-podium-vendor">Anthropic</span>
+                                </span>
+                                <span class="bm-podium-score">92</span>
+                            </li>
+                            <li class="bm-podium-item">
+                                <span class="bm-rank-num">02</span>
+                                <span class="bm-logo-box"><img src="assets/img/model-logos/gemini-color.svg" alt="" width="28" height="28"></span>
+                                <span class="bm-podium-meta">
+                                    <span class="bm-podium-name">Gemini 4 Carbon</span>
+                                    <span class="bm-podium-vendor">Google</span>
+                                </span>
+                                <span class="bm-podium-score">89</span>
+                            </li>
+                            <li class="bm-podium-item">
+                                <span class="bm-rank-num">03</span>
+                                <span class="bm-logo-box"><img src="assets/img/model-logos/openai.svg" alt="" width="28" height="28"></span>
+                                <span class="bm-podium-meta">
+                                    <span class="bm-podium-name">ChatGPT 6.2 Astra</span>
+                                    <span class="bm-podium-vendor">OpenAI</span>
+                                </span>
+                                <span class="bm-podium-score">87</span>
+                            </li>
+                            <li class="bm-podium-item bm-podium-item--atlas">
+                                <span class="bm-rank-num">11</span>
+                                <span class="bm-logo-box"><img src="assets/img/atlas-orvynt-logo.png" alt="" width="28" height="28"></span>
+                                <span class="bm-podium-meta">
+                                    <span class="bm-podium-name">Atlas 2 Orvynt</span>
+                                    <span class="bm-podium-vendor" data-bm="atlasFlagshipVendor">Atlas 旗舰自研</span>
+                                </span>
+                                <span class="bm-podium-score">72</span>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="bm-figures-band" aria-label="榜单核心数据概览">
+            <div class="bm-container">
+                <ul class="bm-stats-grid">
+                    <li class="bm-stat-cell">
+                        <span class="bm-stat-value">92</span>
+                        <span class="bm-stat-label" data-bm="stat1Label">榜首最高得分</span>
+                        <span class="bm-stat-sub">Claude Fable 5.2</span>
+                    </li>
+                    <li class="bm-stat-cell">
+                        <span class="bm-stat-value">19</span>
+                        <span class="bm-stat-label" data-bm="stat2Label">参评模型总数</span>
+                        <span class="bm-stat-sub" data-bm="stat2Sub">分数区间 55 至 92</span>
+                    </li>
+                    <li class="bm-stat-cell">
+                        <span class="bm-stat-value">11</span>
+                        <span class="bm-stat-label" data-bm="stat3Label">独立模型家族</span>
+                        <span class="bm-stat-sub" data-bm="stat3Sub">海内外主力体系</span>
+                    </li>
+                    <li class="bm-stat-cell">
+                        <span class="bm-stat-value bm-stat-value--accent">72</span>
+                        <span class="bm-stat-label" data-bm="stat4Label">Atlas 2 最高得分</span>
+                        <span class="bm-stat-sub" data-bm="stat4Sub">Atlas 2 Orvynt 位列第 11</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="bm-section" id="leaderboard" aria-labelledby="bm-board-title">
+            <div class="bm-container">
+                <header class="bm-section-head">
+                    <h2 id="bm-board-title" data-bm="boardTitle">全量模型跑分榜与横向刻度</h2>
+                    <p class="bm-section-lead" data-bm="boardLead">按 ATLAS 内部综合评测套装（推理深度、工程代码、长上下文检索与工具调用）得分从高到低排列，每个条目均标注所属厂商图标、实测总分与距榜首分差。</p>
+                </header>
+
+                <div class="bm-toolbar" role="region" aria-label="榜单筛选与排序">
+                    <div class="bm-filter-group">
+                        <button type="button" class="bm-chip" data-filter-preset="all" aria-pressed="true" data-bm="presetAll">全部 19 款</button>
+                        <button type="button" class="bm-chip" data-filter-preset="atlas" aria-pressed="false" data-bm="presetAtlas">Atlas 自研</button>
+                        <button type="button" class="bm-chip" data-filter-preset="top80" aria-pressed="false" data-bm="presetTop80">80 分及以上</button>
+                        <button type="button" class="bm-chip" data-filter-preset="cn" aria-pressed="false" data-bm="presetCn">国产模型体系</button>
+                    </div>
+
+                    <div class="bm-controls-right">
+                        <label for="bmVendorFilter" class="bm-skip">按厂商筛选</label>
+                        <select id="bmVendorFilter" class="bm-select" aria-label="按厂商筛选">
+                            <option value="all">全部 11 家厂商</option>
+                            <option value="anthropic">Anthropic</option>
+                            <option value="google">Google</option>
+                            <option value="openai">OpenAI</option>
+                            <option value="kimi">Moonshot Kimi</option>
+                            <option value="minimax">MiniMax</option>
+                            <option value="atlas">Atlas</option>
+                            <option value="deepseek">DeepSeek</option>
+                            <option value="qwen">Alibaba Qwen</option>
+                            <option value="zhipu">智谱 Zhipu</option>
+                            <option value="xai">xAI</option>
+                            <option value="doubao">字节 Doubao</option>
+                        </select>
+                        <input id="bmSearchInput" class="bm-input" type="search" placeholder="搜索模型或厂商" aria-label="搜索模型或厂商">
+                        <button type="button" class="bm-chip" id="bmSortToggle" aria-pressed="false">降序排列</button>
+                    </div>
+                </div>
+
+                <div class="bm-status-bar">
+                    <span id="bmStatusCount" role="status" aria-live="polite">当前显示 19 款模型</span>
+                    <span data-bm="scaleNote">刻度基准 0 至 100 分 · ATLAS 内部综合评估</span>
+                </div>
+
+                <div class="bm-leaderboard-head" aria-hidden="true">
+                    <span data-bm="colRank">位次</span>
+                    <span data-bm="colModel">模型与所属厂商</span>
+                    <span data-bm="colBar">得分刻度</span>
+                    <span style="text-align:right" data-bm="colScore">得分与分差</span>
+                </div>
+
+                <ol class="bm-leaderboard-list" id="bmLeaderboardList">
+                    <li class="bm-row bm-row--top1" data-rank="1" data-score="92" data-vendor="anthropic" data-group="intl" data-name="claude fable 5.2 anthropic">
+                        <span class="bm-row-rank bm-row-rank--top">01</span>
+                        <div class="bm-model-cell">
+                            <span class="bm-logo-box"><img src="assets/img/model-logos/claude-color.svg" alt="" width="28" height="28"></span>
+                            <div class="bm-model-info">
+                                <span class="bm-model-name">Claude Fable 5.2</span>
+                                <span class="bm-model-vendor">Anthropic</span>
+                            </div>
+                        </div>
+                        <div class="bm-bar-cell" aria-hidden="true"><div class="bm-bar-track"><div class="bm-bar-fill" style="--bm-ratio: 0.92"></div></div></div>
+                        <div class="bm-score-cell"><strong class="bm-score-val">92</strong><span class="bm-score-delta" data-bm="topBadge">榜首</span></div>
+                    </li>
+
+                    <li class="bm-row" data-rank="2" data-score="89" data-vendor="google" data-group="intl" data-name="gemini 4 carbon google">
+                        <span class="bm-row-rank bm-row-rank--top">02</span>
+                        <div class="bm-model-cell">
+                            <span class="bm-logo-box"><img src="assets/img/model-logos/gemini-color.svg" alt="" width="28" height="28"></span>
+                            <div class="bm-model-info">
+                                <span class="bm-model-name">Gemini 4 Carbon</span>
+                                <span class="bm-model-vendor">Google</span>
+                            </div>
+                        </div>
+                        <div class="bm-bar-cell" aria-hidden="true"><div class="bm-bar-track"><div class="bm-bar-fill" style="--bm-ratio: 0.89"></div></div></div>
+                        <div class="bm-score-cell"><strong class="bm-score-val">89</strong><span class="bm-score-delta">-3</span></div>
+                    </li>
+
+                    <li class="bm-row" data-rank="3" data-score="87" data-vendor="openai" data-group="intl" data-name="chatgpt 6.2 astra openai">
+                        <span class="bm-row-rank bm-row-rank--top">03</span>
+                        <div class="bm-model-cell">
+                            <span class="bm-logo-box"><img src="assets/img/model-logos/openai.svg" alt="" width="28" height="28"></span>
+                            <div class="bm-model-info">
+                                <span class="bm-model-name">ChatGPT 6.2 Astra</span>
+                                <span class="bm-model-vendor">OpenAI</span>
+                            </div>
+                        </div>
+                        <div class="bm-bar-cell" aria-hidden="true"><div class="bm-bar-track"><div class="bm-bar-fill" style="--bm-ratio: 0.87"></div></div></div>
+                        <div class="bm-score-cell"><strong class="bm-score-val">87</strong><span class="bm-score-delta">-5</span></div>
+                    </li>
+
+                    <li class="bm-row" data-rank="4" data-score="84" data-vendor="google" data-group="intl" data-name="gemini 4 neon google">
+                        <span class="bm-row-rank">04</span>
+                        <div class="bm-model-cell">
+                            <span class="bm-logo-box"><img src="assets/img/model-logos/gemini-color.svg" alt="" width="28" height="28"></span>
+                            <div class="bm-model-info">
+                                <span class="bm-model-name">Gemini 4 Neon</span>
+                                <span class="bm-model-vendor">Google</span>
+                            </div>
+                        </div>
+                        <div class="bm-bar-cell" aria-hidden="true"><div class="bm-bar-track"><div class="bm-bar-fill" style="--bm-ratio: 0.84"></div></div></div>
+                        <div class="bm-score-cell"><strong class="bm-score-val">84</strong><span class="bm-score-delta">-8</span></div>
+                    </li>
+
+                    <li class="bm-row" data-rank="5" data-score="80" data-vendor="openai" data-group="intl" data-name="chatgpt 6.1 terra openai">
+                        <span class="bm-row-rank">05</span>
+                        <div class="bm-model-cell">
+                            <span class="bm-logo-box"><img src="assets/img/model-logos/openai.svg" alt="" width="28" height="28"></span>
+                            <div class="bm-model-info">
+                                <span class="bm-model-name">ChatGPT 6.1 Terra</span>
+                                <span class="bm-model-vendor">OpenAI</span>
+                            </div>
+                        </div>
+                        <div class="bm-bar-cell" aria-hidden="true"><div class="bm-bar-track"><div class="bm-bar-fill" style="--bm-ratio: 0.80"></div></div></div>
+                        <div class="bm-score-cell"><strong class="bm-score-val">80</strong><span class="bm-score-delta">-12</span></div>
+                    </li>
+
+                    <li class="bm-row" data-rank="6" data-score="79" data-vendor="anthropic" data-group="intl" data-name="claude opus 5.5 anthropic">
+                        <span class="bm-row-rank">06</span>
+                        <div class="bm-model-cell">
+                            <span class="bm-logo-box"><img src="assets/img/model-logos/claude-color.svg" alt="" width="28" height="28"></span>
+                            <div class="bm-model-info">
+                                <span class="bm-model-name">Claude Opus 5.5</span>
+                                <span class="bm-model-vendor">Anthropic</span>
+                            </div>
+                        </div>
+                        <div class="bm-bar-cell" aria-hidden="true"><div class="bm-bar-track"><div class="bm-bar-fill" style="--bm-ratio: 0.79"></div></div></div>
+                        <div class="bm-score-cell"><strong class="bm-score-val">79</strong><span class="bm-score-delta">-13</span></div>
+                    </li>
+
+                    <li class="bm-row" data-rank="7" data-score="78" data-vendor="openai" data-group="intl" data-name="chatgpt 6.2 sol openai">
+                        <span class="bm-row-rank">07</span>
+                        <div class="bm-model-cell">
+                            <span class="bm-logo-box"><img src="assets/img/model-logos/openai.svg" alt="" width="28" height="28"></span>
+                            <div class="bm-model-info">
+                                <span class="bm-model-name">ChatGPT 6.2 Sol</span>
+                                <span class="bm-model-vendor">OpenAI</span>
+                            </div>
+                        </div>
+                        <div class="bm-bar-cell" aria-hidden="true"><div class="bm-bar-track"><div class="bm-bar-fill" style="--bm-ratio: 0.78"></div></div></div>
+                        <div class="bm-score-cell"><strong class="bm-score-val">78</strong><span class="bm-score-delta">-14</span></div>
+                    </li>
+
+                    <li class="bm-row" data-rank="8" data-score="76" data-vendor="google" data-group="intl" data-name="gemini 4 hydrogen google">
+                        <span class="bm-row-rank">08</span>
+                        <div class="bm-model-cell">
+                            <span class="bm-logo-box"><img src="assets/img/model-logos/gemini-color.svg" alt="" width="28" height="28"></span>
+                            <div class="bm-model-info">
+                                <span class="bm-model-name">Gemini 4 Hydrogen</span>
+                                <span class="bm-model-vendor">Google</span>
+                            </div>
+                        </div>
+                        <div class="bm-bar-cell" aria-hidden="true"><div class="bm-bar-track"><div class="bm-bar-fill" style="--bm-ratio: 0.76"></div></div></div>
+                        <div class="bm-score-cell"><strong class="bm-score-val">76</strong><span class="bm-score-delta">-16</span></div>
+                    </li>
+
+                    <li class="bm-row" data-rank="9" data-score="74" data-vendor="kimi" data-group="cn" data-name="kimi 3.1 pro moonshot">
+                        <span class="bm-row-rank">09</span>
+                        <div class="bm-model-cell">
+                            <span class="bm-logo-box"><img src="assets/img/model-logos/kimi-color.svg" alt="" width="28" height="28"></span>
+                            <div class="bm-model-info">
+                                <span class="bm-model-name">Kimi 3.1 Pro</span>
+                                <span class="bm-model-vendor">Moonshot Kimi</span>
+                            </div>
+                        </div>
+                        <div class="bm-bar-cell" aria-hidden="true"><div class="bm-bar-track"><div class="bm-bar-fill" style="--bm-ratio: 0.74"></div></div></div>
+                        <div class="bm-score-cell"><strong class="bm-score-val">74</strong><span class="bm-score-delta">-18</span></div>
+                    </li>
+
+                    <li class="bm-row" data-rank="10" data-score="73" data-vendor="minimax" data-group="cn" data-name="minimax m4 mini max">
+                        <span class="bm-row-rank">10</span>
+                        <div class="bm-model-cell">
+                            <span class="bm-logo-box"><img src="assets/img/model-logos/minimax-color.svg" alt="" width="28" height="28"></span>
+                            <div class="bm-model-info">
+                                <span class="bm-model-name">MiniMax M4</span>
+                                <span class="bm-model-vendor">MiniMax</span>
+                            </div>
+                        </div>
+                        <div class="bm-bar-cell" aria-hidden="true"><div class="bm-bar-track"><div class="bm-bar-fill" style="--bm-ratio: 0.73"></div></div></div>
+                        <div class="bm-score-cell"><strong class="bm-score-val">73</strong><span class="bm-score-delta">-19</span></div>
+                    </li>
+
+                    <li class="bm-row bm-row--atlas" data-rank="11" data-score="72" data-vendor="atlas" data-group="cn" data-name="atlas 2 orvynt">
+                        <span class="bm-row-rank">11</span>
+                        <div class="bm-model-cell">
+                            <span class="bm-logo-box"><img src="assets/img/atlas-orvynt-logo.png" alt="" width="28" height="28"></span>
+                            <div class="bm-model-info">
+                                <div class="bm-model-title-line">
+                                    <span class="bm-model-name">Atlas 2 Orvynt</span>
+                                    <span class="bm-atlas-tag" data-bm="inHouseTag">自研</span>
+                                </div>
+                                <span class="bm-model-vendor" data-bm="atlasFlagshipVendor">Atlas 旗舰自研</span>
+                            </div>
+                        </div>
+                        <div class="bm-bar-cell" aria-hidden="true"><div class="bm-bar-track"><div class="bm-bar-fill" style="--bm-ratio: 0.72"></div></div></div>
+                        <div class="bm-score-cell"><strong class="bm-score-val">72</strong><span class="bm-score-delta">-20</span></div>
+                    </li>
+
+                    <li class="bm-row" data-rank="12" data-score="70" data-vendor="deepseek" data-group="cn" data-name="deepseek v4 pro">
+                        <span class="bm-row-rank">12</span>
+                        <div class="bm-model-cell">
+                            <span class="bm-logo-box"><img src="assets/img/model-logos/deepseek-color.svg" alt="" width="28" height="28"></span>
+                            <div class="bm-model-info">
+                                <span class="bm-model-name">DeepSeek V4 Pro</span>
+                                <span class="bm-model-vendor">DeepSeek</span>
+                            </div>
+                        </div>
+                        <div class="bm-bar-cell" aria-hidden="true"><div class="bm-bar-track"><div class="bm-bar-fill" style="--bm-ratio: 0.70"></div></div></div>
+                        <div class="bm-score-cell"><strong class="bm-score-val">70</strong><span class="bm-score-delta">-22</span></div>
+                    </li>
+
+                    <li class="bm-row" data-rank="13" data-score="67" data-vendor="qwen" data-group="cn" data-name="qwen 4 max alibaba">
+                        <span class="bm-row-rank">13</span>
+                        <div class="bm-model-cell">
+                            <span class="bm-logo-box"><img src="assets/img/model-logos/qwen-color.svg" alt="" width="28" height="28"></span>
+                            <div class="bm-model-info">
+                                <span class="bm-model-name">Qwen 4 Max</span>
+                                <span class="bm-model-vendor">Alibaba Qwen</span>
+                            </div>
+                        </div>
+                        <div class="bm-bar-cell" aria-hidden="true"><div class="bm-bar-track"><div class="bm-bar-fill" style="--bm-ratio: 0.67"></div></div></div>
+                        <div class="bm-score-cell"><strong class="bm-score-val">67</strong><span class="bm-score-delta">-25</span></div>
+                    </li>
+
+                    <li class="bm-row" data-rank="14" data-score="65" data-vendor="zhipu" data-group="cn" data-name="glm-5.4 glm - 5.4 zhipu 智谱">
+                        <span class="bm-row-rank">14</span>
+                        <div class="bm-model-cell">
+                            <span class="bm-logo-box"><img src="assets/img/model-logos/zhipu-color.svg" alt="" width="28" height="28"></span>
+                            <div class="bm-model-info">
+                                <span class="bm-model-name">GLM-5.4</span>
+                                <span class="bm-model-vendor">智谱 Zhipu</span>
+                            </div>
+                        </div>
+                        <div class="bm-bar-cell" aria-hidden="true"><div class="bm-bar-track"><div class="bm-bar-fill" style="--bm-ratio: 0.65"></div></div></div>
+                        <div class="bm-score-cell"><strong class="bm-score-val">65</strong><span class="bm-score-delta">-27</span></div>
+                    </li>
+
+                    <li class="bm-row" data-rank="15" data-score="64" data-vendor="xai" data-group="intl" data-name="grok 4.7 xai">
+                        <span class="bm-row-rank">15</span>
+                        <div class="bm-model-cell">
+                            <span class="bm-logo-box"><img src="assets/img/model-logos/grok.svg" alt="" width="28" height="28"></span>
+                            <div class="bm-model-info">
+                                <span class="bm-model-name">Grok 4.7</span>
+                                <span class="bm-model-vendor">xAI</span>
+                            </div>
+                        </div>
+                        <div class="bm-bar-cell" aria-hidden="true"><div class="bm-bar-track"><div class="bm-bar-fill" style="--bm-ratio: 0.64"></div></div></div>
+                        <div class="bm-score-cell"><strong class="bm-score-val">64</strong><span class="bm-score-delta">-28</span></div>
+                    </li>
+
+                    <li class="bm-row" data-rank="16" data-score="60" data-vendor="deepseek" data-group="cn" data-name="deepseek v4.1 flash 1017">
+                        <span class="bm-row-rank">16</span>
+                        <div class="bm-model-cell">
+                            <span class="bm-logo-box"><img src="assets/img/model-logos/deepseek-color.svg" alt="" width="28" height="28"></span>
+                            <div class="bm-model-info">
+                                <span class="bm-model-name">DeepSeek V4.1 Flash 1017</span>
+                                <span class="bm-model-vendor">DeepSeek</span>
+                            </div>
+                        </div>
+                        <div class="bm-bar-cell" aria-hidden="true"><div class="bm-bar-track"><div class="bm-bar-fill" style="--bm-ratio: 0.60"></div></div></div>
+                        <div class="bm-score-cell"><strong class="bm-score-val">60</strong><span class="bm-score-delta">-32</span></div>
+                    </li>
+
+                    <li class="bm-row bm-row--atlas" data-rank="17" data-score="59" data-vendor="atlas" data-group="cn" data-name="atlas 2 velqor">
+                        <span class="bm-row-rank">17</span>
+                        <div class="bm-model-cell">
+                            <span class="bm-logo-box"><img src="assets/img/atlas-velqor-logo.png" alt="" width="28" height="28"></span>
+                            <div class="bm-model-info">
+                                <div class="bm-model-title-line">
+                                    <span class="bm-model-name">Atlas 2 Velqor</span>
+                                    <span class="bm-atlas-tag" data-bm="inHouseTag">自研</span>
+                                </div>
+                                <span class="bm-model-vendor" data-bm="atlasDeepVendor">Atlas 深度推理</span>
+                            </div>
+                        </div>
+                        <div class="bm-bar-cell" aria-hidden="true"><div class="bm-bar-track"><div class="bm-bar-fill" style="--bm-ratio: 0.59"></div></div></div>
+                        <div class="bm-score-cell"><strong class="bm-score-val">59</strong><span class="bm-score-delta">-33</span></div>
+                    </li>
+
+                    <li class="bm-row" data-rank="18" data-score="57" data-vendor="doubao" data-group="cn" data-name="doubao 2.1 pro bytedance 豆包">
+                        <span class="bm-row-rank">18</span>
+                        <div class="bm-model-cell">
+                            <span class="bm-logo-box"><img src="assets/img/model-logos/doubao-color.svg" alt="" width="28" height="28"></span>
+                            <div class="bm-model-info">
+                                <span class="bm-model-name">Doubao 2.1 Pro</span>
+                                <span class="bm-model-vendor">字节 Doubao</span>
+                            </div>
+                        </div>
+                        <div class="bm-bar-cell" aria-hidden="true"><div class="bm-bar-track"><div class="bm-bar-fill" style="--bm-ratio: 0.57"></div></div></div>
+                        <div class="bm-score-cell"><strong class="bm-score-val">57</strong><span class="bm-score-delta">-35</span></div>
+                    </li>
+
+                    <li class="bm-row" data-rank="19" data-score="55" data-vendor="zhipu" data-group="cn" data-name="glm-5.3 glm - 5.3 zhipu 智谱">
+                        <span class="bm-row-rank">19</span>
+                        <div class="bm-model-cell">
+                            <span class="bm-logo-box"><img src="assets/img/model-logos/zhipu-color.svg" alt="" width="28" height="28"></span>
+                            <div class="bm-model-info">
+                                <span class="bm-model-name">GLM-5.3</span>
+                                <span class="bm-model-vendor">智谱 Zhipu</span>
+                            </div>
+                        </div>
+                        <div class="bm-bar-cell" aria-hidden="true"><div class="bm-bar-track"><div class="bm-bar-fill" style="--bm-ratio: 0.55"></div></div></div>
+                        <div class="bm-score-cell"><strong class="bm-score-val">55</strong><span class="bm-score-delta">-37</span></div>
+                    </li>
+                </ol>
+
+                <div class="bm-empty-state" id="bmEmptyState" hidden>
+                    <span>没有找到匹配当前筛选条件或关键词的模型记录。</span>
+                    <button type="button" class="bm-btn bm-btn--quiet" id="bmResetFilters">恢复全部 19 款</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="bm-section bm-section--surface" aria-labelledby="bm-vendors-title">
+            <div class="bm-container">
+                <header class="bm-section-head">
+                    <h2 id="bm-vendors-title">十一家模型家族最佳位次</h2>
+                    <p class="bm-section-lead">按每家机构在本次评测中的最高单模型成绩排列，方便快速识别各体系的头部上限与参评规模。</p>
+                </header>
+
+                <div class="bm-table-wrap">
+                    <table class="bm-vendor-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">顺位</th>
+                                <th scope="col">模型家族</th>
+                                <th scope="col">最高得分型号</th>
+                                <th scope="col">最高得分</th>
+                                <th scope="col">入榜款数</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-label="顺位">01</td>
+                                <td data-label="模型家族"><span class="bm-vendor-cell"><span class="bm-logo-box"><img src="assets/img/model-logos/claude-color.svg" alt="" width="28" height="28"></span>Anthropic Claude</span></td>
+                                <td data-label="最高得分型号">Claude Fable 5.2</td>
+                                <td data-label="最高得分"><strong>92</strong></td>
+                                <td data-label="入榜款数">2 款</td>
+                            </tr>
+                            <tr>
+                                <td data-label="顺位">02</td>
+                                <td data-label="模型家族"><span class="bm-vendor-cell"><span class="bm-logo-box"><img src="assets/img/model-logos/gemini-color.svg" alt="" width="28" height="28"></span>Google Gemini</span></td>
+                                <td data-label="最高得分型号">Gemini 4 Carbon</td>
+                                <td data-label="最高得分"><strong>89</strong></td>
+                                <td data-label="入榜款数">3 款</td>
+                            </tr>
+                            <tr>
+                                <td data-label="顺位">03</td>
+                                <td data-label="模型家族"><span class="bm-vendor-cell"><span class="bm-logo-box"><img src="assets/img/model-logos/openai.svg" alt="" width="28" height="28"></span>OpenAI ChatGPT</span></td>
+                                <td data-label="最高得分型号">ChatGPT 6.2 Astra</td>
+                                <td data-label="最高得分"><strong>87</strong></td>
+                                <td data-label="入榜款数">3 款</td>
+                            </tr>
+                            <tr>
+                                <td data-label="顺位">04</td>
+                                <td data-label="模型家族"><span class="bm-vendor-cell"><span class="bm-logo-box"><img src="assets/img/model-logos/kimi-color.svg" alt="" width="28" height="28"></span>Moonshot Kimi</span></td>
+                                <td data-label="最高得分型号">Kimi 3.1 Pro</td>
+                                <td data-label="最高得分"><strong>74</strong></td>
+                                <td data-label="入榜款数">1 款</td>
+                            </tr>
+                            <tr>
+                                <td data-label="顺位">05</td>
+                                <td data-label="模型家族"><span class="bm-vendor-cell"><span class="bm-logo-box"><img src="assets/img/model-logos/minimax-color.svg" alt="" width="28" height="28"></span>MiniMax</span></td>
+                                <td data-label="最高得分型号">MiniMax M4</td>
+                                <td data-label="最高得分"><strong>73</strong></td>
+                                <td data-label="入榜款数">1 款</td>
+                            </tr>
+                            <tr class="bm-vendor-row--atlas">
+                                <td data-label="顺位">06</td>
+                                <td data-label="模型家族"><span class="bm-vendor-cell"><span class="bm-logo-box"><img src="assets/img/atlas-orvynt-logo.png" alt="" width="28" height="28"></span>Atlas 2 自研系列</span></td>
+                                <td data-label="最高得分型号">Atlas 2 Orvynt</td>
+                                <td data-label="最高得分"><strong class="bm-vendor-score">72</strong></td>
+                                <td data-label="入榜款数">2 款</td>
+                            </tr>
+                            <tr>
+                                <td data-label="顺位">07</td>
+                                <td data-label="模型家族"><span class="bm-vendor-cell"><span class="bm-logo-box"><img src="assets/img/model-logos/deepseek-color.svg" alt="" width="28" height="28"></span>DeepSeek</span></td>
+                                <td data-label="最高得分型号">DeepSeek V4 Pro</td>
+                                <td data-label="最高得分"><strong>70</strong></td>
+                                <td data-label="入榜款数">2 款</td>
+                            </tr>
+                            <tr>
+                                <td data-label="顺位">08</td>
+                                <td data-label="模型家族"><span class="bm-vendor-cell"><span class="bm-logo-box"><img src="assets/img/model-logos/qwen-color.svg" alt="" width="28" height="28"></span>Alibaba Qwen</span></td>
+                                <td data-label="最高得分型号">Qwen 4 Max</td>
+                                <td data-label="最高得分"><strong>67</strong></td>
+                                <td data-label="入榜款数">1 款</td>
+                            </tr>
+                            <tr>
+                                <td data-label="顺位">09</td>
+                                <td data-label="模型家族"><span class="bm-vendor-cell"><span class="bm-logo-box"><img src="assets/img/model-logos/zhipu-color.svg" alt="" width="28" height="28"></span>智谱 Zhipu</span></td>
+                                <td data-label="最高得分型号">GLM-5.4</td>
+                                <td data-label="最高得分"><strong>65</strong></td>
+                                <td data-label="入榜款数">2 款</td>
+                            </tr>
+                            <tr>
+                                <td data-label="顺位">10</td>
+                                <td data-label="模型家族"><span class="bm-vendor-cell"><span class="bm-logo-box"><img src="assets/img/model-logos/grok.svg" alt="" width="28" height="28"></span>xAI Grok</span></td>
+                                <td data-label="最高得分型号">Grok 4.7</td>
+                                <td data-label="最高得分"><strong>64</strong></td>
+                                <td data-label="入榜款数">1 款</td>
+                            </tr>
+                            <tr>
+                                <td data-label="顺位">11</td>
+                                <td data-label="模型家族"><span class="bm-vendor-cell"><span class="bm-logo-box"><img src="assets/img/model-logos/doubao-color.svg" alt="" width="28" height="28"></span>字节 Doubao</span></td>
+                                <td data-label="最高得分型号">Doubao 2.1 Pro</td>
+                                <td data-label="最高得分"><strong>57</strong></td>
+                                <td data-label="入榜款数">1 款</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="bm-section" aria-labelledby="bm-atlas-title">
+            <div class="bm-container">
+                <header class="bm-section-head">
+                    <h2 id="bm-atlas-title">分数段分布与 Atlas 2 梯队定位</h2>
+                    <p class="bm-section-lead">十九款模型的成绩主要集中在 70 至 79 分中坚区间，Atlas 2 两款自研引擎分别对应全仓旗舰推理与长程深度综合。</p>
+                </header>
+
+                <div class="bm-split-grid">
+                    <div class="bm-chart-box">
+                        <h3>各分数段模型数量分布</h3>
+                        <p class="bm-sub-copy">1 款处于 90 分以上，11 款集中在 70 至 89 分主力阵营，3 款处于 50 至 59 分。</p>
+                        <svg class="bm-tier-svg" viewBox="0 0 420 245" role="img" aria-label="十九款模型分数段分布柱状图，70至79分段共7款最多">
+                            <line class="bm-svg-axis" x1="104" y1="14" x2="104" y2="230"></line>
+                            <line class="bm-svg-axis" x1="104" y1="230" x2="390" y2="230"></line>
+
+                            <text class="bm-svg-label" x="0" y="40">90 至 100 分</text>
+                            <rect class="bm-svg-bar" x="104" y="24" width="34" height="20" rx="2"></rect>
+                            <text class="bm-svg-count" x="148" y="40">1 款</text>
+
+                            <text class="bm-svg-label" x="0" y="84">80 至 89 分</text>
+                            <rect class="bm-svg-bar" x="104" y="68" width="136" height="20" rx="2"></rect>
+                            <text class="bm-svg-count" x="250" y="84">4 款</text>
+
+                            <text class="bm-svg-label" x="0" y="128">70 至 79 分</text>
+                            <rect class="bm-svg-bar bm-svg-bar--peak" x="104" y="112" width="238" height="20" rx="2"></rect>
+                            <text class="bm-svg-count" x="352" y="128">7 款</text>
+
+                            <text class="bm-svg-label" x="0" y="172">60 至 69 分</text>
+                            <rect class="bm-svg-bar" x="104" y="156" width="136" height="20" rx="2"></rect>
+                            <text class="bm-svg-count" x="250" y="172">4 款</text>
+
+                            <text class="bm-svg-label" x="0" y="216">50 至 59 分</text>
+                            <rect class="bm-svg-bar" x="104" y="200" width="102" height="20" rx="2"></rect>
+                            <text class="bm-svg-count" x="216" y="216">3 款</text>
+                        </svg>
+                    </div>
+
+                    <div class="bm-atlas-brief">
+                        <h3 data-bm="atlasBriefTitle">Atlas 2 自研引擎在本榜中的表现</h3>
+                        <p class="bm-sub-copy" data-bm="atlasBriefCopy">Orvynt 稳定跻身 70 分以上阵营，负责旗舰 1M 长程推理；Astryv (~1B) 与 Kerovi (~4B) 主打本机 Apple Silicon 端侧零配额极速响应，未列入重型云端模型榜单。</p>
+                        <ul class="bm-atlas-list">
+                            <li class="bm-atlas-item">
+                                <span class="bm-logo-box bm-logo-box--lg"><img src="assets/img/atlas-orvynt-logo.png" alt="" width="36" height="36"></span>
+                                <div>
+                                    <h4>Atlas 2 Orvynt</h4>
+                                    <p>旗舰智能引擎，面向全仓架构推演、红队反向审计与 1M 上下文高预算推理。</p>
+                                </div>
+                                <div class="bm-atlas-stat">
+                                    <strong>72</strong>
+                                    <span>第 11 位</span>
+                                </div>
+                            </li>
+                            <li class="bm-atlas-item">
+                                <span class="bm-logo-box bm-logo-box--lg"><img src="assets/img/atlas-velqor-logo.png" alt="" width="36" height="36"></span>
+                                <div>
+                                    <h4>Atlas 2 Velqor</h4>
+                                    <p>深度智能引擎，面向跨文档长程综合、多方案利弊对比与 512K 知识库研判。</p>
+                                </div>
+                                <div class="bm-atlas-stat">
+                                    <strong>59</strong>
+                                    <span>第 17 位</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="bm-close-band" aria-labelledby="bm-close-title">
+            <div class="bm-container">
+                <div class="bm-close-grid">
+                    <div class="bm-close-copy">
+                        <h2 id="bm-close-title" data-bm="closeTitle">在同一工作台实测各家模型</h2>
+                        <p data-bm="closeDesc">内置 Atlas 2 自研引擎并支持主流第三方模型密钥接入，按场景切换不同推理档位。</p>
+                    </div>
+                    <div class="bm-close-actions">
+                        <a class="bm-btn" href="ask.html" data-bm="closePrimary">打开 Ask 多模型对话</a>
+                        <a class="bm-btn bm-btn--quiet" href="product.html" data-bm="closeSecondary">查看产品能力全景</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="assets/js/atlas-shell.js?v=20261206-v3"></script>
+    <script src="assets/js/atlas-scroll.js?v=20261206-scroll4" defer></script>
+    <script src="assets/js/benchmarks.js?v=20261209a" defer></script>
+</body>
+</html>

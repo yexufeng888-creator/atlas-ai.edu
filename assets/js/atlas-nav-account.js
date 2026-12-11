@@ -260,7 +260,12 @@
         identityName.textContent = name;
         const identityEmail = document.createElement('span');
         identityEmail.textContent = user.email || user.phone || '';
-        identity.append(identityName, identityEmail);
+        const tierBadge = document.createElement('span');
+        tierBadge.className = 'atlas-account-tier-pill';
+        tierBadge.dataset.accountTierPill = '';
+        tierBadge.style.cssText = 'display:inline-flex;align-items:center;margin-top:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(82,127,255,0.14);color:#527FFF;width:fit-content;';
+        tierBadge.textContent = 'Free Plan';
+        identity.append(identityName, identityEmail, tierBadge);
 
         const avatarButton = document.createElement('button');
         avatarButton.type = 'button';
@@ -326,7 +331,45 @@
         accountControl?.remove();
         accountControl = buildAccountControl(user);
         slot.replaceChildren(accountControl);
+        refreshTierBadge();
     }
+
+    function applyTierBadge(entitlement) {
+        const badge = accountControl?.querySelector('[data-account-tier-pill]');
+        if (!badge) return;
+        const labels = {
+            free: 'Free',
+            plus: 'Plus',
+            pro: 'Pro',
+            pro_plus: 'Pro+',
+            max: 'Max',
+            ultra: 'Ultra',
+            enterprise: 'Enterprise'
+        };
+        const tierId = entitlement?.status === 'active' ? (entitlement?.tier_id || 'free') : 'free';
+        const label = labels[tierId] || 'Free';
+        const providerNote = entitlement?.status === 'active' && entitlement?.provider === 'app_store'
+            ? ' · App Store'
+            : '';
+        badge.textContent = `ATLAS ${label}${providerNote}`;
+    }
+
+    async function refreshTierBadge() {
+        if (!currentUser) return;
+        try {
+            if (window.AtlasOS?.fetchBillingStatus) {
+                const res = await window.AtlasOS.fetchBillingStatus();
+                if (res?.entitlement) applyTierBadge(res.entitlement);
+                return;
+            }
+            const cached = window.AtlasOS?.getState?.()?.billing_entitlement;
+            if (cached) applyTierBadge(cached);
+        } catch (_) {}
+    }
+
+    window.addEventListener('atlas:billing-change', (event) => {
+        if (event.detail?.entitlement) applyTierBadge(event.detail.entitlement);
+    });
 
     async function signOut(event) {
         const button = event.currentTarget;

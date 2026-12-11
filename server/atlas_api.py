@@ -8,6 +8,7 @@ import re
 import sqlite3
 import threading
 import uuid
+from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.error import HTTPError, URLError
@@ -73,9 +74,16 @@ def apply_reasoning_depth(system_prompt, reasoning_depth):
     return f"{system_prompt}\n\n{instruction}" if instruction else system_prompt
 
 
+@contextmanager
+def open_sqlite(database_path, timeout=10, isolation_level="DEFERRED"):
+    with closing(sqlite3.connect(database_path, timeout=timeout, isolation_level=isolation_level)) as conn:
+        with conn:
+            yield conn
+
+
 def initialize_database(database_path=DATABASE_PATH):
     os.makedirs(os.path.dirname(os.path.abspath(database_path)), mode=0o750, exist_ok=True)
-    with sqlite3.connect(database_path, timeout=10) as database:
+    with open_sqlite(database_path, timeout=10) as database:
         database.execute(
             """
             CREATE TABLE IF NOT EXISTS daily_usage (
@@ -164,7 +172,7 @@ def ensure_user_seed_data(user_id, database_path=DATABASE_PATH):
     """Populate initial Personal OS context if a user has no data yet."""
     initialize_database(database_path)
     timestamp = now_iso()
-    with sqlite3.connect(database_path, timeout=10) as database:
+    with open_sqlite(database_path, timeout=10) as database:
         has_memories = database.execute(
             "SELECT 1 FROM memories WHERE user_id = ? LIMIT 1", (user_id,)
         ).fetchone()
@@ -333,7 +341,7 @@ def ensure_user_seed_data(user_id, database_path=DATABASE_PATH):
 
 
 def get_daily_usage(user_id, database_path=DATABASE_PATH):
-    with sqlite3.connect(database_path, timeout=10) as database:
+    with open_sqlite(database_path, timeout=10) as database:
         row = database.execute(
             "SELECT request_count FROM daily_usage WHERE user_id = ? AND usage_day = ?",
             (user_id, utc_day()),
@@ -343,7 +351,7 @@ def get_daily_usage(user_id, database_path=DATABASE_PATH):
 
 def reserve_daily_usage(user_id, database_path=DATABASE_PATH, daily_limit=DAILY_LIMIT):
     day = utc_day()
-    with sqlite3.connect(database_path, timeout=10, isolation_level=None) as database:
+    with open_sqlite(database_path, timeout=10, isolation_level=None) as database:
         database.execute("BEGIN IMMEDIATE")
         row = database.execute(
             "SELECT request_count FROM daily_usage WHERE user_id = ? AND usage_day = ?",
@@ -378,7 +386,7 @@ def list_memories(user_id, category=None, database_path=DATABASE_PATH):
         query += " AND category = ?"
         params.append(category)
     query += " ORDER BY updated_at DESC"
-    with sqlite3.connect(database_path, timeout=10) as database:
+    with open_sqlite(database_path, timeout=10) as database:
         rows = database.execute(query, params).fetchall()
     return [
         {
@@ -412,7 +420,7 @@ def create_memory(user_id, data, database_path=DATABASE_PATH):
     tags = [str(t).strip()[:32] for t in raw_tags if str(t).strip()][:8] if isinstance(raw_tags, list) else []
     mem_id = f"mem-{uuid.uuid4().hex[:10]}"
     timestamp = now_iso()
-    with sqlite3.connect(database_path, timeout=10) as database:
+    with open_sqlite(database_path, timeout=10) as database:
         database.execute(
             """
             INSERT INTO memories (id, user_id, category, title, content, tags_json, confidence, created_at, updated_at)
@@ -433,7 +441,7 @@ def create_memory(user_id, data, database_path=DATABASE_PATH):
 
 
 def delete_memory(user_id, memory_id, database_path=DATABASE_PATH):
-    with sqlite3.connect(database_path, timeout=10) as database:
+    with open_sqlite(database_path, timeout=10) as database:
         cursor = database.execute(
             "DELETE FROM memories WHERE id = ? AND user_id = ?", (memory_id, user_id)
         )
@@ -442,7 +450,7 @@ def delete_memory(user_id, memory_id, database_path=DATABASE_PATH):
 
 def list_tasks(user_id, database_path=DATABASE_PATH):
     ensure_user_seed_data(user_id, database_path)
-    with sqlite3.connect(database_path, timeout=10) as database:
+    with open_sqlite(database_path, timeout=10) as database:
         rows = database.execute(
             """
             SELECT id, title, notes, status, priority, due_date, project, source, created_at, updated_at
@@ -487,7 +495,7 @@ def create_task(user_id, data, database_path=DATABASE_PATH):
     source = str(data.get("source") or "manual").strip()[:32]
     task_id = f"task-{uuid.uuid4().hex[:10]}"
     timestamp = now_iso()
-    with sqlite3.connect(database_path, timeout=10) as database:
+    with open_sqlite(database_path, timeout=10) as database:
         database.execute(
             """
             INSERT INTO tasks (id, user_id, title, notes, status, priority, due_date, project, source, created_at, updated_at)
@@ -512,7 +520,7 @@ def create_task(user_id, data, database_path=DATABASE_PATH):
 def update_task(user_id, task_id, data, database_path=DATABASE_PATH):
     if not isinstance(data, dict):
         raise ValueError("Invalid task update payload")
-    with sqlite3.connect(database_path, timeout=10) as database:
+    with open_sqlite(database_path, timeout=10) as database:
         row = database.execute(
             "SELECT title, notes, status, priority, due_date, project, source, created_at FROM tasks WHERE id = ? AND user_id = ?",
             (task_id, user_id),
@@ -553,7 +561,7 @@ def update_task(user_id, task_id, data, database_path=DATABASE_PATH):
 
 
 def delete_task(user_id, task_id, database_path=DATABASE_PATH):
-    with sqlite3.connect(database_path, timeout=10) as database:
+    with open_sqlite(database_path, timeout=10) as database:
         cursor = database.execute(
             "DELETE FROM tasks WHERE id = ? AND user_id = ?", (task_id, user_id)
         )
@@ -562,7 +570,7 @@ def delete_task(user_id, task_id, database_path=DATABASE_PATH):
 
 def list_inbox(user_id, database_path=DATABASE_PATH):
     ensure_user_seed_data(user_id, database_path)
-    with sqlite3.connect(database_path, timeout=10) as database:
+    with open_sqlite(database_path, timeout=10) as database:
         rows = database.execute(
             "SELECT id, text, parsed_type, status, created_at FROM inbox_items WHERE user_id = ? ORDER BY created_at DESC",
             (user_id,),
@@ -652,7 +660,7 @@ def create_inbox_item(user_id, data, database_path=DATABASE_PATH):
     parsed = analyze_natural_input(text)
     item_id = f"inb-{uuid.uuid4().hex[:10]}"
     timestamp = now_iso()
-    with sqlite3.connect(database_path, timeout=10) as database:
+    with open_sqlite(database_path, timeout=10) as database:
         database.execute(
             """
             INSERT INTO inbox_items (id, user_id, text, parsed_type, status, created_at)
@@ -671,7 +679,7 @@ def create_inbox_item(user_id, data, database_path=DATABASE_PATH):
 
 
 def promote_inbox_item(user_id, item_id, database_path=DATABASE_PATH):
-    with sqlite3.connect(database_path, timeout=10) as database:
+    with open_sqlite(database_path, timeout=10) as database:
         row = database.execute(
             "SELECT text, status FROM inbox_items WHERE id = ? AND user_id = ?",
             (item_id, user_id),
@@ -700,7 +708,7 @@ def promote_inbox_item(user_id, item_id, database_path=DATABASE_PATH):
 
 
 def delete_inbox_item(user_id, item_id, database_path=DATABASE_PATH):
-    with sqlite3.connect(database_path, timeout=10) as database:
+    with open_sqlite(database_path, timeout=10) as database:
         cursor = database.execute(
             "DELETE FROM inbox_items WHERE id = ? AND user_id = ?", (item_id, user_id)
         )
@@ -709,7 +717,7 @@ def delete_inbox_item(user_id, item_id, database_path=DATABASE_PATH):
 
 def list_agent_actions(user_id, database_path=DATABASE_PATH):
     ensure_user_seed_data(user_id, database_path)
-    with sqlite3.connect(database_path, timeout=10) as database:
+    with open_sqlite(database_path, timeout=10) as database:
         rows = database.execute(
             """
             SELECT id, agent_name, title, summary, action_type, payload_json, status, created_at, updated_at
@@ -751,7 +759,7 @@ def create_agent_action(user_id, data, database_path=DATABASE_PATH):
     title = parsed["suggested_action"]["title"]
     summary = parsed["suggested_action"]["summary"]
     payload_obj = parsed["extracted_memory"] if is_mem else parsed["extracted_task"]
-    with sqlite3.connect(database_path, timeout=10) as database:
+    with open_sqlite(database_path, timeout=10) as database:
         database.execute(
             """
             INSERT INTO agent_actions (id, user_id, agent_name, title, summary, action_type, payload_json, status, created_at, updated_at)
@@ -775,7 +783,7 @@ def create_agent_action(user_id, data, database_path=DATABASE_PATH):
 def decide_agent_action(user_id, action_id, decision, database_path=DATABASE_PATH):
     if decision not in ("approve", "defer"):
         raise ValueError("decision must be approve or defer")
-    with sqlite3.connect(database_path, timeout=10) as database:
+    with open_sqlite(database_path, timeout=10) as database:
         database.execute("BEGIN IMMEDIATE")
         row = database.execute(
             "SELECT agent_name, title, summary, action_type, payload_json, status, created_at, updated_at FROM agent_actions WHERE id = ? AND user_id = ?",

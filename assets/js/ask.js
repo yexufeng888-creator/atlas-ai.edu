@@ -89,12 +89,15 @@ const state = {
         zhipu: localStorage.getItem('zhipu_key') || ''
     },
     apiModels: {
-        deepseek: localStorage.getItem('deepseek_model') || 'deepseek-flash',
-        qwen: localStorage.getItem('qwen_model') || 'qwen-plus',
+        openai: localStorage.getItem('openai_model') || 'gpt-4o',
+        claude: localStorage.getItem('claude_model') || 'claude-sonnet-4-20250514',
+        gemini: localStorage.getItem('gemini_model') || 'gemini-2.5-flash',
+        deepseek: localStorage.getItem('deepseek_model') || 'deepseek-chat',
+        qwen: localStorage.getItem('qwen_model') || 'qwen-max',
         qwenBaseUrl: localStorage.getItem('qwen_base_url') ||
             'https://dashscope.aliyuncs.com/compatible-mode/v1',
-        kimi: localStorage.getItem('kimi_model') || 'kimi-k2.6',
-        doubao: localStorage.getItem('doubao_model') || 'doubao-seed-2-1-pro-260915',
+        kimi: localStorage.getItem('kimi_model') || 'moonshot-v1-32k',
+        doubao: localStorage.getItem('doubao_model') || 'doubao-1-5-pro-32k-250115',
         doubaoBaseUrl: localStorage.getItem('doubao_base_url') ||
             'https://ark.cn-beijing.volces.com/api/v3',
         zhipu: localStorage.getItem('zhipu_model') || 'glm-4-plus',
@@ -180,14 +183,21 @@ const elements = {
 // 初始化
 function init() {
     loadChatsFromStorage();
+    mergeCloudThreads();
     selectModel(getInitialModel());
     selectReasoningDepth(state.reasoningDepth);
     selectMode('chat');
     setupEventListeners();
     updateAPIStatus();
     syncContextXrayBar();
-    window.addEventListener('atlas:state-change', syncContextXrayBar);
-    window.setTimeout(syncContextXrayBar, 400);
+    window.addEventListener('atlas:state-change', () => {
+        syncContextXrayBar();
+        mergeCloudThreads();
+    });
+    window.setTimeout(() => {
+        syncContextXrayBar();
+        mergeCloudThreads();
+    }, 400);
     try {
         const prefill = window.sessionStorage.getItem('atlas-prefill-ask');
         if (prefill && elements.messageInput) {
@@ -228,7 +238,14 @@ function syncContextXrayBar() {
     }
 
     const ctx = window.AtlasOS.buildPromptContextSummary();
-    summaryText.textContent = translateUI(`Context X-Ray (${spec ? `${spec.name} · ${spec.context}` : 'ATLAS'}) · 已挂载 ${ctx.memoryCount} 条记忆与 ${ctx.taskCount} 项任务`);
+    const gwUrl = (state.apiModels.atlasGatewayUrl || '').trim();
+    const isHttpsMixedLoopback =
+        window.location.protocol === 'https:' &&
+        /^http:\/\/(127\.0\.0\.1|localhost)/i.test(gwUrl);
+    const gatewayTag = isHttpsMixedLoopback
+        ? translateUI(' · HTTPS 页面不可直连 http://127.0.0.1，将优先用本地预览（或填写 HTTPS 网关 / BYOK）')
+        : '';
+    summaryText.textContent = translateUI(`Context X-Ray (${spec ? `${spec.name} · ${spec.context}` : 'ATLAS'}) · 已挂载 ${ctx.memoryCount} 条记忆与 ${ctx.taskCount} 项任务`) + gatewayTag;
     chipsEl.innerHTML = (ctx.refs || [])
         .map((r) => `<span class="atlas-sandbox-tag">[${escapeAskHtml(translateUI(r.type))}] ${escapeAskHtml(translateUI(r.title))}</span>`)
         .join('');
@@ -997,8 +1014,32 @@ function addMessage(
         message.attachments = attachmentMeta;
     }
     if (currentChat) {
-        currentChat.messages.push(message);
+        const msgRecord = { ...message };
+        currentChat.messages.push(msgRecord);
+        currentChat.updatedAt = Date.now();
         saveChatsToStorage();
+        if (window.AtlasOS && typeof window.AtlasOS.upsertThread === 'function' && (role === 'user' || role === 'assistant') && !workflow) {
+            const safeThreadId = /^[A-Za-z0-9_-]{1,80}$/.test(currentChat.id) ? currentChat.id : null;
+            if (safeThreadId) {
+                window.AtlasOS.upsertThread({
+                    id: safeThreadId,
+                    title: currentChat.title || '新对话',
+                    mode: currentChat.mode === 'agent' ? '工作模式' : '对话模式',
+                    reasoning_depth: currentChat.reasoningDepth || state.reasoningDepth,
+                    persona: state.currentPersona || 'general'
+                });
+                const isErrorReply = role === 'assistant' && /^(错误:|Error:)/.test(String(content || '').trim());
+                if (!isErrorReply && typeof window.AtlasOS.syncThreadMessage === 'function') {
+                    window.AtlasOS.syncThreadMessage(safeThreadId, {
+                        role,
+                        content,
+                        reasoning_used: currentChat.reasoningDepth || state.reasoningDepth,
+                        is_work_mode: currentChat.mode === 'agent',
+                        created_at: new Date(msgRecord.timestamp).toISOString()
+                    });
+                }
+            }
+        }
     }
 
     const onWorkflowUpdate = currentChat
@@ -1101,11 +1142,29 @@ async function getAIResponse(chatId, model, mode = state.currentMode, attachment
             response = translateUI('工作流已生成一条待确认建议。');
             responseWorkflow = { type: 'agent-action', action, attachmentSummary };
         } else {
+            let streamTextEl = null;
+            const onToken = (partialText) => {
+                if (!streamTextEl) {
+                    typingDiv.classList.remove('typing');
+                    const contentEl = typingDiv.querySelector('.message-content');
+                    if (contentEl) {
+                        contentEl.innerHTML = '';
+                        streamTextEl = document.createElement('div');
+                        streamTextEl.style.whiteSpace = 'pre-wrap';
+                        contentEl.appendChild(streamTextEl);
+                    }
+                }
+                if (streamTextEl) {
+                    streamTextEl.textContent = partialText;
+                    elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
+                }
+            };
             response = await callSelectedModel(
                 model,
                 getChatHistory(chatId),
                 reasoningDepth,
-                attachments
+                attachments,
+                onToken
             );
         }
 
@@ -1409,12 +1468,51 @@ function formatGeminiContents(messages, attachments) {
     });
 }
 
+async function readSseText(response, extractDelta, onToken) {
+    if (!response.body || typeof response.body.getReader !== 'function') {
+        return null;
+    }
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let collected = '';
+
+    while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop() || '';
+        for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line.startsWith('data:')) continue;
+            const dataStr = line.slice(5).trim();
+            if (!dataStr || dataStr === '[DONE]') continue;
+            try {
+                const parsed = JSON.parse(dataStr);
+                const delta = extractDelta(parsed);
+                if (typeof delta === 'string' && delta.length > 0) {
+                    collected += delta;
+                    if (typeof onToken === 'function') onToken(collected);
+                }
+            } catch (_) {
+                // Ignore partial/keep-alive JSON chunks
+            }
+        }
+    }
+    return collected;
+}
+
 // 调用 OpenAI API
-async function callOpenAI(messages, reasoningDepth, attachments = []) {
+async function callOpenAI(messages, reasoningDepth, attachments = [], onToken = null) {
     const apiKey = state.apiKeys.openai;
     if (!apiKey) {
         throw new Error(translateUI('请先配置 OpenAI API Key'));
     }
+
+    const configuredModel = (state.apiModels.openai || '').trim() || 'gpt-4o';
+    const hasImages = attachments.some((attachment) => attachment.kind === 'image');
+    const model = hasImages && configuredModel === 'gpt-4' ? 'gpt-4o' : configuredModel;
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
@@ -1423,21 +1521,32 @@ async function callOpenAI(messages, reasoningDepth, attachments = []) {
             'Authorization': `Bearer ${apiKey}`
         },
         body: JSON.stringify({
-            model: attachments.some((attachment) => attachment.kind === 'image') ? 'gpt-4o' : 'gpt-4',
+            model,
             messages: withReasoningInstruction(
                 formatOpenAIMessages(messages, attachments),
                 reasoningDepth
             ),
-            temperature: 0.7
+            temperature: 0.7,
+            stream: true
         })
     });
 
     if (!response.ok) {
         throw new Error(translateUI(
-            attachments.some((attachment) => attachment.kind === 'image')
+            hasImages
                 ? 'OpenAI 图片识别失败，请确认 API Key 和 GPT-4o 视觉权限'
                 : 'OpenAI API 调用失败'
         ));
+    }
+
+    const contentType = (response.headers.get('Content-Type') || '').toLowerCase();
+    if (contentType.includes('text/event-stream')) {
+        const streamed = await readSseText(
+            response,
+            (p) => p?.choices?.[0]?.delta?.content || '',
+            onToken
+        );
+        if (streamed && streamed.trim()) return streamed;
     }
 
     const data = await response.json();
@@ -1449,12 +1558,13 @@ async function callOpenAI(messages, reasoningDepth, attachments = []) {
 }
 
 // 调用 Claude API
-async function callClaude(messages, reasoningDepth, attachments = []) {
+async function callClaude(messages, reasoningDepth, attachments = [], onToken = null) {
     const apiKey = state.apiKeys.claude;
     if (!apiKey) {
         throw new Error(translateUI('请先配置 Claude API Key'));
     }
 
+    const model = (state.apiModels.claude || '').trim() || 'claude-sonnet-4-20250514';
     const response = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: {
@@ -1464,10 +1574,11 @@ async function callClaude(messages, reasoningDepth, attachments = []) {
             'anthropic-version': '2023-06-01'
         },
         body: JSON.stringify({
-            model: 'claude-3-opus-20240229',
-            max_tokens: 1024,
+            model,
+            max_tokens: 4096,
             system: getReasoningInstruction(reasoningDepth),
-            messages: formatClaudeMessages(messages, attachments)
+            messages: formatClaudeMessages(messages, attachments),
+            stream: true
         })
     });
 
@@ -1479,6 +1590,16 @@ async function callClaude(messages, reasoningDepth, attachments = []) {
         ));
     }
 
+    const contentType = (response.headers.get('Content-Type') || '').toLowerCase();
+    if (contentType.includes('text/event-stream')) {
+        const streamed = await readSseText(
+            response,
+            (p) => (p?.type === 'content_block_delta' && p?.delta?.type === 'text_delta' ? p.delta.text : ''),
+            onToken
+        );
+        if (streamed && streamed.trim()) return streamed;
+    }
+
     const data = await response.json();
     const answer = data.content?.find((block) => block.type === 'text')?.text;
     if (typeof answer !== 'string' || !answer.trim()) {
@@ -1488,27 +1609,29 @@ async function callClaude(messages, reasoningDepth, attachments = []) {
 }
 
 // 调用 Gemini API
-async function callGemini(messages, reasoningDepth, attachments = []) {
+async function callGemini(messages, reasoningDepth, attachments = [], onToken = null) {
     const apiKey = state.apiKeys.gemini;
     if (!apiKey) {
         throw new Error(translateUI('请先配置 Gemini API Key'));
     }
 
-    const model = attachments.some((attachment) => attachment.kind === 'image')
-        ? 'gemini-2.5-flash'
-        : 'gemini-pro';
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            systemInstruction: {
-                parts: [{ text: getReasoningInstruction(reasoningDepth) }]
+    const configured = (state.apiModels.gemini || '').trim();
+    const model = configured && configured !== 'gemini-pro' ? configured : 'gemini-2.5-flash';
+    const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`,
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
             },
-            contents: formatGeminiContents(messages, attachments)
-        })
-    });
+            body: JSON.stringify({
+                systemInstruction: {
+                    parts: [{ text: getReasoningInstruction(reasoningDepth) }]
+                },
+                contents: formatGeminiContents(messages, attachments)
+            })
+        }
+    );
 
     if (!response.ok) {
         throw new Error(translateUI(
@@ -1516,6 +1639,16 @@ async function callGemini(messages, reasoningDepth, attachments = []) {
                 ? 'Gemini 图片识别失败，请确认 API Key 和视觉模型权限'
                 : 'Gemini API 调用失败'
         ));
+    }
+
+    const contentType = (response.headers.get('Content-Type') || '').toLowerCase();
+    if (contentType.includes('text/event-stream')) {
+        const streamed = await readSseText(
+            response,
+            (p) => p?.candidates?.[0]?.content?.parts?.map((part) => part.text || '').join('') || '',
+            onToken
+        );
+        if (streamed && streamed.trim()) return streamed;
     }
 
     const data = await response.json();
@@ -1609,7 +1742,7 @@ function getProviderConfig(providerId) {
     return config;
 }
 
-async function callAtlasModel(modelId, messages, reasoningDepth, attachments = []) {
+async function callAtlasModel(modelId, messages, reasoningDepth, attachments = [], onToken = null) {
     const spec = ATLAS_BUILTIN_MODELS[modelId] || ATLAS_BUILTIN_MODELS['atlas-astryv'];
     const level = REASONING_LEVELS.find((l) => l.id === reasoningDepth) || REASONING_LEVELS[1];
     const persona = CHAT_PERSONAS[state.currentPersona] || CHAT_PERSONAS.general;
@@ -1622,21 +1755,30 @@ async function callAtlasModel(modelId, messages, reasoningDepth, attachments = [
     state.lastContextRefs = ctxSummary.refs || [];
 
     const gatewayUrl = (state.apiModels.atlasGatewayUrl || '').trim();
-    if (gatewayUrl && (/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//i.test(gatewayUrl) || /^https:\/\//i.test(gatewayUrl))) {
+    const isHttpsPage = window.location.protocol === 'https:';
+    const isLoopbackHttp = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//i.test(gatewayUrl);
+    const canTryGateway = gatewayUrl && ((isLoopbackHttp && !isHttpsPage) || /^https:\/\//i.test(gatewayUrl));
+    if (canTryGateway) {
         try {
             const controller = new AbortController();
-            const timer = window.setTimeout(() => controller.abort(), 3500);
+            const timer = window.setTimeout(() => controller.abort(), 15000);
             const res = await fetch(gatewayUrl, {
                 method: 'POST',
                 signal: controller.signal,
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream, application/json' },
                 body: JSON.stringify({
                     model: modelId,
+                    stream: true,
                     messages: withReasoningInstruction(formatOpenAIMessages(messages, attachments), reasoningDepth)
                 })
             });
             window.clearTimeout(timer);
             if (res.ok) {
+                const ctype = (res.headers.get('Content-Type') || '').toLowerCase();
+                if (ctype.includes('text/event-stream')) {
+                    const streamed = await readSseText(res, (p) => p?.choices?.[0]?.delta?.content || '', onToken);
+                    if (streamed && streamed.trim()) return streamed;
+                }
                 const payload = await res.json();
                 const text = payload?.choices?.[0]?.message?.content;
                 if (typeof text === 'string' && text.trim()) return text;
@@ -1652,6 +1794,9 @@ async function callAtlasModel(modelId, messages, reasoningDepth, attachments = [
     const refLines = (ctxSummary.refs || []).slice(0, 4)
         .map((r) => `  · [${r.type}] ${r.title}`)
         .join('\n') || '  · 当前工作台尚无自定义记录，可在 Workspace 中添加任务或记忆';
+    const fallbackNote = isHttpsPage && isLoopbackHttp
+        ? '\n（提示：HTTPS 网页出于浏览器混合内容限制无法直连本机 http://127.0.0.1:8788，以上为基于本地 AtlasOS 上下文的结构化预览；可在桌面端运行，或在「API 设置」填 HTTPS 网关 / BYOK 密钥。）'
+        : '\n（注：当前未检测到运行中的本机 127.0.0.1:8788 本地模型网关，以上为基于你本地 AtlasOS 数据的端侧推理预览。）';
 
     return [
         `[${spec.name} · ${spec.context} · ${level.label} | ${persona.label}]`,
@@ -1661,12 +1806,12 @@ async function callAtlasModel(modelId, messages, reasoningDepth, attachments = [
         `已按「${level.label}」深度与「${persona.label}」策略梳理你的请求“${String(latestUser).slice(0, 90)}”：`,
         '1. 目标拆解：已结合你当前上下文定位关键依赖与执行约束。',
         '2. 风险审校：遵循 PreToolUse 敏感凭据脱敏与最小变更边界。',
-        '3. 下一步建议：点击下方按钮可将行动建议直接沉淀至工作台，或在「API 设置」开启本地网关/外部 BYOK 模型获取实时长文本生成。',
-        '\n（注：当前浏览器未检测到运行中的本机 127.0.0.1:8788 本地模型网关，以上为基于你本地 AtlasOS 数据的端侧推理预览。）'
+        '3. 下一步建议：点击下方按钮可将行动建议直接沉淀至工作台，或在「API 设置」开启 HTTPS 模型网关 / 外部 BYOK 模型获取实时长文本生成。',
+        fallbackNote
     ].filter(Boolean).join('\n');
 }
 
-async function callCompatibleProvider(providerId, messages, reasoningDepth, attachments = []) {
+async function callCompatibleProvider(providerId, messages, reasoningDepth, attachments = [], onToken = null) {
     const config = getProviderConfig(providerId);
     if (!config.apiKey) throw new Error(translateUI(config.missingKeyMessage));
     if (!config.model) {
@@ -1684,6 +1829,7 @@ async function callCompatibleProvider(providerId, messages, reasoningDepth, atta
             },
             body: JSON.stringify({
                 model: config.model,
+                stream: true,
                 messages: withReasoningInstruction(
                     formatOpenAIMessages(messages, attachments),
                     reasoningDepth
@@ -1697,17 +1843,9 @@ async function callCompatibleProvider(providerId, messages, reasoningDepth, atta
         throw error;
     }
 
-    let data;
-    try {
-        data = await response.json();
-    } catch {
-        if (response.ok) {
-            throw new Error(translateUI('模型 API 返回了无法解析的响应'));
-        }
-        data = null;
-    }
-
     if (!response.ok) {
+        let data = null;
+        try { data = await response.json(); } catch {}
         const apiError = typeof data?.error === 'string'
             ? data.error
             : typeof data?.error?.message === 'string'
@@ -1725,6 +1863,23 @@ async function callCompatibleProvider(providerId, messages, reasoningDepth, atta
         throw new Error(apiError ? `${status}: ${apiError}` : status);
     }
 
+    const contentType = (response.headers.get('Content-Type') || '').toLowerCase();
+    if (contentType.includes('text/event-stream')) {
+        const streamed = await readSseText(
+            response,
+            (p) => p?.choices?.[0]?.delta?.content || '',
+            onToken
+        );
+        if (streamed && streamed.trim()) return streamed;
+    }
+
+    let data;
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error(translateUI('模型 API 返回了无法解析的响应'));
+    }
+
     const content = data?.choices?.[0]?.message?.content;
     const answer = typeof content === 'string'
         ? content
@@ -1737,10 +1892,10 @@ async function callCompatibleProvider(providerId, messages, reasoningDepth, atta
     return answer;
 }
 
-async function callSelectedModel(model, messages, reasoningDepth, attachments = []) {
+async function callSelectedModel(model, messages, reasoningDepth, attachments = [], onToken = null) {
     const startedAt = performance.now();
     if (isAtlasModelId(model)) {
-        const answer = await callAtlasModel(model, messages, reasoningDepth, attachments);
+        const answer = await callAtlasModel(model, messages, reasoningDepth, attachments, onToken);
         recordInsightsTelemetry(model, startedAt, messages[messages.length - 1]?.content, answer, true);
         return answer;
     }
@@ -1750,20 +1905,20 @@ async function callSelectedModel(model, messages, reasoningDepth, attachments = 
     let answer;
     switch (model) {
         case 'gpt-4':
-            answer = await callOpenAI(messages, reasoningDepth, attachments);
+            answer = await callOpenAI(messages, reasoningDepth, attachments, onToken);
             break;
         case 'claude':
-            answer = await callClaude(messages, reasoningDepth, attachments);
+            answer = await callClaude(messages, reasoningDepth, attachments, onToken);
             break;
         case 'gemini':
-            answer = await callGemini(messages, reasoningDepth, attachments);
+            answer = await callGemini(messages, reasoningDepth, attachments, onToken);
             break;
         case 'deepseek':
         case 'qwen':
         case 'kimi':
         case 'doubao':
         case 'zhipu':
-            answer = await callCompatibleProvider(model, messages, reasoningDepth, attachments);
+            answer = await callCompatibleProvider(model, messages, reasoningDepth, attachments, onToken);
             break;
         default:
             throw new Error(translateUI('请选择一个已配置的模型服务。'));
@@ -1800,13 +1955,56 @@ async function decideAgentWorkflowAction(actionId, decision) {
     return result.action;
 }
 
+function mergeCloudThreads() {
+    if (!window.AtlasOS || typeof window.AtlasOS.getState !== 'function') return;
+    const remoteThreads = window.AtlasOS.getState()?.threads;
+    if (!Array.isArray(remoteThreads) || !remoteThreads.length) return;
+
+    let changed = false;
+    for (const rt of remoteThreads) {
+        if (!rt || typeof rt.id !== 'string' || rt.deleted_at) continue;
+        const existing = state.chats.find((c) => c.id === rt.id);
+        const createdMs = Date.parse(rt.created_at || '') || Date.now();
+        const updatedMs = Date.parse(rt.updated_at || '') || createdMs;
+        if (!existing) {
+            state.chats.push({
+                id: rt.id,
+                title: rt.title || '新对话',
+                messages: [],
+                needsRemoteMessages: true,
+                createdAt: createdMs,
+                updatedAt: updatedMs,
+                model: getInitialModel(),
+                mode: rt.mode === '工作模式' ? 'agent' : 'chat',
+                reasoningDepth: rt.reasoning_depth || 'medium'
+            });
+            changed = true;
+        } else {
+            if (rt.title && existing.title !== rt.title && existing.messages.length === 0) {
+                existing.title = rt.title;
+                changed = true;
+            }
+            if (updatedMs > (existing.updatedAt || 0)) {
+                existing.updatedAt = updatedMs;
+                changed = true;
+            }
+        }
+    }
+    if (changed) {
+        state.chats.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+        saveChatsToStorage();
+        renderChatList();
+    }
+}
+
 // 创建新对话
 function createNewChat() {
     const chat = {
-        id: `${Date.now()}-${chatSequence++}`,
+        id: `thr-${Date.now().toString(36)}-${chatSequence++}`,
         title: '新对话',
         messages: [],
         createdAt: Date.now(),
+        updatedAt: Date.now(),
         model: state.currentModel,
         mode: state.currentMode,
         reasoningDepth: state.reasoningDepth
@@ -1871,7 +2069,7 @@ function renderChatList() {
 }
 
 // 加载对话
-function loadChat(chatId) {
+async function loadChat(chatId) {
     const chat = state.chats.find(c => c.id === chatId);
     if (!chat) return;
 
@@ -1880,6 +2078,23 @@ function loadChat(chatId) {
     selectModel(chat.model || getInitialModel());
     selectReasoningDepth(chat.reasoningDepth || state.reasoningDepth);
     elements.chatMessages.innerHTML = '';
+
+    if (chat.messages.length === 0 && chat.needsRemoteMessages && window.AtlasOS?.fetchThreadMessages) {
+        try {
+            const remoteMsgs = await window.AtlasOS.fetchThreadMessages(chatId);
+            if (Array.isArray(remoteMsgs) && remoteMsgs.length) {
+                chat.messages = remoteMsgs.map((m) => ({
+                    id: m.id,
+                    role: m.role === 'assistant' ? 'assistant' : 'user',
+                    content: m.content || '',
+                    timestamp: Date.parse(m.created_at || '') || Date.now(),
+                    model: chat.model
+                }));
+                chat.needsRemoteMessages = false;
+                saveChatsToStorage();
+            }
+        } catch (_) {}
+    }
 
     if (chat.messages.length === 0) {
         elements.chatMessages.style.display = 'none';
@@ -1925,6 +2140,9 @@ function deleteChat(chatId) {
     if (!confirm(translateUI('确定要删除这个对话吗？'))) return;
 
     state.chats = state.chats.filter(c => c.id !== chatId);
+    if (window.AtlasOS && typeof window.AtlasOS.deleteThread === 'function' && /^thr-/.test(chatId)) {
+        window.AtlasOS.deleteThread(chatId);
+    }
 
     if (state.currentChatId === chatId) {
         state.currentChatId = null;
@@ -1941,8 +2159,14 @@ function deleteChat(chatId) {
 function openAPIModal() {
     state.modalOpener = document.activeElement;
     document.getElementById('openaiKey').value = state.apiKeys.openai;
+    const openaiModelEl = document.getElementById('openaiModel');
+    if (openaiModelEl) openaiModelEl.value = state.apiModels.openai;
     document.getElementById('claudeKey').value = state.apiKeys.claude;
+    const claudeModelEl = document.getElementById('claudeModel');
+    if (claudeModelEl) claudeModelEl.value = state.apiModels.claude;
     document.getElementById('geminiKey').value = state.apiKeys.gemini;
+    const geminiModelEl = document.getElementById('geminiModel');
+    if (geminiModelEl) geminiModelEl.value = state.apiModels.gemini;
     document.getElementById('deepseekKey').value = state.apiKeys.deepseek;
     document.getElementById('deepseekModel').value = state.apiModels.deepseek;
     document.getElementById('qwenKey').value = state.apiKeys.qwen;
@@ -1997,6 +2221,9 @@ function saveAPIKeys() {
     state.apiKeys.kimi = document.getElementById('kimiKey').value.trim();
     state.apiKeys.doubao = document.getElementById('doubaoKey').value.trim();
     state.apiKeys.zhipu = document.getElementById('zhipuKey')?.value.trim() || '';
+    state.apiModels.openai = document.getElementById('openaiModel')?.value.trim() || 'gpt-4o';
+    state.apiModels.claude = document.getElementById('claudeModel')?.value.trim() || 'claude-sonnet-4-20250514';
+    state.apiModels.gemini = document.getElementById('geminiModel')?.value.trim() || 'gemini-2.5-flash';
     state.apiModels.deepseek = document.getElementById('deepseekModel').value.trim();
     state.apiModels.qwen = document.getElementById('qwenModel').value.trim();
     state.apiModels.qwenBaseUrl = document.getElementById('qwenBaseUrl').value.trim() ||
@@ -2017,6 +2244,9 @@ function saveAPIKeys() {
     localStorage.setItem('kimi_key', state.apiKeys.kimi);
     localStorage.setItem('doubao_key', state.apiKeys.doubao);
     localStorage.setItem('zhipu_key', state.apiKeys.zhipu);
+    localStorage.setItem('openai_model', state.apiModels.openai);
+    localStorage.setItem('claude_model', state.apiModels.claude);
+    localStorage.setItem('gemini_model', state.apiModels.gemini);
     localStorage.setItem('deepseek_model', state.apiModels.deepseek);
     localStorage.setItem('qwen_model', state.apiModels.qwen);
     localStorage.setItem('qwen_base_url', state.apiModels.qwenBaseUrl);

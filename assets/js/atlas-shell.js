@@ -28,7 +28,7 @@
   }
   const isLandingPage = /^index(?:-(?:en|hk|tw|ja|ko))?\.html$/i.test(page);
   const marketingPageSlugs = new Set([
-    'agents', 'download', 'memory', 'privacy-policy', 'product', 'team'
+    'agents', 'benchmarks', 'download', 'memory', 'privacy-policy', 'product', 'team'
   ]);
   const isMarketingPage = isLandingPage || marketingPageSlugs.has(slug) ||
     /^(pricing|download|blog|help-center|developers|api|careers|news|partners|community|changelog|contact|login|signup|reset-password|privacy-policy|terms|cookies|copyright)(-|$)/.test(slug);
@@ -138,12 +138,12 @@
     'home.html', 'ask.html', 'memory.html', 'life.html', 'agents.html', 'settings.html'
   ];
   const marketingNavLabels = {
-    'zh-cn': ['产品', '下载', '体验', '技术', '关于', '价格'],
-    'zh-hk': ['產品', '下載', '體驗', '技術', '關於', '價格'],
-    'zh-tw': ['產品', '下載', '體驗', '技術', '關於', '價格'],
-    en: ['Product', 'Download', 'Experience', 'Technology', 'About', 'Pricing'],
-    ja: ['製品', 'ダウンロード', '体験', '技術', 'ATLASについて', '料金'],
-    ko: ['제품', '다운로드', '체험', '기술', '소개', '요금']
+    'zh-cn': ['产品', '跑分', '下载', '体验', '技术', '关于', '价格'],
+    'zh-hk': ['產品', '跑分', '下載', '體驗', '技術', '關於', '價格'],
+    'zh-tw': ['產品', '跑分', '下載', '體驗', '技術', '關於', '價格'],
+    en: ['Product', 'Benchmarks', 'Download', 'Experience', 'Technology', 'About', 'Pricing'],
+    ja: ['製品', 'ベンチマーク', 'ダウンロード', '体験', '技術', 'ATLASについて', '料金'],
+    ko: ['제품', '벤치마크', '다운로드', '체험', '기술', '소개', '요금']
   };
   const localizedLegalFile = (docName, locale = currentLang) => {
     const sfx = LOCALE_SUFFIX[locale];
@@ -151,11 +151,12 @@
   };
   const marketingLinks = [
     { href: 'product.html', label: marketingNavLabels[currentLang][0] },
-    { href: 'download.html', label: marketingNavLabels[currentLang][1] },
-    { href: 'home.html', label: marketingNavLabels[currentLang][2] },
-    { href: `${navHrefs[0]}#chip-performance`, label: marketingNavLabels[currentLang][3] },
-    { href: 'team.html', label: marketingNavLabels[currentLang][4] },
-    { href: 'pricing.html', label: marketingNavLabels[currentLang][5] }
+    { href: 'benchmarks.html', label: marketingNavLabels[currentLang][1] },
+    { href: 'download.html', label: marketingNavLabels[currentLang][2] },
+    { href: 'home.html', label: marketingNavLabels[currentLang][3] },
+    { href: `${navHrefs[0]}#chip-performance`, label: marketingNavLabels[currentLang][4] },
+    { href: 'team.html', label: marketingNavLabels[currentLang][5] },
+    { href: 'pricing.html', label: marketingNavLabels[currentLang][6] }
   ];
   const links = isMarketingPage
     ? marketingLinks
@@ -980,59 +981,44 @@
       osStyles.href = 'assets/css/atlas-dynamic-os.css?v=20261206-ui1';
       document.head.appendChild(osStyles);
     }
-    const loadInteractiveModules = () => {
-      const bootRemaining = () => {
-        if (!document.querySelector('script[src*="atlas-command-palette.js"]')) {
-          const cmdkScript = document.createElement('script');
-          cmdkScript.src = 'assets/js/atlas-command-palette.js?v=20261204e';
-          document.body.appendChild(cmdkScript);
-        }
-        if (!document.querySelector('script[src*="atlas-highcraft-ui.js"]')) {
-          const hcScript = document.createElement('script');
-          hcScript.src = 'assets/js/atlas-highcraft-ui.js?v=20261206-ui3';
-          document.body.appendChild(hcScript);
-        }
-        if (
-          document.querySelector('[data-atlas-reflective-pass]') &&
-          !document.querySelector('script[src*="atlas-reflective-pass.js"]')
-        ) {
-          const passScript = document.createElement('script');
-          passScript.src = 'assets/js/atlas-reflective-pass.js?v=20261204e';
-          document.body.appendChild(passScript);
-        }
-        if (
-          /^(home|life|life-.*|settings-privacy|settings-profile|settings-execution)$/.test(slug) &&
-          !document.querySelector('script[src*="atlas-workspace-hub.js"]')
-        ) {
-          const hubScript = document.createElement('script');
-          hubScript.src = 'assets/js/atlas-workspace-hub.js?v=20261204e';
-          document.body.appendChild(hubScript);
-        }
-      };
+    const appendScriptOnce = (selector, src, onDone) => {
+      const existing = document.querySelector(selector);
+      if (existing) {
+        if (onDone) onDone();
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = src;
+      if (onDone) {
+        s.onload = onDone;
+        s.onerror = onDone;
+      }
+      document.body.appendChild(s);
+    };
 
+    const loadInteractiveModules = () => {
       if (
         /^(pricing|checkout|index(?:-(?:hk|tw|en|ja|ko))?)$/.test(slug) &&
         !document.querySelector('script[src*="atlas-fx.js"]')
       ) {
-        const fxScript = document.createElement('script');
-        fxScript.src = 'assets/js/atlas-fx.js?v=20261204e';
-        fxScript.async = false;
-        document.body.appendChild(fxScript);
+        appendScriptOnce('script[src*="atlas-fx.js"]', 'assets/js/atlas-fx.js?v=20261204e');
       }
-      if (!window.ATLAS_I18N && !document.querySelector('script[src*="atlas-site-i18n.js"]')) {
-        const siteI18nScript = document.createElement('script');
-        siteI18nScript.src = 'assets/js/atlas-site-i18n.js?v=20261204e';
-        siteI18nScript.onload = bootRemaining;
-        siteI18nScript.onerror = bootRemaining;
-        document.body.appendChild(siteI18nScript);
-      } else {
-        bootRemaining();
+      if (!window.ATLAS_I18N) {
+        appendScriptOnce('script[src*="atlas-site-i18n.js"]', 'assets/js/atlas-site-i18n.js?v=20261204e');
+      }
+      appendScriptOnce('script[src*="atlas-command-palette.js"]', 'assets/js/atlas-command-palette.js?v=20261204e');
+      appendScriptOnce('script[src*="atlas-highcraft-ui.js"]', 'assets/js/atlas-highcraft-ui.js?v=20261206-ui3');
+      if (document.querySelector('[data-atlas-reflective-pass]')) {
+        appendScriptOnce('script[src*="atlas-reflective-pass.js"]', 'assets/js/atlas-reflective-pass.js?v=20261204e');
+      }
+      if (/^(home|life|life-.*|settings-privacy|settings-profile|settings-execution)$/.test(slug)) {
+        appendScriptOnce('script[src*="atlas-workspace-hub.js"]', 'assets/js/atlas-workspace-hub.js?v=20261204e');
       }
     };
     const loadStateEngine = () => {
       if (!window.AtlasOS && !document.querySelector('script[src*="atlas-os-state.js"]')) {
         const stateScript = document.createElement('script');
-        stateScript.src = 'assets/js/atlas-os-state.js?v=20261204b';
+        stateScript.src = 'assets/js/atlas-os-state.js?v=20261211a';
         stateScript.onload = loadInteractiveModules;
         document.body.appendChild(stateScript);
       } else {

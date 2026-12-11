@@ -12,80 +12,10 @@
     '.dashboard-card, .stat-card, .task-card, .event-card, .suggestion-card'
   );
 
-  if (!reducedMotion) {
-    const canvas = document.getElementById('particles-canvas') || document.createElement('canvas');
-    if (!canvas.id) {
-      canvas.id = 'atlas-motion-canvas';
-      canvas.setAttribute('aria-hidden', 'true');
-      document.body.prepend(canvas);
-    }
-
-    const context = canvas.getContext('2d');
-    if (context) {
-      const particles = [];
-      const particleCount = window.innerWidth <= 720 ? 28 : 48;
-      let animationFrame = 0;
-
-      function resizeCanvas() {
-        const scale = Math.min(window.devicePixelRatio || 1, 1.5);
-        canvas.width = Math.round(window.innerWidth * scale);
-        canvas.height = Math.round(window.innerHeight * scale);
-        context.setTransform(scale, 0, 0, scale, 0, 0);
-      }
-
-      resizeCanvas();
-      for (let index = 0; index < particleCount; index += 1) {
-        particles.push({
-          x: Math.random() * window.innerWidth,
-          y: Math.random() * window.innerHeight,
-          vx: (Math.random() - .5) * .35,
-          vy: (Math.random() - .5) * .35,
-          radius: Math.random() * 1.4 + .6,
-          opacity: Math.random() * .35 + .15
-        });
-      }
-
-      function drawParticles() {
-        context.clearRect(0, 0, window.innerWidth, window.innerHeight);
-        particles.forEach((particle) => {
-          particle.x += particle.vx;
-          particle.y += particle.vy;
-          if (particle.x < 0 || particle.x > window.innerWidth) particle.vx *= -1;
-          if (particle.y < 0 || particle.y > window.innerHeight) particle.vy *= -1;
-
-          context.beginPath();
-          context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
-          context.fillStyle = `rgba(103, 164, 255, ${particle.opacity})`;
-          context.fill();
-        });
-
-        for (let first = 0; first < particles.length; first += 1) {
-          for (let second = first + 1; second < particles.length; second += 1) {
-            const dx = particles[first].x - particles[second].x;
-            const dy = particles[first].y - particles[second].y;
-            const distance = Math.hypot(dx, dy);
-            if (distance > 140) continue;
-
-            context.beginPath();
-            context.strokeStyle = `rgba(103, 164, 255, ${.09 * (1 - distance / 140)})`;
-            context.lineWidth = .5;
-            context.moveTo(particles[first].x, particles[first].y);
-            context.lineTo(particles[second].x, particles[second].y);
-            context.stroke();
-          }
-        }
-        animationFrame = window.requestAnimationFrame(drawParticles);
-      }
-
-      function setAnimationState() {
-        window.cancelAnimationFrame(animationFrame);
-        if (!document.hidden) animationFrame = window.requestAnimationFrame(drawParticles);
-      }
-
-      window.addEventListener('resize', resizeCanvas, { passive: true });
-      document.addEventListener('visibilitychange', setAnimationState);
-      setAnimationState();
-    }
+  const existingCanvas = document.getElementById('particles-canvas');
+  if (existingCanvas) {
+    existingCanvas.setAttribute('aria-hidden', 'true');
+    existingCanvas.style.display = 'none';
   }
 
   function resetTilt(card) {

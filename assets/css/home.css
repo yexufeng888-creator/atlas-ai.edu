@@ -11,15 +11,12 @@
 }
 
 body.dashboard-home {
-    background:
-        radial-gradient(circle at 12% 4%, rgba(54, 104, 190, 0.2), transparent 31rem),
-        radial-gradient(circle at 90% 30%, rgba(113, 63, 183, 0.14), transparent 28rem),
-        var(--home-bg) !important;
-        color: var(--home-text) !important;
+    background: var(--atlas3-obsidian, #080a0e) !important;
+    color: var(--atlas3-cloud, #f2f4f7) !important;
 }
 
 .dashboard-home #particles-canvas {
-    opacity: 0.28;
+    display: none;
 }
 
 .dashboard-home .page-content {
@@ -63,11 +60,10 @@ body.dashboard-home {
     grid-row: 2;
     max-width: 700px;
     margin: 0 !important;
-    color: var(--home-text) !important;
-    background: linear-gradient(100deg, #fff 10%, var(--home-blue) 65%, var(--home-cyan)) !important;
-    background-clip: text !important;
-    -webkit-background-clip: text !important;
-    -webkit-text-fill-color: transparent !important;
+    color: var(--atlas3-cloud, #f2f4f7) !important;
+    background: none !important;
+    -webkit-background-clip: initial !important;
+    -webkit-text-fill-color: currentColor !important;
     font-size: clamp(2.4rem, 4.5vw, 4.5rem) !important;
     letter-spacing: -0.055em;
     line-height: 0.98;
