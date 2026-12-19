@@ -713,7 +713,7 @@
       const m = window.AtlasShowcaseSpec.models.find((item) => item.id === id);
       if (m && m.logo) return m.logo;
     }
-    return `assets/img/${id}-logo.png`;
+    return `assets/img/${id}-logo.webp`;
   }
 
   /* ------------------------------------------------------------------------
@@ -745,7 +745,7 @@
       <div class="atlas-m3d-viewport" data-m3d-viewport>
         <div class="atlas-m3d-plinth" aria-hidden="true"></div>
         <div class="atlas-m3d-fallback" aria-hidden="true">
-          <img src="assets/img/atlas-orvynt-logo.png" alt="" data-m3d-fallback-img>
+          <img src="assets/img/atlas-orvynt-logo.webp" alt="" data-m3d-fallback-img>
         </div>
       </div>
       <div class="atlas-m3d-dock">

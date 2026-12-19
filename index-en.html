@@ -24,13 +24,9 @@
     <link rel="preload" as="script" href="assets/js/atlas-sync-core.js?v=20261203f">
     <link rel="preload" as="script" href="assets/js/atlas-os-state.js?v=20261218-h1">
     <link rel="preload" as="script" href="assets/js/atlas-command-palette.js?v=20261218-h1">
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <meta name="theme-color" content="#040509">
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
-    <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261206-v10">
-    <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261206-v9">
-    <link rel="stylesheet" href="assets/css/site-legal-footer.css?v=20261206-v8">
-    <link rel="stylesheet" href="assets/css/device-model.css?v=20261206-v10">
+    <link rel="stylesheet" href="assets/css/horizon-home-base.bundle.css?v=20261219-p1">
     <style>
         * {
             margin: 0;
@@ -441,22 +437,9 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="assets/css/index-premium.css?v=20261204e">
-    <link rel="stylesheet" href="assets/css/product-film.css?v=20261204e">
-    <link rel="stylesheet" href="assets/css/homepage-reference.css?v=20261206-v2">
-    <link rel="stylesheet" href="assets/css/homepage-chinese.css?v=20261204e">
-    <link rel="stylesheet" href="assets/css/apple-atlas-showcase.css?v=20261204e">
-    <link rel="stylesheet" href="assets/css/atlas-dynamic-os.css?v=20261204e">
-    <link rel="stylesheet" href="assets/css/chip-performance-slider.css?v=20261206-v8">
-    <link rel="stylesheet" href="assets/css/atlas-google-showcase.css?v=20261206-v9">
-    <link rel="stylesheet" href="assets/css/atlas-design.css?v=20261206-v10">
-    <link rel="stylesheet" href="assets/css/atlas-v3-tokens.css?v=20261206-v3">
-    <link rel="stylesheet" href="assets/css/atlas-home-v3.css?v=20261214">
-    <link rel="stylesheet" href="assets/css/atlas-model-3d.css?v=20261206-v8">
-    <link rel="stylesheet" href="assets/css/atlas-horizon.css?v=20261218-h1">
-    <link rel="stylesheet" href="assets/css/atlas-horizon-home.css?v=20261218-h1">
+    <link rel="stylesheet" href="assets/css/horizon-home-main.bundle.css?v=20261219-p1">
     <script defer src="assets/js/atlas-horizon.js?v=20261218-h1"></script>
-    <script defer src="assets/js/atlas-horizon-sky.js?v=20261218-h1"></script>
+    <script defer src="assets/js/atlas-horizon-sky.js?v=20261219-p1"></script>
     <script defer src="assets/js/atlas-horizon-home.js?v=20261218-h1"></script>
 </head>
 <body class="has-global-nav page-index atlas-marketing-home" data-horizon="home">
@@ -910,10 +893,10 @@
                     <div class="phone-model-stage">
                         <div class="phone-model-glow" aria-hidden="true"></div>
                         <div class="phone-static-fallback phone-static-fallback--duo" data-phone-fallback="duo" aria-hidden="true">
-                            <img src="assets/img/dl-mockup-duo.webp" alt="ATLAS workspace running on Apple iPhone Duo">
+                            <img loading="lazy" decoding="async" width="1200" height="872" src="assets/img/dl-mockup-duo.webp" alt="ATLAS workspace running on Apple iPhone Duo">
                         </div>
                         <div class="phone-static-fallback" data-phone-fallback="iphone-18-pro-max" aria-hidden="true" hidden>
-                            <img src="assets/img/dl-mockup-iphone.webp" alt="ATLAS mobile workspace running on iPhone">
+                            <img loading="lazy" decoding="async" width="560" height="1143" src="assets/img/dl-mockup-iphone.webp" alt="ATLAS mobile workspace running on iPhone">
                         </div>
                         <model-viewer
                             class="phone-model-viewer"
@@ -1045,7 +1028,7 @@
                         muted
                         playsinline
                         webkit-playsinline
-                        preload="metadata">
+                        preload="none">
                         <source src="assets/video/atlas-apple-intelligence.mp4" type="video/mp4">
                     </video>
                 </div>
@@ -1086,16 +1069,16 @@
 
                     <div class="chip-performance__visual-stack" aria-hidden="true">
                         <figure class="chip-performance__visual is-active" data-chip-visual="m5-pro">
-                            <img src="assets/img/chip-m5-pro-cutout.webp" alt="" width="1493" height="1493" decoding="async">
+                            <img src="assets/img/chip-m5-pro-cutout.webp" alt="" width="900" height="900" loading="lazy" decoding="async">
                         </figure>
                         <figure class="chip-performance__visual" data-chip-visual="m5-max">
-                            <img src="assets/img/chip-m5-max-cutout.webp" alt="" width="1493" height="1493" decoding="async">
+                            <img src="assets/img/chip-m5-max-cutout.webp" alt="" width="900" height="900" loading="lazy" decoding="async">
                         </figure>
                         <figure class="chip-performance__visual" data-chip-visual="m5-ultra">
-                            <img src="assets/img/chip-m5-ultra-cutout.webp" alt="" width="1520" height="1520" decoding="async">
+                            <img src="assets/img/chip-m5-ultra-cutout.webp" alt="" width="900" height="900" loading="lazy" decoding="async">
                         </figure>
                         <figure class="chip-performance__visual" data-chip-visual="m6">
-                            <img src="assets/img/chip-m6-cutout.webp" alt="" width="2024" height="2024" decoding="async">
+                            <img src="assets/img/chip-m6-cutout.webp" alt="" width="900" height="900" loading="lazy" decoding="async">
                         </figure>
                         <figure class="chip-performance__visual chip-performance__visual--atlas-ai" data-chip-visual="atlas-ai">
                             <div class="chip-performance__response-preview">
@@ -1326,7 +1309,7 @@
             </div>
             <div class="product-stage-visual">
                 <div class="stage-orbit" aria-hidden="true"></div>
-                <img src="assets/img/atlas-dashboard-preview-en.svg" alt="ATLAS Personal Workspace screen preview">
+                <img loading="lazy" decoding="async" width="900" height="520" src="assets/img/atlas-dashboard-preview-en.svg" alt="ATLAS Personal Workspace screen preview">
             </div>
         </div>
     </section>
@@ -1467,7 +1450,7 @@
             <div class="atlas-g-model-detail">
                 <div>
                     <div style="display:flex;align-items:center;gap:.9rem;margin-bottom:1rem;">
-                        <img class="atlas-g-model-logo" data-detail-logo src="assets/img/atlas-orvynt-logo.png" alt="Atlas Orvynt Logo" style="width:54px;height:54px;">
+                        <img class="atlas-g-model-logo" data-detail-logo loading="lazy" decoding="async" width="54" height="54" src="assets/img/atlas-orvynt-logo.webp" alt="Atlas Orvynt Logo" style="width:54px;height:54px;">
                         <div>
                             <h3 data-detail-name style="margin:0;font-size:1.3rem;">Atlas Orvynt</h3>
                             <p data-detail-runtime style="margin:.2rem 0 0;font-size:.82rem;color:var(--g-primary);font-family:var(--g-mono);"></p>
@@ -1727,7 +1710,7 @@
                 <!-- 品牌栏 -->
                 <div class="atlas-footer__brand">
                     <div class="atlas-footer__brand-head">
-                        <img src="assets/img/atlas-logo.jpg" alt="ATLAS" class="atlas-footer__logo">
+                        <img src="assets/img/atlas-logo.jpg" alt="ATLAS" class="atlas-footer__logo" loading="lazy" decoding="async" width="256" height="256">
                         <span class="atlas-footer__brand-name">ATLAS</span>
                     </div>
                     <p class="atlas-footer__tagline">
@@ -1848,14 +1831,14 @@
     </section>
 
 
-    <script src="assets/js/atlas-shell.js?v=20261218-h1"></script>
+    <script src="assets/js/atlas-shell.js?v=20261219-p1"></script>
     <script src="assets/js/atlas-scroll.js?v=20261218-h1"></script>
     <script src="assets/js/product-film.js?v=20261204e"></script>
     <script src="assets/js/homepage-workflow.js?v=20261214"></script>
-    <script src="assets/js/device-model.js?v=20261206-v3"></script>
+    <script src="assets/js/device-model.js?v=20261219-p1"></script>
     <script src="assets/js/apple-atlas-video.js?v=20261204e"></script>
     <script src="assets/js/chip-performance-slider.js?v=20261205-scroll2" defer></script>
-    <script src="assets/js/atlas-google-showcase.js?v=20261218-h1" defer></script>
-    <script src="assets/js/atlas-model-3d.js?v=20261206-v4" defer></script>
+    <script src="assets/js/atlas-google-showcase.js?v=20261219-p1" defer></script>
+    <script src="assets/js/atlas-model-3d.js?v=20261219-p1" defer></script>
 </body>
 </html>

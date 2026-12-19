@@ -429,7 +429,26 @@
     script.src = modelViewerRuntime;
     script.integrity = modelViewerIntegrity;
     script.crossOrigin = 'anonymous';
+    let runtimeLoaded = false;
+    const handleRuntimeFail = (event) => {
+      if (runtimeLoaded) return;
+      runtimeLoaded = true;
+      window.clearTimeout(runtimeTimer);
+      isLoadingRuntime = false;
+      hasFoldAnimation = false;
+      toggle.disabled = true;
+      toggle.textContent = toggle.dataset.unavailableLabel;
+      console.error('Could not load the 3D viewer; keeping the static phone preview.', event);
+      if (hint) hint.textContent = loc.unavailable(activeModel.label);
+    };
+    const runtimeTimer = window.setTimeout(() => {
+      if (!customElements.get('model-viewer')) {
+        handleRuntimeFail(new Error('model-viewer runtime load timeout'));
+      }
+    }, 15000);
     script.addEventListener('load', () => {
+      runtimeLoaded = true;
+      window.clearTimeout(runtimeTimer);
       customElements.whenDefined('model-viewer').then(() => {
         isLoadingRuntime = false;
         if (isInView && !document.hidden) {
@@ -437,14 +456,7 @@
         }
       });
     }, { once: true });
-    script.addEventListener('error', (event) => {
-      isLoadingRuntime = false;
-      hasFoldAnimation = false;
-      toggle.disabled = true;
-      toggle.textContent = toggle.dataset.unavailableLabel;
-      console.error('Could not load the 3D viewer; keeping the static phone preview.', event);
-      if (hint) hint.textContent = loc.unavailable(activeModel.label);
-    }, { once: true });
+    script.addEventListener('error', handleRuntimeFail, { once: true });
     document.head.appendChild(script);
   }
 
@@ -519,7 +531,7 @@
   new IntersectionObserver(([entry]) => {
     isInView = entry.isIntersecting;
     if (isInView) loadModelViewer();
-  }, { rootMargin: '900px 0px' }).observe(stage);
+  }, { rootMargin: '150px 0px' }).observe(stage);
 
   document.addEventListener('visibilitychange', () => {
     if (isInView && !document.hidden) loadModelViewer();

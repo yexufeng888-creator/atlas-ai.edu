@@ -5,7 +5,7 @@
   if (!canvas) return;
   const root=canvas.parentElement;
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  const textureUrls=['earth_day.jpg','earth_lights.png','earth_clouds.png'].map(name=>'assets/img/earth/'+name);
+  const textureUrls=['earth_day.webp','earth_lights.webp','earth_clouds.webp'].map(name=>'assets/img/earth/'+name);
   const poster = root.querySelector('img');
   const mobilePoster = root.querySelector('source');
   const showPoster = (phase) => {
@@ -220,7 +220,16 @@ void main(){
       canvas.classList.add('rendered');
     }).catch(()=>{ ready=false;canvas.classList.remove('rendered');showPoster(target); });
   }
-  try{init();}catch(error){console.warn(error);return;}
+  const boot=()=>{
+    if(ready)return;
+    try{init();}catch(error){console.warn(error);}
+  };
+  const scheduleBoot=()=>{
+    if('requestIdleCallback' in window) window.requestIdleCallback(boot,{timeout:1200});
+    else window.setTimeout(boot,200);
+  };
+  if(document.readyState==='complete') scheduleBoot();
+  else window.addEventListener('load',scheduleBoot,{once:true});
   canvas.addEventListener('webglcontextlost',ev=>{
     ev.preventDefault();ready=false;canvas.classList.remove('rendered');
   });

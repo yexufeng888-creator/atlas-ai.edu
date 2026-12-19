@@ -1307,10 +1307,10 @@ function addMessage(
 // 获取模型图标
 function getModelIcon(model) {
     const atlasImages = {
-        'atlas-astryv': 'assets/img/atlas-astryv-logo.png',
-        'atlas-kerovi': 'assets/img/atlas-kerovi-logo.png',
-        'atlas-velqor': 'assets/img/atlas-velqor-logo.png',
-        'atlas-orvynt': 'assets/img/atlas-orvynt-logo.png'
+        'atlas-astryv': 'assets/img/atlas-astryv-logo.webp',
+        'atlas-kerovi': 'assets/img/atlas-kerovi-logo.webp',
+        'atlas-velqor': 'assets/img/atlas-velqor-logo.webp',
+        'atlas-orvynt': 'assets/img/atlas-orvynt-logo.webp'
     };
     if (atlasImages[model]) {
         return `<img class="model-icon-atlas-img" src="${atlasImages[model]}" alt="" style="width:100%;height:100%;border-radius:8px;">`;

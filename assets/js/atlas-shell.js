@@ -938,7 +938,7 @@
   }[currentLang];
 
   if (!document.querySelector('.site-legal-footer') && !/^(test|debug)-/.test(slug)) {
-    if (!document.querySelector('link[href*="site-legal-footer.css"]')) {
+    if (!document.querySelector('link[href*="site-legal-footer.css"], link[href*="horizon-home-base.bundle.css"]')) {
       const legalStyles = document.createElement('link');
       legalStyles.rel = 'stylesheet';
       legalStyles.href = 'assets/css/site-legal-footer.css?v=20261203f';
@@ -1086,7 +1086,7 @@
     accountStyles.href = 'assets/css/atlas-account.css?v=20261211d';
     document.head.appendChild(accountStyles);
   }
-  if (!/^(test|debug)-/.test(slug) && !document.querySelector('link[href*="atlas-support.css"]')) {
+  if (!isLandingPage && !/^(test|debug)-/.test(slug) && !document.querySelector('link[href*="atlas-support.css"]')) {
     const supportStyles = document.createElement('link');
     supportStyles.rel = 'stylesheet';
     supportStyles.href = 'assets/css/atlas-support.css?v=20261211e';
@@ -1101,7 +1101,7 @@
 
   // 加载 ATLAS 动态 OS 核心状态层、全局 ⌘K 命令中心与高定交互引擎
   if (!/^(test|debug)-/.test(slug)) {
-    if (!document.querySelector('link[href*="atlas-dynamic-os.css"]')) {
+    if (!document.querySelector('link[href*="atlas-dynamic-os.css"], link[href*="horizon-home-main.bundle.css"]')) {
       const osStyles = document.createElement('link');
       osStyles.rel = 'stylesheet';
       osStyles.href = 'assets/css/atlas-dynamic-os.css?v=20261211d';
@@ -1130,7 +1130,15 @@
       ) {
         appendScriptOnce('script[src*="atlas-fx.js"]', 'assets/js/atlas-fx.js?v=20261204e');
       }
-      if (!window.ATLAS_I18N) {
+      if (currentLang === 'zh-cn') {
+        if (!window.ATLAS_I18N) {
+          window.ATLAS_I18N = {
+            locale: 'zh-cn',
+            t: (input) => (input == null ? '' : String(input)),
+            apply: () => {}
+          };
+        }
+      } else if (!window.ATLAS_I18N) {
         appendScriptOnce('script[src*="atlas-site-i18n.js"]', 'assets/js/atlas-site-i18n.js?v=20261218-h1');
       }
       appendScriptOnce('script[src*="atlas-command-palette.js"]', 'assets/js/atlas-command-palette.js?v=20261218-h1');
@@ -1165,6 +1173,12 @@
   // 加载全站人机安全门禁（Turnstile，每次新打开站点会话生效）
   if (!/^(test|debug)-/.test(slug)) {
     const bootSiteHumanGate = () => {
+      if (!document.querySelector('link[href*="atlas-support.css"]')) {
+        const supportStyles = document.createElement('link');
+        supportStyles.rel = 'stylesheet';
+        supportStyles.href = 'assets/css/atlas-support.css?v=20261211e';
+        document.head.appendChild(supportStyles);
+      }
       const ensureScript = (readyFn, selector, src, next) => {
         if (readyFn()) {
           next();
@@ -1210,11 +1224,21 @@
       );
     };
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', bootSiteHumanGate);
-    } else {
-      bootSiteHumanGate();
-    }
+    const scheduleHumanGate = () => {
+      if (isLandingPage) {
+        const runIdle = () => {
+          if ('requestIdleCallback' in window) window.requestIdleCallback(bootSiteHumanGate, { timeout: 2000 });
+          else window.setTimeout(bootSiteHumanGate, 300);
+        };
+        if (document.readyState === 'complete') runIdle();
+        else window.addEventListener('load', runIdle, { once: true });
+      } else if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootSiteHumanGate);
+      } else {
+        bootSiteHumanGate();
+      }
+    };
+    scheduleHumanGate();
   }
 
   console.log('✅ ATLAS Shell initialized');
