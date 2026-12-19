@@ -718,7 +718,16 @@
       </footer>
     `;
 
-    document.body.append(fab, drawer);
+    const tools = document.querySelector('[data-horizon] .hz-tools');
+    if (tools) {
+      const label = { 'zh-HK': '客戶支援', 'zh-TW': '客服支援', en: 'Support', ja: 'サポート', ko: '고객 지원' }[document.documentElement.lang] || '客服支持';
+      fab.lastElementChild.textContent = label;
+      fab.setAttribute('aria-label', label);
+      tools.append(fab);
+      document.body.append(drawer);
+    } else {
+      document.body.append(fab, drawer);
+    }
 
     const closeBtn = drawer.querySelector('#atlasHelpDrawerClose');
     const logEl = drawer.querySelector('#atlasFabLog');

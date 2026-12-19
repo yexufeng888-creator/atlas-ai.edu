@@ -2,81 +2,75 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <style media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; }</style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="通过人机安全验证后下载 ATLAS 2.0.1 macOS Universal 原生客户端（.dmg，兼容 Apple Silicon 与 Intel）；查看 iOS 端（包括 iPhone、iPhone Duo 与 iPad）审批与上线说明。">
-    <title>下载 ATLAS 2.0.1 - macOS 原生客户端与多端发布说明</title>
+    <meta name="description" content="下载 ATLAS 2.0.1 macOS 通用安装包，核对文件的 SHA-256，查看 iPhone、iPhone Duo 和 iPad 的发布进度。">
+    <title>下载 - ATLAS for Mac</title>
     <link rel="icon" type="image/png" href="assets/img/atlas-brand-logo.png">
     <link rel="canonical" href="https://wwwatlasai.com/download.html">
-    <meta property="og:title" content="下载 ATLAS 2.0.1 - macOS 客户端与 iOS 多端发布说明">
-    <meta property="og:description" content="完成人机验证后安全下载 ATLAS 2.0.1 macOS Universal 原生应用（.dmg）。iOS 端涵盖 iPhone、iPhone Duo 与 iPad，具体推出时间依据 Apple 官方审批进度而定。">
+    <meta property="og:title" content="下载 - ATLAS for Mac">
+    <meta property="og:description" content="下载 ATLAS 2.0.1 macOS 通用安装包，核对文件的 SHA-256，查看 iPhone、iPhone Duo 和 iPad 的发布进度。">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://wwwatlasai.com/download.html">
-    <meta property="og:image" content="https://wwwatlasai.com/assets/img/dl-mockup-mac.webp">
+    <meta property="og:image" content="https://wwwatlasai.com/assets/img/atlas-horizon/evening.jpg">
     <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261206-v11">
     <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261206-v10">
-    <link rel="stylesheet" href="assets/css/atlas-design.css?v=20261206-design1">
-    <link rel="stylesheet" href="assets/css/atlas-v3-tokens.css?v=20261206-v3">
-    <link rel="stylesheet" href="assets/css/atlas-public-3.css?v=20261206a">
     <link rel="stylesheet" href="assets/css/download.css?v=20261206-v7">
+    <link rel="stylesheet" href="assets/css/atlas-horizon.css?v=20261218-h1">
+    <link rel="stylesheet" href="assets/css/atlas-horizon-pages.css?v=20261218-h1">
+    <link rel="stylesheet" href="assets/css/atlas-horizon-download.css?v=20261218-h1">
 </head>
-<body class="has-global-nav page-download">
+<body class="has-global-nav page-download" data-horizon="download">
     <nav class="global-nav"></nav>
 
-    <header class="dl-hero" aria-labelledby="download-page-title">
-        <div class="dl-hero-grid">
-            <div>
-                <p class="dl-release-pill">
-                    <span class="dl-dot-live" aria-hidden="true"></span>
-                    <span data-dl="hero.pill">ATLAS 2.0.1 (Build 201)，macOS Universal 已开放下载</span>
-                </p>
-                <h1 class="dl-hero-title" id="download-page-title" data-dl="hero.title">下载 ATLAS 2.0.1<br>原生空间工作台</h1>
-                <p class="dl-hero-lead" data-dl="hero.lead">面向 macOS 的 SwiftUI 原生客户端现已打包上线，支持 Apple Silicon 与 Intel 双架构。每次下载均通过 Cloudflare Turnstile 人机验证与服务端签发保护。iOS 端（涵盖 iPhone、iPhone Duo 与 iPad）正式推出时间将根据 Apple 官方审批时间而定。</p>
-                <div class="dl-hero-actions">
-                    <button type="button" class="dl-btn-primary" id="dlHeroBtn" data-dl-trigger="hero">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                            <path d="M12 3l7 3v5c0 4.9-3.1 9.2-7 10.6C8.1 20.2 5 15.9 5 11V6l7-3z"/>
-                            <path d="M9.5 12.2l1.8 1.8 3.4-3.6"/>
-                        </svg>
-                        <span data-dl="hero.primaryCta">人机验证并下载 macOS (.dmg)</span>
-                    </button>
-                    <a class="dl-btn-secondary" href="#ios-roadmap" data-dl="hero.secondaryCta">iPhone / iPhone Duo / iPad</a>
+    <header class="hz-view hz-cover hz-devices atlas-no-reveal" id="top" aria-labelledby="download-page-title">
+        <div class="hz-unit">
+            <div class="hz-device-copy">
+                <h1 id="download-page-title" aria-live="polite">ATLAS for Mac</h1>
+                <div data-mac-action>
+                    <p class="hz-sub" data-hz-copy="forMac">适用于 macOS 14.0 及以上，兼容 Apple Silicon 和 Intel。</p>
+                    <div class="hz-actions">
+                        <button type="button" id="dlHeroBtn" class="hz-pill" data-dl-trigger="hero">
+                            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15.5V19c0 1 .6 1.5 1.5 1.5h13c.9 0 1.5-.5 1.5-1.5v-3.5"/></svg><span data-dl="hero.primaryCta">验证并下载 Mac 版</span>
+                        </button>
+                        <a class="hz-link" href="#verify-install"><span data-hz-copy="verify">校验安装包</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+                    </div>
+                    <a class="hz-version" href="#macos-download" data-hz-label="details" aria-label="查看版本信息">2.0.1 (201)<i></i>35.8 MB<i></i>Universal <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></a>
                 </div>
-                <div class="dl-hero-meta" aria-label="发行包核心参数">
-                    <span>ATLAS 2.0.1 (Build 201)</span>
-                    <span data-dl="hero.metaArch">Universal arm64 + x86_64</span>
-                    <span>macOS 14.0+</span>
-                    <span>35.8 MB</span>
-                    <a href="#verify-install" data-dl="hero.tertiaryCta">SHA-256 校验</a>
+                <div data-mobile-action hidden>
+                    <p class="hz-sub" data-hz-copy="waiting">移动版正在等待 Apple 审批，暂未开放下载。</p>
+                    <div class="hz-actions">
+                        <a class="hz-pill" href="#ios-roadmap"><span data-hz-copy="ios">查看发布进度</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+                        <a class="hz-link" href="home.html"><span data-hz-copy="web">体验网页版</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+                    </div>
+                    <span class="hz-version" data-device-os>iOS 17.0+</span>
                 </div>
             </div>
-
-            <div class="dl-hero-stage" aria-label="ATLAS 2.0.1 macOS 与 iPhone 原生界面预览">
-                <figure class="dl-hero-mac">
-                    <img src="assets/img/dl-mockup-mac.webp" alt="MacBook Pro 上运行的 ATLAS 2.0.1 macOS 原生工作台" width="1680" height="1120">
-                    <figcaption class="dl-hero-mac-caption">
-                        <span data-dl="hero.windowTitle">ATLAS 2.0.1 macOS 空间玻璃工作台</span>
-                        <span aria-hidden="true">·</span>
-                        <span>Apple Silicon + Intel</span>
-                    </figcaption>
-                </figure>
-
-                <div class="dl-hero-iphone">
-                    <img src="assets/img/dl-mockup-iphone.webp" alt="iPhone 上的 ATLAS 原生工作台" width="740" height="1510">
-                    <div class="dl-phone-tag" data-dl="hero.phoneTag">iOS（视审批时间）</div>
+            <figure class="hz-hardware">
+                <button class="hz-enlarge" data-hz-zoom type="button" aria-haspopup="dialog" data-hz-label="zoom" aria-label="放大设备界面">
+                        <img src="assets/img/dl-mockup-mac.webp" alt="ATLAS for Mac" data-preview="mac" width="1680" height="1120" draggable="false" fetchpriority="high">
+                        <img src="assets/img/dl-mockup-iphone.webp" alt="ATLAS for iPhone" data-preview="iphone" width="740" height="1510" draggable="false" hidden>
+                        <img src="assets/img/dl-mockup-duo.webp" alt="ATLAS for iPhone Duo" data-preview="duo" width="1500" height="1090" draggable="false" hidden>
+                        <img src="assets/img/dl-mockup-ipad.webp" alt="ATLAS for iPad" data-preview="ipad" width="1500" height="1150" draggable="false" hidden>
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg>
+                </button>
+                <div class="hz-switch hz-on-sky" role="group" data-hz-label="preview" aria-label="切换设备预览">
+                    <button type="button" data-hardware="mac" aria-pressed="true">Mac</button>
+                    <button type="button" data-hardware="iphone" aria-pressed="false">iPhone</button>
+                    <button type="button" data-hardware="duo" aria-pressed="false">iPhone Duo</button>
+                    <button type="button" data-hardware="ipad" aria-pressed="false">iPad</button>
                 </div>
-            </div>
+            </figure>
         </div>
     </header>
 
     <main class="dl-main">
-        <!-- Verified macOS Release Vault -->
-        <section id="macos-download" aria-labelledby="macos-card-title">
-            <div class="dl-section-head">
-                <h2 class="dl-section-title" id="platforms-matrix-title" data-dl="vault.sectionTitle">安全下载通道与多端分发说明</h2>
-                <p class="dl-section-desc" data-dl="vault.sectionDesc">桌面端安装镜像经签名与哈希封签后托管。完成右侧人机安全验证后，系统将向 Edge 服务核验单次凭证并立即解锁直接下载。</p>
-            </div>
-
-            <article class="dl-vault-card">
+        <section id="macos-download" class="hz-block atlas-no-reveal" aria-labelledby="platforms-matrix-title" tabindex="-1">
+            <header class="hz-view hz-heading" data-hz-reveal>
+                <h2 id="platforms-matrix-title" data-hz-copy="lock">下载 Mac 版</h2>
+                <p data-hz-copy="unlock">完成下方人机验证后，即可下载通用版 DMG。</p>
+            </header>
+            <article class="dl-vault-card" data-hz-reveal>
                 <div class="dl-vault-info">
                     <div class="dl-card-top">
                         <div class="dl-card-brand">
@@ -111,6 +105,7 @@
                         </div>
                     </dl>
 
+                    <p class="hz-sign" data-hz-copy="sign">此版本以 Apple Development 证书签名，尚未通过 Apple 公证。</p>
                     <ul class="dl-feature-list" data-dl-list="mac.features">
                         <li><strong>原生性能与混合 AI：</strong>支持 macOS 14.0+，在兼容硬件与系统上弱链接并启用 Apple Silicon 本地推理与 FoundationModels 能力。</li>
                         <li><strong>系统工作流协同：</strong>集成桌面小组件、系统分享 OCR 截取扩展、CoreSpotlight 全局索引及 EventKit 日历双向同步。</li>
@@ -163,9 +158,61 @@
             </article>
         </section>
 
-        <!-- iOS / iPhone Duo / iPad Interactive Showcase -->
-        <section id="ios-roadmap" aria-labelledby="ios-card-title">
-            <article class="dl-ios-stage-card">
+        <section id="verify-install" class="hz-block hz-white atlas-no-reveal" aria-labelledby="verify-install-title" tabindex="-1">
+            <div class="hz-unit hz-integrity" data-hz-reveal>
+                <div>
+                    <header class="hz-view">
+                        <h2 id="verify-install-title" data-hz-copy="checkTitle">核对下载的文件</h2>
+                        <p data-hz-copy="checkHelp">在此设备上计算 SHA-256，与下方发布值比对。文件不会上传。</p>
+                    </header>
+                    <div class="dl-hash-box">
+                        <code class="dl-hash-code" id="dl-sha256-value">fb482c899d22646ce2145e83b24273bd27a4a6ca69df3624edcd3c80c8987593</code>
+                        <code class="dl-hash-code">shasum -a 256 ~/Downloads/ATLAS-2.0.1-macOS-Universal.dmg</code>
+                    </div>
+                    <div class="dl-hash-actions">
+                        <button type="button" class="dl-btn-copy" data-copy-target="fb482c899d22646ce2145e83b24273bd27a4a6ca69df3624edcd3c80c8987593" data-dl="verify.copyHashBtn">复制 SHA-256</button>
+                        <button type="button" class="dl-btn-copy" data-copy-target="xattr -rd com.apple.quarantine /Applications/ATLAS.app" data-dl="verify.copyCmdBtn">复制去隔离属性命令</button>
+                        <span class="dl-copy-status" role="status" aria-live="polite" data-copy-status></span>
+                    </div>
+                </div>
+                <div class="hz-drop hz-view" data-size="35829886">
+                    <svg class="hz-file" viewBox="0 0 48 48" aria-hidden="true">
+                        <path d="M26 4H12a3 3 0 0 0-3 3v34a3 3 0 0 0 3 3h24a3 3 0 0 0 3-3V17L26 4Zm0 0v10a3 3 0 0 0 3 3h10"/>
+                        <path d="m17 29 5 5 10-11"/>
+                    </svg>
+                    <input type="file" id="hz-package" accept=".dmg,application/x-apple-diskimage" hidden data-hz-label="choose" aria-label="选择 DMG 文件">
+                    <div class="hz-picker">
+                        <button type="button" class="hz-pill hz-solid" id="hz-select" data-hz-copy="choose">选择 DMG 文件</button>
+                        <span data-hz-copy="drop">或拖到这里</span>
+                    </div>
+                    <div class="hz-result" role="status" aria-live="polite" aria-atomic="true">
+                        <strong data-filename></strong><p data-result></p>
+                    </div>
+                    <button type="button" class="hz-link" id="hz-clear" hidden data-hz-copy="remove">清除</button>
+                </div>
+            </div>
+            <details class="hz-panel hz-view hz-unit" id="install-guide">
+                <summary><span data-hz-copy="guide">安装与首次启动说明</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <div>
+                <article class="dl-card">
+                    <div class="dl-card-top" style="padding-bottom: .75rem;">
+                        <div>
+                            <h3 data-dl="verify.guideTitle">macOS 三步安装与首次授权</h3>
+                            <p class="dl-card-sub" data-dl="verify.guideSub">适用于 macOS 14.0+（含 Sonoma / Sequoia / Tahoe 及后续版本）</p>
+                        </div>
+                    </div>
+                    <ol class="dl-steps" data-dl-list="verify.steps">
+                        <li><strong>挂载镜像并拖入应用程序：</strong>双击打开 <code class="dl-inline-code">ATLAS-2.0.1-macOS-Universal.dmg</code>，将 <strong>ATLAS.app</strong> 拖动到右侧 <code class="dl-inline-code">Applications</code> 文件夹。</li>
+                        <li><strong>处理 Gatekeeper 安全提示：</strong>如系统提示「无法打开，因为 Apple 无法检查其是否包含恶意软件」，请先点击「完成」，再前往 <strong>系统设置 → 隐私与安全性 → 仍要打开</strong> 确认执行。</li>
+                        <li><strong>命令行快捷选项（高级用户）：</strong>将应用放入应用程序目录后，亦可运行 <code class="dl-inline-code">xattr -rd com.apple.quarantine /Applications/ATLAS.app</code> 清除浏览器下载隔离标记。</li>
+                    </ol>
+                </article>
+                </div>
+            </details>
+        </section>
+
+        <section id="ios-roadmap" class="hz-block atlas-no-reveal" tabindex="-1" aria-labelledby="ios-card-title">
+            <article class="dl-ios-stage-card" data-hz-reveal>
                 <div class="dl-card-top">
                     <div class="dl-card-brand">
                         <img src="assets/img/atlas-brand-logo.png" alt="ATLAS 2.0 iOS 客户端图标" class="dl-brand-mark" width="48" height="48">
@@ -191,7 +238,7 @@
                         </div>
 
                         <div class="dl-device-list">
-                            <div class="dl-device-item" data-device-card="iphone" data-active="true">
+                            <div class="dl-device-item" role="button" tabindex="0" data-device-card="iphone" data-active="true">
                                 <div class="dl-tab-thumb">
                                     <img src="assets/img/dl-mockup-iphone.webp" alt="ATLAS iPhone 原生工作区">
                                 </div>
@@ -204,7 +251,7 @@
                                 </div>
                             </div>
 
-                            <div class="dl-device-item" data-device-card="duo" data-active="false">
+                            <div class="dl-device-item" role="button" tabindex="0" data-device-card="duo" data-active="false">
                                 <div class="dl-tab-thumb">
                                     <img src="assets/img/dl-mockup-duo.webp" alt="ATLAS iPhone Duo 折叠大屏分栏工作区">
                                 </div>
@@ -217,7 +264,7 @@
                                 </div>
                             </div>
 
-                            <div class="dl-device-item" data-device-card="ipad" data-active="false">
+                            <div class="dl-device-item" role="button" tabindex="0" data-device-card="ipad" data-active="false">
                                 <div class="dl-tab-thumb">
                                     <img src="assets/img/dl-mockup-ipad.webp" alt="ATLAS iPad 三栏空间玻璃工作区">
                                 </div>
@@ -266,12 +313,15 @@
             </article>
         </section>
 
-        <!-- Native Architecture Deep-Dive -->
-        <section id="native-architecture" aria-labelledby="arch-title">
-            <div class="dl-section-head">
-                <h2 class="dl-section-title" id="arch-title" data-dl="arch.title">原生客户端架构特性</h2>
-                <p class="dl-section-desc" data-dl="arch.desc">相比纯网页模式，ATLAS 2.0.1 macOS 与 iOS 原生套件直接调用系统级安全沙盒、端侧芯片算力与系统扩展框架。</p>
-            </div>
+        <section class="hz-block hz-white atlas-no-reveal" aria-labelledby="device-info-title">
+            <div class="hz-options hz-unit" data-hz-reveal>
+                <h2 id="device-info-title" data-hz-copy="info">设备与权限</h2>
+                <div>
+                    <details class="atlas-chapter hz-panel" id="native-architecture" aria-labelledby="arch-title">
+                        <summary id="arch-title"><span data-hz-copy="features">原生应用功能</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+                        <div>
+<p class="dl-section-desc" data-dl="arch.desc">相比纯网页模式，ATLAS 2.0.1 macOS 与 iOS 原生套件直接调用系统级安全沙盒、端侧芯片算力与系统扩展框架。</p>
+
 
             <div class="dl-arch-grid">
                 <article class="dl-arch-card--wide">
@@ -302,56 +352,13 @@
                     <p data-dl="arch.c4Desc">完全离线即可浏览与编排数据；绑定账号后通过游标增量与幂等冲突校验同步至多台设备，并随时无损导出常见开放格式。</p>
                 </article>
             </div>
-        </section>
-
-        <!-- Integrity & First Launch Guide -->
-        <section id="verify-install" aria-labelledby="verify-install-title">
-            <div class="dl-section-head">
-                <h2 class="dl-section-title" id="verify-install-title" data-dl="verify.title">SHA-256 校验与首次启动说明</h2>
-                <p class="dl-section-desc" data-dl="verify.desc">该直接分发的 DMG 安装包目前采用 Apple Development 证书签名并开启 Hardened Runtime 与 App Sandbox（尚未经 Apple Notary 公证服务公证），首次从浏览器下载后请按以下指引核验并确认运行。</p>
-            </div>
-
-            <div class="dl-verify-grid">
-                <article class="dl-card">
-                    <div class="dl-card-top" style="padding-bottom: .75rem;">
-                        <div>
-                            <h3 data-dl="verify.hashTitle">安装包 SHA-256 指纹</h3>
-                            <p class="dl-card-sub" data-dl="verify.hashSub">下载完成后建议在终端核对磁盘镜像完整性</p>
                         </div>
-                    </div>
-                    <div class="dl-hash-box">
-                        <code class="dl-hash-code" id="dl-sha256-value">fb482c899d22646ce2145e83b24273bd27a4a6ca69df3624edcd3c80c8987593</code>
-                        <code class="dl-hash-code">shasum -a 256 ~/Downloads/ATLAS-2.0.1-macOS-Universal.dmg</code>
-                    </div>
-                    <div class="dl-hash-actions">
-                        <button type="button" class="dl-btn-copy" data-copy-target="fb482c899d22646ce2145e83b24273bd27a4a6ca69df3624edcd3c80c8987593" data-dl="verify.copyHashBtn">复制 SHA-256</button>
-                        <button type="button" class="dl-btn-copy" data-copy-target="xattr -rd com.apple.quarantine /Applications/ATLAS.app" data-dl="verify.copyCmdBtn">复制去隔离属性命令</button>
-                        <span class="dl-copy-status" role="status" aria-live="polite" data-copy-status></span>
-                    </div>
-                </article>
-
-                <article class="dl-card">
-                    <div class="dl-card-top" style="padding-bottom: .75rem;">
+                    </details>
+                    <details class="atlas-chapter hz-panel" id="permissions-section" aria-labelledby="permissions-title">
+                        <summary id="permissions-title"><span data-hz-copy="access">兼容性与系统权限</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
                         <div>
-                            <h3 data-dl="verify.guideTitle">macOS 三步安装与首次授权</h3>
-                            <p class="dl-card-sub" data-dl="verify.guideSub">适用于 macOS 14.0+（含 Sonoma / Sequoia / Tahoe 及后续版本）</p>
-                        </div>
-                    </div>
-                    <ol class="dl-steps" data-dl-list="verify.steps">
-                        <li><strong>挂载镜像并拖入应用程序：</strong>双击打开 <code class="dl-inline-code">ATLAS-2.0.1-macOS-Universal.dmg</code>，将 <strong>ATLAS.app</strong> 拖动到右侧 <code class="dl-inline-code">Applications</code> 文件夹。</li>
-                        <li><strong>处理 Gatekeeper 安全提示：</strong>如系统提示「无法打开，因为 Apple 无法检查其是否包含恶意软件」，请先点击「完成」，再前往 <strong>系统设置 → 隐私与安全性 → 仍要打开</strong> 确认执行。</li>
-                        <li><strong>命令行快捷选项（高级用户）：</strong>将应用放入应用程序目录后，亦可运行 <code class="dl-inline-code">xattr -rd com.apple.quarantine /Applications/ATLAS.app</code> 清除浏览器下载隔离标记。</li>
-                    </ol>
-                </article>
-            </div>
-        </section>
+<p class="dl-section-desc" data-dl="perms.desc">下列平台状态与权限声明均与当前 Release 打包工程中的二进制 Entitlements 严格对齐。</p>
 
-        <!-- Platform Compatibility & Sandbox Entitlements -->
-        <section id="permissions-section" aria-labelledby="permissions-title">
-            <div class="dl-section-head">
-                <h2 class="dl-section-title" id="permissions-title" data-dl="perms.title">系统兼容性矩阵与沙盒权限清单</h2>
-                <p class="dl-section-desc" data-dl="perms.desc">下列平台状态与权限声明均与当前 Release 打包工程中的二进制 Entitlements 严格对齐。</p>
-            </div>
 
             <div class="dl-table-wrap">
                 <table class="dl-table">
@@ -425,6 +432,10 @@
                     </tbody>
                 </table>
             </div>
+                        </div>
+                    </details>
+                </div>
+            </div>
         </section>
 
         <aside class="dl-legal-strip" aria-label="法律与隐私文档快捷入口">
@@ -464,10 +475,12 @@
         </div>
     </div>
 
-    <script src="assets/js/atlas-shell.js?v=20261211e"></script>
-    <script src="assets/js/atlas-scroll.js?v=20261206-v10" defer></script>
+    <script src="assets/js/atlas-shell.js?v=20261218-h1"></script>
+    <script src="assets/js/atlas-scroll.js?v=20261218-h1" defer></script>
     <script src="assets/js/supabase-config.js?v=20261206-v2"></script>
     <script src="assets/js/atlas-turnstile.js?v=20261206-v2"></script>
-    <script src="assets/js/download.js?v=20261211b"></script>
+    <script src="assets/js/download.js?v=20261218-h1"></script>
+    <script defer src="assets/js/atlas-horizon.js?v=20261218-h1"></script>
+    <script defer src="assets/js/atlas-horizon-download.js?v=20261218-h1"></script>
 </body>
 </html>

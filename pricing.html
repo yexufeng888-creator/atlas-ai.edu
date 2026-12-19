@@ -2,138 +2,155 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <style media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; }</style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="查看 ATLAS 2.0 七档订阅计划与透明算力配额：Free 到 Enterprise，支持按月/按年、人民币与美元定价，端侧 Apple Silicon 与 BYOK 密钥永远消耗 0 云端 Token。">
-    <title>订阅与算力配额 - ATLAS 2.0</title>
+    <meta name="description" content="从 Free 到 Enterprise，比较七档 ATLAS 方案的月付、年付价格，查看对话、智能体、推理、记忆和文档额度。">
+    <title>定价 - ATLAS</title>
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
     <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261206-v8">
     <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261206-v8">
-    <link rel="stylesheet" href="assets/css/atlas-google-showcase.css?v=20261206-v8">
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-            background: var(--atlas3-cloud, #f2f4f7);
-            color: var(--atlas3-ink, #141c27);
-        }
-
-        .pricing-container {
-            max-width: 1200px;
-            width: 100%;
-            box-sizing: border-box;
-            margin: 1.5rem auto 0;
-            padding: 1.5rem 1.5rem 5rem;
-            position: relative;
-            z-index: 10;
-        }
-
-        html[data-theme="dark"] body {
-            background: var(--atlas3-obsidian, #080a0e);
-            color: var(--atlas3-cloud, #f2f4f7);
-        }
-
-        @media (max-width: 600px) {
-            .pricing-container {
-                padding-right: 1rem;
-                padding-left: 1rem;
-            }
-        }
-    </style>
-    <link rel="stylesheet" href="assets/css/atlas-design.css?v=20261206-design1">
-    <link rel="stylesheet" href="assets/css/atlas-v3-tokens.css?v=20261206-v3">
-    <link rel="stylesheet" href="assets/css/atlas-public-3.css?v=20261206a">
+    <link rel="stylesheet" href="assets/css/atlas-dynamic-os.css?v=20261211d">
     <link rel="canonical" href="https://wwwatlasai.com/pricing.html">
-    <meta property="og:title" content="订阅与算力配额 - ATLAS 2.0">
-    <meta property="og:description" content="查看 ATLAS 2.0 七档订阅计划与透明算力配额：Free 到 Enterprise，支持按月/按年、人民币与美元定价，端侧 Apple Silicon 与 BYOK 密钥永远消耗 0 云端 Token。">
+    <meta property="og:title" content="定价 - ATLAS">
+    <meta property="og:description" content="从 Free 到 Enterprise，比较七档 ATLAS 方案的月付、年付价格，查看对话、智能体、推理、记忆和文档额度。">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://wwwatlasai.com/pricing.html">
-    <meta property="og:image" content="https://wwwatlasai.com/assets/img/atlas-hero-lightveil-poster.jpg">
+    <meta property="og:image" content="https://wwwatlasai.com/assets/img/atlas-horizon/poster.jpg">
+    <link rel="stylesheet" href="assets/css/atlas-horizon.css?v=20261218-h1">
+    <link rel="stylesheet" href="assets/css/atlas-horizon-pages.css?v=20261218-h1">
+    <link rel="stylesheet" href="assets/css/atlas-horizon-pricing.css?v=20261218-h1">
 </head>
-<body class="has-global-nav" data-atlas-marketing-scroll>
+<body class="has-global-nav" data-atlas-marketing-scroll data-horizon="pricing">
     <nav class="global-nav"></nav>
 
-    <section class="atlas-g-band atlas-g-band--porcelain" data-atlas-pricing aria-labelledby="pricing-title" style="padding-top:6.5rem;">
-        <div class="atlas-g-container">
-            <header class="atlas-g-header" style="margin-bottom:1.75rem;">
-                <span class="atlas-g-pill"><span class="atlas-g-pill-dot" aria-hidden="true"></span>TRANSPARENT COMPUTE &amp; 7-TIER MEMBERSHIP</span>
-                <h1 class="atlas-g-display" id="pricing-title">为真实推理深度与<span class="atlas-g-gradient-text">长程算力</span>而生</h1>
-                <p class="atlas-g-lead">与 iOS / macOS 端 StoreKit 2 七档体系完全一致。无论选择哪种方案，<strong>Apple Silicon 本机 MLX 模型推理与个人 BYOK API Key 永远不消耗云端 Token 配额。</strong></p>
-            </header>
-
-            <div class="atlas-pricing-controls">
-                <div class="atlas-pricing-switch" role="group" aria-label="计费周期切换">
-                    <button type="button" class="is-active" data-billing-cycle="monthly">按月付费</button>
-                    <button type="button" data-billing-cycle="annual">按年付费 <span class="atlas-save-badge">省 ~17%</span></button>
-                </div>
-                <div class="atlas-pricing-switch" role="group" aria-label="显示币种切换">
-                    <button type="button" data-currency="usd">USD ($)</button>
-                    <button type="button" data-currency="cny">CNY (¥)</button>
-                    <button type="button" data-currency="hkd">HKD (HK$)</button>
-                    <button type="button" data-currency="twd">TWD (NT$)</button>
-                    <button type="button" data-currency="jpy">JPY (¥)</button>
-                    <button type="button" data-currency="krw">KRW (₩)</button>
-                    <button type="button" data-currency="eur">EUR (€)</button>
-                    <button type="button" data-currency="gbp">GBP (£)</button>
-                </div>
-                <div class="atlas-fx-status-line" data-fx-status-line aria-live="polite" style="width:100%;text-align:center;margin:.45rem auto 0;font-size:.82rem;color:var(--g-subtle, #64748b);font-weight:500;"></div>
-            </div>
-
-            <div class="atlas-tier-grid" data-tier-grid></div>
-
-            <div style="margin-top:2rem;padding:1.25rem 1.5rem;border-radius:18px;background:var(--g-surface);border:1px solid var(--g-border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
-                <div>
-                    <strong style="display:block;font-size:1rem;">🔒 端侧 Apple Silicon 与 BYOK 自备密钥 · 永久 0 云端 Token 消耗</strong>
-                    <span style="font-size:.86rem;color:var(--g-muted);">运行本机 Astryv / Kerovi（Apple Silicon MLX 端侧模式）或填写个人 DeepSeek / OpenAI / Claude / Gemini / Kimi / GLM / Qwen / 火山方舟密钥时，不占用 ATLAS 月度配额池。</span>
-                </div>
-                <a href="ask.html" class="atlas-g-btn-primary">立即在 Ask 中配置</a>
-            </div>
-
-            <div class="atlas-quota-table-wrap" aria-label="七档会员配额全参数对比表">
-                <table class="atlas-quota-table">
-                    <thead>
-                        <tr>
-                            <th>会员等级</th>
-                            <th>订阅价格</th>
-                            <th>月度 Token 池</th>
-                            <th>月度对话次数</th>
-                            <th>Agent 执行额度</th>
-                            <th>推理深度上限</th>
-                            <th>记忆 / 文档上限</th>
-                            <th>OCR/语音与多端设备</th>
-                            <th>专属能力与保障</th>
-                        </tr>
-                    </thead>
-                    <tbody data-quota-tbody></tbody>
-                </table>
-            </div>
-
-            <div style="margin-top:1.5rem;padding:1.25rem 1.5rem;border-radius:18px;background:var(--g-surface);border:1px solid var(--g-border);font-size:.88rem;line-height:1.65;color:var(--g-muted);">
-                <strong style="display:block;font-size:.96rem;color:var(--g-text);margin-bottom:.35rem;">Digital SaaS Delivery, Cancellation &amp; Compliance Summary</strong>
-                ATLAS 2.0 delivers 100% digital SaaS subscriptions across Web, macOS, and iOS—no physical goods are shipped. Entitlements activate immediately upon payment confirmation via Creem or Apple App Store. Subscriptions renew automatically unless canceled anytime via your billing portal or <a href="mailto:yexufeng888@gmail.com" style="color:var(--g-primary);">yexufeng888@gmail.com</a>. By subscribing, you agree to our <a href="terms.html#billing-refund" style="color:var(--g-primary);">Billing &amp; 14-Day Refund Policy</a> and <a href="terms.html#ai-acceptable-use" style="color:var(--g-primary);">AI Acceptable Use Policy (No NSFW / Harmful Content)</a>.
-            </div>
-        </div>
-    </section>
-
-    <main class="pricing-container">
-
-        <section class="atlas-pass-showcase" style="max-width:860px;width:100%;box-sizing:border-box;overflow:hidden;margin:1.5rem auto 0;border-radius:1.5rem;padding:clamp(1.25rem,3vw,2.5rem);" aria-labelledby="pricing-pass-title">
-            <div class="atlas-pass-showcase-inner" style="gap:2rem;">
-                <div class="atlas-pass-copy">
-                    <div class="section-eyebrow">ATLAS PASS · 会员数字凭证</div>
-                    <h2 id="pricing-pass-title" style="font-size:clamp(1.6rem,3vw,2.2rem);">反射通行证</h2>
-                    <p style="font-size:0.95rem;">实时 WebGL2 平面金属反射预览（320×500px · 圆角 24px · 弹簧 120/16 · ±12° 物理法线联动）。本通行证仅作交互工艺展示，不代表付费会员权益承诺。</p>
-                    <div class="atlas-pass-specs">
-                        <span class="atlas-pass-spec-pill">2-Pass Gaussian Blur</span>
-                        <span class="atlas-pass-spec-pill">UV = vUv + 0.12 * q</span>
+    <main data-atlas-pricing id="top">
+        <header class="hz-view hz-cover hz-pricing atlas-no-reveal" aria-labelledby="pricing-title">
+            <div class="hz-unit">
+                <h1 id="pricing-title" data-hz-copy="head">选择适合你的方案</h1>
+                <p class="hz-sub" data-hz-copy="lead">从免费版开始，按需要增加云端用量。</p>
+                <div class="hz-price-controls">
+                    <div class="hz-switch hz-on-sky" role="group" data-hz-label="cycle" aria-label="计费周期">
+                        <button type="button" data-billing-cycle="monthly" aria-pressed="true" data-hz-copy="month">按月付费</button>
+                        <button type="button" data-billing-cycle="annual" aria-pressed="false" data-hz-copy="year">按年付费</button>
+                    </div>
+                    <div class="hz-pick">
+                        <select data-currency-select data-hz-label="currency" aria-label="显示币种">
+                            <option value="usd" data-currency="usd">USD ($)</option>
+                            <option value="cny" data-currency="cny">CNY (¥)</option>
+                            <option value="hkd" data-currency="hkd">HKD (HK$)</option>
+                            <option value="twd" data-currency="twd">TWD (NT$)</option>
+                            <option value="jpy" data-currency="jpy">JPY (¥)</option>
+                            <option value="krw" data-currency="krw">KRW (₩)</option>
+                            <option value="eur" data-currency="eur">EUR (€)</option>
+                            <option value="gbp" data-currency="gbp">GBP (£)</option>
+                        </select>
+                        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
                     </div>
                 </div>
+            </div>
+        </header>
+
+        <section class="hz-view hz-comparison atlas-no-reveal" aria-labelledby="compare-title">
+            <div class="hz-unit">
+                <div class="hz-prices" id="compare" tabindex="-1">
+                    <div class="hz-price-head">
+                        <div class="hz-compare-label">
+                            <h2 id="compare-title" data-hz-copy="compare">对比方案</h2>
+                            <p data-hz-copy="change">选择任意两档进行比较</p>
+                            <a href="#plans" class="hz-link"><span data-hz-copy="all">查看全部七档</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+                        </div>
+                        <div class="hz-offer" data-side="0">
+                            <div class="hz-pick">
+                                <select data-hz-label="first" aria-label="左侧方案" data-plan="0"></select><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                            </div>
+                            <div class="hz-amount" aria-live="polite" aria-atomic="true"></div>
+                            <div class="hz-settle"></div>
+                            <a class="hz-pill hz-outline" data-subscribe></a>
+                        </div>
+                        <div class="hz-offer" data-side="1">
+                            <div class="hz-pick">
+                                <select data-hz-label="second" aria-label="右侧方案" data-plan="1"></select><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                            </div>
+                            <div class="hz-amount" aria-live="polite" aria-atomic="true"></div>
+                            <div class="hz-settle"></div>
+                            <a class="hz-pill hz-solid" data-subscribe></a>
+                        </div>
+                        <button class="hz-swap" type="button" data-hz-label="flip" aria-label="交换两栏">
+                            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h16m-4-4 4 4-4 4M20 16H4m4 4-4-4 4-4"/></svg>
+                        </button>
+                    </div>
+                    <div class="hz-metrics">
+                        <h3 data-hz-copy="quota">用量与功能</h3>
+                        <label><input type="checkbox" data-differences role="switch"><span data-hz-copy="diff">只看差异</span></label>
+                    </div>
+                    <div data-comparison></div>
+                    <p class="hz-exchange" data-fx-status-line aria-live="polite"></p>
+                </div>
+            </div>
+        </section>
+
+        <section class="hz-view hz-block hz-white atlas-no-reveal" id="plans" tabindex="-1" aria-labelledby="plans-title">
+            <div class="hz-unit">
+                <header class="hz-heading" data-hz-reveal>
+                    <h2 id="plans-title" data-hz-copy="plans">全部七档方案</h2>
+                </header>
+                <div data-tier-grid></div>
+                <details class="hz-panel hz-table atlas-chapter" id="quota">
+                    <summary><span data-hz-copy="table">完整用量对照表</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+                    <div class="hz-table-scroll" role="region" tabindex="0" data-hz-label="table" aria-label="完整用量对照表">
+                        <table class="atlas-quota-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col" data-hz-copy="plan">方案</th>
+                                    <th scope="col" data-hz-copy="cost">价格</th>
+                                    <th scope="col" data-hz-copy="tokens">每月 Token</th>
+                                    <th scope="col" data-hz-copy="chats">每月对话</th>
+                                    <th scope="col" data-hz-copy="agents">智能体执行</th>
+                                    <th scope="col" data-hz-copy="reasoning">推理深度</th>
+                                    <th scope="col" data-hz-copy="memoryLimit">记忆和文档</th>
+                                    <th scope="col" data-hz-copy="ocrLimit">识别与设备</th>
+                                    <th scope="col" data-hz-copy="extras">其他权益</th>
+                                </tr>
+                            </thead>
+                            <tbody data-quota-tbody></tbody>
+                        </table>
+                    </div>
+                </details>
+                <details class="hz-panel">
+                    <summary><span data-hz-copy="byok">使用本机模型或自备密钥</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+                    <div>
+                        <p data-hz-copy="byokInfo">在 Apple Silicon 上本地运行 Astryv、Kerovi，或在 Ask 中使用自己的服务商密钥，都不占用 ATLAS 的月度云端额度。</p>
+                        <a class="hz-link" href="ask.html"><span data-hz-copy="config">在 Ask 中配置</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+                    </div>
+                </details>
+                <div class="hz-terms">
+                    <h3 data-hz-copy="terms">订阅、续费与退款</h3>
+                    <p data-hz-copy="renew">订阅为数字服务，付款确认后生效。订阅会自动续费，可在账单页面取消，或通过电子邮件联系我们。</p>
+                    <div class="hz-policy">
+                        <a href="terms.html#billing-refund" data-hz-copy="policy">计费和退款政策</a>
+                        <a href="terms.html#ai-acceptable-use" data-hz-copy="use">AI 使用政策</a>
+                        <a href="mailto:yexufeng888@gmail.com">yexufeng888@gmail.com</a>
+                    </div>
+                    <p lang="en">ATLAS 2.0 delivers 100% digital SaaS subscriptions across Web, macOS, and iOS—no physical goods are shipped. Entitlements activate immediately upon payment confirmation via Creem or Apple App Store. Subscriptions renew automatically unless canceled anytime via your billing portal or <a href="mailto:yexufeng888@gmail.com">yexufeng888@gmail.com</a>. By subscribing, you agree to our <a href="terms.html#billing-refund">Billing &amp; 14-Day Refund Policy</a> and <a href="terms.html#ai-acceptable-use">AI Acceptable Use Policy (No NSFW / Harmful Content)</a>.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="atlas-pass-showcase atlas-no-reveal" aria-labelledby="pricing-pass-title">
+            <div class="atlas-pass-showcase-inner">
+                <div class="atlas-pass-copy hz-view" data-hz-reveal>
+                    <h2 id="pricing-pass-title" data-hz-copy="pass">ATLAS 通行证</h2>
+                    <p data-hz-copy="passInfo">移动指针或用手指拖动，看看光线如何掠过卡面。这是交互预览，不代表订阅权益。</p>
+                    <a class="hz-pill" href="account.html#portalBillingTitle"><span data-hz-copy="account">管理我的订阅</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+                </div>
                 <div class="atlas-pass-stage">
-                    <div class="atlas-reflective-pass" data-atlas-reflective-pass role="img" aria-label="ATLAS 反射通行证 320×500 实时物理金属反射卡片，卡号 0001 2345 6789">
+                    <div class="atlas-reflective-pass" data-atlas-reflective-pass role="img" data-hz-label="pass" aria-label="ATLAS 通行证">
                         <canvas class="atlas-reflective-pass__canvas" data-pass-canvas aria-hidden="true"></canvas>
                         <div class="atlas-reflective-pass__hud">
                             <div class="atlas-reflective-pass__top">
                                 <div>
                                     <span class="atlas-reflective-pass__kicker">ATLAS PERSONAL OS</span>
-                                    <h3 class="atlas-reflective-pass__title">反射通行证</h3>
+                                    <h3 class="atlas-reflective-pass__title">ATLAS Pass</h3>
                                 </div>
                                 <span class="atlas-reflective-pass__chip" aria-hidden="true"></span>
                             </div>
@@ -158,9 +175,11 @@
         </section>
     </main>
 
-    <script src="assets/js/atlas-shell.js?v=20261211e"></script>
-    <script src="assets/js/atlas-scroll.js?v=20261206-scroll4" defer></script>
+    <script src="assets/js/atlas-shell.js?v=20261218-h1"></script>
+    <script src="assets/js/atlas-scroll.js?v=20261218-h1" defer></script>
     <script src="assets/js/atlas-fx.js?v=20261204e" defer></script>
-    <script src="assets/js/atlas-google-showcase.js?v=20261206-v4" defer></script>
+    <script defer src="assets/js/atlas-horizon.js?v=20261218-h1"></script>
+    <script defer src="assets/js/atlas-horizon-pricing.js?v=20261218-h1"></script>
+    <script src="assets/js/atlas-google-showcase.js?v=20261218-h1" defer></script>
 </body>
 </html>

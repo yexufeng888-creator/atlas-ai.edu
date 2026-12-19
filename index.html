@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <style media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; }</style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="ATLAS 是个人智能操作系统，帮助你理解信息、连接上下文、组织知识，并找到清晰的下一步。">
     <link rel="canonical" href="https://wwwatlasai.com/">
@@ -16,12 +17,15 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="ATLAS — 个人智能操作系统">
     <meta property="og:description" content="ATLAS 是个人智能操作系统，帮助你理解信息、连接上下文、组织知识，并找到清晰的下一步。">
-    <meta property="og:image" content="https://wwwatlasai.com/assets/img/atlas-hero-lightveil-poster.jpg">
+    <meta property="og:image" content="https://wwwatlasai.com/assets/img/atlas-horizon/poster.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ATLAS","url":"https://wwwatlasai.com/","inLanguage":"zh-CN"}</script>
     <title>ATLAS — 个人智能操作系统</title>
+    <link rel="preload" as="script" href="assets/js/atlas-sync-core.js?v=20261203f">
+    <link rel="preload" as="script" href="assets/js/atlas-os-state.js?v=20261218-h1">
+    <link rel="preload" as="script" href="assets/js/atlas-command-palette.js?v=20261218-h1">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preload" as="image" href="assets/img/atlas-hero-lightveil-poster.jpg">
+    <meta name="theme-color" content="#040509">
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
     <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261206-v10">
     <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261206-v9">
@@ -447,167 +451,130 @@
     <link rel="stylesheet" href="assets/css/atlas-google-showcase.css?v=20261206-v9">
     <link rel="stylesheet" href="assets/css/atlas-design.css?v=20261206-v10">
     <link rel="stylesheet" href="assets/css/atlas-v3-tokens.css?v=20261206-v3">
-    <link rel="stylesheet" href="assets/css/atlas-core.css?v=20261206-v5">
-    <link rel="stylesheet" href="assets/css/atlas-home-v3.css?v=20261206-v10">
+    <link rel="stylesheet" href="assets/css/atlas-home-v3.css?v=20261214">
     <link rel="stylesheet" href="assets/css/atlas-model-3d.css?v=20261206-v8">
+    <link rel="stylesheet" href="assets/css/atlas-horizon.css?v=20261218-h1">
+    <link rel="stylesheet" href="assets/css/atlas-horizon-home.css?v=20261218-h1">
+    <script defer src="assets/js/atlas-horizon.js?v=20261218-h1"></script>
+    <script defer src="assets/js/atlas-horizon-sky.js?v=20261218-h1"></script>
+    <script defer src="assets/js/atlas-horizon-home.js?v=20261218-h1"></script>
 </head>
-<body class="has-global-nav page-index atlas-marketing-home" data-atlas-intro>
+<body class="has-global-nav page-index atlas-marketing-home" data-horizon="home">
 <nav class="global-nav"></nav>
+<main>
+    <section class="hz-hero hz-view atlas-no-reveal" id="top" aria-labelledby="hz-slogan">
+        <div class="hz-sky" aria-hidden="true">
+            <picture>
+                <source media="(max-aspect-ratio: 4/5)" srcset="assets/img/atlas-horizon/poster-sm.jpg">
+                <img src="assets/img/atlas-horizon/poster.jpg" alt="" fetchpriority="high" width="1440" height="900">
+            </picture>
+            <canvas data-hz-planet></canvas>
+        </div>
+        <div class="hz-intro">
+            <h1 id="hz-slogan">你的世界<span>，</span><wbr>自有条理</h1>
+            <p>ATLAS 串联日程、文件和记忆，<span>帮你理清下一步。</span></p>
+            <div class="hz-primary">
+                <a class="hz-pill hz-start" href="#live-sandbox">免费体验 ATLAS <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+            </div>
+        </div>
+        <nav class="hz-day" aria-label="选择一天里的一个时刻，查看对应的安排">
+      <svg class="hz-orbit" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="hz-silk">
+          <stop offset="0" stop-color="currentColor" stop-opacity="0"/>
+          <stop offset=".18" stop-color="currentColor" stop-opacity=".48"/>
+          <stop offset=".5" stop-color="currentColor" stop-opacity=".72"/>
+          <stop offset=".82" stop-color="currentColor" stop-opacity=".48"/>
+          <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+        </linearGradient></defs>
+        <path vector-effect="non-scaling-stroke" stroke="url(#hz-silk)" d="M0 100Q500 -100 1000 100"/>
+        <path id="hz-ticks" vector-effect="non-scaling-stroke" stroke="url(#hz-silk)" opacity=".7"/>
+      </svg>
+            <a href="#live-sandbox" data-moment="0"><i></i><time datetime="08:30">08:30</time><span>整理访谈</span></a>
+            <a href="#live-sandbox" data-moment="1" aria-current="true"><i></i><time datetime="14:00">14:00</time><span>原型评审</span></a>
+            <a href="#live-sandbox" data-moment="2"><i></i><time datetime="18:00">18:00</time><span>记录决定</span></a>
+        </nav>
+    </section>
 
-    <!-- Hero Section -->
-    <section class="hero has-cinema-stage" id="top">
-        <div class="hero-cinema-stage" data-hero-cinema aria-hidden="true">
-            <img
-                class="hero-cinema-poster"
-                src="assets/img/atlas-hero-lightveil-poster.jpg"
-                alt=""
-                fetchpriority="high"
-                decoding="async"
-            >
-            <video
-                class="hero-cinema-video"
-                data-hero-cinema-video
-                poster="assets/img/atlas-hero-lightveil-poster.jpg"
-                muted
-                loop
-                playsinline
-                webkit-playsinline
-                preload="metadata"
-                tabindex="-1"
-            >
-                <source src="assets/video/atlas-hero-background.mp4" type="video/mp4">
-            </video>
-            <div class="hero-cinema-caustics"></div>
-            <div class="hero-cinema-scrim"></div>
-        </div>
-        <div class="hero-cinema-controls" data-hero-cinema-controls>
-            <button
-                type="button"
-                class="hero-cinema-btn"
-                data-hero-video-toggle
-                hidden
-                aria-pressed="false"
-                aria-label="暂停背景光影视频"
-                title="暂停 / 播放背景光影视频"
-            >
-                <span class="hero-cinema-btn-dot"></span>
-                <span data-hero-video-toggle-label>暂停光影</span>
-            </button>
-            <button
-                type="button"
-                class="hero-cinema-btn hero-cinema-btn--preview"
-                data-hero-video-pick
-                hidden
-                title="选择 Gemini 生成的 MP4 视频立即在首屏预览效果"
-            >
-                <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                <span>试看 Gemini 视频</span>
-            </button>
-            <input type="file" accept="video/mp4,video/webm,video/*" data-hero-video-file hidden>
-        </div>
-        <div class="hero-content">
-            <div class="hero-copy">
-                <h1 class="hero-title">超越信息。<br>走向智能。</h1>
-                <p class="hero-subtitle">
-                    以全新的视角，理解你的数字世界。
-                </p>
-                <div class="hero-cta">
-                    <a href="home.html" class="btn btn-primary">
-                        <span>探索 ATLAS</span>
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                            <path d="M8 0L6.59 1.41 12.17 7H0V9H12.17L6.59 14.59 8 16 16 8z"/>
-                        </svg>
-                    </a>
-                    <a class="btn btn-secondary" href="download.html">下载 Mac 客户端</a>
-                    <a class="btn btn-secondary" href="#atlas-2-showcase">了解 2.0 全新能力</a>
-                    <a class="btn btn-secondary" href="pricing.html">订阅与算力配额</a>
+    <section id="live-sandbox" class="hz-view hz-trial atlas-no-reveal" aria-labelledby="live-sandbox-title" data-atlas-live-sandbox tabindex="-1">
+        <div class="hz-trial-inner">
+            <div class="hz-compose">
+                <h2 id="live-sandbox-title">一句话，<br>安排好今天</h2>
+                <p id="hz-prompt">试着把评审改到 16:00，看看日程怎么变。</p>
+                <div class="hz-entry">
+                    <div class="hz-field-header">
+                        <label for="atlas-sandbox-textarea">告诉 ATLAS</label>
+                        <button class="hz-reset" type="button" hidden>还原示例</button>
+                    </div>
+                    <textarea data-sandbox-input rows="2" placeholder="试着写下今天的一件事" maxlength="200" id="atlas-sandbox-textarea" aria-describedby="hz-prompt hz-caution">今天 14:00 和林峰评审原型，提前整理访谈记录</textarea>
+                    <div class="hz-entry-bottom">
+                        <span id="hz-state" role="status" aria-live="polite"></span>
+                        <button type="button" class="hz-pill hz-confirm" disabled>确认安排</button>
+                    </div>
+                    <div class="hz-save" hidden>
+                        <small>访客保存的内容保留在当前浏览器。</small>
+                        <button type="button" data-sandbox-commit disabled>保存到工作台</button>
+                        <a href="#overview" hidden>查看工作台预览</a>
+                    </div>
                 </div>
-                <button class="hero-demo-link" type="button" data-open-product-film>
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                            <path d="M5 3.5a.75.75 0 0 1 1.14-.64l6 3.75a.75.75 0 0 1 0 1.28l-6 3.75A.75.75 0 0 1 5 11V3.5Z"/>
-                        </svg>
-                        <span>观看交互式产品演示</span>
+                <p class="hz-note" id="hz-caution">确认只更新示例。选择「保存到工作台」后才会写入数据。</p>
+                <div class="hz-shortcuts" role="group" aria-label="选择示例">
+                    <button type="button" data-sandbox-preset="下周五 14:00 和林峰评审原型，提前整理访谈记录" disabled>产品评审</button>
+                    <button type="button" data-sandbox-preset="记住我喜欢先看结论，再看分析过程" disabled>个人偏好</button>
+                    <button type="button" data-sandbox-preset="明天上午 10:00 去图书馆还书" disabled>日常待办</button>
+                    <button type="button" data-open-product-film>观看产品演示</button>
+                </div>
+                <noscript><p>需要 JavaScript 才能互动。</p></noscript>
+            </div>
+            <div class="hz-agenda">
+                <div class="hz-agenda-title"><h3>今天的安排</h3><span>示例日程</span></div>
+                <div class="hz-events" role="group" aria-label="选择示例">
+                    <button type="button" class="hz-event" data-item="0" data-example="今天 08:30 整理用户访谈记录，先标出反复提到的问题" data-memory="上次访谈中，用户希望在首页直接试用产品。" aria-pressed="false" disabled>
+                        <time>08:30</time><i></i>
+                        <span class="hz-body"><strong>整理用户访谈记录</strong><span class="hz-linkage"></span></span>
+                    </button>
+                    <button type="button" class="hz-event" data-item="1" data-example="今天 14:00 和林峰评审原型，提前整理访谈记录" data-memory="林峰负责设计。评审前，和他一起确认交互终稿。" aria-pressed="true" disabled>
+                        <time>14:00</time><i></i>
+                        <span class="hz-body"><strong>和林峰评审原型</strong><span class="hz-linkage">提前整理访谈记录</span></span>
+                    </button>
+                    <button type="button" class="hz-event" data-item="2" data-example="今天 18:00 记录评审决定，先和陈晨确认研发排期" data-memory="上次评审约定，陈晨会跟进研发排期。" aria-pressed="false" disabled>
+                        <time>18:00</time><i></i>
+                        <span class="hz-body"><strong>记录评审决定</strong><span class="hz-linkage"></span></span>
+                    </button>
+                </div>
+                <div id="hz-insight" aria-live="polite" aria-atomic="true" data-pref-memory="你习惯先看结论，再了解分析过程。">
+                    <div class="hz-source-name"><svg class="memory-symbol" aria-hidden="true" viewBox="0 0 28 28"><ellipse cx="14" cy="14" rx="12" ry="6" transform="rotate(-36 14 14)"/><ellipse cx="14" cy="14" rx="12" ry="6" transform="rotate(36 14 14)"/></svg>相关记忆</div>
+                    <p data-sandbox-memories>林峰负责设计。评审前，和他一起确认交互终稿。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="mac" class="hz-view hz-mac atlas-no-reveal" aria-labelledby="mac-heading" tabindex="-1">
+        <span id="cta" class="hz-anchor" aria-hidden="true"></span>
+        <div class="hz-mac-inner">
+            <div class="hz-mac-text" data-hz-reveal>
+                <h2 id="mac-heading">ATLAS <span>for Mac</span></h2>
+                <p>把日程和相关资料放在一起，<br>开会前少翻几个窗口。</p>
+                <a class="hz-pill hz-download" href="download.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15.5V19c0 1 .6 1.5 1.5 1.5h13c.9 0 1.5-.5 1.5-1.5v-3.5"/></svg>前往下载</a>
+                <p class="hz-compat">适用于运行 macOS 14 或更高版本的 Mac</p>
+            </div>
+            <figure data-hz-reveal>
+                <button class="hz-enlarge" type="button" aria-label="工作台界面示意" aria-haspopup="dialog" data-hz-zoom>
+                    <img src="assets/img/home-mockup-mac.webp" alt="MacBook Pro 上运行的 ATLAS 个人工作台" width="1360" height="907" loading="lazy">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg>
                 </button>
-                <a class="apple-atlas-home-link" href="#apple-intelligence-atlas">
-                    <span>Apple Intelligence + ATLAS</span>
-                    <span aria-hidden="true">→</span>
-                </a>
-            </div>
-            <div class="atlas-core" data-atlas-core="earth" role="img" aria-label="ATLAS 三维数字地球与深空星域"></div>
-            <div class="hero-mantra" aria-label="理解、组织、决策、行动">
-                <a href="ask.html">理解</a>
-                <a href="memory.html">组织</a>
-                <a href="home.html">决策</a>
-                <a href="agents.html">行动</a>
-            </div>
-        </div>
-        <div class="hero-trust">
-            <span class="hero-trust-label">让 AI 理解、组织并协助管理你的数字生活</span>
-            <nav class="hero-trust-items" aria-label="核心模块快捷入口：任务、日程、记忆、文件与智能体">
-                <a href="life-tasks.html">任务</a>
-                <a href="life-calendar.html">日程</a>
-                <a href="memory.html">记忆</a>
-                <a href="life-documents.html">文件</a>
-                <a href="agents.html">智能体</a>
-            </nav>
+                <figcaption>工作台界面示意</figcaption>
+            </figure>
         </div>
     </section>
 
-    <section class="atlas-v3-manifesto" aria-labelledby="atlas-v3-manifesto-title">
-        <div class="atlas-v3-manifesto__inner">
-            <div><h2 id="atlas-v3-manifesto-title">让你的世界，自然连接。</h2></div>
-            <div><p class="hero-eyebrow">ATLAS · 个人智能工作台</p><p>任务、资料、记忆与日程汇聚在一起，让你看清关联，选择下一步。</p></div>
-        </div>
-    </section>
-    <section class="atlas-v3-system" id="intelligence-system" aria-labelledby="atlas-v3-system-title">
-        <div class="atlas-v3-system__inner">
-            <div class="atlas-v3-system__header"><h2 id="atlas-v3-system-title">从理解，到行动。</h2><p>一套连续的工作方式，让信息不止停留在对话里。</p></div>
-            <ol class="atlas-v3-system__steps">
-                <li><a href="ask.html">理解</a><p>理解你提交的信息与问题。</p></li>
-                <li><a href="memory.html">组织</a><p>将任务、资料和记忆建立关联。</p></li>
-                <li><a href="home.html">决策</a><p>查看依据，选择适合你的下一步。</p></li>
-                <li><a href="agents.html">行动</a><p>核对建议，按自己的节奏继续。</p></li>
-            </ol>
-        </div>
-    </section>
-    <section class="atlas-v3-preview" aria-labelledby="atlas-v3-preview-title">
-        <div class="atlas-v3-preview__inner">
-            <div class="atlas-v3-preview__copy"><h2 id="atlas-v3-preview-title">看看 ATLAS 如何组织信息</h2><p>任务、日程、长期记忆与待办优先级在同一原生视图中协同呈现。</p></div>
-            <div class="hero-visual" aria-label="ATLAS 工作台产品界面示意">
-                <a class="hero-device-laptop" href="home.html" aria-label="进入 ATLAS 桌面工作台">
-                    <img src="assets/img/home-mockup-mac.webp" alt="MacBook Pro 上运行的 ATLAS 个人工作台">
-                </a>
-                <a class="hero-device-phone" href="life.html" aria-label="进入 ATLAS 生活与日程空间">
-                    <img src="assets/img/home-mockup-iphone.webp" alt="iPhone 上运行的 ATLAS 移动工作台">
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <section class="homepage-capabilities atlas-no-reveal" aria-label="ATLAS 核心能力">
-        <div class="homepage-capabilities-inner">
-            <a class="homepage-capability" href="memory.html">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 13.8 10l6.7 2-6.7 2-1.8 6.5L10.2 14l-6.7-2 6.7-2L12 3.5Z"/><path d="m19 3 .7 2.3L22 6l-2.3.7L19 9l-.7-2.3L16 6l2.3-.7L19 3Z"/></svg>
-                <div><h2>长期记忆</h2><p>整理重要事实、偏好与经历。</p></div>
-            </a>
-            <a class="homepage-capability" href="ask.html">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg>
-                <div><h2>上下文理解</h2><p>把任务、目标与资料联系起来。</p></div>
-            </a>
-            <a class="homepage-capability" href="agents.html">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/></svg>
-                <div><h2>AI 智能体</h2><p>规划任务，等待确认后再行动。</p></div>
-            </a>
-            <a class="homepage-capability" href="home.html">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
-                <div><h2>统一工作台</h2><p>在一个空间里查看信息与任务。</p></div>
-            </a>
-            <a class="homepage-capabilities-aside" href="life.html">
-                <span>让每一天</span>
-                <strong>更从容一点 →</strong>
-            </a>
-        </div>
-    </section>
+    <nav class="hz-routes">
+        <a href="#overview">工作台预览</a>
+        <a href="#workflow">查看工作流程</a>
+        <a href="#atlas-2-showcase">了解 2.0 新功能</a>
+        <a href="#explore">深入了解 ATLAS</a>
+        <a href="#faq">常见问题</a>
+    </nav>
 
     <dialog class="product-film" data-product-film aria-labelledby="product-film-title">
         <div class="product-film-shell">
@@ -688,6 +655,239 @@
         </div>
     </dialog>
 
+    <details class="atlas-chapter hz-archive">
+        <summary>全部功能与帮助</summary>
+    <section id="overview" class="workspace-preview" aria-labelledby="command-overview-title" tabindex="-1">
+        <div class="landing-inner">
+            <div>
+                <h2 id="command-overview-title">工作台预览</h2>
+                <p>这里展示的是示例数据。保存后，你会在这里看到新内容。</p>
+                <a class="workspace-link" href="home.html">打开完整工作台</a>
+            </div>
+            <div class="preview-entries">
+                <a href="life-tasks.html">
+                    <span>当前任务</span>
+                    <strong data-live-focus-title></strong>
+                    <small data-live-focus-meta></small>
+                </a>
+                <a href="memory.html">
+                    <span>最近记忆</span>
+                    <strong data-live-memory-title></strong>
+                    <small data-live-memory-meta></small>
+                </a>
+                <a href="agents.html">
+                    <span>待确认建议</span>
+                    <strong data-live-action-title></strong>
+                    <small data-live-action-meta></small>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="workflow-demo" id="workflow" aria-labelledby="workflow-title" tabindex="-1">
+        <div class="workflow-heading">
+            <p class="section-eyebrow">从信息，到行动</p>
+            <h2 class="section-title" id="workflow-title">一组项目资料，如何变成下一步？</h2>
+            <p class="section-description">以准备产品评审为例，看看信息如何汇总为可检查的行动建议。</p>
+        </div>
+        <div class="workflow-layout">
+            <div class="workflow-steps" role="group" aria-label="选择流程步骤">
+                <button class="workflow-step is-active" type="button" data-workflow-step="0" aria-controls="workflow-panel-0" aria-pressed="true"><span>01</span>收集资料</button>
+                <button class="workflow-step" type="button" data-workflow-step="1" aria-controls="workflow-panel-1" aria-pressed="false"><span>02</span>理解上下文</button>
+                <button class="workflow-step" type="button" data-workflow-step="2" aria-controls="workflow-panel-2" aria-pressed="false"><span>03</span>智能组织</button>
+                <button class="workflow-step" type="button" data-workflow-step="3" aria-controls="workflow-panel-3" aria-pressed="false"><span>04</span>提出建议</button>
+                <button class="workflow-step" type="button" data-workflow-step="4" aria-controls="workflow-panel-4" aria-pressed="false"><span>05</span>确认后行动</button>
+            </div>
+            <div class="workflow-panels" aria-live="polite" aria-atomic="true">
+                <article class="workflow-panel is-active" id="workflow-panel-0" data-workflow-panel="0">
+                    <p class="workflow-panel-kicker">01 / 收集资料</p>
+                    <h3>先把相关信息放到一起。</h3>
+                    <p>用户访谈摘录、需求文档和上次会议记录，构成这次评审的资料起点。</p>
+                    <div class="workflow-artifact-list" aria-label="示例项目资料">
+                        <span><i aria-hidden="true">文</i>需求文档 · 评审范围</span>
+                        <span><i aria-hidden="true">记</i>用户访谈 · 关键反馈</span>
+                        <span><i aria-hidden="true">会</i>会议记录 · 待确认问题</span>
+                    </div>
+                </article>
+                <article class="workflow-panel" id="workflow-panel-1" data-workflow-panel="1" hidden>
+                    <p class="workflow-panel-kicker">02 / 理解上下文</p>
+                    <h3>把资料放回项目背景中。</h3>
+                    <p>将当前评审目标与相关记录并列呈现，帮助你检查哪些信息值得关注。</p>
+                    <div class="workflow-context-map" aria-label="示例资料关联">
+                        <span class="workflow-context-main">产品评审</span>
+                        <span>用户反馈</span><span>目标用户</span><span>待确认问题</span>
+                    </div>
+                </article>
+                <article class="workflow-panel" id="workflow-panel-2" data-workflow-panel="2" hidden>
+                    <p class="workflow-panel-kicker">03 / 智能组织</p>
+                    <h3>从资料中理出清晰结构。</h3>
+                    <p>把内容整理为评审目标、已有信息与待确认事项；来源仍可回到原始资料核对。</p>
+                    <div class="workflow-organized">
+                        <div><b>评审目标</b><span>确认新版用户流程</span></div>
+                        <div><b>已有信息</b><span>访谈中出现的主要阻碍</span></div>
+                        <div><b>待确认</b><span>范围与负责人</span></div>
+                    </div>
+                </article>
+                <article class="workflow-panel" id="workflow-panel-3" data-workflow-panel="3" hidden>
+                    <p class="workflow-panel-kicker">04 / 提出建议</p>
+                    <h3>给出可检查的下一步。</h3>
+                    <p>根据已整理的背景，建议先核对用户流程与待确认问题，再进入评审。</p>
+                    <div class="workflow-suggestion">
+                        <span>下一步建议</span>
+                        <strong>检查用户流程与待确认问题</strong>
+                        <small>示例建议 · 请先核对资料来源</small>
+                    </div>
+                </article>
+                <article class="workflow-panel" id="workflow-panel-4" data-workflow-panel="4" hidden>
+                    <p class="workflow-panel-kicker">05 / 确认后行动</p>
+                    <h3>由你确认，再继续推进。</h3>
+                    <p>确认后，工作台会新增一条“核对新版用户流程与产品评审待确认问题”的待办。</p>
+                    <div class="workflow-confirmation">
+                        <span class="workflow-confirmation-status" role="status" aria-live="polite"><i aria-hidden="true"></i><span data-workflow-status>等待你的确认</span></span>
+                        <div class="workflow-confirmation-actions">
+                            <button type="button" class="workflow-confirm-button" data-workflow-confirm disabled>确认并添加待办</button>
+                            <button type="button" class="workflow-defer-button" data-workflow-defer>暂不采用</button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+        <p class="workflow-disclaimer">项目资料为示例。只有确认添加时才会保存任务。</p>
+    </section>
+
+    <div class="landing-explore">
+        <h2 id="explore" tabindex="-1">深入了解 ATLAS</h2>
+
+    <details class="atlas-chapter">
+        <summary><strong>工作方式与使用场景</strong><span>从整理资料到确认行动</span></summary>
+    <section class="atlas-v3-system" id="intelligence-system" aria-labelledby="atlas-v3-system-title">
+        <div class="atlas-v3-system__inner">
+            <div class="atlas-v3-system__header"><h2 id="atlas-v3-system-title">从理解，到行动。</h2><p>一套连续的工作方式，让信息不止停留在对话里。</p></div>
+            <ol class="atlas-v3-system__steps">
+                <li><a href="ask.html">理解</a><p>理解你提交的信息与问题。</p></li>
+                <li><a href="memory.html">组织</a><p>将任务、资料和记忆建立关联。</p></li>
+                <li><a href="home.html">决策</a><p>查看依据，选择适合你的下一步。</p></li>
+                <li><a href="agents.html">行动</a><p>核对建议，按自己的节奏继续。</p></li>
+            </ol>
+        </div>
+    </section>
+    <section class="homepage-capabilities atlas-no-reveal" aria-label="ATLAS 核心能力">
+        <div class="homepage-capabilities-inner">
+            <a class="homepage-capability" href="memory.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 13.8 10l6.7 2-6.7 2-1.8 6.5L10.2 14l-6.7-2 6.7-2L12 3.5Z"/><path d="m19 3 .7 2.3L22 6l-2.3.7L19 9l-.7-2.3L16 6l2.3-.7L19 3Z"/></svg>
+                <div><h2>长期记忆</h2><p>整理重要事实、偏好与经历。</p></div>
+            </a>
+            <a class="homepage-capability" href="ask.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg>
+                <div><h2>上下文理解</h2><p>把任务、目标与资料联系起来。</p></div>
+            </a>
+            <a class="homepage-capability" href="agents.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/></svg>
+                <div><h2>AI 智能体</h2><p>规划任务，等待确认后再行动。</p></div>
+            </a>
+            <a class="homepage-capability" href="home.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+                <div><h2>统一工作台</h2><p>在一个空间里查看信息与任务。</p></div>
+            </a>
+            <a class="homepage-capabilities-aside" href="life.html">
+                <span>让每一天</span>
+                <strong>更从容一点 →</strong>
+            </a>
+        </div>
+    </section>
+    <!-- Use Cases Section -->
+    <section class="use-cases" id="use-cases">
+        <div class="section-header">
+            <div class="section-eyebrow">使用场景</div>
+            <h2 class="section-title">让不同的事务，回到同一上下文</h2>
+            <p class="section-description">从学习、项目到个人计划，按自己的方式整理信息，再决定下一步。</p>
+        </div>
+
+        <div class="scene-grid">
+            <a class="scene-card" href="life-tasks.html">
+                <div class="scene-visual scene-study" aria-hidden="true"><span></span><i></i><b></b></div>
+                <div class="scene-content">
+                    <h3>学生</h3>
+                    <p>把课程资料、作业安排与学习目标放在一处，按自己的节奏整理和推进。</p>
+                    <ul>
+                        <li>✓ 整理课程资料</li>
+                        <li>✓ 查看任务与截止时间</li>
+                        <li>✓ 将目标拆解为下一步</li>
+                    </ul>
+                    <span class="atlas-card-jump">进入任务与学习空间 →</span>
+                </div>
+            </a>
+
+            <a class="scene-card" href="life-projects.html">
+                <div class="scene-visual scene-work" aria-hidden="true"><span></span><i></i><b></b></div>
+                <div class="scene-content">
+                    <h3>职场人士</h3>
+                    <p>在项目资料、会议记录与待办事项之间建立联系，减少重复查找与整理。</p>
+                    <ul>
+                        <li>✓ 查看项目相关信息</li>
+                        <li>✓ 汇总待讨论事项</li>
+                        <li>✓ 明确后续行动</li>
+                    </ul>
+                    <span class="atlas-card-jump">进入项目与日程空间 →</span>
+                </div>
+            </a>
+
+            <a class="scene-card" href="home.html">
+                <div class="scene-visual scene-build" aria-hidden="true"><span></span><i></i><b></b></div>
+                <div class="scene-content">
+                    <h3>创业者</h3>
+                    <p>将想法、项目背景与待办事项集中整理，在复杂工作中保持清晰。</p>
+                    <ul>
+                        <li>✓ 梳理项目上下文</li>
+                        <li>✓ 比较不同方案</li>
+                        <li>✓ 形成可检查的行动计划</li>
+                    </ul>
+                    <span class="atlas-card-jump">进入个人智能工作台 →</span>
+                </div>
+            </a>
+        </div>
+    </section>
+    <section class="comparison" id="comparison" aria-labelledby="comparison-title">
+        <div class="section-header">
+            <div class="section-eyebrow">理解 ATLAS</div>
+            <h2 class="section-title" id="comparison-title">与普通 AI 对话有什么不同？</h2>
+            <p class="section-description">对话工具适合一次提问与回答；ATLAS 更关注个人信息如何在任务之间被组织和延续。</p>
+        </div>
+
+        <div class="comparison-grid">
+            <article class="comparison-col comparison-col--baseline">
+                <div class="comparison-col-header">
+                    <span class="comparison-tag">SESSION-BASED</span>
+                    <h3>普通 AI 对话</h3>
+                </div>
+                <ul class="comparison-list">
+                    <li><span class="comparison-dot" aria-hidden="true"></span><span>通常围绕单次对话窗口组织信息</span></li>
+                    <li><span class="comparison-dot" aria-hidden="true"></span><span>切换任务时，往往需要重新补充项目背景</span></li>
+                    <li><span class="comparison-dot" aria-hidden="true"></span><span>对话记录与长期任务、日程需要另行手动整理</span></li>
+                    <li><span class="comparison-dot" aria-hidden="true"></span><span>适合即时问答、灵感发散与单次文本处理</span></li>
+                    <li><span class="comparison-dot" aria-hidden="true"></span><span>上下文随会话结束而分散在不同历史记录中</span></li>
+                </ul>
+            </article>
+
+            <article class="comparison-col comparison-col--atlas">
+                <div class="comparison-col-header">
+                    <span class="comparison-tag comparison-tag--accent">CONTEXT-FIRST OS</span>
+                    <h3>ATLAS 的方向</h3>
+                </div>
+                <ul class="comparison-list">
+                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>围绕个人任务、长期记忆与资料持续组织上下文</span></li>
+                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>在统一工作台中并列查看关联记忆、日程与待办</span></li>
+                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>从自然语言输入直接拆解为可追踪的下一步建议</span></li>
+                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>智能体动作先进入待确认队列，由你核对后再执行</span></li>
+                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>支持随时通过 <kbd>⌘K</kbd> 命令中心跨页面检索与调度</span></li>
+                </ul>
+            </article>
+        </div>
+    </section>
+    </details>
+
+    <details class="atlas-chapter">
+        <summary><strong>设备与下载</strong><span>Mac 与移动端演示、版本说明</span></summary>
     <section class="platform-showcase" id="platforms" aria-labelledby="platforms-title">
         <div class="platform-showcase-inner">
             <header class="platform-heading">
@@ -781,10 +981,10 @@
                 <div class="platform-release-copy">
                     <p class="platform-release-eyebrow">ATLAS 2.0 客户端发布状态 · MACOS &amp; IOS</p>
                     <h3 class="platform-release-title">macOS 原生桌面端现已开放官网直接下载（Universal .dmg）</h3>
-                    <p class="platform-release-desc">适配 Apple Silicon 与 Intel（macOS 14.0+ · 15.6 MB）。iOS 端涵盖 <strong>iPhone</strong>、<strong>iPhone Duo</strong> 与 <strong>iPad</strong>，正式推出时间将根据 Apple 官方审批时间而定。</p>
+                    <p class="platform-release-desc">适配 Apple Silicon 与 Intel（macOS 14.0+ · 35.8 MB）。iOS 端涵盖 <strong>iPhone</strong>、<strong>iPhone Duo</strong> 与 <strong>iPad</strong>，正式推出时间将根据 Apple 官方审批时间而定。</p>
                 </div>
                 <div class="platform-release-actions">
-                    <a class="platform-release-btn" href="assets/downloads/ATLAS-2.0.1-macOS-Universal.dmg" download="ATLAS-2.0.1-macOS-Universal.dmg">下载 macOS (.dmg)</a>
+                    <a class="platform-release-btn" href="download.html#macos-download" data-release="assets/downloads/ATLAS-2.0.1-macOS-Universal.dmg">下载 macOS (.dmg)</a>
                     <a class="platform-release-btn platform-release-btn--ghost" href="download.html">下载中心与 iOS 审批说明 →</a>
                 </div>
             </div>
@@ -852,7 +1052,10 @@
             </div>
         </div>
     </section>
+    </details>
 
+    <details class="atlas-chapter">
+        <summary><strong>Apple 芯片与 AI 响应</strong><span>芯片性能对比与响应示例</span></summary>
     <section class="chip-performance atlas-no-reveal" id="chip-performance" data-chip-story aria-labelledby="chip-performance-title">
         <div class="chip-performance__inner">
             <header class="chip-performance__heading">
@@ -1074,112 +1277,10 @@
             <p class="chip-performance__disclaimer">Apple 芯片数据来自特定硬件、应用与测试条件下的官方说明；ATLAS 回复卡为流程示意，不是实时生成或响应耗时测试。实际响应时间受模型、上下文、服务负载与网络影响，不能由芯片跑分推算。</p>
         </div>
     </section>
+    </details>
 
-    <section class="atlas-live-sandbox" id="live-sandbox" data-atlas-live-sandbox aria-labelledby="live-sandbox-title">
-        <div class="atlas-live-sandbox-inner">
-            <div class="section-header">
-                <div class="section-eyebrow">实时交互沙盒 · LIVE PERSONAL OS</div>
-                <h2 class="section-title" id="live-sandbox-title">现在就试一下：<br>输入一句话，看 ATLAS 如何理解并组织</h2>
-                <p class="section-description">不再只是静态截图。输入任何待办、会议或个人偏好，实时体验意图拆解、长期记忆关联与一键写入工作台。</p>
-            </div>
-            <div class="atlas-sandbox-shell">
-                <div class="atlas-sandbox-input-pane">
-                    <span class="atlas-sandbox-kicker"><i></i> 实时上下文解析引擎 · 支持直接写入工作台</span>
-                    <div class="atlas-sandbox-presets" role="group" aria-label="快捷体验示例">
-                        <button type="button" class="atlas-sandbox-preset is-active" data-sandbox-preset="下周五 14:00 和林峰评审 ATLAS V2 原型终稿，提前整理最近 3 次用户访谈结论">示例 1：产品评审与协作</button>
-                        <button type="button" class="atlas-sandbox-preset" data-sandbox-preset="记住我平时偏好结论先行、结构化的技术方案汇报风格">示例 2：记录个人沟通偏好</button>
-                        <button type="button" class="atlas-sandbox-preset" data-sandbox-preset="明天上午 10:00 紧急复核知识图谱节点关联与 API 配额策略">示例 3：高优研发任务排期</button>
-                    </div>
-                    <label for="atlas-sandbox-textarea" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">输入一句想法或待办任务</label>
-                    <textarea
-                        id="atlas-sandbox-textarea"
-                        class="atlas-sandbox-textarea"
-                        data-sandbox-input
-                        rows="3"
-                        placeholder="输入你的想法、日程或偏好，例如：下周五 14:00 和林峰评审 V2 方案..."
-                    >下周五 14:00 和林峰评审 ATLAS V2 原型终稿，提前整理最近 3 次用户访谈结论</textarea>
-                    <div class="atlas-sandbox-actions">
-                        <button type="button" class="atlas-sandbox-commit-btn" data-sandbox-commit>
-                            <span>一键拆解并写入我的工作台</span>
-                            <span aria-hidden="true">→</span>
-                        </button>
-                        <div class="atlas-sandbox-meta-links">
-                            <span class="atlas-sandbox-live-counts" data-sandbox-live-counts>正在同步实时工作台状态…</span>
-                            <a class="atlas-sandbox-goto" href="home.html">进入工作台查看 →</a>
-                        </div>
-                    </div>
-                </div>
-                <div class="atlas-sandbox-output-pane" aria-live="polite">
-                    <div class="atlas-sandbox-card">
-                        <div class="atlas-sandbox-card-head">
-                            <span>01 / 结构化任务拆解</span>
-                            <span>TASK &amp; SCHEDULE</span>
-                        </div>
-                        <div class="atlas-sandbox-card-body" data-sandbox-task-title>确认 ATLAS V2 用户核心流程与评审材料</div>
-                        <div class="atlas-sandbox-tags" data-sandbox-task-meta></div>
-                    </div>
-                    <div class="atlas-sandbox-card">
-                        <div class="atlas-sandbox-card-head">
-                            <span>02 / 命中的长期记忆上下文</span>
-                            <span>MEMORY GRAPH</span>
-                        </div>
-                        <div class="atlas-sandbox-tags" data-sandbox-memories></div>
-                    </div>
-                    <div class="atlas-sandbox-card">
-                        <div class="atlas-sandbox-card-head">
-                            <span>03 / 智能体下一步建议</span>
-                            <span>AGENT PROPOSAL</span>
-                        </div>
-                        <div class="atlas-sandbox-card-body" data-sandbox-action-title>生成会前同步清单</div>
-                        <p style="margin:0.35rem 0 0;font-size:0.78rem;color:#5c7087;line-height:1.6;" data-sandbox-action-summary></p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="command-overview" id="overview" aria-labelledby="command-overview-title">
-        <div class="command-overview-inner">
-            <div class="command-intro">
-                <div class="section-eyebrow">实时工作台状态预览</div>
-                <h2 id="command-overview-title">把复杂的一天，<br><span>整理成下一步。</span></h2>
-                <p>下方卡片与你的实时工作台数据同步。在上方沙盒或按 <kbd style="padding:0.1rem 0.4rem;border:1px solid #cbd8e6;border-radius:5px;font-size:0.85em;">⌘K</kbd> 写入新内容，即可在此实时查看。</p>
-                <a class="command-link" href="home.html">进入完整工作台 <span aria-hidden="true">→</span></a>
-            </div>
-            <div class="command-panel" aria-label="ATLAS 今日工作台预览">
-                <div class="command-panel-top">
-                    <span class="panel-kicker">工作台 / 实时状态同步</span>
-                    <span class="panel-live"><i></i> 实时数据已连接</span>
-                </div>
-                <div class="command-grid">
-                    <a class="command-card command-card-focus" href="life-tasks.html">
-                        <span class="command-card-label">当前重点 · 点击查看任务</span>
-                        <strong data-live-focus-title>确认 ATLAS V2 用户核心流程与评审材料</strong>
-                        <span class="command-progress"><b></b></span>
-                        <small data-live-focus-meta>产品评审 · 周五 14:00 · 高优先级</small>
-                    </a>
-                    <a class="command-card" href="memory.html">
-                        <span class="command-card-label">智能记忆 · 点击进入图谱</span>
-                        <strong data-live-memory-title>正在推进 ATLAS V2 产品架构评审</strong>
-                        <small data-live-memory-meta>上次会议 · 用户访谈 · 设计原则</small>
-                    </a>
-                    <a class="command-card" href="agents.html">
-                        <span class="command-card-label">下一步建议 · 点击审批动作</span>
-                        <strong data-live-action-title>生成周五产品评审会前准备清单</strong>
-                        <small data-live-action-meta>规划智能体 · 等待你的确认</small>
-                    </a>
-                </div>
-                <div class="command-timeline">
-                    <span class="timeline-dot is-done"></span><span>整理上下文</span>
-                    <span class="timeline-line"></span>
-                    <span class="timeline-dot is-active"></span><span>聚焦行动</span>
-                    <span class="timeline-line"></span>
-                    <span class="timeline-dot"></span><span>等待确认</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
+    <details class="atlas-chapter">
+        <summary><strong>模型与新功能</strong><span>ATLAS 2.0、模型选择与工具集成</span></summary>
     <section class="atlas-story" id="story" aria-labelledby="story-title">
         <div class="story-sticky">
             <div class="section-eyebrow">ATLAS 工作方式 / 01—03</div>
@@ -1301,7 +1402,7 @@
     </section>
 
     <!-- ATLAS 2.0 Google-Style Interactive Feature Showcase -->
-    <section class="atlas-g-band atlas-g-band--porcelain" id="atlas-2-showcase" data-atlas-showcase aria-labelledby="atlas2-showcase-title">
+    <section class="atlas-g-band atlas-g-band--porcelain" id="atlas-2-showcase" data-atlas-showcase aria-labelledby="atlas2-showcase-title" tabindex="-1">
         <div class="atlas-g-container">
             <header class="atlas-g-header">
                 <span class="atlas-g-pill"><span class="atlas-g-pill-dot" aria-hidden="true"></span>ATLAS 2.0 · CORE ARCHITECTURE</span>
@@ -1495,8 +1596,10 @@
             </div>
         </div>
     </section>
+    </details>
 
-    <!-- Showcase Section: WebGL2 Physical Planar-Reflection Metal Pass -->
+    <details class="atlas-chapter">
+        <summary><strong>数据与操作权限</strong><span>记忆、隐私与操作确认</span></summary>
     <section class="showcase atlas-pass-showcase" id="showcase" aria-labelledby="pass-showcase-title">
         <div class="atlas-pass-showcase-inner">
             <div class="showcase-text atlas-pass-copy">
@@ -1544,198 +1647,6 @@
             </div>
         </div>
     </section>
-    <!-- Use Cases Section -->
-    <section class="use-cases" id="use-cases">
-        <div class="section-header">
-            <div class="section-eyebrow">使用场景</div>
-            <h2 class="section-title">让不同的事务，回到同一上下文</h2>
-            <p class="section-description">从学习、项目到个人计划，按自己的方式整理信息，再决定下一步。</p>
-        </div>
-
-        <div class="scene-grid">
-            <a class="scene-card" href="life-tasks.html">
-                <div class="scene-visual scene-study" aria-hidden="true"><span></span><i></i><b></b></div>
-                <div class="scene-content">
-                    <h3>学生</h3>
-                    <p>把课程资料、作业安排与学习目标放在一处，按自己的节奏整理和推进。</p>
-                    <ul>
-                        <li>✓ 整理课程资料</li>
-                        <li>✓ 查看任务与截止时间</li>
-                        <li>✓ 将目标拆解为下一步</li>
-                    </ul>
-                    <span class="atlas-card-jump">进入任务与学习空间 →</span>
-                </div>
-            </a>
-
-            <a class="scene-card" href="life-projects.html">
-                <div class="scene-visual scene-work" aria-hidden="true"><span></span><i></i><b></b></div>
-                <div class="scene-content">
-                    <h3>职场人士</h3>
-                    <p>在项目资料、会议记录与待办事项之间建立联系，减少重复查找与整理。</p>
-                    <ul>
-                        <li>✓ 查看项目相关信息</li>
-                        <li>✓ 汇总待讨论事项</li>
-                        <li>✓ 明确后续行动</li>
-                    </ul>
-                    <span class="atlas-card-jump">进入项目与日程空间 →</span>
-                </div>
-            </a>
-
-            <a class="scene-card" href="home.html">
-                <div class="scene-visual scene-build" aria-hidden="true"><span></span><i></i><b></b></div>
-                <div class="scene-content">
-                    <h3>创业者</h3>
-                    <p>将想法、项目背景与待办事项集中整理，在复杂工作中保持清晰。</p>
-                    <ul>
-                        <li>✓ 梳理项目上下文</li>
-                        <li>✓ 比较不同方案</li>
-                        <li>✓ 形成可检查的行动计划</li>
-                    </ul>
-                    <span class="atlas-card-jump">进入个人智能工作台 →</span>
-                </div>
-            </a>
-        </div>
-    </section>
-    <section class="workflow-demo" id="workflow" aria-labelledby="workflow-title">
-        <div class="workflow-heading">
-            <p class="section-eyebrow">从信息，到行动</p>
-            <h2 class="section-title" id="workflow-title">一组项目资料，如何变成下一步？</h2>
-            <p class="section-description">以准备产品评审为例，看看信息如何汇总为可检查的行动建议。</p>
-        </div>
-        <div class="workflow-layout">
-            <div class="workflow-steps" role="group" aria-label="选择流程步骤">
-                <button class="workflow-step is-active" type="button" data-workflow-step="0" aria-controls="workflow-panel-0" aria-pressed="true"><span>01</span>收集资料</button>
-                <button class="workflow-step" type="button" data-workflow-step="1" aria-controls="workflow-panel-1" aria-pressed="false"><span>02</span>理解上下文</button>
-                <button class="workflow-step" type="button" data-workflow-step="2" aria-controls="workflow-panel-2" aria-pressed="false"><span>03</span>智能组织</button>
-                <button class="workflow-step" type="button" data-workflow-step="3" aria-controls="workflow-panel-3" aria-pressed="false"><span>04</span>提出建议</button>
-                <button class="workflow-step" type="button" data-workflow-step="4" aria-controls="workflow-panel-4" aria-pressed="false"><span>05</span>确认后行动</button>
-            </div>
-            <div class="workflow-panels" aria-live="polite" aria-atomic="true">
-                <article class="workflow-panel is-active" id="workflow-panel-0" data-workflow-panel="0">
-                    <p class="workflow-panel-kicker">01 / 收集资料</p>
-                    <h3>先把相关信息放到一起。</h3>
-                    <p>用户访谈摘录、需求文档和上次会议记录，构成这次评审的资料起点。</p>
-                    <div class="workflow-artifact-list" aria-label="示例项目资料">
-                        <span><i aria-hidden="true">文</i>需求文档 · 评审范围</span>
-                        <span><i aria-hidden="true">记</i>用户访谈 · 关键反馈</span>
-                        <span><i aria-hidden="true">会</i>会议记录 · 待确认问题</span>
-                    </div>
-                </article>
-                <article class="workflow-panel" id="workflow-panel-1" data-workflow-panel="1" hidden>
-                    <p class="workflow-panel-kicker">02 / 理解上下文</p>
-                    <h3>把资料放回项目背景中。</h3>
-                    <p>将当前评审目标与相关记录并列呈现，帮助你检查哪些信息值得关注。</p>
-                    <div class="workflow-context-map" aria-label="示例资料关联">
-                        <span class="workflow-context-main">产品评审</span>
-                        <span>用户反馈</span><span>目标用户</span><span>待确认问题</span>
-                    </div>
-                </article>
-                <article class="workflow-panel" id="workflow-panel-2" data-workflow-panel="2" hidden>
-                    <p class="workflow-panel-kicker">03 / 智能组织</p>
-                    <h3>从资料中理出清晰结构。</h3>
-                    <p>把内容整理为评审目标、已有信息与待确认事项；来源仍可回到原始资料核对。</p>
-                    <div class="workflow-organized">
-                        <div><b>评审目标</b><span>确认新版用户流程</span></div>
-                        <div><b>已有信息</b><span>访谈中出现的主要阻碍</span></div>
-                        <div><b>待确认</b><span>范围与负责人</span></div>
-                    </div>
-                </article>
-                <article class="workflow-panel" id="workflow-panel-3" data-workflow-panel="3" hidden>
-                    <p class="workflow-panel-kicker">04 / 提出建议</p>
-                    <h3>给出可检查的下一步。</h3>
-                    <p>根据已整理的背景，建议先核对用户流程与待确认问题，再进入评审。</p>
-                    <div class="workflow-suggestion">
-                        <span>下一步建议</span>
-                        <strong>检查用户流程与待确认问题</strong>
-                        <small>示例建议 · 请先核对资料来源</small>
-                    </div>
-                </article>
-                <article class="workflow-panel" id="workflow-panel-4" data-workflow-panel="4" hidden>
-                    <p class="workflow-panel-kicker">05 / 确认后行动</p>
-                    <h3>由你确认，再继续推进。</h3>
-                    <p>检查建议与执行范围后，再决定是否将其加入工作台。此处为演示，不会写入任务或触发外部操作。</p>
-                    <div class="workflow-confirmation">
-                        <span class="workflow-confirmation-status" role="status" aria-live="polite"><i aria-hidden="true"></i><span data-workflow-status>等待你的确认</span></span>
-                        <div class="workflow-confirmation-actions">
-                            <button type="button" class="workflow-confirm-button" data-workflow-confirm>确认建议</button>
-                            <button type="button" class="workflow-defer-button" data-workflow-defer>暂不采用</button>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        </div>
-        <p class="workflow-disclaimer">演示体验 · 项目名称、资料与建议均为示例内容；交互只更新页面状态，不会执行外部操作。</p>
-    </section>
-    <!-- Comparison Section -->
-    <section class="comparison" id="comparison" aria-labelledby="comparison-title">
-        <div class="section-header">
-            <div class="section-eyebrow">理解 ATLAS</div>
-            <h2 class="section-title" id="comparison-title">与普通 AI 对话有什么不同？</h2>
-            <p class="section-description">对话工具适合一次提问与回答；ATLAS 更关注个人信息如何在任务之间被组织和延续。</p>
-        </div>
-
-        <div class="comparison-grid">
-            <article class="comparison-col comparison-col--baseline">
-                <div class="comparison-col-header">
-                    <span class="comparison-tag">SESSION-BASED</span>
-                    <h3>普通 AI 对话</h3>
-                </div>
-                <ul class="comparison-list">
-                    <li><span class="comparison-dot" aria-hidden="true"></span><span>通常围绕单次对话窗口组织信息</span></li>
-                    <li><span class="comparison-dot" aria-hidden="true"></span><span>切换任务时，往往需要重新补充项目背景</span></li>
-                    <li><span class="comparison-dot" aria-hidden="true"></span><span>对话记录与长期任务、日程需要另行手动整理</span></li>
-                    <li><span class="comparison-dot" aria-hidden="true"></span><span>适合即时问答、灵感发散与单次文本处理</span></li>
-                    <li><span class="comparison-dot" aria-hidden="true"></span><span>上下文随会话结束而分散在不同历史记录中</span></li>
-                </ul>
-            </article>
-
-            <article class="comparison-col comparison-col--atlas">
-                <div class="comparison-col-header">
-                    <span class="comparison-tag comparison-tag--accent">CONTEXT-FIRST OS</span>
-                    <h3>ATLAS 的方向</h3>
-                </div>
-                <ul class="comparison-list">
-                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>围绕个人任务、长期记忆与资料持续组织上下文</span></li>
-                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>在统一工作台中并列查看关联记忆、日程与待办</span></li>
-                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>从自然语言输入直接拆解为可追踪的下一步建议</span></li>
-                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>智能体动作先进入待确认队列，由你核对后再执行</span></li>
-                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>支持随时通过 <kbd>⌘K</kbd> 命令中心跨页面检索与调度</span></li>
-                </ul>
-            </article>
-        </div>
-    </section>
-
-    <!-- FAQ Section -->
-    <section class="faq" id="faq" aria-labelledby="faq-title">
-        <div class="section-header">
-            <div class="section-eyebrow">常见问题</div>
-            <h2 class="section-title" id="faq-title">关于 ATLAS</h2>
-            <p class="section-description">先了解产品边界，再选择适合自己的体验方式。</p>
-        </div>
-        <div class="faq-list">
-            <details class="faq-item">
-                <summary>ATLAS 是什么？</summary>
-                <p>ATLAS 是个人智能操作系统，旨在帮助你理解、组织个人信息，并将复杂事务转化为清晰的下一步。</p>
-            </details>
-            <details class="faq-item">
-                <summary>ATLAS 与普通 AI 聊天工具有什么不同？</summary>
-                <p>普通聊天工具适合快速问答；ATLAS 更关注任务、资料与长期上下文之间的组织。具体能力请以当前可用的产品界面为准。</p>
-            </details>
-            <details class="faq-item">
-                <summary>ATLAS 会自动替我执行操作吗？</summary>
-                <p>不会擅自替你执行外部操作。智能体生成的建议会先进入待确认队列，由你在工作台或命令中心核对并点击批准后才会写入任务或记忆库。</p>
-            </details>
-            <details class="faq-item">
-                <summary>我的信息如何存储和删除？</summary>
-                <p>未登录访客的沙盒与工作台体验数据保存在当前浏览器本地存储中（可随时在 <kbd>⌘K</kbd> 命令中心一键重置）；登录用户的数据同步方式请阅读<a href="privacy-policy.html">隐私政策</a>。</p>
-            </details>
-            <details class="faq-item">
-                <summary>如何开始体验？</summary>
-                <p>你可以直接在上方实时交互沙盒输入一句话体验拆解，或前往<a href="home.html">个人工作台</a>、<a href="agents.html">智能体中心</a>和<a href="memory.html">个人知识库</a>体验完整动态闭环。</p>
-            </details>
-        </div>
-    </section>
-
     <!-- Tech Stack Section -->
     <section class="tech-stack" aria-labelledby="tech-stack-title">
         <div class="section-header">
@@ -1774,24 +1685,40 @@
             </a>
         </div>
     </section>
-    <!-- CTA Section -->
-    <section class="cta" id="cta">
-        <div class="atlas-core atlas-core--closing" data-atlas-core="cosmos" role="img" aria-label="ATLAS 深空旋涡星系粒子场"></div>
-        <h2>你的世界。<br>你的智能。<br>你的 ATLAS。</h2>
-        <p>从一个任务、一份资料或一个想法开始。</p>
-        <div class="hero-cta">
-            <a href="home.html" class="btn btn-primary">
-                探索 ATLAS
-            </a>
-            <a href="download.html" class="btn btn-secondary">
-                下载 Mac 客户端
-            </a>
-            <a href="#features" class="btn btn-secondary">
-                了解产品能力
-            </a>
+    </details>
+    </div>
+
+    </details>
+    <!-- FAQ Section -->
+    <section class="faq" id="faq" aria-labelledby="faq-title" tabindex="-1">
+        <h2 class="section-title" id="faq-title">常见问题</h2>
+        <div class="faq-list">
+            <details class="faq-item">
+                <summary>ATLAS 是什么？</summary>
+                <p>ATLAS 是个人智能操作系统，旨在帮助你理解、组织个人信息，并将复杂事务转化为清晰的下一步。</p>
+            </details>
+            <details class="faq-item">
+                <summary>ATLAS 与普通 AI 聊天工具有什么不同？</summary>
+                <p>普通聊天工具适合快速问答；ATLAS 更关注任务、资料与长期上下文之间的组织。具体能力请以当前可用的产品界面为准。</p>
+            </details>
+            <details class="faq-item">
+                <summary>ATLAS 会自动替我执行操作吗？</summary>
+                <p>不会擅自替你执行外部操作。智能体生成的建议会先进入待确认队列，由你在工作台或命令中心核对并点击批准后才会写入任务或记忆库。</p>
+            </details>
+            <details class="faq-item">
+                <summary>我的信息如何存储和删除？</summary>
+                <p>未登录访客的沙盒与工作台体验数据保存在当前浏览器本地存储中（可随时在 <kbd>⌘K</kbd> 命令中心一键重置）；登录用户的数据同步方式请阅读<a href="privacy-policy.html">隐私政策</a>。</p>
+            </details>
+            <details class="faq-item">
+                <summary>如何开始体验？</summary>
+                <p><a href="#live-sandbox">输入一句话</a>即可预览，无需注册。登录后可以进入<a href="home.html">完整工作台</a>。</p>
+            </details>
         </div>
     </section>
 
+</main>
+<details class="hz-archive hz-directory">
+    <summary>网站导航</summary>
     <!-- Footer -->
     <footer class="footer atlas-footer">
         <div class="atlas-footer__inner">
@@ -1905,6 +1832,7 @@
             </div>
         </div>
     </footer>
+</details>
     <section class="site-legal-footer atlas-no-reveal" aria-label="网站版权与备案信息">
         <div class="site-legal-inner">
             <div class="site-legal-primary">
@@ -1920,15 +1848,14 @@
     </section>
 
 
-    <script defer src="assets/js/atlas-core.js?v=20261206-v9"></script>
-    <script src="assets/js/atlas-shell.js?v=20261211e"></script>
-    <script src="assets/js/atlas-scroll.js?v=20261206-v9"></script>
+    <script src="assets/js/atlas-shell.js?v=20261218-h1"></script>
+    <script src="assets/js/atlas-scroll.js?v=20261218-h1"></script>
     <script src="assets/js/product-film.js?v=20261204e"></script>
-    <script src="assets/js/homepage-workflow.js?v=20261204e"></script>
+    <script src="assets/js/homepage-workflow.js?v=20261214"></script>
     <script src="assets/js/device-model.js?v=20261206-v3"></script>
     <script src="assets/js/apple-atlas-video.js?v=20261204e"></script>
     <script src="assets/js/chip-performance-slider.js?v=20261205-scroll2" defer></script>
-    <script src="assets/js/atlas-google-showcase.js?v=20261206-v4" defer></script>
+    <script src="assets/js/atlas-google-showcase.js?v=20261218-h1" defer></script>
     <script src="assets/js/atlas-model-3d.js?v=20261206-v4" defer></script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <style media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; }</style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="ATLAS is a Personal Intelligence OS that helps you understand information, connect context, organize knowledge, and move forward clearly.">
     <link rel="canonical" href="https://wwwatlasai.com/index-en.html">
@@ -16,12 +17,15 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="ATLAS — Personal Intelligence OS">
     <meta property="og:description" content="ATLAS is a Personal Intelligence OS that helps you understand information, connect context, organize knowledge, and move forward clearly.">
-    <meta property="og:image" content="https://wwwatlasai.com/assets/img/atlas-hero-lightveil-poster.jpg">
+    <meta property="og:image" content="https://wwwatlasai.com/assets/img/atlas-horizon/poster.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ATLAS","url":"https://wwwatlasai.com/index-en.html","inLanguage":"en"}</script>
     <title>ATLAS — Personal Intelligence OS</title>
+    <link rel="preload" as="script" href="assets/js/atlas-sync-core.js?v=20261203f">
+    <link rel="preload" as="script" href="assets/js/atlas-os-state.js?v=20261218-h1">
+    <link rel="preload" as="script" href="assets/js/atlas-command-palette.js?v=20261218-h1">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preload" as="image" href="assets/img/atlas-hero-lightveil-poster.jpg">
+    <meta name="theme-color" content="#040509">
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
     <link rel="stylesheet" href="assets/css/atlas-shell.css?v=20261206-v10">
     <link rel="stylesheet" href="assets/css/atlas-scroll.css?v=20261206-v9">
@@ -447,167 +451,130 @@
     <link rel="stylesheet" href="assets/css/atlas-google-showcase.css?v=20261206-v9">
     <link rel="stylesheet" href="assets/css/atlas-design.css?v=20261206-v10">
     <link rel="stylesheet" href="assets/css/atlas-v3-tokens.css?v=20261206-v3">
-    <link rel="stylesheet" href="assets/css/atlas-core.css?v=20261206-v5">
-    <link rel="stylesheet" href="assets/css/atlas-home-v3.css?v=20261206-v10">
+    <link rel="stylesheet" href="assets/css/atlas-home-v3.css?v=20261214">
     <link rel="stylesheet" href="assets/css/atlas-model-3d.css?v=20261206-v8">
+    <link rel="stylesheet" href="assets/css/atlas-horizon.css?v=20261218-h1">
+    <link rel="stylesheet" href="assets/css/atlas-horizon-home.css?v=20261218-h1">
+    <script defer src="assets/js/atlas-horizon.js?v=20261218-h1"></script>
+    <script defer src="assets/js/atlas-horizon-sky.js?v=20261218-h1"></script>
+    <script defer src="assets/js/atlas-horizon-home.js?v=20261218-h1"></script>
 </head>
-<body class="has-global-nav page-index atlas-marketing-home" data-atlas-intro>
+<body class="has-global-nav page-index atlas-marketing-home" data-horizon="home">
 <nav class="global-nav"></nav>
+<main>
+    <section class="hz-hero hz-view atlas-no-reveal" id="top" aria-labelledby="hz-slogan">
+        <div class="hz-sky" aria-hidden="true">
+            <picture>
+                <source media="(max-aspect-ratio: 4/5)" srcset="assets/img/atlas-horizon/poster-sm.jpg">
+                <img src="assets/img/atlas-horizon/poster.jpg" alt="" fetchpriority="high" width="1440" height="900">
+            </picture>
+            <canvas data-hz-planet></canvas>
+        </div>
+        <div class="hz-intro">
+            <h1 id="hz-slogan">Your world<span>,</span> <wbr>in order</h1>
+            <p>ATLAS connects your calendar, files and memories <span>so you can see what comes next.</span></p>
+            <div class="hz-primary">
+                <a class="hz-pill hz-start" href="#live-sandbox">Try ATLAS free <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+            </div>
+        </div>
+        <nav class="hz-day" aria-label="Choose a moment in the day">
+      <svg class="hz-orbit" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="hz-silk">
+          <stop offset="0" stop-color="currentColor" stop-opacity="0"/>
+          <stop offset=".18" stop-color="currentColor" stop-opacity=".48"/>
+          <stop offset=".5" stop-color="currentColor" stop-opacity=".72"/>
+          <stop offset=".82" stop-color="currentColor" stop-opacity=".48"/>
+          <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+        </linearGradient></defs>
+        <path vector-effect="non-scaling-stroke" stroke="url(#hz-silk)" d="M0 100Q500 -100 1000 100"/>
+        <path id="hz-ticks" vector-effect="non-scaling-stroke" stroke="url(#hz-silk)" opacity=".7"/>
+      </svg>
+            <a href="#live-sandbox" data-moment="0"><i></i><time datetime="08:30">08:30</time><span>Interviews</span></a>
+            <a href="#live-sandbox" data-moment="1" aria-current="true"><i></i><time datetime="14:00">14:00</time><span>Design review</span></a>
+            <a href="#live-sandbox" data-moment="2"><i></i><time datetime="18:00">18:00</time><span>Decisions</span></a>
+        </nav>
+    </section>
 
-    <!-- Hero Section -->
-    <section class="hero has-cinema-stage" id="top">
-        <div class="hero-cinema-stage" data-hero-cinema aria-hidden="true">
-            <img
-                class="hero-cinema-poster"
-                src="assets/img/atlas-hero-lightveil-poster.jpg"
-                alt=""
-                fetchpriority="high"
-                decoding="async"
-            >
-            <video
-                class="hero-cinema-video"
-                data-hero-cinema-video
-                poster="assets/img/atlas-hero-lightveil-poster.jpg"
-                muted
-                loop
-                playsinline
-                webkit-playsinline
-                preload="metadata"
-                tabindex="-1"
-            >
-                <source src="assets/video/atlas-hero-background.mp4" type="video/mp4">
-            </video>
-            <div class="hero-cinema-caustics"></div>
-            <div class="hero-cinema-scrim"></div>
-        </div>
-        <div class="hero-cinema-controls" data-hero-cinema-controls>
-            <button
-                type="button"
-                class="hero-cinema-btn"
-                data-hero-video-toggle
-                hidden
-                aria-pressed="false"
-                aria-label="Pause ambient backdrop video"
-                title="Pause or play ambient backdrop video"
-            >
-                <span class="hero-cinema-btn-dot"></span>
-                <span data-hero-video-toggle-label>Pause Motion</span>
-            </button>
-            <button
-                type="button"
-                class="hero-cinema-btn hero-cinema-btn--preview"
-                data-hero-video-pick
-                hidden
-                title="Select a Gemini-generated MP4 video to preview directly in the hero backdrop"
-            >
-                <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                <span>Preview Video</span>
-            </button>
-            <input type="file" accept="video/mp4,video/webm,video/*" data-hero-video-file hidden>
-        </div>
-        <div class="hero-content">
-            <div class="hero-copy">
-                <h1 class="hero-title">Beyond Information.<br>Into Intelligence.</h1>
-                <p class="hero-subtitle">
-                    A new perspective on your digital world.
-                </p>
-                <div class="hero-cta">
-                    <a href="home.html" class="btn btn-primary">
-                        <span>Explore ATLAS</span>
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                            <path d="M8 0L6.59 1.41 12.17 7H0V9H12.17L6.59 14.59 8 16 16 8z"/>
-                        </svg>
-                    </a>
-                    <a class="btn btn-secondary" href="download.html">Download for Mac</a>
-                    <a class="btn btn-secondary" href="#atlas-2-showcase">Discover ATLAS 2.0</a>
-                    <a class="btn btn-secondary" href="pricing.html">Plans &amp; Compute Quota</a>
+    <section id="live-sandbox" class="hz-view hz-trial atlas-no-reveal" aria-labelledby="live-sandbox-title" data-atlas-live-sandbox tabindex="-1">
+        <div class="hz-trial-inner">
+            <div class="hz-compose">
+                <h2 id="live-sandbox-title">One sentence.<br>A plan for today.</h2>
+                <p id="hz-prompt">Move the review to 16:00 to see the day change.</p>
+                <div class="hz-entry">
+                    <div class="hz-field-header">
+                        <label for="atlas-sandbox-textarea">Tell ATLAS</label>
+                        <button class="hz-reset" type="button" hidden>Reset example</button>
+                    </div>
+                    <textarea data-sandbox-input rows="2" placeholder="What do you want to do today?" maxlength="200" id="atlas-sandbox-textarea" aria-describedby="hz-prompt hz-caution">14:00 Review the prototype with Alex. Prepare interview notes.</textarea>
+                    <div class="hz-entry-bottom">
+                        <span id="hz-state" role="status" aria-live="polite"></span>
+                        <button type="button" class="hz-pill hz-confirm" disabled>Confirm</button>
+                    </div>
+                    <div class="hz-save" hidden>
+                        <small>Guest entries are saved in this browser.</small>
+                        <button type="button" data-sandbox-commit disabled>Save to workspace</button>
+                        <a href="#overview" hidden>View workspace preview</a>
+                    </div>
                 </div>
-                <button class="hero-demo-link" type="button" data-open-product-film>
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                            <path d="M5 3.5a.75.75 0 0 1 1.14-.64l6 3.75a.75.75 0 0 1 0 1.28l-6 3.75A.75.75 0 0 1 5 11V3.5Z"/>
-                        </svg>
-                        <span>Watch Interactive Film</span>
+                <p class="hz-note" id="hz-caution">Confirm to update the example. Only “Save to workspace” saves an entry.</p>
+                <div class="hz-shortcuts" role="group" aria-label="Choose an example">
+                    <button type="button" data-sandbox-preset="Review the ATLAS prototype with Alex next Friday at 2 PM. Prepare interview notes beforehand." disabled>Review</button>
+                    <button type="button" data-sandbox-preset="Remember that I prefer the conclusion first, followed by the analysis." disabled>Preference</button>
+                    <button type="button" data-sandbox-preset="Return my library books tomorrow at 10 AM." disabled>Errand</button>
+                    <button type="button" data-open-product-film>Watch the demo</button>
+                </div>
+                <noscript><p>Enable JavaScript to try the demo.</p></noscript>
+            </div>
+            <div class="hz-agenda">
+                <div class="hz-agenda-title"><h3>Today’s plan</h3><span>Example</span></div>
+                <div class="hz-events" role="group" aria-label="Choose an example">
+                    <button type="button" class="hz-event" data-item="0" data-example="08:30 Organize interview notes. First, flag recurring issues." data-memory="In the last interviews, people asked to try ATLAS on the homepage." aria-pressed="false" disabled>
+                        <time>08:30</time><i></i>
+                        <span class="hz-body"><strong>Organize interview notes</strong><span class="hz-linkage"></span></span>
+                    </button>
+                    <button type="button" class="hz-event" data-item="1" data-example="14:00 Review the prototype with Alex. Prepare interview notes." data-memory="Alex leads design. Check the final interactions together before the review." aria-pressed="true" disabled>
+                        <time>14:00</time><i></i>
+                        <span class="hz-body"><strong>Review the prototype with Alex</strong><span class="hz-linkage">Prepare interview notes.</span></span>
+                    </button>
+                    <button type="button" class="hz-event" data-item="2" data-example="18:00 Record review decisions. First, check the timeline with Chen." data-memory="Chen agreed to follow up on the development timeline." aria-pressed="false" disabled>
+                        <time>18:00</time><i></i>
+                        <span class="hz-body"><strong>Record review decisions</strong><span class="hz-linkage"></span></span>
+                    </button>
+                </div>
+                <div id="hz-insight" aria-live="polite" aria-atomic="true" data-pref-memory="You prefer the conclusion before the analysis.">
+                    <div class="hz-source-name"><svg class="memory-symbol" aria-hidden="true" viewBox="0 0 28 28"><ellipse cx="14" cy="14" rx="12" ry="6" transform="rotate(-36 14 14)"/><ellipse cx="14" cy="14" rx="12" ry="6" transform="rotate(36 14 14)"/></svg>Related memory</div>
+                    <p data-sandbox-memories>Alex leads design. Check the final interactions together before the review.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="mac" class="hz-view hz-mac atlas-no-reveal" aria-labelledby="mac-heading" tabindex="-1">
+        <span id="cta" class="hz-anchor" aria-hidden="true"></span>
+        <div class="hz-mac-inner">
+            <div class="hz-mac-text" data-hz-reveal>
+                <h2 id="mac-heading">ATLAS <span>for Mac</span></h2>
+                <p>Keep your calendar and files together.<br>Open fewer windows before meetings.</p>
+                <a class="hz-pill hz-download" href="download.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15.5V19c0 1 .6 1.5 1.5 1.5h13c.9 0 1.5-.5 1.5-1.5v-3.5"/></svg>Get for Mac</a>
+                <p class="hz-compat">For Macs running macOS 14 or later</p>
+            </div>
+            <figure data-hz-reveal>
+                <button class="hz-enlarge" type="button" aria-label="Illustration of the workspace" aria-haspopup="dialog" data-hz-zoom>
+                    <img src="assets/img/home-mockup-mac-en.webp" alt="ATLAS workspace running on MacBook Pro" width="1360" height="907" loading="lazy">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg>
                 </button>
-                <a class="apple-atlas-home-link" href="#apple-intelligence-atlas">
-                    <span>Apple Intelligence + ATLAS</span>
-                    <span aria-hidden="true">→</span>
-                </a>
-            </div>
-            <div class="atlas-core" data-atlas-core="earth" role="img" aria-label="ATLAS three-dimensional Earth in deep space"></div>
-            <div class="hero-mantra" aria-label="Understand, Organize, Decide, Act">
-                <a href="ask.html">Understand</a>
-                <a href="memory.html">Organize</a>
-                <a href="home.html">Decide</a>
-                <a href="agents.html">Act</a>
-            </div>
-        </div>
-        <div class="hero-trust">
-            <span class="hero-trust-label">Let AI understand, structure, and assist your digital life</span>
-            <nav class="hero-trust-items" aria-label="Quick access: Tasks, Calendar, Memory, Documents, and Agents">
-                <a href="life-tasks.html">Tasks</a>
-                <a href="life-calendar.html">Calendar</a>
-                <a href="memory.html">Memory</a>
-                <a href="life-documents.html">Documents</a>
-                <a href="agents.html">Agents</a>
-            </nav>
+                <figcaption>Illustration of the workspace</figcaption>
+            </figure>
         </div>
     </section>
 
-    <section class="atlas-v3-manifesto" aria-labelledby="atlas-v3-manifesto-title">
-        <div class="atlas-v3-manifesto__inner">
-            <div><h2 id="atlas-v3-manifesto-title">Your life, intelligently connected.</h2></div>
-            <div><p class="hero-eyebrow">ATLAS · Personal intelligence workspace</p><p>Bring tasks, materials, memories, and schedules together to see connections and choose what comes next.</p></div>
-        </div>
-    </section>
-    <section class="atlas-v3-system" id="intelligence-system" aria-labelledby="atlas-v3-system-title">
-        <div class="atlas-v3-system__inner">
-            <div class="atlas-v3-system__header"><h2 id="atlas-v3-system-title">From understanding to action.</h2><p>A continuous way of working that carries context beyond a single conversation.</p></div>
-            <ol class="atlas-v3-system__steps">
-                <li><a href="ask.html">Understand</a><p>Understand the information and questions you submit.</p></li>
-                <li><a href="memory.html">Organize</a><p>Connect tasks, materials, and memories.</p></li>
-                <li><a href="home.html">Decide</a><p>Review the context and choose your next step.</p></li>
-                <li><a href="agents.html">Act</a><p>Check suggestions and move at your own pace.</p></li>
-            </ol>
-        </div>
-    </section>
-    <section class="atlas-v3-preview" aria-labelledby="atlas-v3-preview-title">
-        <div class="atlas-v3-preview__inner">
-            <div class="atlas-v3-preview__copy"><h2 id="atlas-v3-preview-title">See how ATLAS organizes information</h2><p>Tasks, calendar, long-term memory, and daily focus unified in one native workspace.</p></div>
-            <div class="hero-visual" aria-label="ATLAS Workspace interface preview">
-                <a class="hero-device-laptop" href="home.html" aria-label="Open ATLAS desktop workspace">
-                    <img src="assets/img/home-mockup-mac-en.webp" alt="ATLAS workspace running on MacBook Pro">
-                </a>
-                <a class="hero-device-phone" href="life.html" aria-label="Open ATLAS Life and Calendar space">
-                    <img src="assets/img/home-mockup-iphone-en.webp" alt="ATLAS mobile workspace running on iPhone">
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <section class="homepage-capabilities atlas-no-reveal" aria-label="ATLAS Core Capabilities">
-        <div class="homepage-capabilities-inner">
-            <a class="homepage-capability" href="memory.html">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 13.8 10l6.7 2-6.7 2-1.8 6.5L10.2 14l-6.7-2 6.7-2L12 3.5Z"/><path d="m19 3 .7 2.3L22 6l-2.3.7L19 9l-.7-2.3L16 6l2.3-.7L19 3Z"/></svg>
-                <div><h2>Long-Term Memory</h2><p>Organize key facts, preferences, and history.</p></div>
-            </a>
-            <a class="homepage-capability" href="ask.html">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg>
-                <div><h2>Context Graph</h2><p>Connect tasks, goals, and source materials.</p></div>
-            </a>
-            <a class="homepage-capability" href="agents.html">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/></svg>
-                <div><h2>AI Agents</h2><p>Plan workflows and act only after you approve.</p></div>
-            </a>
-            <a class="homepage-capability" href="home.html">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
-                <div><h2>Unified Workspace</h2><p>Review context, notes, and tasks in one place.</p></div>
-            </a>
-            <a class="homepage-capabilities-aside" href="life.html">
-                <span>Make every day</span>
-                <strong>Feel calmer →</strong>
-            </a>
-        </div>
-    </section>
+    <nav class="hz-routes">
+        <a href="#overview">Workspace preview</a>
+        <a href="#workflow">Explore a workflow</a>
+        <a href="#atlas-2-showcase">What’s new in 2.0</a>
+        <a href="#explore">Explore ATLAS</a>
+        <a href="#faq">Frequently asked questions</a>
+    </nav>
 
     <dialog class="product-film" data-product-film aria-labelledby="product-film-title">
         <div class="product-film-shell">
@@ -688,6 +655,239 @@
         </div>
     </dialog>
 
+    <details class="atlas-chapter hz-archive">
+        <summary>All features and help</summary>
+    <section id="overview" class="workspace-preview" aria-labelledby="command-overview-title" tabindex="-1">
+        <div class="landing-inner">
+            <div>
+                <h2 id="command-overview-title">Workspace preview</h2>
+                <p>Start with sample data. Save an entry above to see your workspace update.</p>
+                <a class="workspace-link" href="home.html">Open full workspace</a>
+            </div>
+            <div class="preview-entries">
+                <a href="life-tasks.html">
+                    <span>Current task</span>
+                    <strong data-live-focus-title></strong>
+                    <small data-live-focus-meta></small>
+                </a>
+                <a href="memory.html">
+                    <span>Latest memory</span>
+                    <strong data-live-memory-title></strong>
+                    <small data-live-memory-meta></small>
+                </a>
+                <a href="agents.html">
+                    <span>Proposal</span>
+                    <strong data-live-action-title></strong>
+                    <small data-live-action-meta></small>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="workflow-demo" id="workflow" aria-labelledby="workflow-title" tabindex="-1">
+        <div class="workflow-heading">
+            <p class="section-eyebrow">FROM INPUT TO ACTION</p>
+            <h2 class="section-title" id="workflow-title">How raw project materials become your next step</h2>
+            <p class="section-description">Walk through preparing a product review to see materials turn into an inspectable proposal.</p>
+        </div>
+        <div class="workflow-layout">
+            <div class="workflow-steps" role="group" aria-label="Choose workflow step">
+                <button class="workflow-step is-active" type="button" data-workflow-step="0" aria-controls="workflow-panel-0" aria-pressed="true"><span>01</span>Gather Notes</button>
+                <button class="workflow-step" type="button" data-workflow-step="1" aria-controls="workflow-panel-1" aria-pressed="false"><span>02</span>Map Context</button>
+                <button class="workflow-step" type="button" data-workflow-step="2" aria-controls="workflow-panel-2" aria-pressed="false"><span>03</span>Structure</button>
+                <button class="workflow-step" type="button" data-workflow-step="3" aria-controls="workflow-panel-3" aria-pressed="false"><span>04</span>Propose Plan</button>
+                <button class="workflow-step" type="button" data-workflow-step="4" aria-controls="workflow-panel-4" aria-pressed="false"><span>05</span>Approve &amp; Act</button>
+            </div>
+            <div class="workflow-panels" aria-live="polite" aria-atomic="true">
+                <article class="workflow-panel is-active" id="workflow-panel-0" data-workflow-panel="0">
+                    <p class="workflow-panel-kicker">01 / GATHER NOTES</p>
+                    <h3>Bring related sources together first.</h3>
+                    <p>User interview excerpts, product requirements, and last meeting’s notes form your starting context.</p>
+                    <div class="workflow-artifact-list" aria-label="Sample project documents">
+                        <span><i aria-hidden="true">D</i>PRD · Review Scope</span>
+                        <span><i aria-hidden="true">N</i>Interviews · Key Findings</span>
+                        <span><i aria-hidden="true">M</i>Meeting Notes · Open Items</span>
+                    </div>
+                </article>
+                <article class="workflow-panel" id="workflow-panel-1" data-workflow-panel="1" hidden>
+                    <p class="workflow-panel-kicker">02 / MAP CONTEXT</p>
+                    <h3>See every source against project goals.</h3>
+                    <p>View current review objectives side by side with source fragments so critical signals pop.</p>
+                    <div class="workflow-context-map" aria-label="Sample context associations">
+                        <span class="workflow-context-main">Product Review</span>
+                        <span>User Feedback</span><span>Target Segment</span><span>Open Questions</span>
+                    </div>
+                </article>
+                <article class="workflow-panel" id="workflow-panel-2" data-workflow-panel="2" hidden>
+                    <p class="workflow-panel-kicker">03 / STRUCTURE</p>
+                    <h3>Distill a crisp, traceable structure.</h3>
+                    <p>Group insights into Review Goal, Known Signals, and Open Items—with direct links back to raw sources.</p>
+                    <div class="workflow-organized">
+                        <div><b>Goal</b><span>Sign off updated onboarding flow</span></div>
+                        <div><b>Evidence</b><span>Key friction spotted in interviews</span></div>
+                        <div><b>Open</b><span>Scope &amp; owners</span></div>
+                    </div>
+                </article>
+                <article class="workflow-panel" id="workflow-panel-3" data-workflow-panel="3" hidden>
+                    <p class="workflow-panel-kicker">04 / PROPOSE PLAN</p>
+                    <h3>Surface an inspectable next action.</h3>
+                    <p>Based on synthesized context, verify onboarding questions before opening the review session.</p>
+                    <div class="workflow-suggestion">
+                        <span>Suggested Next Step</span>
+                        <strong>Verify user flows &amp; open review questions</strong>
+                        <small>Sample recommendation · Verify cited notes first</small>
+                    </div>
+                </article>
+                <article class="workflow-panel" id="workflow-panel-4" data-workflow-panel="4" hidden>
+                    <p class="workflow-panel-kicker">05 / APPROVE &amp; ACT</p>
+                    <h3>You stay in command before anything runs.</h3>
+                    <p>Confirm to add a task to your workspace to check the updated user flow and open review questions.</p>
+                    <div class="workflow-confirmation">
+                        <span class="workflow-confirmation-status" role="status" aria-live="polite"><i aria-hidden="true"></i><span data-workflow-status>Awaiting your confirmation</span></span>
+                        <div class="workflow-confirmation-actions">
+                            <button type="button" class="workflow-confirm-button" data-workflow-confirm disabled>Add this task</button>
+                            <button type="button" class="workflow-defer-button" data-workflow-defer>Defer for now</button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+        <p class="workflow-disclaimer">This project uses sample data. A task is saved only when you confirm.</p>
+    </section>
+
+    <div class="landing-explore">
+        <h2 id="explore" tabindex="-1">Explore ATLAS</h2>
+
+    <details class="atlas-chapter">
+        <summary><strong>Workflows and use cases</strong><span>From collecting notes to approving actions</span></summary>
+    <section class="atlas-v3-system" id="intelligence-system" aria-labelledby="atlas-v3-system-title">
+        <div class="atlas-v3-system__inner">
+            <div class="atlas-v3-system__header"><h2 id="atlas-v3-system-title">From understanding to action.</h2><p>A continuous way of working that carries context beyond a single conversation.</p></div>
+            <ol class="atlas-v3-system__steps">
+                <li><a href="ask.html">Understand</a><p>Understand the information and questions you submit.</p></li>
+                <li><a href="memory.html">Organize</a><p>Connect tasks, materials, and memories.</p></li>
+                <li><a href="home.html">Decide</a><p>Review the context and choose your next step.</p></li>
+                <li><a href="agents.html">Act</a><p>Check suggestions and move at your own pace.</p></li>
+            </ol>
+        </div>
+    </section>
+    <section class="homepage-capabilities atlas-no-reveal" aria-label="ATLAS Core Capabilities">
+        <div class="homepage-capabilities-inner">
+            <a class="homepage-capability" href="memory.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 13.8 10l6.7 2-6.7 2-1.8 6.5L10.2 14l-6.7-2 6.7-2L12 3.5Z"/><path d="m19 3 .7 2.3L22 6l-2.3.7L19 9l-.7-2.3L16 6l2.3-.7L19 3Z"/></svg>
+                <div><h2>Long-Term Memory</h2><p>Organize key facts, preferences, and history.</p></div>
+            </a>
+            <a class="homepage-capability" href="ask.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg>
+                <div><h2>Context Graph</h2><p>Connect tasks, goals, and source materials.</p></div>
+            </a>
+            <a class="homepage-capability" href="agents.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/></svg>
+                <div><h2>AI Agents</h2><p>Plan workflows and act only after you approve.</p></div>
+            </a>
+            <a class="homepage-capability" href="home.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+                <div><h2>Unified Workspace</h2><p>Review context, notes, and tasks in one place.</p></div>
+            </a>
+            <a class="homepage-capabilities-aside" href="life.html">
+                <span>Make every day</span>
+                <strong>Feel calmer →</strong>
+            </a>
+        </div>
+    </section>
+    <!-- Use Cases Section -->
+    <section class="use-cases" id="use-cases">
+        <div class="section-header">
+            <div class="section-eyebrow">USE CASES</div>
+            <h2 class="section-title">Bring every domain back to one context</h2>
+            <p class="section-description">From study and shipping projects to personal plans, structure everything your way before acting.</p>
+        </div>
+
+        <div class="scene-grid">
+            <a class="scene-card" href="life-tasks.html">
+                <div class="scene-visual scene-study" aria-hidden="true"><span></span><i></i><b></b></div>
+                <div class="scene-content">
+                    <h3>Students</h3>
+                    <p>Keep syllabi, assignments, and study milestones together and move forward at your own pace.</p>
+                    <ul>
+                        <li>✓ Organize lecture notes &amp; readings</li>
+                        <li>✓ Track deadlines &amp; deliverables</li>
+                        <li>✓ Break long goals into clear steps</li>
+                    </ul>
+                    <span class="atlas-card-jump">Open Study &amp; Tasks →</span>
+                </div>
+            </a>
+
+            <a class="scene-card" href="life-projects.html">
+                <div class="scene-visual scene-work" aria-hidden="true"><span></span><i></i><b></b></div>
+                <div class="scene-content">
+                    <h3>Professionals</h3>
+                    <p>Link briefs, meeting transcripts, and action items so you spend less time hunting for context.</p>
+                    <ul>
+                        <li>✓ Review linked project context</li>
+                        <li>✓ Synthesize open agenda items</li>
+                        <li>✓ Align concrete follow-ups</li>
+                    </ul>
+                    <span class="atlas-card-jump">Open Projects &amp; Schedule →</span>
+                </div>
+            </a>
+
+            <a class="scene-card" href="home.html">
+                <div class="scene-visual scene-build" aria-hidden="true"><span></span><i></i><b></b></div>
+                <div class="scene-content">
+                    <h3>Founders &amp; Builders</h3>
+                    <p>Centralize strategic bets, background context, and execution lists to stay crisp under high complexity.</p>
+                    <ul>
+                        <li>✓ Map strategic project context</li>
+                        <li>✓ Compare options &amp; tradeoffs</li>
+                        <li>✓ Turn strategy into auditable plans</li>
+                    </ul>
+                    <span class="atlas-card-jump">Open Intelligence Workspace →</span>
+                </div>
+            </a>
+        </div>
+    </section>
+    <section class="comparison" id="comparison" aria-labelledby="comparison-title">
+        <div class="section-header">
+            <div class="section-eyebrow">WHY ATLAS</div>
+            <h2 class="section-title" id="comparison-title">How is ATLAS different from standard AI chat?</h2>
+            <p class="section-description">Chat bots answer isolated prompts; ATLAS maintains living context across tasks, memory, and approved actions.</p>
+        </div>
+
+        <div class="comparison-grid">
+            <article class="comparison-col comparison-col--baseline">
+                <div class="comparison-col-header">
+                    <span class="comparison-tag">SESSION-BASED</span>
+                    <h3>Standard AI Chat</h3>
+                </div>
+                <ul class="comparison-list">
+                    <li><span class="comparison-dot" aria-hidden="true"></span><span>Organizes information inside isolated chat threads</span></li>
+                    <li><span class="comparison-dot" aria-hidden="true"></span><span>Requires re-explaining project background across switches</span></li>
+                    <li><span class="comparison-dot" aria-hidden="true"></span><span>Chat outputs must be manually copied to tasks and calendars</span></li>
+                    <li><span class="comparison-dot" aria-hidden="true"></span><span>Best suited for one-off Q&amp;A, brainstorming, and drafts</span></li>
+                    <li><span class="comparison-dot" aria-hidden="true"></span><span>Context scatters into disconnected chat history</span></li>
+                </ul>
+            </article>
+
+            <article class="comparison-col comparison-col--atlas">
+                <div class="comparison-col-header">
+                    <span class="comparison-tag comparison-tag--accent">CONTEXT-FIRST OS</span>
+                    <h3>The ATLAS Approach</h3>
+                </div>
+                <ul class="comparison-list">
+                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>Continuously structures context around your tasks and memory</span></li>
+                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>Shows linked memory, calendar, and tasks inside one Workspace</span></li>
+                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>Parses natural language straight into trackable action plans</span></li>
+                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>Routes agent actions to an approval queue before executing</span></li>
+                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>Search and dispatch across every page anytime with <kbd>⌘K</kbd></span></li>
+                </ul>
+            </article>
+        </div>
+    </section>
+    </details>
+
+    <details class="atlas-chapter">
+        <summary><strong>Devices and downloads</strong><span>Mac and mobile demos, release notes</span></summary>
     <section class="platform-showcase" id="platforms" aria-labelledby="platforms-title">
         <div class="platform-showcase-inner">
             <header class="platform-heading">
@@ -781,10 +981,10 @@
                 <div class="platform-release-copy">
                     <p class="platform-release-eyebrow">ATLAS 2.0 NATIVE AVAILABILITY · MACOS &amp; IOS</p>
                     <h3 class="platform-release-title">Download ATLAS 2.0 Universal (.dmg) for macOS Now</h3>
-                    <p class="platform-release-desc">Supports Apple Silicon and Intel Macs (macOS 14.0+ · 15.6 MB). Our iOS suite covers <strong>iPhone</strong>, <strong>iPhone Duo</strong>, and <strong>iPad</strong>; official release timing depends on Apple App Store review approval.</p>
+                    <p class="platform-release-desc">Supports Apple Silicon and Intel Macs (macOS 14.0+ · 35.8 MB). Our iOS suite covers <strong>iPhone</strong>, <strong>iPhone Duo</strong>, and <strong>iPad</strong>; official release timing depends on Apple App Store review approval.</p>
                 </div>
                 <div class="platform-release-actions">
-                    <a class="platform-release-btn" href="assets/downloads/ATLAS-2.0.1-macOS-Universal.dmg" download="ATLAS-2.0.1-macOS-Universal.dmg">Download macOS (.dmg)</a>
+                    <a class="platform-release-btn" href="download.html#macos-download" data-release="assets/downloads/ATLAS-2.0.1-macOS-Universal.dmg">Download macOS (.dmg)</a>
                     <a class="platform-release-btn platform-release-btn--ghost" href="download.html">Download Center &amp; iOS Notice →</a>
                 </div>
             </div>
@@ -852,7 +1052,10 @@
             </div>
         </div>
     </section>
+    </details>
 
+    <details class="atlas-chapter">
+        <summary><strong>Apple silicon and AI performance</strong><span>Chip comparisons and a sample response</span></summary>
     <section class="chip-performance atlas-no-reveal" id="chip-performance" data-chip-story aria-labelledby="chip-performance-title">
         <div class="chip-performance__inner">
             <header class="chip-performance__heading">
@@ -1074,112 +1277,10 @@
             <p class="chip-performance__disclaimer">Apple Silicon metrics reflect published figures under specific test conditions. The ATLAS card is an illustrative workflow preview rather than a live latency benchmark.</p>
         </div>
     </section>
+    </details>
 
-    <section class="atlas-live-sandbox" id="live-sandbox" data-atlas-live-sandbox aria-labelledby="live-sandbox-title">
-        <div class="atlas-live-sandbox-inner">
-            <div class="section-header">
-                <div class="section-eyebrow">LIVE INTERACTIVE SANDBOX · PERSONAL OS</div>
-                <h2 class="section-title" id="live-sandbox-title">Try it right now:<br>Type a thought and watch ATLAS structure it live</h2>
-                <p class="section-description">No more static mockups. Enter any task, meeting, or preference below to preview intent extraction, memory linking, and 1-click Workspace capture.</p>
-            </div>
-            <div class="atlas-sandbox-shell">
-                <div class="atlas-sandbox-input-pane">
-                    <span class="atlas-sandbox-kicker"><i></i> Live Context Engine · Direct Workspace Commit</span>
-                    <div class="atlas-sandbox-presets" role="group" aria-label="Quick sandbox presets">
-                        <button type="button" class="atlas-sandbox-preset is-active" data-sandbox-preset="Review ATLAS V2 prototype with Alex next Friday 14:00 and distill the latest 3 user interviews">Preset 1: Product Review</button>
-                        <button type="button" class="atlas-sandbox-preset" data-sandbox-preset="Remember that I always prefer structured, conclusion-first technical briefs and clear tradeoffs">Preset 2: Save Preference</button>
-                        <button type="button" class="atlas-sandbox-preset" data-sandbox-preset="Urgent tomorrow 10:00 AM audit knowledge graph privacy boundaries and API quota policy">Preset 3: Urgent Engineering</button>
-                    </div>
-                    <label for="atlas-sandbox-textarea" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Enter a thought, note, or task</label>
-                    <textarea
-                        id="atlas-sandbox-textarea"
-                        class="atlas-sandbox-textarea"
-                        data-sandbox-input
-                        rows="3"
-                        placeholder="Type any task, schedule, or preference, e.g. Review ATLAS V2 prototype next Friday 14:00..."
-                    >Review ATLAS V2 prototype with Alex next Friday 14:00 and distill the latest 3 user interviews</textarea>
-                    <div class="atlas-sandbox-actions">
-                        <button type="button" class="atlas-sandbox-commit-btn" data-sandbox-commit>
-                            <span>Parse &amp; Save to Workspace</span>
-                            <span aria-hidden="true">→</span>
-                        </button>
-                        <div class="atlas-sandbox-meta-links">
-                            <span class="atlas-sandbox-live-counts" data-sandbox-live-counts>Syncing live Workspace telemetry…</span>
-                            <a class="atlas-sandbox-goto" href="home.html">Open in Workspace →</a>
-                        </div>
-                    </div>
-                </div>
-                <div class="atlas-sandbox-output-pane" aria-live="polite">
-                    <div class="atlas-sandbox-card">
-                        <div class="atlas-sandbox-card-head">
-                            <span>01 / Structured Task Extraction</span>
-                            <span>TASK &amp; SCHEDULE</span>
-                        </div>
-                        <div class="atlas-sandbox-card-body" data-sandbox-task-title>Finalize ATLAS V2 core flows and review deck</div>
-                        <div class="atlas-sandbox-tags" data-sandbox-task-meta></div>
-                    </div>
-                    <div class="atlas-sandbox-card">
-                        <div class="atlas-sandbox-card-head">
-                            <span>02 / Matched Memory Context</span>
-                            <span>MEMORY GRAPH</span>
-                        </div>
-                        <div class="atlas-sandbox-tags" data-sandbox-memories></div>
-                    </div>
-                    <div class="atlas-sandbox-card">
-                        <div class="atlas-sandbox-card-head">
-                            <span>03 / Proposed Agent Next Step</span>
-                            <span>AGENT PROPOSAL</span>
-                        </div>
-                        <div class="atlas-sandbox-card-body" data-sandbox-action-title>Prepare pre-review sync checklist</div>
-                        <p style="margin:0.35rem 0 0;font-size:0.78rem;color:#5c7087;line-height:1.6;" data-sandbox-action-summary></p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="command-overview" id="overview" aria-labelledby="command-overview-title">
-        <div class="command-overview-inner">
-            <div class="command-intro">
-                <div class="section-eyebrow">LIVE WORKSPACE OVERVIEW</div>
-                <h2 id="command-overview-title">Turn a busy day<br><span>into clear next steps.</span></h2>
-                <p>Cards below stay synced with your live Workspace state. Capture via the sandbox above or press <kbd style="padding:0.1rem 0.4rem;border:1px solid #cbd8e6;border-radius:5px;font-size:0.85em;">⌘K</kbd> to see instant updates.</p>
-                <a class="command-link" href="home.html">Open Full Workspace <span aria-hidden="true">→</span></a>
-            </div>
-            <div class="command-panel" aria-label="ATLAS Today Workspace preview">
-                <div class="command-panel-top">
-                    <span class="panel-kicker">Workspace / Live State Sync</span>
-                    <span class="panel-live"><i></i> Live State Connected</span>
-                </div>
-                <div class="command-grid">
-                    <a class="command-card command-card-focus" href="life-tasks.html">
-                        <span class="command-card-label">Current Focus · Open Tasks</span>
-                        <strong data-live-focus-title>Finalize ATLAS V2 core flows and review deck</strong>
-                        <span class="command-progress"><b></b></span>
-                        <small data-live-focus-meta>Product Review · Fri 14:00 · High Priority</small>
-                    </a>
-                    <a class="command-card" href="memory.html">
-                        <span class="command-card-label">Memory Graph · Explore Nodes</span>
-                        <strong data-live-memory-title>Active focus: ATLAS V2 architecture review</strong>
-                        <small data-live-memory-meta>Last meeting · Interviews · Design specs</small>
-                    </a>
-                    <a class="command-card" href="agents.html">
-                        <span class="command-card-label">Next Proposal · Review &amp; Approve</span>
-                        <strong data-live-action-title>Prepare Friday product review pre-read checklist</strong>
-                        <small data-live-action-meta>Task Planner Agent · Awaiting your approval</small>
-                    </a>
-                </div>
-                <div class="command-timeline">
-                    <span class="timeline-dot is-done"></span><span>Context Ready</span>
-                    <span class="timeline-line"></span>
-                    <span class="timeline-dot is-active"></span><span>Focus Priority</span>
-                    <span class="timeline-line"></span>
-                    <span class="timeline-dot"></span><span>Pending Sign-off</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
+    <details class="atlas-chapter">
+        <summary><strong>Models and features</strong><span>ATLAS 2.0, model choices and integrations</span></summary>
     <section class="atlas-story" id="story" aria-labelledby="story-title">
         <div class="story-sticky">
             <div class="section-eyebrow">HOW ATLAS WORKS / 01—03</div>
@@ -1301,7 +1402,7 @@
     </section>
 
     <!-- ATLAS 2.0 Google-Style Interactive Feature Showcase -->
-    <section class="atlas-g-band atlas-g-band--porcelain" id="atlas-2-showcase" data-atlas-showcase aria-labelledby="atlas2-showcase-title">
+    <section class="atlas-g-band atlas-g-band--porcelain" id="atlas-2-showcase" data-atlas-showcase aria-labelledby="atlas2-showcase-title" tabindex="-1">
         <div class="atlas-g-container">
             <header class="atlas-g-header">
                 <span class="atlas-g-pill"><span class="atlas-g-pill-dot" aria-hidden="true"></span>ATLAS 2.0 · CORE ARCHITECTURE</span>
@@ -1495,8 +1596,10 @@
             </div>
         </div>
     </section>
+    </details>
 
-    <!-- Showcase Section: WebGL2 Physical Planar-Reflection Metal Pass -->
+    <details class="atlas-chapter">
+        <summary><strong>Data and permissions</strong><span>Memory, privacy and approvals</span></summary>
     <section class="showcase atlas-pass-showcase" id="showcase" aria-labelledby="pass-showcase-title">
         <div class="atlas-pass-showcase-inner">
             <div class="showcase-text atlas-pass-copy">
@@ -1544,198 +1647,6 @@
             </div>
         </div>
     </section>
-    <!-- Use Cases Section -->
-    <section class="use-cases" id="use-cases">
-        <div class="section-header">
-            <div class="section-eyebrow">USE CASES</div>
-            <h2 class="section-title">Bring every domain back to one context</h2>
-            <p class="section-description">From study and shipping projects to personal plans, structure everything your way before acting.</p>
-        </div>
-
-        <div class="scene-grid">
-            <a class="scene-card" href="life-tasks.html">
-                <div class="scene-visual scene-study" aria-hidden="true"><span></span><i></i><b></b></div>
-                <div class="scene-content">
-                    <h3>Students</h3>
-                    <p>Keep syllabi, assignments, and study milestones together and move forward at your own pace.</p>
-                    <ul>
-                        <li>✓ Organize lecture notes &amp; readings</li>
-                        <li>✓ Track deadlines &amp; deliverables</li>
-                        <li>✓ Break long goals into clear steps</li>
-                    </ul>
-                    <span class="atlas-card-jump">Open Study &amp; Tasks →</span>
-                </div>
-            </a>
-
-            <a class="scene-card" href="life-projects.html">
-                <div class="scene-visual scene-work" aria-hidden="true"><span></span><i></i><b></b></div>
-                <div class="scene-content">
-                    <h3>Professionals</h3>
-                    <p>Link briefs, meeting transcripts, and action items so you spend less time hunting for context.</p>
-                    <ul>
-                        <li>✓ Review linked project context</li>
-                        <li>✓ Synthesize open agenda items</li>
-                        <li>✓ Align concrete follow-ups</li>
-                    </ul>
-                    <span class="atlas-card-jump">Open Projects &amp; Schedule →</span>
-                </div>
-            </a>
-
-            <a class="scene-card" href="home.html">
-                <div class="scene-visual scene-build" aria-hidden="true"><span></span><i></i><b></b></div>
-                <div class="scene-content">
-                    <h3>Founders &amp; Builders</h3>
-                    <p>Centralize strategic bets, background context, and execution lists to stay crisp under high complexity.</p>
-                    <ul>
-                        <li>✓ Map strategic project context</li>
-                        <li>✓ Compare options &amp; tradeoffs</li>
-                        <li>✓ Turn strategy into auditable plans</li>
-                    </ul>
-                    <span class="atlas-card-jump">Open Intelligence Workspace →</span>
-                </div>
-            </a>
-        </div>
-    </section>
-    <section class="workflow-demo" id="workflow" aria-labelledby="workflow-title">
-        <div class="workflow-heading">
-            <p class="section-eyebrow">FROM INPUT TO ACTION</p>
-            <h2 class="section-title" id="workflow-title">How raw project materials become your next step</h2>
-            <p class="section-description">Walk through preparing a product review to see materials turn into an inspectable proposal.</p>
-        </div>
-        <div class="workflow-layout">
-            <div class="workflow-steps" role="group" aria-label="Choose workflow step">
-                <button class="workflow-step is-active" type="button" data-workflow-step="0" aria-controls="workflow-panel-0" aria-pressed="true"><span>01</span>Gather Notes</button>
-                <button class="workflow-step" type="button" data-workflow-step="1" aria-controls="workflow-panel-1" aria-pressed="false"><span>02</span>Map Context</button>
-                <button class="workflow-step" type="button" data-workflow-step="2" aria-controls="workflow-panel-2" aria-pressed="false"><span>03</span>Structure</button>
-                <button class="workflow-step" type="button" data-workflow-step="3" aria-controls="workflow-panel-3" aria-pressed="false"><span>04</span>Propose Plan</button>
-                <button class="workflow-step" type="button" data-workflow-step="4" aria-controls="workflow-panel-4" aria-pressed="false"><span>05</span>Approve &amp; Act</button>
-            </div>
-            <div class="workflow-panels" aria-live="polite" aria-atomic="true">
-                <article class="workflow-panel is-active" id="workflow-panel-0" data-workflow-panel="0">
-                    <p class="workflow-panel-kicker">01 / GATHER NOTES</p>
-                    <h3>Bring related sources together first.</h3>
-                    <p>User interview excerpts, product requirements, and last meeting’s notes form your starting context.</p>
-                    <div class="workflow-artifact-list" aria-label="Sample project documents">
-                        <span><i aria-hidden="true">D</i>PRD · Review Scope</span>
-                        <span><i aria-hidden="true">N</i>Interviews · Key Findings</span>
-                        <span><i aria-hidden="true">M</i>Meeting Notes · Open Items</span>
-                    </div>
-                </article>
-                <article class="workflow-panel" id="workflow-panel-1" data-workflow-panel="1" hidden>
-                    <p class="workflow-panel-kicker">02 / MAP CONTEXT</p>
-                    <h3>See every source against project goals.</h3>
-                    <p>View current review objectives side by side with source fragments so critical signals pop.</p>
-                    <div class="workflow-context-map" aria-label="Sample context associations">
-                        <span class="workflow-context-main">Product Review</span>
-                        <span>User Feedback</span><span>Target Segment</span><span>Open Questions</span>
-                    </div>
-                </article>
-                <article class="workflow-panel" id="workflow-panel-2" data-workflow-panel="2" hidden>
-                    <p class="workflow-panel-kicker">03 / STRUCTURE</p>
-                    <h3>Distill a crisp, traceable structure.</h3>
-                    <p>Group insights into Review Goal, Known Signals, and Open Items—with direct links back to raw sources.</p>
-                    <div class="workflow-organized">
-                        <div><b>Goal</b><span>Sign off updated onboarding flow</span></div>
-                        <div><b>Evidence</b><span>Key friction spotted in interviews</span></div>
-                        <div><b>Open</b><span>Scope &amp; owners</span></div>
-                    </div>
-                </article>
-                <article class="workflow-panel" id="workflow-panel-3" data-workflow-panel="3" hidden>
-                    <p class="workflow-panel-kicker">04 / PROPOSE PLAN</p>
-                    <h3>Surface an inspectable next action.</h3>
-                    <p>Based on synthesized context, verify onboarding questions before opening the review session.</p>
-                    <div class="workflow-suggestion">
-                        <span>Suggested Next Step</span>
-                        <strong>Verify user flows &amp; open review questions</strong>
-                        <small>Sample recommendation · Verify cited notes first</small>
-                    </div>
-                </article>
-                <article class="workflow-panel" id="workflow-panel-4" data-workflow-panel="4" hidden>
-                    <p class="workflow-panel-kicker">05 / APPROVE &amp; ACT</p>
-                    <h3>You stay in command before anything runs.</h3>
-                    <p>Inspect the scope and decide whether to commit this task into your local Workspace sandbox.</p>
-                    <div class="workflow-confirmation">
-                        <span class="workflow-confirmation-status" role="status" aria-live="polite"><i aria-hidden="true"></i><span data-workflow-status>Awaiting your confirmation</span></span>
-                        <div class="workflow-confirmation-actions">
-                            <button type="button" class="workflow-confirm-button" data-workflow-confirm>Approve &amp; Add</button>
-                            <button type="button" class="workflow-defer-button" data-workflow-defer>Defer for now</button>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        </div>
-        <p class="workflow-disclaimer">Interactive preview · Sample project names and notes update local browser state only with zero external side effects.</p>
-    </section>
-    <!-- Comparison Section -->
-    <section class="comparison" id="comparison" aria-labelledby="comparison-title">
-        <div class="section-header">
-            <div class="section-eyebrow">WHY ATLAS</div>
-            <h2 class="section-title" id="comparison-title">How is ATLAS different from standard AI chat?</h2>
-            <p class="section-description">Chat bots answer isolated prompts; ATLAS maintains living context across tasks, memory, and approved actions.</p>
-        </div>
-
-        <div class="comparison-grid">
-            <article class="comparison-col comparison-col--baseline">
-                <div class="comparison-col-header">
-                    <span class="comparison-tag">SESSION-BASED</span>
-                    <h3>Standard AI Chat</h3>
-                </div>
-                <ul class="comparison-list">
-                    <li><span class="comparison-dot" aria-hidden="true"></span><span>Organizes information inside isolated chat threads</span></li>
-                    <li><span class="comparison-dot" aria-hidden="true"></span><span>Requires re-explaining project background across switches</span></li>
-                    <li><span class="comparison-dot" aria-hidden="true"></span><span>Chat outputs must be manually copied to tasks and calendars</span></li>
-                    <li><span class="comparison-dot" aria-hidden="true"></span><span>Best suited for one-off Q&amp;A, brainstorming, and drafts</span></li>
-                    <li><span class="comparison-dot" aria-hidden="true"></span><span>Context scatters into disconnected chat history</span></li>
-                </ul>
-            </article>
-
-            <article class="comparison-col comparison-col--atlas">
-                <div class="comparison-col-header">
-                    <span class="comparison-tag comparison-tag--accent">CONTEXT-FIRST OS</span>
-                    <h3>The ATLAS Approach</h3>
-                </div>
-                <ul class="comparison-list">
-                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>Continuously structures context around your tasks and memory</span></li>
-                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>Shows linked memory, calendar, and tasks inside one Workspace</span></li>
-                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>Parses natural language straight into trackable action plans</span></li>
-                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>Routes agent actions to an approval queue before executing</span></li>
-                    <li><span class="comparison-check" aria-hidden="true">✓</span><span>Search and dispatch across every page anytime with <kbd>⌘K</kbd></span></li>
-                </ul>
-            </article>
-        </div>
-    </section>
-
-    <!-- FAQ Section -->
-    <section class="faq" id="faq" aria-labelledby="faq-title">
-        <div class="section-header">
-            <div class="section-eyebrow">FAQ</div>
-            <h2 class="section-title" id="faq-title">About ATLAS</h2>
-            <p class="section-description">Understand product boundaries clearly before choosing the workflow that fits you best.</p>
-        </div>
-        <div class="faq-list">
-            <details class="faq-item">
-                <summary>What is ATLAS?</summary>
-                <p>ATLAS is a Personal Intelligence OS designed to help you organize personal context, connect knowledge, and translate complex work into clear next steps.</p>
-            </details>
-            <details class="faq-item">
-                <summary>How does ATLAS differ from regular AI chat apps?</summary>
-                <p>Chat apps excel at isolated Q&amp;A; ATLAS connects tasks, reference docs, schedules, and persistent memory inside one controllable Workspace.</p>
-            </details>
-            <details class="faq-item">
-                <summary>Does ATLAS perform external actions automatically?</summary>
-                <p>Never without approval. Agent proposals land in an inspection queue first and only commit to your tasks, memory, or external hooks after you explicitly approve.</p>
-            </details>
-            <details class="faq-item">
-                <summary>How is my personal data stored and deleted?</summary>
-                <p>Guest sandbox data stays strictly in your browser’s local storage (resettable anytime in <kbd>⌘K</kbd>). For signed-in cloud sync details, see our <a href="privacy-policy-en.html">Privacy Policy</a>.</p>
-            </details>
-            <details class="faq-item">
-                <summary>How do I get started?</summary>
-                <p>Type any prompt into the Live Sandbox above, or jump straight into <a href="home.html">Workspace</a>, <a href="agents.html">Agents Hub</a>, and <a href="memory.html">Memory Graph</a>.</p>
-            </details>
-        </div>
-    </section>
-
     <!-- Tech Stack Section -->
     <section class="tech-stack" aria-labelledby="tech-stack-title">
         <div class="section-header">
@@ -1774,24 +1685,40 @@
             </a>
         </div>
     </section>
-    <!-- CTA Section -->
-    <section class="cta" id="cta">
-        <div class="atlas-core atlas-core--closing" data-atlas-core="cosmos" role="img" aria-label="ATLAS spiral galaxy deep-space particle field"></div>
-        <h2>Your World.<br>Your Intelligence.<br>Your ATLAS.</h2>
-        <p>Start from a single task, document, or fleeting idea.</p>
-        <div class="hero-cta">
-            <a href="home.html" class="btn btn-primary">
-                Explore ATLAS
-            </a>
-            <a href="download.html" class="btn btn-secondary">
-                Download for Mac
-            </a>
-            <a href="#features" class="btn btn-secondary">
-                View Product Specs
-            </a>
+    </details>
+    </div>
+
+    </details>
+    <!-- FAQ Section -->
+    <section class="faq" id="faq" aria-labelledby="faq-title" tabindex="-1">
+        <h2 class="section-title" id="faq-title">Frequently asked questions</h2>
+        <div class="faq-list">
+            <details class="faq-item">
+                <summary>What is ATLAS?</summary>
+                <p>ATLAS is a Personal Intelligence OS designed to help you organize personal context, connect knowledge, and translate complex work into clear next steps.</p>
+            </details>
+            <details class="faq-item">
+                <summary>How does ATLAS differ from regular AI chat apps?</summary>
+                <p>Chat apps excel at isolated Q&amp;A; ATLAS connects tasks, reference docs, schedules, and persistent memory inside one controllable Workspace.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Does ATLAS perform external actions automatically?</summary>
+                <p>Never without approval. Agent proposals land in an inspection queue first and only commit to your tasks, memory, or external hooks after you explicitly approve.</p>
+            </details>
+            <details class="faq-item">
+                <summary>How is my personal data stored and deleted?</summary>
+                <p>Guest sandbox data stays strictly in your browser’s local storage (resettable anytime in <kbd>⌘K</kbd>). For signed-in cloud sync details, see our <a href="privacy-policy-en.html">Privacy Policy</a>.</p>
+            </details>
+            <details class="faq-item">
+                <summary>How do I get started?</summary>
+                <p><a href="#live-sandbox">Enter a sentence</a> for a preview without signing up. Sign in to open the <a href="home.html">full workspace</a>.</p>
+            </details>
         </div>
     </section>
 
+</main>
+<details class="hz-archive hz-directory">
+    <summary>Site directory</summary>
     <!-- Footer -->
     <footer class="footer atlas-footer">
         <div class="atlas-footer__inner">
@@ -1905,6 +1832,7 @@
             </div>
         </div>
     </footer>
+</details>
     <section class="site-legal-footer atlas-no-reveal" aria-label="Copyright and registration information">
         <div class="site-legal-inner">
             <div class="site-legal-primary">
@@ -1920,15 +1848,14 @@
     </section>
 
 
-    <script defer src="assets/js/atlas-core.js?v=20261206-v9"></script>
-    <script src="assets/js/atlas-shell.js?v=20261211e"></script>
-    <script src="assets/js/atlas-scroll.js?v=20261206-v9"></script>
+    <script src="assets/js/atlas-shell.js?v=20261218-h1"></script>
+    <script src="assets/js/atlas-scroll.js?v=20261218-h1"></script>
     <script src="assets/js/product-film.js?v=20261204e"></script>
-    <script src="assets/js/homepage-workflow.js?v=20261204e"></script>
+    <script src="assets/js/homepage-workflow.js?v=20261214"></script>
     <script src="assets/js/device-model.js?v=20261206-v3"></script>
     <script src="assets/js/apple-atlas-video.js?v=20261204e"></script>
     <script src="assets/js/chip-performance-slider.js?v=20261205-scroll2" defer></script>
-    <script src="assets/js/atlas-google-showcase.js?v=20261206-v4" defer></script>
+    <script src="assets/js/atlas-google-showcase.js?v=20261218-h1" defer></script>
     <script src="assets/js/atlas-model-3d.js?v=20261206-v4" defer></script>
 </body>
 </html>

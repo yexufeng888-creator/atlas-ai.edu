@@ -370,23 +370,72 @@
     }
   };
 
+  // Keep the calendar day and the time together (e.g. 下周五 14:00, tomorrow at 2 PM).
+  function scheduleFromText(text) {
+    const day = text.match(
+      /今天|明天|后天|後天|明後日|明日|今日|[本下这這]?[周週][一二三四五六日天]|[本下][周週]|星期[一二三四五六日天]|(?:来週|今週)?[月火水木金土日]曜(?:日)?|今週|来週|今月|오늘|내일|모레|(?:(?:이번|다음)\s?주\s?)?[월화수목금토일]요일|(?:이번|다음)\s?주|\d{1,2}月\d{1,2}[日号號]|\b(?:today|tomorrow|tonight|this week|next week|(?:(?:next|this) )?(?:mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?))\b/i
+    );
+    const clock = text.match(
+      /(?:^|[^\d])((?:上午|早上|中午|下午|傍晚|晚上|午前|午後|오전|오후)?\s*(?:(?:[01]?\d|2[0-3])[:：][0-5]\d(?:\s*(?:am|pm)\b)?|(?:(?:[01]?\d|2[0-3])|[零一二两兩三四五六七八九十]{1,3})\s*[点點時시](?:半|\s*\d{1,2}[分분])?|(?:1[0-2]|0?[1-9])\s*(?:am|pm)\b))/i
+    );
+    if (!clock) return day ? day[0] : '';
+    const time = clock[1].trim();
+    if (!day) return time;
+    const separator = /^[a-z]/i.test(day[0]) ? ' at ' : ' ';
+    return day[0] + separator + time;
+  }
+
+  // Seed records are stored in Chinese. Match concepts across the supported languages,
+  // but never substitute arbitrary recent records for a missing match.
+  const memoryTopics = [
+    /评审|評審|審查|\breview\b|レビュー|리뷰/i,
+    /林峰|\balex\b/i,
+    /陈晨|陳晨|\bchen\b/i,
+    /访谈|訪談|\binterviews?\b|インタビュー|인터뷰/i,
+    /架构|架構|\barchitecture\b|アーキテクチャ|아키텍처/i,
+    /结论|結論|\bconclusion\b|결론/i,
+    /沟通|溝通|\bcommunication\b|コミュニケーション|커뮤니케이션/i,
+    /深度工作|\bdeep work\b|ディープワーク|딥워크/i
+  ];
+
+  const genericTags = new Set(Object.values(ANALYZE_COPY).flatMap((copy) =>
+    [copy.projects.workspace, copy.memTagPref, copy.memTagTask, copy.defaultDue].map((tag) => tag.toLowerCase())
+  ));
+
+  function findRelatedMemories(text, memories) {
+    const query = text.toLowerCase();
+    const topics = memoryTopics.filter((pattern) => pattern.test(query));
+    const matches = [];
+    for (const memory of memories || []) {
+      const tags = Array.isArray(memory.tags) ? memory.tags : [];
+      const matchesTag = tags.some((value) => {
+        const tag = String(value || '').toLowerCase().trim();
+        // A shared date or a generic workspace tag is not a shared subject.
+        return tag.length > 1 && !genericTags.has(tag) && query.includes(tag) && !scheduleFromText(tag);
+      });
+      const source = [memory.title, memory.content, ...tags].join(' ');
+      if (matchesTag || topics.some((pattern) => pattern.test(source))) {
+        matches.push({ id: memory.id, title: memory.title, category: memory.category });
+        if (matches.length === 3) break;
+      }
+    }
+    return matches;
+  }
+
   function analyzeNaturalInputLocal(rawText, memories) {
     const text = String(rawText || '').trim();
     if (!text) return null;
     const locKey = getStatePageLocale();
     const copy = ANALYZE_COPY[locKey] || ANALYZE_COPY['zh-CN'];
 
-    const scheduleMatch = text.match(
-      /(今天|明天|后天|今週|来週|今月|明日|今日|明後日|오늘|내일|모레|이번\s?주\s?[월화수목금토일]?요일?|다음\s?주\s?[월화수목금토일]?요일?|[월화수목금토일]요일|今週[月火水木金土日]|来週[月火水木金土日]|[月火水木金土日]曜|本周[一二三四五六日天]?|下周[一二三四五六日天]?|週[一二三四五六日天]|下週[一二三四五六日天]?|周[一二三四五六日天]|\d{1,2}月\d{1,2}[日号]|\d{1,2}:\d{2}|(?:上午|下午|晚上|午前|午後|오전|오후)\s*\d{1,2}\s*(?:[点時시:：]\d{0,2})?|\b(?:today|tomorrow|tonight|this week|next (?:mon|tue|wed|thu|fri|sat|sun)\w*|(?:mon|tue|wed|thu|fri|sat|sun)\w*(?:\s+at\s+\d{1,2}(?::\d{2})?\s*(?:am|pm)?)?)\b)/i
-    );
-    const dueDate = scheduleMatch ? scheduleMatch[0] : copy.defaultDue;
+    const dueDate = scheduleFromText(text) || copy.defaultDue;
 
-    const isHigh = /(紧急|緊急|高优|高優|评审|評審|截止|马上|立刻|重要|上线|終稿|终稿|urgent|priority|review|deadline|release|launch|asap|レビュー|締切|重要|緊急|리뷰|마감|긴급|중요)/i.test(text);
+    const isHigh = /(紧急|緊急|高优|高優|评审|評審|審查|截止|马上|立刻|重要|上线|終稿|终稿|urgent|priority|review|deadline|release|launch|asap|レビュー|締切|重要|緊急|리뷰|마감|긴급|중요)/i.test(text);
     const priority = isHigh ? 'high' : 'medium';
 
     let intent = 'task';
     let category = 'work';
-    if (/(偏好|习惯|習慣|喜欢|喜歡|原则|原則|记住|記住|风格|風格|prefer|habit|deep work|always|principle|remember|好み|習慣|原則|深掘り|선호|습관|원칙|집중)/i.test(text)) {
+    if (/(偏好|习惯|習慣|喜欢|喜歡|原则|原則|记住|記住|风格|風格|覚えて|好む|기억해|prefer|habit|deep work|always|principle|remember|好み|習慣|原則|深掘り|선호|습관|원칙|집중)/i.test(text)) {
       intent = 'memory';
       category = 'preferences';
     } else if (/(会议|會議|评审|評審|约|約|讨论|討論|同步|林峰|陈晨|陳晨|团队|團隊|访谈|訪談|meeting|review|sync|interview|team|call|discuss|レビュー|会議|ミーティング|同期|インタビュー|미팅|회의|리뷰|동기화|인터뷰)/i.test(text)) {
@@ -394,33 +443,19 @@
       category = 'work';
     }
 
-    const project = /(评审|評審|V2|v2|原型|review|prototype|onboarding|レビュー|プロトタイプ|리뷰|프로토타입)/i.test(text)
+    const project = /(评审|評審|審查|V2|原型|review|prototype|onboarding|レビュー|プロトタイプ|리뷰|프로토타입)/i.test(text)
       ? copy.projects.review
       : /(记忆|記憶|图谱|圖譜|知识|知識|memory|knowledge|graph|privacy|audit|メモリ|記憶|プライバシー|기억|프라이버시|그래프)/i.test(text)
         ? copy.projects.memory
         : copy.projects.workspace;
 
-    const memList = Array.isArray(memories) ? memories : [];
-    const matchedMemories = memList.filter((m) => {
-      const tags = Array.isArray(m.tags) ? m.tags : [];
-      return (
-        tags.some((t) => text.includes(t)) ||
-        ['评审', '林峰', '陈晨', '访谈', '架构', '偏好', '沟通', 'review', 'interview', 'architecture', 'deep work', 'sync', 'レビュー', 'リサーチ', '리뷰', '인터뷰'].some(
-          (kw) => text.toLowerCase().includes(kw) && (((m.title || '').toLowerCase().includes(kw)) || ((m.content || '').toLowerCase().includes(kw)))
-        )
-      );
-    });
-
-    const related = (matchedMemories.length ? matchedMemories : memList.slice(0, 2))
-      .slice(0, 3)
-      .map((m) => ({ id: m.id, title: m.title, category: m.category }));
-
-    const snippet = text.slice(0, 22);
+    const related = findRelatedMemories(text, memories);
+    const snippet = text.length > 42 ? text.slice(0, 41) + '…' : text;
     return {
       raw_text: text,
       intent: intent,
       extracted_task: {
-        title: text.slice(0, 84),
+        title: text.slice(0, 200),
         priority: priority,
         due_date: dueDate,
         project: project
@@ -429,7 +464,7 @@
         category: category,
         title: (intent === 'memory' ? text : copy.ctxPrefix + text).slice(0, 48),
         content: text,
-        tags: [project, dueDate, intent === 'memory' ? copy.memTagPref : copy.memTagTask]
+        tags: intent === 'memory' ? [copy.memTagPref] : [project, copy.memTagTask]
       },
       related_memories: related,
       suggested_action: {
@@ -1399,8 +1434,10 @@
     },
     resolveConflict,
 
-    analyzeInput(text) {
-      return analyzeNaturalInputLocal(text, currentState.memories);
+    scheduleFromText,
+
+    analyzeInput(text, memories = currentState.memories) {
+      return analyzeNaturalInputLocal(text, memories);
     },
 
     async analyzeInputAsync(text) {
@@ -2029,6 +2066,10 @@
       const analysis = analyzeNaturalInputLocal(rawText, currentState.memories);
       if (!analysis) return null;
       const copy = ANALYZE_COPY[getStatePageLocale()] || ANALYZE_COPY['zh-CN'];
+      if (analysis.intent === 'memory') {
+        const createdMemory = this.addMemory(analysis.extracted_memory);
+        return { analysis, createdTask: null, createdMemory };
+      }
       const createdTask = this.addTask({
         title: analysis.extracted_task.title,
         notes: copy.sandboxNotes,
@@ -2632,6 +2673,7 @@
   };
 
   window.AtlasOS = AtlasOS;
+  window.dispatchEvent(new Event('atlas:state-ready'));
 
   function setupAuthListener() {
     const client = window.atlasSupabase;

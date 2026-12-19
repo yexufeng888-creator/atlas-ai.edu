@@ -49,14 +49,20 @@
     'zh-CN': {
       cmdLabel: '命令中心',
       cmdAria: '打开 ATLAS 全局命令中心 (Command + K)',
-      defaultPrompt: '下周五 14:00 和林峰评审 ATLAS V2 原型终稿，提前整理最近 3 次用户访谈结论',
+      empty: '输入一句话即可预览',
+      noMatch: '暂时没有相关记忆',
+      memoryAction: '保存为个人偏好',
+      memoryInfo: '只记录这条偏好，不添加待办。',
+      taskAction: '添加到待办，并保留这条记录',
+      taskInfo: '保存后会新增一条待办和一条记忆。',
+      saved: '已保存',
+      savedToast: '已保存到工作台',
       projLabel: '项目：',
       timeLabel: '时间：',
       prioLabel: '优先级：',
       prioHigh: '高优',
       prioMed: '常规',
-      counts: (s) => `当前工作台实时状态：记忆 ${s.total_memories} 条 · 待办任务 ${s.active_tasks} 项 · 待确认动作 ${s.pending_actions} 项`,
-      savedToast: (t) => `已写入工作台任务「${t}…」并关联长期记忆！`,
+      counts: (state) => `任务 ${state.active_tasks}  ·  记忆 ${state.total_memories}`,
       focusMeta: (p, d, c) => `${p} · ${d} · 共 ${c} 项进行中`,
       memMeta: (c, tags) => `已归档 ${c} 条长期记忆 · 标签：${tags}`,
       actMeta: (a, pending) => `${a} · ${pending ? '等待你的确认' : '已确认执行'}`,
@@ -65,14 +71,20 @@
     'zh-HK': {
       cmdLabel: '命令中心',
       cmdAria: '開啟 ATLAS 全域命令中心 (Command + K)',
-      defaultPrompt: '下週五 14:00 與林峰評審 ATLAS V2 原型終稿，提前整理最近 3 次用戶訪談結論',
+      empty: '輸入一句話即可預覽',
+      noMatch: '暫時沒有相關記憶',
+      memoryAction: '儲存為個人偏好',
+      memoryInfo: '只記錄這項偏好，不新增待辦。',
+      taskAction: '加入待辦並保留記錄',
+      taskInfo: '儲存後會新增一項待辦和一則記憶。',
+      saved: '已儲存',
+      savedToast: '已儲存至工作台',
       projLabel: '項目：',
       timeLabel: '時間：',
       prioLabel: '優先級：',
       prioHigh: '高優',
       prioMed: '常規',
-      counts: (s) => `目前工作台即時狀態：記憶 ${s.total_memories} 條 · 待辦任務 ${s.active_tasks} 項 · 待確認動作 ${s.pending_actions} 項`,
-      savedToast: (t) => `已寫入工作台任務「${t}…」並關聯長期記憶！`,
+      counts: (state) => `任務 ${state.active_tasks}  ·  記憶 ${state.total_memories}`,
       focusMeta: (p, d, c) => `${p} · ${d} · 共 ${c} 項進行中`,
       memMeta: (c, tags) => `已歸檔 ${c} 條長期記憶 · 標籤：${tags}`,
       actMeta: (a, pending) => `${a} · ${pending ? '等待你的確認' : '已確認執行'}`,
@@ -88,14 +100,20 @@
     'zh-TW': {
       cmdLabel: '命令中心',
       cmdAria: '開啟 ATLAS 全域命令中心 (Command + K)',
-      defaultPrompt: '下週五 14:00 與林峰評審 ATLAS V2 原型終稿，提前整理最近 3 次使用者訪談結論',
+      empty: '輸入一句話即可預覽',
+      noMatch: '目前沒有相關記憶',
+      memoryAction: '儲存為個人偏好',
+      memoryInfo: '只記錄這項偏好，不新增待辦。',
+      taskAction: '新增待辦並保留記錄',
+      taskInfo: '儲存後會新增一項待辦和一則記憶。',
+      saved: '已儲存',
+      savedToast: '已儲存至工作台',
       projLabel: '專案：',
       timeLabel: '時間：',
       prioLabel: '優先級：',
       prioHigh: '高優',
       prioMed: '常規',
-      counts: (s) => `目前工作台即時狀態：記憶 ${s.total_memories} 條 · 待辦任務 ${s.active_tasks} 項 · 待確認動作 ${s.pending_actions} 項`,
-      savedToast: (t) => `已寫入工作台任務「${t}…」並關聯長期記憶！`,
+      counts: (state) => `任務 ${state.active_tasks}  ·  記憶 ${state.total_memories}`,
       focusMeta: (p, d, c) => `${p} · ${d} · 共 ${c} 項進行中`,
       memMeta: (c, tags) => `已歸檔 ${c} 條長期記憶 · 標籤：${tags}`,
       actMeta: (a, pending) => `${a} · ${pending ? '等待您的確認' : '已確認執行'}`,
@@ -111,14 +129,20 @@
     en: {
       cmdLabel: 'Cmd Center',
       cmdAria: 'Open ATLAS Command Center (Command + K)',
-      defaultPrompt: 'Review ATLAS V2 prototype with Alex next Friday 14:00 and distill the latest 3 user interviews',
+      empty: 'Type a sentence to preview it',
+      noMatch: 'No related memories yet',
+      memoryAction: 'Save this as a preference',
+      memoryInfo: 'This will add a memory without creating a task.',
+      taskAction: 'Add a task and keep the original note',
+      taskInfo: 'Saving adds one task and one memory.',
+      saved: 'Saved',
+      savedToast: 'Saved to your workspace',
       projLabel: 'Project: ',
       timeLabel: 'Time: ',
       prioLabel: 'Priority: ',
       prioHigh: 'High',
       prioMed: 'Normal',
-      counts: (s) => `Live Workspace state: ${s.total_memories} memories · ${s.active_tasks} active tasks · ${s.pending_actions} pending approvals`,
-      savedToast: (t) => `Committed "${t}…" to Workspace & linked Memory!`,
+      counts: (state) => `Tasks ${state.active_tasks}  ·  Memories ${state.total_memories}`,
       focusMeta: (p, d, c) => `${p} · ${d} · ${c} in progress`,
       memMeta: (c, tags) => `${c} long-term memories · Tags: ${tags}`,
       actMeta: (a, pending) => `${a} · ${pending ? 'Awaiting your approval' : 'Approved'}`,
@@ -134,14 +158,20 @@
     ja: {
       cmdLabel: 'コマンド',
       cmdAria: 'ATLAS コマンドセンターを開く (Command + K)',
-      defaultPrompt: '来週金曜 14:00 に ATLAS V2 最終プロトタイプをレビューし、直近 3 回のインタビュー要点を整理',
+      empty: 'ひとこと入力してプレビュー',
+      noMatch: '関連する記憶はありません',
+      memoryAction: '好みとして保存',
+      memoryInfo: '記憶のみを保存し、タスクは作成しません。',
+      taskAction: 'タスクと元のメモを保存',
+      taskInfo: 'タスクと記憶が 1 件ずつ追加されます。',
+      saved: '保存済み',
+      savedToast: 'ワークスペースに保存しました',
       projLabel: 'プロジェクト：',
       timeLabel: '期限：',
       prioLabel: '優先度：',
       prioHigh: '高',
       prioMed: '通常',
-      counts: (s) => `現在のワークスペース：メモリ ${s.total_memories} 件 · 進行中タスク ${s.active_tasks} 件 · 承認待ち ${s.pending_actions} 件`,
-      savedToast: (t) => `タスク「${t}…」をワークスペースとメモリに保存しました！`,
+      counts: (state) => `タスク ${state.active_tasks}  ·  記憶 ${state.total_memories}`,
       focusMeta: (p, d, c) => `${p} · ${d} · 進行中 ${c} 件`,
       memMeta: (c, tags) => `長期メモリ ${c} 件保存 · タグ：${tags}`,
       actMeta: (a, pending) => `${a} · ${pending ? '承認待ち' : '承認済み'}`,
@@ -157,14 +187,20 @@
     ko: {
       cmdLabel: '명령 센터',
       cmdAria: 'ATLAS 명령 센터 열기 (Command + K)',
-      defaultPrompt: '다음 주 금요일 14:00 ATLAS V2 최종 프로토타입 리뷰 및 최근 사용자 인터뷰 3건 요약 정리',
+      empty: '문장을 입력해 미리 보세요',
+      noMatch: '관련 기억이 없습니다',
+      memoryAction: '개인 선호로 저장',
+      memoryInfo: '할 일을 만들지 않고 기억에만 저장합니다.',
+      taskAction: '할 일과 원본 메모 저장',
+      taskInfo: '저장하면 할 일과 기억이 하나씩 추가됩니다.',
+      saved: '저장됨',
+      savedToast: '워크스페이스에 저장했습니다',
       projLabel: '프로젝트: ',
       timeLabel: '일정: ',
       prioLabel: '우선순위: ',
       prioHigh: '높음',
       prioMed: '보통',
-      counts: (s) => `실시간 워크스페이스: 장기 기억 ${s.total_memories}개 · 진행 중 작업 ${s.active_tasks}개 · 승인 대기 ${s.pending_actions}개`,
-      savedToast: (t) => `"${t}…" 작업을 워크스페이스에 저장하고 기억과 연결했습니다!`,
+      counts: (state) => `작업 ${state.active_tasks}  ·  기억 ${state.total_memories}`,
       focusMeta: (p, d, c) => `${p} · ${d} · 진행 중 ${c}건`,
       memMeta: (c, tags) => `장기 기억 ${c}개 보관 · 태그: ${tags}`,
       actMeta: (a, pending) => `${a} · ${pending ? '사용자 승인 대기' : '승인 완료'}`,
@@ -384,11 +420,13 @@
         quickCreate.push({
           badge: '智能拆解',
           badgeClass: 'is-agent',
-          title: `拆解「${query.slice(0, 32)}」→ 任务 (${analysis.extracted_task.due_date}) + 关联记忆`,
+          title: analysis.intent === 'memory'
+            ? `记住「${query.slice(0, 32)}」`
+            : `拆解「${query.slice(0, 32)}」→ 任务 (${analysis.extracted_task.due_date}) + 关联记忆`,
           meta: '回车一键执行',
           run() {
             const res = window.AtlasOS.commitSandboxAnalysis(query);
-            showToast(`已拆解写入工作台：「${res.createdTask.title}」`);
+            showToast(`已拆解写入工作台：「${(res.createdTask || res.createdMemory).title}」`);
             inputEl.value = '';
             renderPaletteList();
           }
@@ -670,92 +708,6 @@
     }
   });
 
-  // Initialize Homepage Live Interactive Sandbox & Reactive Command Panel if on index.html
-  function initHomepageInteractiveSandbox() {
-    const sandboxRoot = document.querySelector('[data-atlas-live-sandbox]');
-    if (sandboxRoot && window.AtlasOS) {
-      const textarea = sandboxRoot.querySelector('[data-sandbox-input]');
-      const presets = sandboxRoot.querySelectorAll('[data-sandbox-preset]');
-      const taskTitleEl = sandboxRoot.querySelector('[data-sandbox-task-title]');
-      const taskMetaEl = sandboxRoot.querySelector('[data-sandbox-task-meta]');
-      const memListEl = sandboxRoot.querySelector('[data-sandbox-memories]');
-      const actionTitleEl = sandboxRoot.querySelector('[data-sandbox-action-title]');
-      const actionSummaryEl = sandboxRoot.querySelector('[data-sandbox-action-summary]');
-      const commitBtn = sandboxRoot.querySelector('[data-sandbox-commit]');
-      const counterEl = sandboxRoot.querySelector('[data-sandbox-live-counts]');
-
-      const copy = getPaletteCopy();
-      const seedDisplay = (item) => (item && copy.seeds[item.id] ? { ...item, ...copy.seeds[item.id] } : item);
-
-      function renderAnalysis() {
-        const raw = textarea ? textarea.value.trim() : '';
-        const analysis = window.AtlasOS.analyzeInput(
-          raw || copy.defaultPrompt
-        );
-        if (!analysis) return;
-        if (taskTitleEl) taskTitleEl.textContent = analysis.extracted_task.title;
-        if (taskMetaEl) {
-          taskMetaEl.innerHTML =
-            `<span class="atlas-sandbox-tag">${copy.projLabel}${escapeHtml(analysis.extracted_task.project)}</span>` +
-            `<span class="atlas-sandbox-tag">${copy.timeLabel}${escapeHtml(analysis.extracted_task.due_date)}</span>` +
-            `<span class="atlas-sandbox-tag">${copy.prioLabel}${
-              analysis.extracted_task.priority === 'high' ? copy.prioHigh : copy.prioMed
-            }</span>`;
-        }
-        if (memListEl) {
-          memListEl.innerHTML = (analysis.related_memories || [])
-            .map((rawMem) => {
-              const m = seedDisplay(rawMem);
-              return `<span class="atlas-sandbox-tag">[${escapeHtml(m.category)}] ${escapeHtml(m.title)}</span>`;
-            })
-            .join('');
-        }
-        if (actionTitleEl) actionTitleEl.textContent = analysis.suggested_action.title;
-        if (actionSummaryEl) actionSummaryEl.textContent = analysis.suggested_action.summary;
-      }
-
-      function renderCounts() {
-        if (!counterEl) return;
-        const st = window.AtlasOS.getState();
-        counterEl.textContent = copy.counts(st.summary);
-      }
-
-      if (textarea) {
-        textarea.addEventListener('input', renderAnalysis);
-      }
-      presets.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          presets.forEach((b) => b.classList.remove('is-active'));
-          btn.classList.add('is-active');
-          if (textarea) {
-            textarea.value = btn.getAttribute('data-sandbox-preset') || '';
-            renderAnalysis();
-          }
-        });
-      });
-      if (commitBtn) {
-        commitBtn.addEventListener('click', () => {
-          const text =
-            (textarea && textarea.value.trim()) || copy.defaultPrompt;
-          const res = window.AtlasOS.commitSandboxAnalysis(text);
-          if (res) {
-            showToast(copy.savedToast(res.createdTask.title.slice(0, 20)));
-            renderCounts();
-            syncHomepageOverviewPanel();
-          }
-        });
-      }
-
-      renderAnalysis();
-      renderCounts();
-      window.AtlasOS.subscribe(() => {
-        renderCounts();
-        syncHomepageOverviewPanel();
-      });
-    }
-    syncHomepageOverviewPanel();
-  }
-
   // Make the Homepage #overview Command Panel reflect live AtlasOS data
   function syncHomepageOverviewPanel() {
     if (!window.AtlasOS) return;
@@ -846,7 +798,10 @@
 
   function init() {
     injectNavTrigger();
-    initHomepageInteractiveSandbox();
+    if (window.AtlasOS && document.querySelector('[data-live-focus-title]')) {
+      syncHomepageOverviewPanel();
+      window.AtlasOS.subscribe(syncHomepageOverviewPanel);
+    }
     syncWorkspaceDashboard();
   }
 

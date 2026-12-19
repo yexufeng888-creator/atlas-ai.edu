@@ -35,7 +35,7 @@
       dueDate: '周五评审前',
       project: '产品评审',
       toastConfirmed: '已确认建议并写入工作台待办任务！',
-      statusConfirmed: '已确认建议并同步至你的工作台待办列表（可按 ⌘K 查看）',
+      statusConfirmed: '已添加到工作台待办',
       toastDeferred: '已标记为暂不采用',
       statusDeferred: '已标记为暂不采用；没有更改工作台任务数据'
     },
@@ -45,7 +45,7 @@
       dueDate: '週五評審前',
       project: '產品評審',
       toastConfirmed: '已確認建議並寫入工作台待辦任務！',
-      statusConfirmed: '已確認建議並同步至你的工作台待辦清單（可按 ⌘K 查看）',
+      statusConfirmed: '已加入工作台待辦',
       toastDeferred: '已標記為暫不採用',
       statusDeferred: '已標記為暫不採用；未更改工作台任務資料'
     },
@@ -55,7 +55,7 @@
       dueDate: '週五評審前',
       project: '產品評審',
       toastConfirmed: '已確認建議並寫入工作台待辦任務！',
-      statusConfirmed: '已確認建議並同步至你的工作台待辦清單（可按 ⌘K 查看）',
+      statusConfirmed: '已加入工作台待辦',
       toastDeferred: '已標記為暫不採用',
       statusDeferred: '已標記為暫不採用；未更動工作台任務資料'
     },
@@ -65,7 +65,7 @@
       dueDate: 'Before Friday review',
       project: 'Product Review',
       toastConfirmed: 'Approved proposal and added task to your Workspace!',
-      statusConfirmed: 'Confirmed and synced to your Workspace task list (press ⌘K to inspect)',
+      statusConfirmed: 'Added to workspace tasks',
       toastDeferred: 'Marked as deferred for now',
       statusDeferred: 'Deferred; your Workspace task data remains unchanged'
     },
@@ -75,7 +75,7 @@
       dueDate: '金曜レビュー前',
       project: '製品レビュー',
       toastConfirmed: '提案を承認し、ワークスペースのタスクに追加しました！',
-      statusConfirmed: '承認してワークスペースのタスク一覧に同期しました（⌘K で確認可能）',
+      statusConfirmed: 'タスクを追加しました',
       toastDeferred: '今回は見送りとしてマークしました',
       statusDeferred: '保留中として記録しました（ワークスペースのデータは変更されていません）'
     },
@@ -85,7 +85,7 @@
       dueDate: '금요일 리뷰 전',
       project: '제품 리뷰',
       toastConfirmed: '제안을 승인하고 워크스페이스 할 일에 저장했습니다!',
-      statusConfirmed: '제안을 승인하여 워크스페이스 할 일 목록에 동기화했습니다 (⌘K로 확인)',
+      statusConfirmed: '워크스페이스에 작업을 추가했습니다',
       toastDeferred: '보류 상태로 표시했습니다',
       statusDeferred: '보류 처리되었습니다 (워크스페이스 작업 데이터는 변경되지 않음)'
     }
@@ -98,6 +98,7 @@
 
   const updateConfirmation = (nextState) => {
     const copy = getWorkflowCopy();
+    if (nextState === 'confirmed' && !window.AtlasOS) return;
     statusText.dataset.state = nextState;
     statusGroup.classList.toggle('is-confirmed', nextState === 'confirmed');
     statusGroup.classList.toggle('is-deferred', nextState === 'deferred');
@@ -129,6 +130,12 @@
   steps.forEach((step, index) => {
     step.addEventListener('click', () => setActiveStep(index));
   });
+  // The state module loads asynchronously. Do not promise a save before it is ready.
+  const enableSave = () => {
+    confirmButton.disabled = !window.AtlasOS || statusText.dataset.state === 'deferred';
+  };
+  if (window.AtlasOS) enableSave();
+  else window.addEventListener('atlas:state-ready', enableSave, { once: true });
   confirmButton.addEventListener('click', () => updateConfirmation('confirmed'));
   deferButton.addEventListener('click', () => updateConfirmation('deferred'));
 })();

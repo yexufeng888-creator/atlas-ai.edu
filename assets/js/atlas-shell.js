@@ -26,6 +26,7 @@
       document.documentElement.setAttribute('data-theme', 'light');
     }
   }
+  const horizon = document.body.hasAttribute('data-horizon');
   const isLandingPage = /^index(?:-(?:en|hk|tw|ja|ko))?\.html$/i.test(page);
   const marketingPageSlugs = new Set([
     'agents', 'benchmarks', 'download', 'memory', 'privacy-policy', 'product', 'team'
@@ -63,7 +64,7 @@
     document.body.appendChild(settingsScript);
   }
 
-  if (!isLandingPage && !/^(test|debug)-/.test(slug)) {
+  if (!isLandingPage && !horizon && !/^(test|debug)-/.test(slug)) {
     const secondaryPageStyles = document.createElement('link');
     secondaryPageStyles.rel = 'stylesheet';
     secondaryPageStyles.href = 'assets/css/secondary-pages.css?v=20261203f';
@@ -133,6 +134,23 @@
     ja: 'index-ja.html',
     ko: 'index-ko.html'
   };
+  // Override the OS stylesheet for transient language redirects or reduced motion.
+  function disablePageTransitions(media) {
+    const style = document.createElement('style');
+    style.media = media;
+    style.textContent = '@view-transition { navigation: none; }';
+    document.head.appendChild(style);
+  }
+
+  // Resolve direct /?lang=... links to the matching static copy, keeping deep links.
+  if (horizon && isLandingPage && requestedLocale && requestedLocale !== localeFromPage) {
+    const localizedUrl = new URL(localizedLandingPages[requestedLocale], window.location.href);
+    localizedUrl.search = window.location.search;
+    localizedUrl.hash = window.location.hash;
+    disablePageTransitions('all');
+    window.location.replace(localizedUrl.href);
+    return;
+  }
   const navHrefs = [
     localizedLandingPages[currentLang] || 'index.html',
     'home.html', 'ask.html', 'memory.html', 'life.html', 'agents.html', 'settings.html'
@@ -149,16 +167,28 @@
     const sfx = LOCALE_SUFFIX[locale];
     return sfx ? `${docName}-${sfx}.html` : `${docName}.html`;
   };
+  const landingHref = isLandingPage ? '' : navHrefs[0];
   const marketingLinks = [
     { href: 'product.html', label: marketingNavLabels[currentLang][0] },
     { href: 'benchmarks.html', label: marketingNavLabels[currentLang][1] },
     { href: 'download.html', label: marketingNavLabels[currentLang][2] },
-    { href: 'home.html', label: marketingNavLabels[currentLang][3] },
-    { href: `${navHrefs[0]}#chip-performance`, label: marketingNavLabels[currentLang][4] },
+    { href: `${landingHref}#live-sandbox`, label: marketingNavLabels[currentLang][3] },
+    { href: `${landingHref}#chip-performance`, label: marketingNavLabels[currentLang][4] },
     { href: 'team.html', label: marketingNavLabels[currentLang][5] },
     { href: 'pricing.html', label: marketingNavLabels[currentLang][6] }
   ];
-  const links = isMarketingPage
+  // Keep utility controls available in the footer on public Horizon pages.
+  const horizonNav = {
+    'zh-cn': ['在线体验', '下载 Mac 版', '返回顶部', '帮助中心', '联系我们', '工作台'],
+    'zh-hk': ['線上體驗', '下載 Mac 版', '返回頂部', '幫助中心', '聯絡我們', '工作台'],
+    'zh-tw': ['線上體驗', '下載 Mac 版', '回到頂端', '說明中心', '聯絡我們', '工作區'],
+    en: ['Try ATLAS', 'Get for Mac', 'Back to top', 'Help', 'Contact', 'Workspace'],
+    ja: ['体験する', 'Mac 版を入手', 'トップへ', 'ヘルプ', 'お問い合わせ', 'ワークスペース'],
+    ko: ['체험하기', 'Mac용 다운로드', '맨 위로', '도움말', '문의', '워크스페이스']
+  }[currentLang];
+  const links = horizon
+    ? [marketingLinks[0], { ...marketingLinks[3], label: horizonNav[0] }, marketingLinks[6], marketingLinks[5]]
+    : isMarketingPage
     ? marketingLinks
     : navHrefs.map((href, index) => ({ href, label: navLabels[currentLang][index] }));
 
@@ -253,12 +283,12 @@
 
   nav.className = 'global-nav';
   const navigationCopy = {
-    'zh-cn': { nav: '主导航', home: 'ATLAS 首页', open: '打开导航菜单', close: '关闭导航菜单', cta: '开始体验' },
-    'zh-hk': { nav: '主導覽', home: 'ATLAS 首頁', open: '開啟導覽選單', close: '關閉導覽選單', cta: '開始體驗' },
-    'zh-tw': { nav: '主導覽', home: 'ATLAS 首頁', open: '開啟導覽選單', close: '關閉導覽選單', cta: '開始體驗' },
-    en: { nav: 'Main navigation', home: 'ATLAS home', open: 'Open navigation menu', close: 'Close navigation menu', cta: 'Get started' },
-    ja: { nav: 'メインナビゲーション', home: 'ATLAS ホーム', open: 'メニューを開く', close: 'メニューを閉じる', cta: '利用を開始' },
-    ko: { nav: '주요 탐색', home: 'ATLAS 홈', open: '탐색 메뉴 열기', close: '탐색 메뉴 닫기', cta: '시작하기' }
+    'zh-cn': { nav: '主导航', home: 'ATLAS 首页', open: '打开导航菜单', close: '关闭导航菜单', cta: '注册' },
+    'zh-hk': { nav: '主導覽', home: 'ATLAS 首頁', open: '開啟導覽選單', close: '關閉導覽選單', cta: '註冊' },
+    'zh-tw': { nav: '主導覽', home: 'ATLAS 首頁', open: '開啟導覽選單', close: '關閉導覽選單', cta: '註冊' },
+    en: { nav: 'Main navigation', home: 'ATLAS home', open: 'Open navigation menu', close: 'Close navigation menu', cta: 'Sign up' },
+    ja: { nav: 'メインナビゲーション', home: 'ATLAS ホーム', open: 'メニューを開く', close: 'メニューを閉じる', cta: '新規登録' },
+    ko: { nav: '주요 탐색', home: 'ATLAS 홈', open: '탐색 메뉴 열기', close: '탐색 메뉴 닫기', cta: '회원가입' }
   }[currentLang];
   nav.setAttribute('aria-label', navigationCopy.nav);
 
@@ -389,9 +419,48 @@
   // 移动端菜单切换
   const toggle = nav.querySelector('.atlas-menu-toggle');
   const panel = nav.querySelector('.atlas-nav-panel');
-  const mobileNavQuery = window.matchMedia('(max-width: 1080px)');
+  const mobileNavQuery = window.matchMedia(horizon ? '(max-width: 880px)' : '(max-width: 1080px)');
+  const login = nav.querySelector('.atlas-login-link');
+  const right = nav.querySelector('.atlas-nav-right');
+  if (horizon) {
+    nav.id = 'hz-nav';
+    const brand = nav.querySelector('.atlas-brand');
+    brand.innerHTML = '<img src="assets/img/atlas-horizon/wordmark.svg" width="106" height="20" alt="ATLAS">';
+    if (isLandingPage) brand.setAttribute('href', '#top');
+    const download = document.createElement('a');
+    download.className = 'hz-get';
+    download.href = slug === 'download' ? '#macos-download' : 'download.html';
+    download.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15.5V19c0 1 .6 1.5 1.5 1.5h13c.9 0 1.5-.5 1.5-1.5v-3.5"/></svg>${horizonNav[1]}`;
+    right.insertBefore(download, toggle);
+    const tools = nav.querySelector('.atlas-nav-actions');
+    const foot = document.createElement('footer');
+    foot.className = 'hz-foot atlas-no-reveal';
+    foot.innerHTML = `<div class="hz-foot-row">
+      <a class="hz-brand" href="${navHrefs[0]}" aria-label="${navigationCopy.home}">${brand.innerHTML}</a>
+      <nav aria-label="${navigationCopy.nav}">
+        <a href="home.html">${horizonNav[5]}</a>
+        <a href="help-center.html">${horizonNav[3]}</a>
+        <a href="contact.html">${horizonNav[4]}</a>
+        <a href="benchmarks.html">${marketingNavLabels[currentLang][1]}</a>
+      </nav>
+      <a class="hz-up" href="#top" aria-label="${horizonNav[2]}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m7 7-7-7-7 7"/></svg></a>
+    </div>`;
+    document.body.insertBefore(foot, document.querySelector('body > .site-legal-footer'));
+    tools.classList.add('hz-tools');
+    foot.appendChild(tools);
+  }
 
   function setMenu(open) {
+    if (horizon && login) {
+      // Put the expanded links directly after the menu button in the tab order.
+      if (mobileNavQuery.matches && login.parentElement !== panel) {
+        right.after(panel);
+        panel.appendChild(login);
+      } else if (!mobileNavQuery.matches && login.parentElement !== right) {
+        right.before(panel);
+        right.prepend(login);
+      }
+    }
     nav.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? navigationCopy.close : navigationCopy.open);
@@ -400,6 +469,8 @@
     } else {
       panel.removeAttribute('aria-hidden');
     }
+    // A closing panel stays visible during its fade, but must leave the Tab order at once.
+    if (horizon) panel.inert = mobileNavQuery.matches && !open;
     panel.style.setProperty('--atlas-menu-state', open ? '1' : '0');
     document.body.style.overflow = open ? 'hidden' : '';
   }
@@ -414,6 +485,29 @@
   nav.querySelectorAll('.atlas-nav-link').forEach((link) => {
     link.addEventListener('click', () => setMenu(false));
   });
+
+  if (horizon) {
+    // Keyboards that skip links on Tab can still operate the compact menu.
+    toggle.addEventListener('click', (event) => {
+      if (!event.detail && nav.classList.contains('is-open')) {
+        panel.querySelector('a')?.focus({ preventScroll: true });
+      }
+    });
+    nav.addEventListener('keydown', (event) => {
+      if (!mobileNavQuery.matches || !['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+      if (event.target !== toggle && !panel.contains(event.target)) return;
+      event.preventDefault();
+      setMenu(true);
+      const items = Array.from(panel.querySelectorAll('a:not([hidden])'));
+      const idx = items.indexOf(event.target);
+      const next = event.key === 'ArrowDown' ? idx + 1 : idx <= 0 ? items.length - 1 : idx - 1;
+      items[next % items.length]?.focus();
+    });
+    nav.querySelector('.hz-get').addEventListener('click', () => setMenu(false));
+    nav.addEventListener('focusout', (event) => {
+      if (event.relatedTarget && !nav.contains(event.relatedTarget) && nav.classList.contains('is-open')) setMenu(false);
+    });
+  }
 
   // 点击外部关闭菜单
   document.addEventListener('click', (e) => {
@@ -437,11 +531,20 @@
   if (regionBtn && regionDropdown) {
     const regionLocales = ['zh-cn', 'zh-hk', 'zh-tw', 'zh-cn', 'zh-cn', 'ja', 'ko', 'en', 'en', 'en'];
     const legalDocBase = legalDocMatch ? legalDocMatch[1].toLowerCase() : null;
-    regionDropdown.querySelectorAll('a.region-item').forEach((item, index) => {
+    const regionItems = regionDropdown.querySelectorAll('a.region-item');
+    function updateHorizonLink(item, index) {
       const targetLocale = regionLocales[index] || 'en';
-      if (isLocalizedLandingPage) {
-        const targetLanding = localizedLandingPages[targetLocale] || 'index.html';
-        item.href = `${targetLanding}?lang=${targetLocale}`;
+      const file = isLocalizedLandingPage ? localizedLandingPages[targetLocale] : page;
+      const params = new URLSearchParams(window.location.search);
+      params.set('lang', targetLocale);
+      item.href = `${file}?${params}${window.location.hash}`;
+    }
+    regionItems.forEach((item, index) => {
+      const targetLocale = regionLocales[index] || 'en';
+      if (horizon) {
+        updateHorizonLink(item, index);
+      } else if (isLocalizedLandingPage) {
+        item.href = `${localizedLandingPages[targetLocale]}?lang=${targetLocale}`;
       } else if (legalDocBase) {
         item.href = `${localizedLegalFile(legalDocBase, targetLocale)}?lang=${targetLocale}`;
       } else {
@@ -454,17 +557,34 @@
       });
     });
 
+    function setRegionOpen(open) {
+      // In-page navigation uses pushState, which does not fire hashchange.
+      if (open && horizon) regionItems.forEach(updateHorizonLink);
+      if (horizon) regionDropdown.inert = !open;
+      regionDropdown.classList.toggle('show', open);
+      regionBtn.setAttribute('aria-expanded', String(open));
+    }
+
     regionBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const isExpanded = regionDropdown.classList.toggle('show');
-      regionBtn.setAttribute('aria-expanded', String(isExpanded));
+      setRegionOpen(!regionDropdown.classList.contains('show'));
     });
 
-    document.addEventListener('click', () => {
-      regionDropdown.classList.remove('show');
-      regionBtn.setAttribute('aria-expanded', 'false');
-    });
+    document.addEventListener('click', () => setRegionOpen(false));
 
+    if (horizon) {
+      setRegionOpen(false);
+      const selector = regionBtn.closest('.region-selector');
+      selector.addEventListener('focusout', (event) => {
+        if (event.relatedTarget && !selector.contains(event.relatedTarget)) setRegionOpen(false);
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && regionDropdown.classList.contains('show')) {
+          setRegionOpen(false);
+          regionBtn.focus();
+        }
+      });
+    }
     regionDropdown.addEventListener('click', (e) => {
       e.stopPropagation();
     });
@@ -987,6 +1107,7 @@
       osStyles.href = 'assets/css/atlas-dynamic-os.css?v=20261211d';
       document.head.appendChild(osStyles);
     }
+    if (horizon) disablePageTransitions('(prefers-reduced-motion: reduce)');
     const appendScriptOnce = (selector, src, onDone) => {
       const existing = document.querySelector(selector);
       if (existing) {
@@ -1010,9 +1131,9 @@
         appendScriptOnce('script[src*="atlas-fx.js"]', 'assets/js/atlas-fx.js?v=20261204e');
       }
       if (!window.ATLAS_I18N) {
-        appendScriptOnce('script[src*="atlas-site-i18n.js"]', 'assets/js/atlas-site-i18n.js?v=20261204e');
+        appendScriptOnce('script[src*="atlas-site-i18n.js"]', 'assets/js/atlas-site-i18n.js?v=20261218-h1');
       }
-      appendScriptOnce('script[src*="atlas-command-palette.js"]', 'assets/js/atlas-command-palette.js?v=20261211d');
+      appendScriptOnce('script[src*="atlas-command-palette.js"]', 'assets/js/atlas-command-palette.js?v=20261218-h1');
       appendScriptOnce('script[src*="atlas-highcraft-ui.js"]', 'assets/js/atlas-highcraft-ui.js?v=20261206-ui3');
       if (document.querySelector('[data-atlas-reflective-pass]')) {
         appendScriptOnce('script[src*="atlas-reflective-pass.js"]', 'assets/js/atlas-reflective-pass.js?v=20261204e');
@@ -1024,7 +1145,7 @@
     const loadStateEngine = () => {
       if (!window.AtlasOS && !document.querySelector('script[src*="atlas-os-state.js"]')) {
         const stateScript = document.createElement('script');
-        stateScript.src = 'assets/js/atlas-os-state.js?v=20261211d';
+        stateScript.src = 'assets/js/atlas-os-state.js?v=20261218-h1';
         stateScript.onload = loadInteractiveModules;
         document.body.appendChild(stateScript);
       } else {
@@ -1078,7 +1199,7 @@
                   ensureScript(
                     () => Boolean(window.AtlasSupport),
                     'script[src*="atlas-support.js"]',
-                    'assets/js/atlas-support.js?v=20261211e',
+                    'assets/js/atlas-support.js?v=20261218-h1',
                     () => {}
                   );
                 }

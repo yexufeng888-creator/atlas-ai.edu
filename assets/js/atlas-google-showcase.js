@@ -1605,7 +1605,7 @@ router.select(task: "멀티 디바이스 증분 동기화 상태 머신 감사")
       const tableBodyEl = root.querySelector('[data-quota-tbody]');
       const fxStatusEl = root.querySelector('[data-fx-status-line]');
       const billingBtns = Array.from(root.querySelectorAll('[data-billing-cycle]'));
-      const currencyBtns = Array.from(root.querySelectorAll('[data-currency]'));
+      const currencySelect = root.querySelector('[data-currency-select]');
 
       const settleCaption = (fx) => {
         if (!fx || fx.usdAmount === 0) return '';
@@ -1621,80 +1621,58 @@ router.select(task: "멀티 디바이스 증분 동기화 상태 머신 감사")
       };
 
       const render = () => {
-        billingBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.billingCycle === billing));
-        currencyBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.currency === currency));
+        billingBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.billingCycle === billing)));
+        if (currencySelect) currencySelect.value = currency;
 
         if (fxStatusEl && fxApi) {
           fxStatusEl.textContent = fxApi.formatRateLine(currency, _showcaseLoc);
         }
 
-        if (gridEl) {
-          gridEl.innerHTML = LOCALIZED_PRICING_TIERS.map((tier) => {
-            const fx = fxApi ? fxApi.convertPlan(tier.id, billing, currency) : null;
-            const price = fx
-              ? fx.formatted
-              : (billing === 'monthly'
-                ? (currency === 'cny' ? tier.monthlyCNY : tier.monthlyUSD)
-                : (currency === 'cny' ? tier.annualCNY : tier.annualUSD));
-            const suffix = tier.id === 'free'
-              ? ''
-              : (billing === 'monthly' ? _S.perMonth : _S.perYear);
-            const equivText = fx ? settleCaption(fx) : '';
-            const badgeHtml = tier.badge
-              ? `<span class="atlas-tier-badge">${tier.badge}</span>`
-              : '';
-            const cardClass = tier.featured
-              ? 'atlas-tier-card atlas-tier-card--featured'
-              : 'atlas-tier-card';
-            const settleCur = fx ? fx.settlementCurrency : (currency === 'cny' ? 'cny' : 'usd');
-            const href = tier.id === 'enterprise'
-              ? 'contact.html?topic=team'
-              : (tier.id === 'free'
-                ? 'signup.html'
-                : `checkout.html?tier=${encodeURIComponent(tier.id)}&billing=${encodeURIComponent(billing)}&currency=${encodeURIComponent(settleCur)}&display_currency=${encodeURIComponent(currency)}`);
-            const ctaText = tier.id === 'free'
-              ? _S.freeCta
-              : (tier.id === 'enterprise' ? _S.enterpriseCta : _S.subscribeCta(tier.name));
+        // One offer per tier feeds the comparison, the seven-plan list and the quota table.
+        const offers = LOCALIZED_PRICING_TIERS.map((tier) => {
+          const fx = fxApi ? fxApi.convertPlan(tier.id, billing, currency) : null;
+          const price = fx
+            ? fx.formatted
+            : (billing === 'monthly'
+              ? (currency === 'cny' ? tier.monthlyCNY : tier.monthlyUSD)
+              : (currency === 'cny' ? tier.annualCNY : tier.annualUSD));
+          const suffix = tier.id === 'free'
+            ? ''
+            : (billing === 'monthly' ? _S.perMonth : _S.perYear);
+          const equivText = fx ? settleCaption(fx) : '';
+          const settleCur = fx ? fx.settlementCurrency : (currency === 'cny' ? 'cny' : 'usd');
+          const href = tier.id === 'enterprise'
+            ? 'contact.html?topic=team'
+            : (tier.id === 'free'
+              ? 'signup.html'
+              : `checkout.html?tier=${encodeURIComponent(tier.id)}&billing=${encodeURIComponent(billing)}&currency=${encodeURIComponent(settleCur)}&display_currency=${encodeURIComponent(currency)}`);
+          const ctaText = tier.id === 'free'
+            ? _S.freeCta
+            : (tier.id === 'enterprise' ? _S.enterpriseCta : _S.subscribeCta(tier.name));
+          return { ...tier, price, suffix, equivText, href, ctaText };
+        });
 
-            return `
-              <article class="${cardClass}">
-                ${badgeHtml}
-                <div>
-                  <h3 style="margin:0 0 .25rem;font-size:1.18rem;font-weight:750;">${tier.name}</h3>
-                  <p style="margin:0 0 .9rem;font-size:.82rem;color:var(--g-subtle);min-height:2.4em;">${tier.tagline}</p>
-                  <div class="atlas-tier-price">${price}<small>${suffix}</small></div>
-                  ${equivText ? `<div style="margin-top:.2rem;font-size:.73rem;color:var(--g-subtle);font-weight:500;">${equivText}</div>` : ''}
-                  <div style="margin:.7rem 0;padding:.45rem .65rem;border-radius:10px;background:var(--g-surface-muted);font-size:.78rem;font-weight:650;color:var(--g-primary);">
-                    ${tier.tokens} · ${tier.reasoning}
-                  </div>
-                  <ul class="atlas-tier-list">
-                    <li>${tier.chats}</li>
-                    <li>${tier.agents}</li>
-                    <li>${tier.memoryLimit}</li>
-                    <li>${tier.ocrLimit}</li>
-                    ${tier.highlights.slice(0, 2).map((h) => `<li>${h}</li>`).join('')}
-                  </ul>
-                </div>
-                <a href="${href}" class="${tier.featured ? 'atlas-g-btn-primary' : 'atlas-g-btn-secondary'}" style="justify-content:center;width:100%;box-sizing:border-box;">
-                  ${ctaText}
-                </a>
-              </article>
-            `;
-          }).join('');
+        if (gridEl) {
+          gridEl.innerHTML = offers.map((tier) => `
+            <article class="atlas-tier-card" data-tier-id="${tier.id}">
+              <h3>${tier.name}</h3>
+              <div class="atlas-tier-price">${tier.price}<small>${tier.suffix}</small></div>
+              <div class="hz-tier-quota">${tier.tokens}</div>
+              <div class="hz-tier-depth">${tier.reasoning}</div>
+              <a class="hz-add" href="#compare" data-compare-tier="${tier.id}"></a>
+              <a class="hz-subscribe" href="${tier.href}">${tier.ctaText}</a>
+            </article>
+          `).join('');
         }
 
+        root.dispatchEvent(new CustomEvent('atlas:offers', { detail: { offers, billing, currency } }));
+
         if (tableBodyEl) {
-          tableBodyEl.innerHTML = LOCALIZED_PRICING_TIERS.map((tier) => {
-            const fx = fxApi ? fxApi.convertPlan(tier.id, billing, currency) : null;
-            const price = fx
-              ? fx.formatted
-              : (billing === 'monthly'
-                ? (currency === 'cny' ? tier.monthlyCNY : tier.monthlyUSD)
-                : (currency === 'cny' ? tier.annualCNY : tier.annualUSD));
+          tableBodyEl.innerHTML = offers.map((tier) => {
             return `
               <tr>
                 <td><strong>${tier.name}</strong></td>
-                <td>${price}</td>
+                <td>${tier.price}${tier.suffix}</td>
                 <td>${tier.tokens}</td>
                 <td>${tier.chats}</td>
                 <td>${tier.agents}</td>
@@ -1714,13 +1692,13 @@ router.select(task: "멀티 디바이스 증분 동기화 상태 머신 감사")
           render();
         });
       });
-      currencyBtns.forEach((b) => {
-        b.addEventListener('click', () => {
-          currency = b.dataset.currency || 'usd';
+      if (currencySelect) {
+        currencySelect.addEventListener('change', () => {
+          currency = currencySelect.value || 'usd';
           if (fxApi) fxApi.setPreferredCurrency(currency);
           render();
         });
-      });
+      }
 
       if (fxApi && typeof fxApi.subscribe === 'function') {
         fxApi.subscribe(() => render());
