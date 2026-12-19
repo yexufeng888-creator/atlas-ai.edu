@@ -1094,14 +1094,14 @@
   }
   if (!document.querySelector('script[src*="atlas-nav-account.js"]')) {
     const accountScript = document.createElement('script');
-    accountScript.src = 'assets/js/atlas-nav-account.js?v=20261211b';
+    accountScript.src = 'assets/js/atlas-nav-account.js?v=20261219-p2';
     document.body.appendChild(accountScript);
   }
 
 
   // 加载 ATLAS 动态 OS 核心状态层、全局 ⌘K 命令中心与高定交互引擎
   if (!/^(test|debug)-/.test(slug)) {
-    if (!document.querySelector('link[href*="atlas-dynamic-os.css"], link[href*="horizon-home-main.bundle.css"]')) {
+    if (!document.querySelector('link[href*="atlas-dynamic-os.css"], link[href*="horizon-home-main.bundle.css"], link[href*="horizon-pricing-base.bundle.css"]')) {
       const osStyles = document.createElement('link');
       osStyles.rel = 'stylesheet';
       osStyles.href = 'assets/css/atlas-dynamic-os.css?v=20261211d';

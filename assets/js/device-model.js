@@ -214,7 +214,7 @@
   const description = stage.querySelector('[data-phone-description]');
   const hint = stage.querySelector('[data-phone-hint]');
   const toggle = stage.querySelector('[data-phone-animation-toggle]');
-  const modelViewerRuntime = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js';
+  const modelViewerRuntime = 'assets/js/vendor/model-viewer.min.js?v=4.1.0';
   const modelViewerIntegrity = 'sha384-T4vc5AP9W2o3EVVQC6Is5mbKqFE2eysxg1XHwaZLquK0SjtY+4cLHoN3j1mK/MmB';
   let activeModel = models[viewer.dataset.modelKind];
   let selectionVersion = 0;
@@ -428,7 +428,6 @@
     script.type = 'module';
     script.src = modelViewerRuntime;
     script.integrity = modelViewerIntegrity;
-    script.crossOrigin = 'anonymous';
     let runtimeLoaded = false;
     const handleRuntimeFail = (event) => {
       if (runtimeLoaded) return;

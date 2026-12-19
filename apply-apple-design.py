@@ -271,12 +271,7 @@ def process_page(filepath):
             modified = True
             print(f"  ✓ 添加了 Apple 风格样式")
 
-    # 2. 确保有 Inter 字体
-    if 'fonts.googleapis.com' not in content and 'Inter' not in content:
-        font_link = '    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">\n'
-        content = content.replace('<head>', '<head>\n' + font_link)
-        modified = True
-        print(f"  ✓ 添加了 Inter 字体")
+    # System font stack is used to avoid blocked external Google Fonts in mainland China.
 
     # 3. 保存文件
     if modified:

@@ -142,7 +142,7 @@
             return null;
         }
         await loadScript(
-            'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
+            'assets/js/vendor/supabase.min.js?v=2.120.1',
             () => Boolean(window.supabase?.createClient)
         );
 

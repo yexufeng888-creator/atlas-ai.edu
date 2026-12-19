@@ -848,10 +848,10 @@ function createAttachmentError(message, cause) {
 
 async function getPdfJs() {
     if (!pdfJsPromise) {
-        pdfJsPromise = import(`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/build/pdf.mjs`)
+        pdfJsPromise = import(`./vendor/pdf.min.mjs?v=${PDFJS_VERSION}`)
             .then((pdfjs) => {
                 pdfjs.GlobalWorkerOptions.workerSrc =
-                    `https://unpkg.com/pdfjs-dist@${PDFJS_VERSION}/build/pdf.worker.mjs`;
+                    `assets/js/vendor/pdf.worker.min.mjs?v=${PDFJS_VERSION}`;
                 return pdfjs;
             })
             .catch((error) => {
