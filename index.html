@@ -21,9 +21,6 @@
     <meta name="twitter:card" content="summary_large_image">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ATLAS","url":"https://wwwatlasai.com/","inLanguage":"zh-CN"}</script>
     <title>ATLAS — 个人智能操作系统</title>
-    <link rel="preload" as="script" href="assets/js/atlas-sync-core.js?v=20261203f">
-    <link rel="preload" as="script" href="assets/js/atlas-os-state.js?v=20261218-h1">
-    <link rel="preload" as="script" href="assets/js/atlas-command-palette.js?v=20261218-h1">
     <meta name="theme-color" content="#040509">
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
     <link rel="stylesheet" href="assets/css/horizon-home-base.bundle.css?v=20261219-p1">
@@ -437,10 +434,13 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="assets/css/horizon-home-main.bundle.css?v=20261219-p1">
+    <link rel="stylesheet" href="assets/css/horizon-home-main.bundle.css?v=20261222-1">
+    <link rel="preload" as="script" fetchpriority="low" href="assets/js/atlas-sync-core.js?v=20261203f">
+    <link rel="preload" as="script" fetchpriority="low" href="assets/js/atlas-os-state.js?v=20261218-h1">
+    <link rel="preload" as="script" fetchpriority="low" href="assets/js/atlas-command-palette.js?v=20261218-h1">
     <script defer src="assets/js/atlas-horizon.js?v=20261218-h1"></script>
-    <script defer src="assets/js/atlas-horizon-sky.js?v=20261219-p1"></script>
-    <script defer src="assets/js/atlas-horizon-home.js?v=20261218-h1"></script>
+    <script defer src="assets/js/atlas-horizon-sky.js?v=20261222-1"></script>
+    <script defer src="assets/js/atlas-horizon-home.js?v=20261222-1"></script>
 </head>
 <body class="has-global-nav page-index atlas-marketing-home" data-horizon="home">
 <nav class="global-nav"></nav>
@@ -484,11 +484,30 @@
                 <h2 id="live-sandbox-title">一句话，<br>安排好今天</h2>
                 <p id="hz-prompt">试着把评审改到 16:00，看看日程怎么变。</p>
                 <div class="hz-entry">
+                    <a class="hz-snapshot" href="#top" title="回到地平线">
+                        <time datetime="14:00">14:00</time><span>原型评审</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+                    </a>
                     <div class="hz-field-header">
                         <label for="atlas-sandbox-textarea">告诉 ATLAS</label>
                         <button class="hz-reset" type="button" hidden>还原示例</button>
                     </div>
                     <textarea data-sandbox-input rows="2" placeholder="试着写下今天的一件事" maxlength="200" id="atlas-sandbox-textarea" aria-describedby="hz-prompt hz-caution">今天 14:00 和林峰评审原型，提前整理访谈记录</textarea>
+                    <div class="hz-materials" role="group" aria-label="示例资料">
+                        <div class="hz-files">
+                            <button type="button" data-hz-file="design" disabled aria-expanded="false" aria-controls="hz-design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 9h18M9 9v10"/></svg>原型设计稿</button>
+                            <button type="button" data-hz-file="notes" disabled aria-expanded="false" aria-controls="hz-notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM13 3v5h5M9 12h6m-6 4h4"/></svg>上次评审纪要</button>
+                        </div>
+                        <div class="hz-reference" id="hz-design" hidden>
+                            <svg class="hz-wireframe" viewBox="0 0 94 70" aria-hidden="true">
+                                <rect x="1" y="1" width="92" height="68" rx="6"/><path d="M1 12h92M8 7h10m55 0h12M31 23h32M35 29h24M9 61Q47 46 85 61"/>
+                                <rect x="36" y="36" width="22" height="7" rx="3.5"/><circle cx="47" cy="53.5" r="2"/><circle cx="22" cy="57" r="2"/><circle cx="72" cy="57" r="2"/>
+                            </svg>
+                            <div><b>示例资料 · 首页设计 · 第二稿</b><p>把体验入口放在标题下方，点选时间即可查看安排。</p></div>
+                        </div>
+                        <div class="hz-reference" id="hz-notes" hidden>
+                            <div><b>示例资料 · 上次结论</b><p>保留首页试用入口。改期要先让用户确认，并提供撤销。</p></div>
+                        </div>
+                    </div>
                     <div class="hz-entry-bottom">
                         <span id="hz-state" role="status" aria-live="polite"></span>
                         <button type="button" class="hz-pill hz-confirm" disabled>确认安排</button>
@@ -499,12 +518,12 @@
                         <a href="#overview" hidden>查看工作台预览</a>
                     </div>
                 </div>
-                <p class="hz-note" id="hz-caution">确认只更新示例。选择「保存到工作台」后才会写入数据。</p>
+                <p class="hz-note" id="hz-caution">改期只更新网页示例。选择「保存到工作台」后才会写入数据。</p>
                 <div class="hz-shortcuts" role="group" aria-label="选择示例">
                     <button type="button" data-sandbox-preset="下周五 14:00 和林峰评审原型，提前整理访谈记录" disabled>产品评审</button>
                     <button type="button" data-sandbox-preset="记住我喜欢先看结论，再看分析过程" disabled>个人偏好</button>
                     <button type="button" data-sandbox-preset="明天上午 10:00 去图书馆还书" disabled>日常待办</button>
-                    <button type="button" data-open-product-film>观看产品演示</button>
+                    <button type="button" data-open-product-film aria-haspopup="dialog">观看产品演示</button>
                 </div>
                 <noscript><p>需要 JavaScript 才能互动。</p></noscript>
             </div>
@@ -527,6 +546,7 @@
                 <div id="hz-insight" aria-live="polite" aria-atomic="true" data-pref-memory="你习惯先看结论，再了解分析过程。">
                     <div class="hz-source-name"><svg class="memory-symbol" aria-hidden="true" viewBox="0 0 28 28"><ellipse cx="14" cy="14" rx="12" ry="6" transform="rotate(-36 14 14)"/><ellipse cx="14" cy="14" rx="12" ry="6" transform="rotate(36 14 14)"/></svg>相关记忆</div>
                     <p data-sandbox-memories>林峰负责设计。评审前，和他一起确认交互终稿。</p>
+                    <p class="hz-decision"><b>上次结论</b> 改期前先确认，确认后可以撤销。</p>
                 </div>
             </div>
         </div>
@@ -563,12 +583,22 @@
         <div class="product-film-shell">
             <header class="product-film-header">
                 <div>
-                    <p class="product-film-kicker">ATLAS 产品演示 · 01—03</p>
+                    <p class="product-film-kicker">三幕故事板 · 非客户端实录</p>
                     <h2 id="product-film-title">让重要的事，自然发生。</h2>
                 </div>
                 <button class="product-film-close" type="button" data-film-close aria-label="关闭产品短片">×</button>
             </header>
 
+            <div class="hz-recording" hidden data-kicker="Mac 建站实录 · 中文界面" data-title="选定方案，再看审查结果" data-play="播放" data-replay="重播" data-unavailable="实录暂时无法播放">
+                <video data-mac-clip="assets/video/atlas-mac-review.mp4" width="1536" height="984" preload="none" playsinline muted aria-labelledby="product-film-title" aria-describedby="hz-film-caption"></video>
+                <p id="hz-film-caption" aria-live="polite" aria-atomic="true">
+                    <span data-cue="0">选中内置的「生成单文件极简网站」示例。</span>
+                    <span data-cue="2.06" hidden>ATLAS 读取示例要求，准备确认问题。</span>
+                    <span data-cue="4.03" hidden>查看推荐的代码交付方式。</span>
+                    <span data-cue="5.7" hidden>核对异常处理和自检清单，点击确认。</span>
+                    <span data-cue="7.4" hidden>ATLAS 返回架构分析和审查说明。</span>
+                </p>
+            </div>
             <div class="product-film-stage" aria-live="polite" aria-atomic="true">
                 <article class="film-scene is-active" data-film-scene="0">
                     <div class="film-scene-copy">
@@ -624,6 +654,7 @@
             </div>
 
             <footer class="product-film-controls">
+                <input type="range" data-film-seek aria-label="播放进度" min="0" max="12.13" step="0.1" value="0" hidden>
                 <div class="film-progress" role="group" aria-label="产品短片章节">
                     <button class="is-active" type="button" data-film-go="0" aria-label="第 1 幕：捕获" aria-current="step"></button>
                     <button type="button" data-film-go="1" aria-label="第 2 幕：理解"></button>
@@ -632,6 +663,7 @@
                 <div class="film-control-actions">
                     <span class="film-time" data-film-time>01 / 03</span>
                     <button class="film-play-toggle" type="button" data-film-toggle aria-pressed="false">暂停</button>
+                    <button type="button" data-film-expand aria-label="全屏观看" title="全屏观看" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/></svg></button>
                     <a class="film-start-link" href="signup.html">开始使用 <span aria-hidden="true">→</span></a>
                 </div>
             </footer>
@@ -1833,7 +1865,7 @@
 
     <script src="assets/js/atlas-shell.js?v=20261219-p2"></script>
     <script src="assets/js/atlas-scroll.js?v=20261218-h1"></script>
-    <script src="assets/js/product-film.js?v=20261204e"></script>
+    <script src="assets/js/product-film.js?v=20261222-1"></script>
     <script src="assets/js/homepage-workflow.js?v=20261214"></script>
     <script src="assets/js/device-model.js?v=20261219-p2"></script>
     <script src="assets/js/apple-atlas-video.js?v=20261204e"></script>

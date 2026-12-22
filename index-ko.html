@@ -21,9 +21,6 @@
     <meta name="twitter:card" content="summary_large_image">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ATLAS","url":"https://wwwatlasai.com/index-ko.html","inLanguage":"ko"}</script>
     <title>ATLAS — 개인 지능 운영 체제</title>
-    <link rel="preload" as="script" href="assets/js/atlas-sync-core.js?v=20261203f">
-    <link rel="preload" as="script" href="assets/js/atlas-os-state.js?v=20261218-h1">
-    <link rel="preload" as="script" href="assets/js/atlas-command-palette.js?v=20261218-h1">
     <meta name="theme-color" content="#040509">
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
     <link rel="stylesheet" href="assets/css/horizon-home-base.bundle.css?v=20261219-p1">
@@ -437,10 +434,13 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="assets/css/horizon-home-main.bundle.css?v=20261219-p1">
+    <link rel="stylesheet" href="assets/css/horizon-home-main.bundle.css?v=20261222-1">
+    <link rel="preload" as="script" fetchpriority="low" href="assets/js/atlas-sync-core.js?v=20261203f">
+    <link rel="preload" as="script" fetchpriority="low" href="assets/js/atlas-os-state.js?v=20261218-h1">
+    <link rel="preload" as="script" fetchpriority="low" href="assets/js/atlas-command-palette.js?v=20261218-h1">
     <script defer src="assets/js/atlas-horizon.js?v=20261218-h1"></script>
-    <script defer src="assets/js/atlas-horizon-sky.js?v=20261219-p1"></script>
-    <script defer src="assets/js/atlas-horizon-home.js?v=20261218-h1"></script>
+    <script defer src="assets/js/atlas-horizon-sky.js?v=20261222-1"></script>
+    <script defer src="assets/js/atlas-horizon-home.js?v=20261222-1"></script>
 </head>
 <body class="has-global-nav page-index atlas-marketing-home" data-horizon="home">
 <nav class="global-nav"></nav>
@@ -484,11 +484,30 @@
                 <h2 id="live-sandbox-title">한 문장으로<br>오늘 하루를 정리</h2>
                 <p id="hz-prompt">리뷰를 16:00로 변경해 보세요.</p>
                 <div class="hz-entry">
+                    <a class="hz-snapshot" href="#top" title="지평선으로 돌아가기">
+                        <time datetime="14:00">14:00</time><span>시안 검토</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+                    </a>
                     <div class="hz-field-header">
                         <label for="atlas-sandbox-textarea">ATLAS에 말하기</label>
                         <button class="hz-reset" type="button" hidden>예시 복원</button>
                     </div>
                     <textarea data-sandbox-input rows="2" placeholder="오늘 할 일을 입력하세요" maxlength="200" id="atlas-sandbox-textarea" aria-describedby="hz-prompt hz-caution">오늘 14:00 알렉스와 프로토타입 리뷰. 미리 인터뷰 기록 정리</textarea>
+                    <div class="hz-materials" role="group" aria-label="예시 자료">
+                        <div class="hz-files">
+                            <button type="button" data-hz-file="design" disabled aria-expanded="false" aria-controls="hz-design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 9h18M9 9v10"/></svg>프로토타입 시안</button>
+                            <button type="button" data-hz-file="notes" disabled aria-expanded="false" aria-controls="hz-notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM13 3v5h5M9 12h6m-6 4h4"/></svg>지난 검토 회의록</button>
+                        </div>
+                        <div class="hz-reference" id="hz-design" hidden>
+                            <svg class="hz-wireframe" viewBox="0 0 94 70" aria-hidden="true">
+                                <rect x="1" y="1" width="92" height="68" rx="6"/><path d="M1 12h92M8 7h10m55 0h12M31 23h32M35 29h24M9 61Q47 46 85 61"/>
+                                <rect x="36" y="36" width="22" height="7" rx="3.5"/><circle cx="47" cy="53.5" r="2"/><circle cx="22" cy="57" r="2"/><circle cx="72" cy="57" r="2"/>
+                            </svg>
+                            <div><b>예시 자료 · 홈 화면 · 2차 시안</b><p>제목 아래에 체험 버튼을 두고 시간을 선택하면 일정을 표시합니다.</p></div>
+                        </div>
+                        <div class="hz-reference" id="hz-notes" hidden>
+                            <div><b>예시 자료 · 지난 회의 결정 사항</b><p>홈 화면에서 바로 체험할 수 있게 합니다. 일정 변경 전에는 확인을 받고, 변경 후에는 되돌릴 수 있게 합니다.</p></div>
+                        </div>
+                    </div>
                     <div class="hz-entry-bottom">
                         <span id="hz-state" role="status" aria-live="polite"></span>
                         <button type="button" class="hz-pill hz-confirm" disabled>일정 확인</button>
@@ -499,12 +518,12 @@
                         <a href="#overview" hidden>미리보기 열기</a>
                     </div>
                 </div>
-                <p class="hz-note" id="hz-caution">확인하면 예시에만 반영됩니다. 작업 공간에 저장하려면 따로 저장을 선택하세요.</p>
+                <p class="hz-note" id="hz-caution">일정 변경은 웹 예시에만 반영됩니다. 작업 공간에 저장하려면 따로 저장을 선택하세요.</p>
                 <div class="hz-shortcuts" role="group" aria-label="예시 선택">
                     <button type="button" data-sandbox-preset="다음 주 금요일 14:00에 ATLAS 프로토타입 리뷰. 미리 사용자 인터뷰 기록 정리하기" disabled>제품 리뷰</button>
                     <button type="button" data-sandbox-preset="결론을 먼저 보고 분석을 읽는 걸 선호한다고 기억해 줘" disabled>선호</button>
                     <button type="button" data-sandbox-preset="내일 오전 10:00에 도서관에 책 반납하기" disabled>일상</button>
-                    <button type="button" data-open-product-film>데모 보기</button>
+                    <button type="button" data-open-product-film aria-haspopup="dialog">데모 보기</button>
                 </div>
                 <noscript><p>JavaScript를 켜면 체험할 수 있습니다.</p></noscript>
             </div>
@@ -527,6 +546,7 @@
                 <div id="hz-insight" aria-live="polite" aria-atomic="true" data-pref-memory="분석보다 결론을 먼저 보는 것을 선호합니다.">
                     <div class="hz-source-name"><svg class="memory-symbol" aria-hidden="true" viewBox="0 0 28 28"><ellipse cx="14" cy="14" rx="12" ry="6" transform="rotate(-36 14 14)"/><ellipse cx="14" cy="14" rx="12" ry="6" transform="rotate(36 14 14)"/></svg>관련 기억</div>
                     <p data-sandbox-memories>디자인 담당 알렉스와 리뷰 전에 최종 상호작용을 확인하세요.</p>
+                    <p class="hz-decision"><b>지난 회의 결정 사항</b> 일정 변경 전에는 확인을 받고 변경 후에는 되돌릴 수 있게 합니다.</p>
                 </div>
             </div>
         </div>
@@ -563,12 +583,22 @@
         <div class="product-film-shell">
             <header class="product-film-header">
                 <div>
-                    <p class="product-film-kicker">ATLAS 제품 필름 · 01—03</p>
+                    <p class="product-film-kicker">세 장면의 스토리보드 · 실제 앱 녹화가 아닙니다</p>
                     <h2 id="product-film-title">중요한 일이 자연스럽게 이어집니다.</h2>
                 </div>
                 <button class="product-film-close" type="button" data-film-close aria-label="제품 필름 닫기">×</button>
             </header>
 
+            <div class="hz-recording" hidden data-kicker="Mac 웹사이트 제작 녹화 · 중국어 화면" data-title="제안을 확인하고 검토 결과 보기" data-play="재생" data-replay="다시 보기" data-unavailable="녹화 영상을 재생할 수 없습니다">
+                <video data-mac-clip="assets/video/atlas-mac-review.mp4" width="1536" height="984" preload="none" playsinline muted aria-labelledby="product-film-title" aria-describedby="hz-film-caption"></video>
+                <p id="hz-film-caption" aria-live="polite" aria-atomic="true">
+                    <span data-cue="0">기본 예시에서 단일 페이지 웹사이트 만들기를 선택합니다.</span>
+                    <span data-cue="2.06" hidden>ATLAS가 요청을 읽고 확인할 질문을 정리합니다.</span>
+                    <span data-cue="4.03" hidden>추천 코드 전달 방식을 살펴봅니다.</span>
+                    <span data-cue="5.7" hidden>예외 처리와 자체 점검 항목을 검토하고 확정합니다.</span>
+                    <span data-cue="7.4" hidden>ATLAS가 구조 분석과 검토 결과를 보여 줍니다.</span>
+                </p>
+            </div>
             <div class="product-film-stage" aria-live="polite" aria-atomic="true">
                 <article class="film-scene is-active" data-film-scene="0">
                     <div class="film-scene-copy">
@@ -624,6 +654,7 @@
             </div>
 
             <footer class="product-film-controls">
+                <input type="range" data-film-seek aria-label="재생 위치" min="0" max="12.13" step="0.1" value="0" hidden>
                 <div class="film-progress" role="group" aria-label="제품 필름 챕터">
                     <button class="is-active" type="button" data-film-go="0" aria-label="1막: 캡처" aria-current="step"></button>
                     <button type="button" data-film-go="1" aria-label="2막: 이해"></button>
@@ -632,6 +663,7 @@
                 <div class="film-control-actions">
                     <span class="film-time" data-film-time>01 / 03</span>
                     <button class="film-play-toggle" type="button" data-film-toggle data-pause-label="일시정지" data-play-label="재생" aria-pressed="false">일시정지</button>
+                    <button type="button" data-film-expand aria-label="전체 화면" title="전체 화면" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/></svg></button>
                     <a class="film-start-link" href="signup.html">시작하기 <span aria-hidden="true">→</span></a>
                 </div>
             </footer>
@@ -1833,7 +1865,7 @@
 
     <script src="assets/js/atlas-shell.js?v=20261219-p2"></script>
     <script src="assets/js/atlas-scroll.js?v=20261218-h1"></script>
-    <script src="assets/js/product-film.js?v=20261204e"></script>
+    <script src="assets/js/product-film.js?v=20261222-1"></script>
     <script src="assets/js/homepage-workflow.js?v=20261214"></script>
     <script src="assets/js/device-model.js?v=20261219-p2"></script>
     <script src="assets/js/apple-atlas-video.js?v=20261204e"></script>

@@ -8,19 +8,46 @@
   const textureUrls=['earth_day.webp','earth_lights.webp','earth_clouds.webp'].map(name=>'assets/img/earth/'+name);
   const poster = root.querySelector('img');
   const mobilePoster = root.querySelector('source');
-  const showPoster = (phase) => {
-    if (canvas.classList.contains('rendered')) return;
-    const name=['morning','poster','evening'][Math.round(phase)] || 'poster';
-    const src='assets/img/atlas-horizon/'+name;
-    mobilePoster.srcset=src+'-sm.jpg';
-    poster.src=src+'.jpg';
-  };
-  window.addEventListener('atlas-moment',event=>showPoster(event.detail));
-  // Local files can have opaque image origins. Keep the same scenes without texture uploads.
-  if(location.protocol==='file:' || navigator.connection?.saveData) return;
-  const gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'low-power'});
-  if(!gl) return;
-  const maxSize=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  const preview=root.closest('main').querySelector('.hz-snapshot');
+  const portrait=matchMedia(mobilePoster.media);
+  const compact=matchMedia('(max-width: 800px), (pointer: coarse)');
+  const connection=navigator.connection;
+  let reduced=motion.matches,small=compact.matches;
+  const staticScene=()=>reduced||small||location.protocol==='file:'||
+    connection?.saveData||/^(slow-)?2g$/.test(connection?.effectiveType)||
+    navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2;
+  const clamp=x=>Math.min(1,Math.max(0,x));
+  // Calibrate the original shader to the three times in the story. The order of
+  // the buttons is independent of this scale. 16:00 is exactly halfway to dusk.
+  const phaseFor=m=>m<=840?clamp((m-510)/330):1+clamp((m-840)/240);
+  const label=m=>[Math.floor(m/60),m%60].map(n=>String(n).padStart(2,'0')).join(':');
+  const art=m=>'assets/img/atlas-horizon/'+(m<675?'morning':m<900?'poster':m<1020?'afternoon':'evening');
+  const brightness=m=>1-.5*clamp(Math.max(510-m,m-1080)/220);
+  let minute=840,selectedMinute=840;
+  function syncPreview(){
+    if(!preview)return;
+    // A crop of the same picture, without a second renderer or a video.
+    const file=art(selectedMinute)+(portrait.matches?'-sm.jpg':'.jpg');
+    preview.style.setProperty('--hz-scene','url("'+new URL(file,document.baseURI).href+'")');
+    preview.style.setProperty('--hz-light',brightness(selectedMinute));
+    preview.dataset.time=label(selectedMinute);
+  }
+  function showPoster(){
+    const src=art(minute);
+    if(poster.getAttribute('src')!==src+'.jpg'){
+      // Change the active candidate first. Updating an unmatched <source>
+      // first can make WebKit/Blink request the previous fallback again.
+      if(portrait.matches)mobilePoster.srcset=src+'-sm.jpg';
+      poster.src=src+'.jpg';
+      if(!portrait.matches)mobilePoster.srcset=src+'-sm.jpg';
+    }
+    root.dataset.time=label(minute);
+    root.dataset.phase=phaseFor(minute).toFixed(3);
+    root.style.filter=brightness(minute)===1?'':'brightness('+brightness(minute)+')';
+  }
+  showPoster();
+  if(portrait.addEventListener)portrait.addEventListener('change',syncPreview);
+  let gl,maxSize,generation=0,loading=false,lost=false,unavailable=false,queued=false;
   let renderProgram;
   const stage=(type,source)=>{
     const shader=gl.createShader(type);
@@ -30,7 +57,7 @@
     gl.attachShader(renderProgram,shader);
     gl.deleteShader(shader);
   };
-  let current=1,target=1,from=1,duration=980,started=0,intro=1,time0=0,frame=0,visible=true,inView=true,ready=false;
+  let current=1,target=1,from=1,duration=980,started=0,intro=1,time0=0,frame=0,visible=!document.hidden,inView=!(window.IntersectionObserver),ready=false;
   const ease=t=>t*t*(3-2*t);
   const uniforms={};
   function render(){
@@ -51,15 +78,16 @@
   }
   function tick(now){
     frame=0;
-    if(!ready||!visible||!inView) return;
-    const f=motion.matches?1:Math.min(1,Math.max(0,(now-started)/duration));
+    if(!ready||!visible||!inView||staticScene())return;
+    const f=reduced?1:Math.min(1,Math.max(0,(now-started)/duration));
     current=from+(target-from)*ease(f);
-    intro=motion.matches?1:1-Math.pow(1-Math.min(1,Math.max(0,(now-time0)/2800)),3);
+    intro=reduced?1:1-Math.pow(1-Math.min(1,Math.max(0,(now-time0)/2800)),3);
     render();
+    if(!canvas.classList.contains('rendered')&&!gl.isContextLost())canvas.classList.add('rendered');
     if(f<1||intro<1) schedule();
   }
   function schedule(){
-    if(ready&&visible&&inView&&!frame)frame=requestAnimationFrame(tick);
+    if(ready&&visible&&inView&&!frame&&!staticScene())frame=requestAnimationFrame(tick);
   }
   function loadMap(img,name,i){
     gl.activeTexture(gl.TEXTURE0+i);
@@ -74,7 +102,7 @@
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.uniform1i(gl.getUniformLocation(renderProgram,name),i);
   }
-  function init(){
+  function init(token){
     renderProgram=gl.createProgram();
     stage(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}');
     stage(gl.FRAGMENT_SHADER,`
@@ -212,37 +240,88 @@ void main(){
       const img=new Image();
       img.onload=()=>resolve(img);img.onerror=reject;img.src=url;
     }))).then(maps=>{
+      if(token!==generation||gl.isContextLost())return;
       maps.forEach((img,i)=>loadMap(img,['dayMap','nightMap','clouds'][i],i));
+      loading=false;
       ready=true;
       time0=performance.now();
-      started=time0-991;current=target;from=target;
-      tick(time0);
-      canvas.classList.add('rendered');
-    }).catch(()=>{ ready=false;canvas.classList.remove('rendered');showPoster(target); });
+      started=time0-duration;current=target;from=target;
+      schedule();
+    }).catch(()=>{if(token===generation)fallback();});
   }
-  const boot=()=>{
-    if(ready)return;
-    try{init();}catch(error){console.warn(error);}
-  };
-  const scheduleBoot=()=>{
-    if('requestIdleCallback' in window) window.requestIdleCallback(boot,{timeout:1200});
+  function stop(){
+    if(frame)cancelAnimationFrame(frame);
+    frame=0;
+  }
+  function useStill(){
+    stop();
+    showPoster();
+    canvas.classList.remove('rendered');
+  }
+  function fallback(){
+    generation++;
+    ready=loading=false;
+    unavailable=true;
+    useStill();
+  }
+  function active(){
+    return visible&&inView&&!staticScene()&&!unavailable&&!lost;
+  }
+  function boot(){
+    queued=false;
+    if(ready||loading||!active())return;
+    try {
+      gl=gl||canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'low-power'});
+      if(!gl){fallback();return;}
+      maxSize=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+      loading=true;
+      init(++generation);
+    }catch{fallback();}
+  }
+  function resume(){
+    if(staticScene()){useStill();return;}
+    if(!active()){stop();return;}
+    if(ready){schedule();return;}
+    if(document.readyState!=='complete'||queued||loading)return;
+    queued=true;
+    if('requestIdleCallback' in window)window.requestIdleCallback(boot,{timeout:1200});
     else window.setTimeout(boot,200);
-  };
-  if(document.readyState==='complete') scheduleBoot();
-  else window.addEventListener('load',scheduleBoot,{once:true});
-  canvas.addEventListener('webglcontextlost',ev=>{
-    ev.preventDefault();ready=false;canvas.classList.remove('rendered');
+  }
+  canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();
+    lost=true;generation++;ready=loading=false;
+    useStill();
   });
-  canvas.addEventListener('webglcontextrestored',init);
+  canvas.addEventListener('webglcontextrestored',()=>{
+    lost=unavailable=false;
+    resume();
+  });
   window.addEventListener('atlas-moment',event=>{
-    if(target===event.detail)return;
-    target=event.detail;from=current;started=performance.now();duration=event.scrub?65:800;
+    const {minutes,scrub,selected}=event.detail;
+    if(!Number.isFinite(minutes))return;
+    minute=Math.round(minutes);
+    if(selected){selectedMinute=minute;syncPreview();}
+    // Keep the fallback current *under* WebGL, including during a transition.
+    showPoster();
+    const phase=phaseFor(minute);
+    if(target===phase)return;
+    target=phase;from=current;started=performance.now();duration=scrub?65:760;
     schedule();
   });
-  if(window.ResizeObserver) new ResizeObserver(schedule).observe(root);
-  if(window.IntersectionObserver)new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;schedule()}).observe(root);
-  document.addEventListener('visibilitychange',()=>{visible=!document.hidden;schedule();});
+  if(window.ResizeObserver)new ResizeObserver(schedule).observe(root);
+  // Native anchors leave a small strip under the sticky nav. It contains
+  // no visible Earth, so don't fetch textures or render for that strip.
+  if(window.IntersectionObserver)new IntersectionObserver(entries=>{
+    const entry=entries[entries.length-1];
+    inView=entry.isIntersecting&&entry.intersectionRatio>=.2;
+    resume();
+  },{threshold:[0,.2]}).observe(root);
+  document.addEventListener('visibilitychange',()=>{visible=!document.hidden;resume();});
   window.addEventListener('resize',schedule);
-  window.addEventListener('pageshow',schedule);
-  if(motion.addEventListener) motion.addEventListener('change',schedule);
+  window.addEventListener('pageshow',resume);
+  window.addEventListener('load',resume,{once:true});
+  motion.addEventListener('change',e=>{reduced=e.matches;resume();});
+  compact.addEventListener('change',e=>{small=e.matches;resume();});
+  connection?.addEventListener?.('change',resume);
+  resume();
 })();

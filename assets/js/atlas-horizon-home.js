@@ -10,6 +10,30 @@
   const cards=all('[data-item].hz-event');
   const input=$('[data-sandbox-input]');
   const reset=$('.hz-reset');
+  const snapshot=$('.hz-snapshot');
+  const materials=$('.hz-materials');
+  const files=all('[data-hz-file]');
+  const edit=t('修改','修改','Edit','編集','수정');
+  const cancel=t('取消','取消','Cancel','キャンセル','취소');
+  const returnLabel=snapshot.title;
+  const setFile=file=>{
+    files.forEach(button=>{
+      const active=button===file;
+      button.setAttribute('aria-expanded',String(active));
+      document.getElementById(button.getAttribute('aria-controls')).hidden=!active;
+    });
+  };
+  files.forEach(button=>button.addEventListener('click',()=>{
+    setFile(button.getAttribute('aria-expanded')==='true'?null:button);
+  }));
+  materials.addEventListener('keydown',event=>{
+    if(event.key!=='Escape')return;
+    const file=files.find(button=>button.getAttribute('aria-expanded')==='true');
+    if(!file)return;
+    event.stopPropagation();
+    setFile(null);
+    file.focus({preventScroll:true});
+  });
   const confirm=$('.hz-confirm');
   const save=$('.hz-save');
   const commit=$('[data-sandbox-commit]');
@@ -32,6 +56,10 @@
     text:card.dataset.example,
     time:links[i].querySelector('time').dateTime,
     caption:links[i].querySelector('span').textContent,
+    // Typed text is a draft. Commit and undo replace the same snapshot for
+    // the agenda, the horizon and the editor. No real workspace is involved.
+    applied:{text:card.dataset.example,confirmed:false},
+    history:[],
     confirmed:false
   }));
   const savedValues=new Set();
@@ -47,21 +75,33 @@
     ticks+=`M${i*10} ${y+3}l${(50-i)/50*len*.16} ${len}`;
   }
   $('#hz-ticks').setAttribute('d',ticks);
-  function paint(position,scrub=false){
-    timeline().forEach((link,index)=>{
-      if(index===Math.round(position)) link.setAttribute('aria-current','true');
+  function paint(index,minute,selected=false,scrub=false){
+    links.forEach((link,i)=>{
+      if(i===index)link.setAttribute('aria-current','true');
       else link.removeAttribute('aria-current');
     });
-    const event=new CustomEvent('atlas-moment',{detail:position});
-    event.scrub=scrub;
-    window.dispatchEvent(event);
+    window.dispatchEvent(new CustomEvent('atlas-moment',{detail:{minutes:minute,selected,scrub}}));
   }
-  function highlight(i){paint(timeline().indexOf(links[i]));}
+  const clockOf=link=>minutes(link.querySelector('time').dateTime);
+  function highlight(i,commit=false){
+    const link=links[i];
+    if(commit){
+      const stamp=link.querySelector('time').dateTime;
+      const name=link.querySelector('span').textContent;
+      const time=snapshot.querySelector('time');
+      time.dateTime=time.textContent=stamp;
+      snapshot.querySelector('span').textContent=name;
+      snapshot.setAttribute('aria-label',[stamp,name,returnLabel].join(' · '));
+      snapshot.hidden=false;
+    }
+    paint(i,clockOf(link),commit);
+  }
+  snapshot.addEventListener('click',()=>links[selected].focus({preventScroll:true}));
   function select(i){
     selected=i;
     input.value=data[i].text;
     if(workspace)render();
-    highlight(i);
+    else highlight(i,true);
   }
   let pointer=null;
   let suppressUntil=0;
@@ -94,10 +134,16 @@
       day.classList.add('is-scrubbing');
     }
     pointer.position=Math.min(2,Math.max(0,2*(event.clientX-pointer.left)/pointer.width));
-    paint(pointer.position,true);
+    const order=timeline(),left=Math.min(1,Math.floor(pointer.position));
+    const a=clockOf(order[left]),b=clockOf(order[left+1]);
+    const interpolated=a+(b-a)*(pointer.position-left);
+    paint(links.indexOf(order[Math.round(pointer.position)]),interpolated,false,true);
   });
   function release(event){
     if(event.pointerId!==pointer?.id)return;
+    // On touch the pressed <time> or dot has implicit capture. Its bubbling
+    // loss while capture transfers to the rail is not the end of the drag.
+    if(event.type==='lostpointercapture'&&event.target!==day)return;
     const position=pointer.position;
     pointer=null;
     day.classList.remove('is-scrubbing');
@@ -186,22 +232,25 @@
     const old=nodes.map(el=>el.getBoundingClientRect().top);
     sorted.forEach(el=>parent.append(el));
     if(nodes.includes(focus))focus.focus({preventScroll:true});
-    if(parent===day)highlight(selected);
-    else if(!motion.matches)nodes.forEach((el,j)=>{
+    if(parent!==day&&!motion.matches)nodes.forEach((el,j)=>{
       const dy=old[j]-el.getBoundingClientRect().top;
       if(dy)animate(el,[{transform:`translateY(${dy}px)`},{transform:'none'}],350);
     });
   }
   function render(){
-    const rows=data.map(parse);
     const demo=data[selected];
-    const row=rows[selected];
+    const rows=data.map((item,i)=>parse({...item,text:item.applied.text},i));
+    const row=demo.applied.text===demo.text?rows[selected]:parse(demo,selected);
+    const editing=!demo.confirmed&&(demo.applied.confirmed||demo.text!==demo.applied.text);
+    // Preserve live previews for custom examples. A proposed time stays in
+    // the editor until the user confirms it, including on a second edit.
+    if(editing&&!sameActivity(demo)&&!demo.applied.confirmed)rows[selected]=row;
     const stored=savedValues.has(demo.text.trim());
     const confirmed=demo.confirmed;
     sampleTitle.textContent=rows.every(item=>item.order<1440)?today:generic;
     const keys=rows.map((item,i)=>{
       const card=cards[i];
-      const checked=data[i].confirmed;
+      const checked=data[i].applied.confirmed;
       card.setAttribute('aria-pressed',String(i===selected));
       card.classList.toggle('checked',checked);
       card.setAttribute('aria-label',[item.label,item.title,checked?done:'',i===selected?item.action:''].filter(Boolean).join(' · '));
@@ -210,14 +259,19 @@
       stampLabel.title=item.due||item.label;
       card.querySelector('strong').textContent=item.title;
       card.querySelector('.hz-linkage').textContent=item.action;
-      const shifted=checked&&item.order<1440;
+      const shifted=checked&&item.order<1440&&!item.empty;
       const stamp=links[i].querySelector('time');
       stamp.dateTime=stamp.textContent=shifted?item.label:data[i].time;
-      links[i].querySelector('span').textContent=shifted&&!sameActivity(data[i])?t('我的安排','我的安排','My task','自分の予定','내 일정'):data[i].caption;
+      links[i].querySelector('span').textContent=shifted&&!sameActivity({...data[i],text:data[i].applied.text})?t('我的安排','我的安排','My task','自分の予定','내 일정'):data[i].caption;
       return minutes(stamp.dateTime);
     });
     reorder(agenda,cards,rows.map(item=>item.order));
     reorder(day,links,keys);
+    highlight(selected,true);
+    materials.hidden=selected!==1||!sameActivity(demo);
+    $('.hz-decision').hidden=materials.hidden;
+    if(materials.hidden)setFile(null);
+    snapshot.hidden=!sameActivity(demo)&&row.order>=1440;
     const insight=$('[data-sandbox-memories]');
     const message=row.empty?'':row.memory;
     if(insight.textContent!==message){
@@ -244,7 +298,9 @@
     all('[data-sandbox-preset]').forEach(button=>{
       button.setAttribute('aria-pressed',String(button.dataset.sandboxPreset===demo.text));
     });
-    reset.hidden=demo.text===demo.original&&!confirmed;
+    reset.hidden=!editing&&!confirmed;
+    reset.textContent=editing?cancel:edit;
+    if(editing&&row.order<1440&&row.label!==rows[selected].label)status.textContent=row.label+' · '+pending;
     save.hidden=!confirmed&&!stored;
     commit.disabled=!confirmed||stored;
     commit.hidden=stored;
@@ -278,14 +334,39 @@
         if(!confirm.disabled)confirm.click();
       }
     });
-    reset.addEventListener('click',()=>{
-      update(data[selected].original);
-      input.focus({preventScroll:true});
-    });
-    confirm.addEventListener('click',()=>{
-      if(!input.value.trim())return;
-      data[selected].confirmed=!data[selected].confirmed;
+    function restore(snapshot){
+      const demo=data[selected];
+      demo.applied=snapshot;
+      demo.text=input.value=snapshot.text;
+      demo.confirmed=snapshot.confirmed;
       render();
+    }
+    function cancelEdit(){
+      restore(data[selected].applied);
+      (input.readOnly?confirm:input).focus({preventScroll:true});
+    }
+    function startEdit(){
+      data[selected].confirmed=false;
+      render();
+      input.focus({preventScroll:true});
+    }
+    input.addEventListener('keydown',event=>{
+      if(event.key==='Escape'&&!event.isComposing&&!reset.hidden&&!input.readOnly){
+        event.preventDefault();
+        cancelEdit();
+      }
+    });
+    reset.addEventListener('click',()=>input.readOnly?startEdit():cancelEdit());
+    confirm.addEventListener('click',()=>{
+      const demo=data[selected];
+      if(!input.value.trim())return;
+      if(demo.confirmed){
+        if(savedValues.has(demo.text.trim())){startEdit();return;}
+        restore(demo.history.pop()||{text:demo.original,confirmed:false});
+        return;
+      }
+      if(!demo.applied.confirmed||demo.text!==demo.applied.text)demo.history.push(demo.applied);
+      restore({text:demo.text,confirmed:true});
       if(!save.hidden)animate(save,[{opacity:0},{opacity:1}],260);
     });
     commit.addEventListener('click',()=>{
@@ -302,8 +383,39 @@
         status.textContent=t('保存未完成，请重试','儲存未完成，請重試','Could not save. Retry.','再度保存してください','다시 저장해 주세요');
       }
     });
+    files.forEach(button=>button.disabled=false);
+    arrows(agenda,'.hz-event',button=>select(cards.indexOf(button)));
+    agenda.addEventListener('keydown',event=>{
+      if(event.altKey||event.metaKey||event.ctrlKey||!['ArrowUp','ArrowDown'].includes(event.key))return;
+      const group=Array.from(agenda.querySelectorAll('.hz-event'));
+      const index=group.indexOf(event.target);
+      if(index<0)return;
+      event.preventDefault();
+      const next=group[(index+(event.key==='ArrowDown'?1:-1)+group.length)%group.length];
+      next.focus({preventScroll:true});
+      select(cards.indexOf(next));
+    });
     data[selected].text=input.value;
     render();
+  }
+  // Depth lives on a decorative plane. Neither line boxes nor hit areas move.
+  const fine=matchMedia('(hover: hover) and (pointer: fine)');
+  for(const el of [...cards,...files,...links,snapshot]){
+    const neutral=()=>{
+      el.classList.remove('is-pressed');
+      el.style.removeProperty('--hz-x');
+      el.style.removeProperty('--hz-y');
+    };
+    el.addEventListener('pointermove',event=>{
+      if(motion.matches||!fine.matches||event.pointerType!=='mouse'||pointer)return;
+      const box=el.getBoundingClientRect();
+      el.style.setProperty('--hz-x',((.5-(event.clientY-box.top)/box.height)*3).toFixed(2)+'deg');
+      el.style.setProperty('--hz-y',(((event.clientX-box.left)/box.width-.5)*4).toFixed(2)+'deg');
+    },{passive:true});
+    el.addEventListener('pointerdown',event=>{
+      if(event.isPrimary&&event.button===0)el.classList.add('is-pressed');
+    },{passive:true});
+    for(const type of ['pointerleave','pointerup','pointercancel','blur'])el.addEventListener(type,neutral,{passive:true});
   }
   if(window.AtlasOS)init();
   else window.addEventListener('atlas:state-ready',init,{once:true});

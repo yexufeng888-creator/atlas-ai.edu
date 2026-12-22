@@ -21,9 +21,6 @@
     <meta name="twitter:card" content="summary_large_image">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ATLAS","url":"https://wwwatlasai.com/index-ja.html","inLanguage":"ja"}</script>
     <title>ATLAS — パーソナルインテリジェンス OS</title>
-    <link rel="preload" as="script" href="assets/js/atlas-sync-core.js?v=20261203f">
-    <link rel="preload" as="script" href="assets/js/atlas-os-state.js?v=20261218-h1">
-    <link rel="preload" as="script" href="assets/js/atlas-command-palette.js?v=20261218-h1">
     <meta name="theme-color" content="#040509">
     <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
     <link rel="stylesheet" href="assets/css/horizon-home-base.bundle.css?v=20261219-p1">
@@ -437,10 +434,13 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="assets/css/horizon-home-main.bundle.css?v=20261219-p1">
+    <link rel="stylesheet" href="assets/css/horizon-home-main.bundle.css?v=20261222-1">
+    <link rel="preload" as="script" fetchpriority="low" href="assets/js/atlas-sync-core.js?v=20261203f">
+    <link rel="preload" as="script" fetchpriority="low" href="assets/js/atlas-os-state.js?v=20261218-h1">
+    <link rel="preload" as="script" fetchpriority="low" href="assets/js/atlas-command-palette.js?v=20261218-h1">
     <script defer src="assets/js/atlas-horizon.js?v=20261218-h1"></script>
-    <script defer src="assets/js/atlas-horizon-sky.js?v=20261219-p1"></script>
-    <script defer src="assets/js/atlas-horizon-home.js?v=20261218-h1"></script>
+    <script defer src="assets/js/atlas-horizon-sky.js?v=20261222-1"></script>
+    <script defer src="assets/js/atlas-horizon-home.js?v=20261222-1"></script>
 </head>
 <body class="has-global-nav page-index atlas-marketing-home" data-horizon="home">
 <nav class="global-nav"></nav>
@@ -484,11 +484,30 @@
                 <h2 id="live-sandbox-title">ひと言で、<br>今日の予定を整理</h2>
                 <p id="hz-prompt">レビューを 16:00 に変更してみましょう。</p>
                 <div class="hz-entry">
+                    <a class="hz-snapshot" href="#top" title="地平線に戻る">
+                        <time datetime="14:00">14:00</time><span>レビュー</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+                    </a>
                     <div class="hz-field-header">
                         <label for="atlas-sandbox-textarea">ATLAS に伝える</label>
                         <button class="hz-reset" type="button" hidden>例に戻す</button>
                     </div>
                     <textarea data-sandbox-input rows="2" placeholder="今日やりたいことを入力" maxlength="200" id="atlas-sandbox-textarea" aria-describedby="hz-prompt hz-caution">今日 14:00 アレックスと試作品をレビュー。事前にインタビュー記録を整理</textarea>
+                    <div class="hz-materials" role="group" aria-label="サンプル資料">
+                        <div class="hz-files">
+                            <button type="button" data-hz-file="design" disabled aria-expanded="false" aria-controls="hz-design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 9h18M9 9v10"/></svg>試作品のデザイン</button>
+                            <button type="button" data-hz-file="notes" disabled aria-expanded="false" aria-controls="hz-notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM13 3v5h5M9 12h6m-6 4h4"/></svg>前回の議事録</button>
+                        </div>
+                        <div class="hz-reference" id="hz-design" hidden>
+                            <svg class="hz-wireframe" viewBox="0 0 94 70" aria-hidden="true">
+                                <rect x="1" y="1" width="92" height="68" rx="6"/><path d="M1 12h92M8 7h10m55 0h12M31 23h32M35 29h24M9 61Q47 46 85 61"/>
+                                <rect x="36" y="36" width="22" height="7" rx="3.5"/><circle cx="47" cy="53.5" r="2"/><circle cx="22" cy="57" r="2"/><circle cx="72" cy="57" r="2"/>
+                            </svg>
+                            <div><b>サンプル資料 · トップページ · 第2稿</b><p>見出しの下に体験ボタンを置き、時刻を選ぶと予定を表示します。</p></div>
+                        </div>
+                        <div class="hz-reference" id="hz-notes" hidden>
+                            <div><b>サンプル資料 · 前回の決定事項</b><p>トップページで試せるようにする。時間の変更前に確認を求め、後から元に戻せるようにする。</p></div>
+                        </div>
+                    </div>
                     <div class="hz-entry-bottom">
                         <span id="hz-state" role="status" aria-live="polite"></span>
                         <button type="button" class="hz-pill hz-confirm" disabled>予定を確認</button>
@@ -499,12 +518,12 @@
                         <a href="#overview" hidden>プレビューを表示</a>
                     </div>
                 </div>
-                <p class="hz-note" id="hz-caution">確認すると例に反映されます。ワークスペースへの保存は別の操作です。</p>
+                <p class="hz-note" id="hz-caution">日程変更はこのウェブ上の例にのみ反映されます。ワークスペースへの保存は別の操作です。</p>
                 <div class="hz-shortcuts" role="group" aria-label="例を選択">
                     <button type="button" data-sandbox-preset="来週金曜 14:00 に ATLAS の試作品をレビュー。事前にインタビューの記録を整理する" disabled>製品レビュー</button>
                     <button type="button" data-sandbox-preset="結論を先に読み、その後に分析を読みたいと覚えておいて" disabled>好み</button>
                     <button type="button" data-sandbox-preset="明日午前 10:00 に図書館で本を返す" disabled>日々の用事</button>
-                    <button type="button" data-open-product-film>デモを見る</button>
+                    <button type="button" data-open-product-film aria-haspopup="dialog">デモを見る</button>
                 </div>
                 <noscript><p>操作には JavaScript が必要です。</p></noscript>
             </div>
@@ -527,6 +546,7 @@
                 <div id="hz-insight" aria-live="polite" aria-atomic="true" data-pref-memory="分析の前に結論を読みたいという希望があります。">
                     <div class="hz-source-name"><svg class="memory-symbol" aria-hidden="true" viewBox="0 0 28 28"><ellipse cx="14" cy="14" rx="12" ry="6" transform="rotate(-36 14 14)"/><ellipse cx="14" cy="14" rx="12" ry="6" transform="rotate(36 14 14)"/></svg>関連する記憶</div>
                     <p data-sandbox-memories>アレックスはデザイン担当。レビュー前に操作感を最終確認します。</p>
+                    <p class="hz-decision"><b>前回の決定事項</b> 予定の変更前に確認し、後から元に戻せるようにします。</p>
                 </div>
             </div>
         </div>
@@ -563,12 +583,22 @@
         <div class="product-film-shell">
             <header class="product-film-header">
                 <div>
-                    <p class="product-film-kicker">ATLAS 製品フィルム · 01—03</p>
+                    <p class="product-film-kicker">3場面の絵コンテ · 実際の操作映像ではありません</p>
                     <h2 id="product-film-title">大切なことが、自然に進む。</h2>
                 </div>
                 <button class="product-film-close" type="button" data-film-close aria-label="製品フィルムを閉じる">×</button>
             </header>
 
+            <div class="hz-recording" hidden data-kicker="Mac でのサイト作成を録画 · 中国語 UI" data-title="提案を確認し、レビュー結果を見る" data-play="再生" data-replay="もう一度" data-unavailable="映像を再生できません">
+                <video data-mac-clip="assets/video/atlas-mac-review.mp4" width="1536" height="984" preload="none" playsinline muted aria-labelledby="product-film-title" aria-describedby="hz-film-caption"></video>
+                <p id="hz-film-caption" aria-live="polite" aria-atomic="true">
+                    <span data-cue="0">内蔵のサンプルから、1ページのサイト作成を選択。</span>
+                    <span data-cue="2.06" hidden>ATLAS が依頼を読み取り、確認項目を整理します。</span>
+                    <span data-cue="4.03" hidden>コードの出力方法の候補を確認します。</span>
+                    <span data-cue="5.7" hidden>例外処理とチェック項目を確認し、確定します。</span>
+                    <span data-cue="7.4" hidden>ATLAS が設計の分析とレビュー結果を表示します。</span>
+                </p>
+            </div>
             <div class="product-film-stage" aria-live="polite" aria-atomic="true">
                 <article class="film-scene is-active" data-film-scene="0">
                     <div class="film-scene-copy">
@@ -624,6 +654,7 @@
             </div>
 
             <footer class="product-film-controls">
+                <input type="range" data-film-seek aria-label="再生位置" min="0" max="12.13" step="0.1" value="0" hidden>
                 <div class="film-progress" role="group" aria-label="製品フィルムのチャプター">
                     <button class="is-active" type="button" data-film-go="0" aria-label="第1幕：キャプチャ" aria-current="step"></button>
                     <button type="button" data-film-go="1" aria-label="第2幕：理解"></button>
@@ -632,6 +663,7 @@
                 <div class="film-control-actions">
                     <span class="film-time" data-film-time>01 / 03</span>
                     <button class="film-play-toggle" type="button" data-film-toggle data-pause-label="一時停止" data-play-label="再開" aria-pressed="false">一時停止</button>
+                    <button type="button" data-film-expand aria-label="全画面で見る" title="全画面で見る" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/></svg></button>
                     <a class="film-start-link" href="signup.html">今すぐ始める <span aria-hidden="true">→</span></a>
                 </div>
             </footer>
@@ -1833,7 +1865,7 @@
 
     <script src="assets/js/atlas-shell.js?v=20261219-p2"></script>
     <script src="assets/js/atlas-scroll.js?v=20261218-h1"></script>
-    <script src="assets/js/product-film.js?v=20261204e"></script>
+    <script src="assets/js/product-film.js?v=20261222-1"></script>
     <script src="assets/js/homepage-workflow.js?v=20261214"></script>
     <script src="assets/js/device-model.js?v=20261219-p2"></script>
     <script src="assets/js/apple-atlas-video.js?v=20261204e"></script>
