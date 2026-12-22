@@ -361,3 +361,79 @@ test('Hosted /api/chat relays authenticated inference with AtlasOS grounding, re
         (err) => err.status === 429
     );
 });
+
+test('Hosted /api/chat routes atlas-orvynt to ATLAS_ORVYNT_ENDPOINT and preserves DeepSeek fallback for other models', async () => {
+    const db = makeInMemoryPortalDb();
+    const calls = [];
+    const fakeFetch = async (url, opts) => {
+        calls.push({ url, headers: opts.headers, body: JSON.parse(opts.body) });
+        return new Response(
+            JSON.stringify({ choices: [{ message: { content: 'Orvynt remote reply OK' } }] }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+    };
+    const envMap = {
+        ATLAS_ORVYNT_ENDPOINT: 'https://example-tunnel.trycloudflare.com/v1/chat/completions',
+        ATLAS_ORVYNT_REMOTE_MODEL: 'atlas-orvynt-custom',
+        DEEPSEEK_API_KEY: 'sk-ds-test'
+    };
+    const { dispatch } = createAuthoritativeHandler(db, {
+        getEnv: (k) => envMap[k] || '',
+        fetchFn: fakeFetch
+    });
+    const jwtUser = async () => ({ userId: 'user-1', email: 'test@wwwatlasai.com', amr: [] });
+
+    const orvyntRes = await dispatch(
+        { headers: new Headers() },
+        {
+            method: 'POST',
+            path: '/api/chat',
+            query: new URLSearchParams(),
+            payload: {
+                model: 'atlas-orvynt',
+                reasoning_depth: 'max',
+                messages: [{ role: 'user', content: 'Hello Orvynt' }]
+            }
+        },
+        jwtUser
+    );
+    assert.equal(orvyntRes.status, 200);
+    assert.equal(calls[0].url, 'https://example-tunnel.trycloudflare.com/v1/chat/completions');
+    assert.equal(calls[0].body.model, 'atlas-orvynt-custom');
+    assert.equal(calls[0].headers.Authorization, undefined);
+
+    const astryvRes = await dispatch(
+        { headers: new Headers() },
+        {
+            method: 'POST',
+            path: '/api/chat',
+            query: new URLSearchParams(),
+            payload: {
+                model: 'atlas-astryv',
+                reasoning_depth: 'fast',
+                messages: [{ role: 'user', content: 'Hello Astryv' }]
+            }
+        },
+        jwtUser
+    );
+    assert.equal(astryvRes.status, 200);
+    assert.equal(calls[1].url, 'https://api.deepseek.com/chat/completions');
+    assert.equal(calls[1].headers.Authorization, 'Bearer sk-ds-test');
+
+    // When optional ATLAS_ORVYNT_API_KEY is configured, forward it as Bearer token.
+    envMap.ATLAS_ORVYNT_API_KEY = 'orv-secret';
+    await dispatch(
+        { headers: new Headers() },
+        {
+            method: 'POST',
+            path: '/api/chat',
+            query: new URLSearchParams(),
+            payload: {
+                model: 'atlas-orvynt',
+                messages: [{ role: 'user', content: 'With key' }]
+            }
+        },
+        jwtUser
+    );
+    assert.equal(calls[2].headers.Authorization, 'Bearer orv-secret');
+});

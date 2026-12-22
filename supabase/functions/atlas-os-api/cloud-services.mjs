@@ -226,12 +226,30 @@ export function buildHostedChatPrompt({
     };
 }
 
+function isAllowedOrvyntEndpoint(rawUrl) {
+    try {
+        const parsed = new URL(rawUrl);
+        if (parsed.protocol === 'https:') return true;
+        if (parsed.protocol === 'http:') {
+            const host = parsed.hostname.toLowerCase();
+            return host === 'localhost' || host === '127.0.0.1' || host === '::1';
+        }
+        return false;
+    } catch {
+        return false;
+    }
+}
+
 export async function runUpstreamHostedChat({
     messages,
     systemPrompt,
+    modelId = '',
     modelSpec,
     reasoningDepth,
     stream = false,
+    orvyntEndpoint = '',
+    orvyntRemoteModel = '',
+    orvyntApiKey = '',
     deepseekKey = '',
     openaiKey = '',
     fetchFn = fetch
@@ -239,8 +257,15 @@ export async function runUpstreamHostedChat({
     let endpoint = '';
     let apiKey = '';
     let upstreamModel = '';
+    let timeoutMs = 30_000;
 
-    if (deepseekKey) {
+    const cleanOrvyntEndpoint = String(orvyntEndpoint || '').trim();
+    if (modelId === 'atlas-orvynt' && cleanOrvyntEndpoint && isAllowedOrvyntEndpoint(cleanOrvyntEndpoint)) {
+        endpoint = cleanOrvyntEndpoint;
+        apiKey = String(orvyntApiKey || '').trim();
+        upstreamModel = String(orvyntRemoteModel || '').trim() || 'atlas-orvynt';
+        timeoutMs = 60_000;
+    } else if (deepseekKey) {
         endpoint = 'https://api.deepseek.com/chat/completions';
         apiKey = deepseekKey;
         upstreamModel = (reasoningDepth === 'ultra' || reasoningDepth === 'max')
@@ -262,12 +287,14 @@ export async function runUpstreamHostedChat({
         }))
     ];
 
+    const headers = { 'Content-Type': 'application/json' };
+    if (apiKey) {
+        headers.Authorization = `Bearer ${apiKey}`;
+    }
+
     const res = await fetchFn(endpoint, {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`
-        },
+        headers,
         body: JSON.stringify({
             model: upstreamModel,
             messages: cleanMessages,
@@ -275,7 +302,7 @@ export async function runUpstreamHostedChat({
             max_tokens: Math.min(4000, modelSpec.maxTokens ?? 1800, REASONING_SPEC[reasoningDepth]?.maxTokens ?? 1800),
             stream: Boolean(stream)
         }),
-        signal: AbortSignal.timeout(30_000)
+        signal: AbortSignal.timeout(timeoutMs)
     });
 
     return { configured: true, response: res, upstreamModel };

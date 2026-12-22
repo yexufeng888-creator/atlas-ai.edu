@@ -2700,15 +2700,22 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
 
             const wantStream = Boolean(payload.stream);
             const startedAt = Date.now();
+            const orvyntEndpoint = String(getEnv('ATLAS_ORVYNT_ENDPOINT') || '').trim();
+            const orvyntRemoteModel = String(getEnv('ATLAS_ORVYNT_REMOTE_MODEL') || '').trim();
+            const orvyntApiKey = String(getEnv('ATLAS_ORVYNT_API_KEY') || '').trim();
             const deepseekKey = String(getEnv('DEEPSEEK_API_KEY') || '').trim();
             const openaiKey = String(getEnv('OPENAI_API_KEY') || '').trim();
 
             const upstream = await runUpstreamHostedChat({
                 messages: cleanMessages,
                 systemPrompt,
+                modelId,
                 modelSpec,
                 reasoningDepth,
                 stream: wantStream,
+                orvyntEndpoint,
+                orvyntRemoteModel,
+                orvyntApiKey,
                 deepseekKey,
                 openaiKey,
                 fetchFn
