@@ -709,6 +709,99 @@ const postgrestAdapter = {
         const rows = await databaseRequest(`atlas_support_messages?${query.toString()}`);
         return Array.isArray(rows) ? rows : [];
     },
+
+    async insertBotInboundEvent(row) {
+        const query = new URLSearchParams({ on_conflict: "user_id,channel,external_event_id" });
+        const rows = await databaseRequest(`atlas_bot_inbound_events?${query.toString()}`, {
+            method: "POST",
+            body: row,
+            prefer: "resolution=ignore-duplicates,return=representation",
+        });
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async listBotInboundEvents(userId, limit = 20) {
+        const rows = await databaseRequest(
+            tablePath("atlas_bot_inbound_events", userId, {
+                order: "created_at.desc",
+                limit: String(limit),
+            })
+        );
+        return Array.isArray(rows) ? rows : [];
+    },
+
+    async deleteAccountData(userId, orderedTables) {
+        for (const table of orderedTables) {
+            try {
+                const query = new URLSearchParams({ user_id: `eq.${userId}` });
+                await databaseRequest(`${table}?${query.toString()}`, {
+                    method: "DELETE",
+                    prefer: "return=minimal",
+                });
+            } catch (err) {
+                const message = err instanceof Error ? err.message : "";
+                if (message.includes("does not exist") || message.includes("42P01")) {
+                    continue;
+                }
+                return { ok: false, stage: table };
+            }
+        }
+        try {
+            const baseUrl = requiredEnv("SUPABASE_URL").replace(/\/+$/, "");
+            const headers = serviceHeaders();
+            await fetch(`${baseUrl}/storage/v1/object/list/avatars`, {
+                method: "POST",
+                headers: {
+                    apikey: headers.get("apikey") || "",
+                    Authorization: headers.get("Authorization") || "",
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ prefix: `${userId}/`, limit: 100 }),
+                signal: AbortSignal.timeout(10_000),
+            }).then(async (res) => {
+                if (!res.ok) return;
+                const items = await res.json().catch(() => []);
+                const names = Array.isArray(items)
+                    ? items.map((entry) => entry?.name).filter((n) => typeof n === "string" && n)
+                    : [];
+                if (!names.length) return;
+                await fetch(`${baseUrl}/storage/v1/object/avatars`, {
+                    method: "DELETE",
+                    headers: {
+                        apikey: headers.get("apikey") || "",
+                        Authorization: headers.get("Authorization") || "",
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ prefixes: names.map((name) => `${userId}/${name}`) }),
+                    signal: AbortSignal.timeout(10_000),
+                });
+            }).catch(() => {});
+        } catch {
+            // Avatar storage bucket is optional across deployments.
+        }
+        return { ok: true };
+    },
+
+    async deleteAuthUser(userId) {
+        const baseUrl = requiredEnv("SUPABASE_URL").replace(/\/+$/, "");
+        const key = projectKey("SUPABASE_SECRET_KEYS", ["SUPABASE_SERVICE_ROLE_KEY"]);
+        try {
+            const response = await fetch(`${baseUrl}/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
+                method: "DELETE",
+                headers: {
+                    apikey: key,
+                    Authorization: `Bearer ${key}`,
+                },
+                signal: AbortSignal.timeout(10_000),
+            });
+            if (!response.ok) {
+                return { ok: false, status: response.status };
+            }
+            return { ok: true };
+        } catch {
+            return { ok: false };
+        }
+    },
 };
 
 const { dispatch } = createAuthoritativeHandler(postgrestAdapter, {

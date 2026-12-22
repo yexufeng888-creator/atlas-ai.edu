@@ -69,6 +69,11 @@ import {
     verifyTicketAccess,
     withoutTicketSecret
 } from './support.mjs';
+import {
+    USER_OWNED_TABLES_DELETE_ORDER,
+    dispatchLiveActivityApnsPush,
+    sanitizeBotInboundEvent
+} from './account-and-relay.mjs';
 
 export class APIError extends Error {
     constructor(status, message, details = null) {
@@ -3448,6 +3453,88 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                 await db.deleteDevicePushToken(userId, deviceId, tokenKind);
             }
             return { status: 200, body: { deleted: true } };
+        }
+        if (path === '/api/devices/push-token/dispatch' && method === 'POST') {
+            if (Array.isArray(authSession?.amr) && authSession.amr.includes('pat')) {
+                throw new APIError(403, 'Live Activity push dispatch requires a signed-in user session.');
+            }
+            const pushToken = text(payload.push_token, 'push_token', 512);
+            const contentState = payload.content_state && typeof payload.content_state === 'object'
+                ? payload.content_state
+                : {};
+            const event = payload.event === 'end' ? 'end' : 'update';
+            const alert = payload.alert && typeof payload.alert === 'object' ? payload.alert : null;
+            const dispatchResult = await dispatchLiveActivityApnsPush({
+                pushToken,
+                bundleId: payload.bundle_id ? text(payload.bundle_id, 'bundle_id', 160) : undefined,
+                contentState,
+                event,
+                alert,
+                getEnv,
+                fetchFn
+            });
+            return { status: dispatchResult.dispatched ? 200 : 202, body: dispatchResult };
+        }
+        if (path === '/api/bots/inbound' && method === 'POST') {
+            const parsed = sanitizeBotInboundEvent(payload);
+            if (!parsed.ok) {
+                throw new APIError(400, parsed.error);
+            }
+            if (typeof db.insertBotInboundEvent !== 'function') {
+                return {
+                    status: 202,
+                    body: {
+                        accepted: false,
+                        reason: 'bot_relay_storage_unconfigured',
+                        event: parsed
+                    }
+                };
+            }
+            const row = {
+                id: makeId('bin'),
+                user_id: userId,
+                channel: parsed.channel,
+                external_event_id: parsed.external_event_id,
+                sender_name: parsed.sender_name,
+                summary_text: parsed.summary_text,
+                payload_metadata: parsed.payload_metadata,
+                processed_at: null,
+                created_at: new Date().toISOString()
+            };
+            const saved = await db.insertBotInboundEvent(row);
+            return {
+                status: saved ? 201 : 200,
+                body: {
+                    accepted: true,
+                    deduplicated: !saved,
+                    event: saved ? withoutUserId(saved) : null
+                }
+            };
+        }
+        if (path === '/api/bots/inbound' && method === 'GET') {
+            if (typeof db.listBotInboundEvents !== 'function') {
+                return { status: 200, body: { events: [] } };
+            }
+            const limit = Math.min(50, Math.max(1, Number(query.get('limit')) || 20));
+            const rows = await db.listBotInboundEvents(userId, limit);
+            return { status: 200, body: { events: rows.map(withoutUserId) } };
+        }
+        if (path === '/api/account' && method === 'DELETE') {
+            if (Array.isArray(authSession?.amr) && authSession.amr.includes('pat')) {
+                throw new APIError(403, 'Account deletion requires an interactive user session JWT.');
+            }
+            if (typeof db.deleteAccountData !== 'function' || typeof db.deleteAuthUser !== 'function') {
+                throw new APIError(501, 'Authoritative account deletion backend is not configured.');
+            }
+            const stageResult = await db.deleteAccountData(userId, USER_OWNED_TABLES_DELETE_ORDER);
+            if (!stageResult?.ok) {
+                throw new APIError(500, 'account_deletion_failed', { stage: stageResult?.stage || 'data' });
+            }
+            const authResult = await db.deleteAuthUser(userId);
+            if (!authResult?.ok) {
+                throw new APIError(500, 'account_deletion_failed', { stage: 'auth' });
+            }
+            return { status: 200, body: { ok: true, deleted: true } };
         }
         if (path === '/api/billing/checkout' && method === 'POST') {
             if (typeof db.insertBillingOrder !== 'function') {
