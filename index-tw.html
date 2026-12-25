@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-theme="dark" data-atlas-site>
 <head>
     <meta charset="UTF-8">
+    <meta name="theme-color" content="#06080d">
+    <meta name="color-scheme" content="dark">
     <style media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; }</style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="ATLAS 是個人智慧作業系統，協助你理解資訊、串聯上下文、組織知識，並找到清晰的下一步。">
@@ -439,8 +441,19 @@
     <link rel="preload" as="script" fetchpriority="low" href="assets/js/atlas-os-state.js?v=20261218-h1">
     <link rel="preload" as="script" fetchpriority="low" href="assets/js/atlas-command-palette.js?v=20261218-h1">
     <script defer src="assets/js/atlas-horizon.js?v=20261218-h1"></script>
-    <script defer src="assets/js/atlas-horizon-sky.js?v=20261222-1"></script>
+    <script defer src="assets/js/atlas-horizon-sky.js?v=studio2"></script>
     <script defer src="assets/js/atlas-horizon-home.js?v=20261222-1"></script>
+    <link rel="stylesheet" href="assets/tessera/entry.css" media="print" onload="this.media='all'">
+    <script defer src="assets/native/entry.js?v=studio2"></script>
+<link rel="stylesheet" href="assets/native/scenes.css">
+<script type="application/json" id="real-labels">{"zh-tw": {"label": "Mac 用戶端實錄", "film": "觀看實錄", "tfilm": "播放雙模式實錄", "heading": "探索 ATLAS", "a0": "安排今天", "a1": "切換工作模式", "a2": "確認建站方案", "b0": "在時間軸上查看今天的任務和最近開啟的文件，收合或展開右側的 AI 助理。", "b1": "在 Work 查看快捷指令和模型，再到 Develop 查看編輯器、差異和預覽。", "b2": "選擇建站任務，核對交付方式，確認後查看審查結果。此片錄自早期 Mac 版。", "editor": "開啟網頁版行程工具", "scroll": "向下捲動，打開 Mac", "open": "打開 Mac", "close": "闔上 Mac", "after": "今天要做的事，打開就能看見。", "timeline": "時間線", "assistant": "AI 助理", "keys": "快捷指令", "routing": "模型", "diff": "差異", "preview": "預覽", "recording": "中文介面 · Mac 實錄", "note": "實錄使用中文介面，Develop 展示尚未綁定儲存庫的工作區。", "device": "Mac 工作區", "native": "為工作騰出空間。", "legacy": "早期 Mac 建站實錄", "exit": "關閉", "error": "影片暫時無法播放，請稍後再試。", "zoom": "放大實機畫面", "gallery": "查看實機畫面", "chapters": "觀看片段", "platform": "Mac 實錄與下載", "chip": "晶片效能比較", "availability": "查看裝置與版本資訊", "intro": "探索 ATLAS 的時間軸、AI 助理與 Tessera 雙模式。透過 Mac 用戶端實錄查看實際操作。", "focus": "收起 AI 助理，給資料更多空間。", "return": "隨時展開助理，繼續手上的工作。", "flow": "一份建站需求，如何實現？", "step0": "選定任務", "step1": "確認方案", "step2": "查看審查結果", "line0": "在智能體工作區，選取內建的「產生單一檔案極簡網站」。", "line1": "核對程式碼交付方式、例外處理和自我檢查清單，確認後繼續。", "line2": "閱讀 ATLAS 提供的架構分析，查看後續建議。", "explore": "探索 ATLAS", "assist": "AI 助理", "agent": "代理程式", "today": "打開時間線，查看今天的任務和最近用過的檔案。", "ai": "展開右側的 AI 助理，隨時提問。收起側欄，騰出更多空間。", "work": "在 Work 裡選擇模型和快捷指令，與 AI 討論方案。", "dev": "切換至 Develop，查看編輯器、差異和預覽。錄影中的工作區尚未連接儲存庫。", "act": "選擇建置網站任務，確認交付方式，再查看審查結果。畫面來自早期 Mac 版。", "memory": "個人記憶", "remember": "把任務、檔案和上次的決定放在一起，下次就能接著做。", "workspace": "查看個人記憶", "solution": "從想法，到實現。", "develop": "一段對話，兩種工作模式。", "control": "由你決定下一步。", "safety": "代理程式提出的外部操作，待你確認後才執行。你可以在設定中管理記憶與隱私權。", "privacy": "閱讀隱私權政策", "plans": "選擇適合你的方案", "free": "整理行程與資料，先從免費版開始。", "pro": "需要更多對話和代理程式用量時，升級至 Pro。", "compare": "比較所有方案", "final": "明天，從今天開始。", "download": "下載 Mac 版"}}</script>
+<script defer src="assets/native/scenes.js?v=chapters1"></script>
+<link rel="stylesheet" href="assets/native/mac.css">
+<script defer src="assets/native/mac.js?v=studio2"></script>
+<link rel="stylesheet" href="assets/native/layout.css?v=1">
+<link rel="stylesheet" href="assets/css/atlas-site.css?v=1">
+<link rel="stylesheet" href="assets/native/studio.css?v=2">
+<link rel="stylesheet" href="assets/native/chapters.css?v=1">
 </head>
 <body class="has-global-nav page-index atlas-marketing-home" data-horizon="home">
 <nav class="global-nav"></nav>
@@ -454,10 +467,11 @@
             <canvas data-hz-planet></canvas>
         </div>
         <div class="hz-intro">
-            <h1 id="hz-slogan">你的世界<span>，</span><wbr>自有條理</h1>
+            <h1 id="hz-slogan">你的世界<br>自有條理</h1>
             <p>ATLAS 串聯行程、檔案與記憶，<span>幫你理清下一步。</span></p>
             <div class="hz-primary">
-                <a class="hz-pill hz-start" href="#live-sandbox">免費體驗 ATLAS <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+                <a class="hz-pill hz-start" href="#planner">免費體驗 ATLAS <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+                <button class="real-play" data-reel="horizon" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z" style="fill:currentColor;stroke:none"/></svg><span data-native-text="film">觀看實錄</span></button>
             </div>
         </div>
         <nav class="hz-day" aria-label="選擇一天中的時刻查看安排">
@@ -472,16 +486,24 @@
         <path vector-effect="non-scaling-stroke" stroke="url(#hz-silk)" d="M0 100Q500 -100 1000 100"/>
         <path id="hz-ticks" vector-effect="non-scaling-stroke" stroke="url(#hz-silk)" opacity=".7"/>
       </svg>
-            <a href="#live-sandbox" data-moment="0"><i></i><time datetime="08:30">08:30</time><span>整理訪談</span></a>
-            <a href="#live-sandbox" data-moment="1" aria-current="true"><i></i><time datetime="14:00">14:00</time><span>原型審查</span></a>
-            <a href="#live-sandbox" data-moment="2"><i></i><time datetime="18:00">18:00</time><span>記錄決議</span></a>
+            <a href="#planner" data-moment="0"><i></i><time datetime="08:30">08:30</time><span>整理訪談</span></a>
+            <a href="#planner" data-moment="1" aria-current="true"><i></i><time datetime="14:00">14:00</time><span>原型審查</span></a>
+            <a href="#planner" data-moment="2"><i></i><time datetime="18:00">18:00</time><span>記錄決議</span></a>
         </nav>
     </section>
 
-    <section id="live-sandbox" class="hz-view hz-trial atlas-no-reveal" aria-labelledby="live-sandbox-title" data-atlas-live-sandbox tabindex="-1">
+    <section class="real-tour hz-view atlas-no-reveal" aria-labelledby="live-sandbox-title" id="live-sandbox" tabindex="-1">
+ <div class="real-inner">
+ <div class="real-copy"><small class="real-cap"><span data-native-text="label">Mac 用戶端實錄</span></small><h2 id="live-sandbox-title"><span data-native-text="heading">探索 ATLAS</span></h2>
+ <div class="real-picks" role="group" aria-label="ATLAS"><button type="button" data-hz-step="0" aria-pressed="true" aria-controls="tour-frame"><i aria-hidden="true"></i><span data-native-text="timeline">時間線</span></button><button type="button" data-hz-step="3" aria-pressed="false" aria-controls="tour-frame"><i aria-hidden="true"></i><span data-native-text="assist">AI 助理</span></button><button type="button" data-hz-step="1" aria-pressed="false" aria-controls="tour-frame"><i aria-hidden="true"></i><span>Work</span></button><button type="button" data-hz-step="4" aria-pressed="false" aria-controls="tour-frame"><i aria-hidden="true"></i><span>Develop</span></button><button type="button" data-hz-step="2" aria-pressed="false" aria-controls="tour-frame"><i aria-hidden="true"></i><span data-native-text="agent">代理程式</span></button></div>
+ <p aria-live="polite"><span data-native-text="today">打開時間線，查看今天的任務和最近用過的檔案。</span></p>
+ <button class="real-play" data-reel="horizon" data-open-product-film aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z" style="fill:currentColor;stroke:none"/></svg><span data-native-text="film">觀看實錄</span></button></div>
+ <div class="real-art" id="tour-frame" data-screen="0"><button class="real-zoom" type="button" data-capture="atlas" aria-label="放大實機畫面" aria-haspopup="dialog"><img class="real-photo" loading="lazy" decoding="async" draggable="false" srcset="assets/native/atlas-small.webp 864w, assets/native/atlas.webp 1920w" sizes="(max-width: 640px) 96vw, 1220px" src="assets/native/atlas.webp" alt="ATLAS · Atlas"><span aria-hidden="true">⤢</span></button></div></div></section>
+    <details class="planner-tool" id="planner"><summary>開啟網頁版行程工具</summary>
+    <section id="web-planner" class="hz-view hz-trial atlas-no-reveal" aria-labelledby="web-planner-title" data-atlas-live-sandbox tabindex="-1">
         <div class="hz-trial-inner">
             <div class="hz-compose">
-                <h2 id="live-sandbox-title">一句話，<br>安排好今天</h2>
+                <h2 id="web-planner-title">一句話，<br>安排好今天</h2>
                 <p id="hz-prompt">試著把審查改到 16:00，看看行程如何改變。</p>
                 <div class="hz-entry">
                     <a class="hz-snapshot" href="#top" title="回到地平線">
@@ -523,7 +545,7 @@
                     <button type="button" data-sandbox-preset="下週五 14:00 和林峰審查原型，先整理訪談紀錄" disabled>產品審查</button>
                     <button type="button" data-sandbox-preset="記住我喜歡先看結論，再看分析過程" disabled>個人偏好</button>
                     <button type="button" data-sandbox-preset="明天上午 10:00 去圖書館還書" disabled>日常待辦</button>
-                    <button type="button" data-open-product-film aria-haspopup="dialog">觀看產品示範</button>
+
                 </div>
                 <noscript><p>請啟用 JavaScript 以體驗互動。</p></noscript>
             </div>
@@ -552,223 +574,131 @@
         </div>
     </section>
 
-    <section id="mac" class="hz-view hz-mac atlas-no-reveal" aria-labelledby="mac-heading" tabindex="-1">
-        <span id="cta" class="hz-anchor" aria-hidden="true"></span>
-        <div class="hz-mac-inner">
-            <div class="hz-mac-text" data-hz-reveal>
-                <h2 id="mac-heading">ATLAS <span>for Mac</span></h2>
-                <p>把行程和相關資料放在一起，<br>開會前少開幾個視窗。</p>
-                <a class="hz-pill hz-download" href="download.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15.5V19c0 1 .6 1.5 1.5 1.5h13c.9 0 1.5-.5 1.5-1.5v-3.5"/></svg>前往下載</a>
-                <p class="hz-compat">適用於執行 macOS 14 或更新版本的 Mac</p>
-            </div>
-            <figure data-hz-reveal>
-                <button class="hz-enlarge" type="button" aria-label="工作區介面示意" aria-haspopup="dialog" data-hz-zoom>
-                    <img src="assets/img/home-mockup-mac-tw.webp" alt="MacBook Pro 上執行的 ATLAS 個人工作台" width="1360" height="907" loading="lazy">
-                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg>
-                </button>
-                <figcaption>工作區介面示意</figcaption>
-            </figure>
+    </details>
+    <section id="mac" class="hz-view atlas-no-reveal" aria-labelledby="mac-heading" tabindex="-1">
+ <span id="cta" class="hz-anchor"></span>
+ <div class="unfold">
+ <div class="mac-head"><h2 id="mac-heading">ATLAS <span>for Mac</span></h2>
+ <p class="mac-guidance"><span>向下捲動，打開 Mac ↓</span><span>今天要做的事，打開就能看見。</span></p></div>
+ <div class="machine" aria-hidden="true">
+  <div class="mac-shadow"></div>
+  <div class="chassis">
+    <div class="keys"></div><div class="trackpad"></div><div class="hinge"></div>
+    <div class="frontlip"><i></i></div>
+  </div>
+  <div class="monitor">
+   <div class="backplate"><div class="lid-mark"></div></div>
+   <div class="bezel"><div class="desktop"><img class="real-photo" loading="lazy" decoding="async" draggable="false" srcset="assets/native/atlas-small.webp 864w, assets/native/atlas.webp 1920w" sizes="(max-width: 640px) 96vw, 1220px" src="assets/native/atlas.webp" alt="ATLAS · Atlas"><video muted playsinline preload="none" tabindex="-1" disablepictureinpicture></video><div class="reflect"></div></div><i class="camera"></i></div>
+  </div>
+ </div>
+ <div class="mac-ops"><button class="mac-toggle" aria-expanded="false">打開 Mac</button><button class="real-play" data-reel="horizon"  aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z" style="fill:currentColor;stroke:none"/></svg><span data-native-text="film">觀看實錄</span></button><a class="hz-pill hz-download" href="download.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15.5V19c0 1 .6 1.5 1.5 1.5h13c.9 0 1.5-.5 1.5-1.5v-3.5"/></svg>前往下載</a></div>
+ <p class="hz-compat">適用於執行 macOS 14 或更新版本的 Mac</p>
+ </div></section>
+    <section class="memory-note" aria-labelledby="memory-head">
+   <div><h2 id="memory-head">個人記憶</h2><p>把任務、檔案和上次的決定放在一起，下次就能接著做。</p></div>
+   <a href="memory.html">查看個人記憶 <span aria-hidden="true">↗</span></a>
+ </section>
+    <section id="tessera" class="hz-view atlas-no-reveal" aria-labelledby="ts-title" data-mode="work">
+    <img class="ts-scene" alt="" decoding="async" width="1774" height="887">
+    <div class="ts-inside">
+        <div class="ts-intro">
+            <div class="ts-label" data-ts="new">ATLAS AI 新功能</div>
+            <h2 id="ts-title"><img class="mark" src="assets/tessera/mark.svg" width="36" height="36" alt="">Tessera</h2>
+            <p class="ts-line" data-native-text="solution">從想法，到實現。</p><p class="ts-switch-copy" aria-live="polite" data-native-text="work">在 Work 裡選擇模型和快捷指令，與 AI 討論方案。</p>
+            <a class="ts-go hz-pill" href="tessera/index-tw.html"><span data-ts="discover">探索 Tessera</span><svg class="ic i-go" viewBox="0 0 24 24" aria-hidden="true"><path  d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
         </div>
+        <div class="ts-preview" role="group" aria-label="ATLAS Tessera">
+ <div class="real-mode" role="group" aria-label="Tessera"><button aria-pressed="true" data-ts-mode="work">Work</button><button aria-pressed="false" data-ts-mode="develop">Develop</button></div>
+ <button class="real-zoom" type="button" data-capture="work" aria-label="放大實機畫面" aria-haspopup="dialog"><img class="real-photo" loading="lazy" decoding="async" draggable="false" srcset="assets/native/work-small.webp 864w, assets/native/work.webp 1920w" sizes="(max-width: 640px) 96vw, 1220px" src="assets/native/work.webp" alt="ATLAS · Work"><span aria-hidden="true">⤢</span></button>
+ <div class="real-bar"><span data-native-text="label">Mac 用戶端實錄</span><button class="real-play" data-reel="tessera"  aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z" style="fill:currentColor;stroke:none"/></svg><span data-native-text="film">觀看實錄</span></button></div></div></div></section>
+
+    <section id="workflow" class="mac-follow hz-view atlas-no-reveal" aria-labelledby="flow-heading">
+      <div class="follow-grid">
+        <div class="follow-title">
+          <small><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="4"/><path d="m10 9 5 3-5 3Z" fill="currentColor"/></svg>早期 Mac 建站實錄</small>
+          <h2 id="flow-heading">從建站需求，<span>到程式碼審查。</span></h2>
+        </div>
+        <div class="follow-text">
+          <div class="follow-steps" role="group" aria-label="觀看片段">
+            <button type="button" data-part="0" aria-pressed="true" aria-describedby="chapter-copy-0">
+              <span class="chapter-name">選擇任務</span><time aria-hidden="true">00:00</time>
+              <span class="chapter-note" id="chapter-copy-0"><span>選擇「產生單一檔案極簡網站」，交給 ATLAS 規劃。</span></span>
+            </button>
+            <button type="button" data-part="1" aria-pressed="false" aria-describedby="chapter-copy-1">
+              <span class="chapter-name">確認方案</span><time aria-hidden="true">00:04</time>
+              <span class="chapter-note" id="chapter-copy-1"><span>核對交付方式，勾選例外處理和自我檢查清單。</span></span>
+            </button>
+            <button type="button" data-part="2" aria-pressed="false" aria-describedby="chapter-copy-2">
+              <span class="chapter-name">審查結果</span><time aria-hidden="true">00:07</time>
+              <span class="chapter-note" id="chapter-copy-2"><span>閱讀架構分析，查看 ATLAS 提出的下一步建議。</span></span>
+            </button>
+          </div>
+          <p aria-live="polite">選擇「產生單一檔案極簡網站」，交給 ATLAS 規劃。</p>
+        </div>
+        <div class="follow-asset" role="group" aria-label="早期 Mac 建站實錄">
+          <div class="reel-screen">
+            <button class="real-zoom" type="button" data-capture="brief" aria-label="放大實機畫面" aria-haspopup="dialog"><img class="real-photo" loading="lazy" decoding="async" draggable="false" srcset="assets/native/brief-small.webp 864w, assets/native/brief.webp 1920w" sizes="(max-width: 640px) 96vw, (max-width: 980px) 79vw, 720px" src="assets/native/brief.webp" alt="ATLAS · Brief"></button>
+            <video muted playsinline preload="none" aria-label="早期 Mac 建站實錄" hidden></video>
+          </div>
+          <div class="reel-deck">
+            <button class="reel-toggle" type="button" aria-label="播放實錄" data-play="播放實錄" data-pause="暫停" data-replay="重播">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path class="start" d="M7 4.8q0-1.8 1.55-.94l12 7.22q1.44.92 0 1.84l-12 7.22Q7 21 7 19.2Z"/><path class="pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+              <span>播放實錄</span>
+            </button>
+            <div class="reel-track"><input type="range" min="0" max="12.133333" step="0.05" value="0" aria-label="播放進度"></div>
+            <output aria-live="off">0:00<span> / 0:12</span></output>
+            <button class="reel-expand" type="button" aria-label="全螢幕" data-enter="全螢幕" data-leave="離開全螢幕">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg>
+            </button>
+          </div>
+          <span class="reel-error" role="status"></span>
+        </div>
+      </div>
     </section>
 
-    <nav class="hz-routes">
-        <a href="#overview">工作區預覽</a>
-        <a href="#workflow">查看工作流程</a>
-        <a href="#atlas-2-showcase">了解 2.0 新功能</a>
-        <a href="#explore">深入了解 ATLAS</a>
-        <a href="#faq">常見問題</a>
-    </nav>
 
-    <dialog class="product-film" data-product-film aria-labelledby="product-film-title">
-        <div class="product-film-shell">
-            <header class="product-film-header">
-                <div>
-                    <p class="product-film-kicker">三幕分鏡 · 非應用程式實錄</p>
-                    <h2 id="product-film-title">讓重要的事，自然發生。</h2>
-                </div>
-                <button class="product-film-close" type="button" data-film-close aria-label="關閉產品短片">×</button>
-            </header>
-
-            <div class="hz-recording" hidden data-kicker="Mac 建站實錄 · 簡中介面" data-title="確認方案，查看審查結果" data-play="播放" data-replay="重播" data-unavailable="暫時無法播放實錄">
-                <video data-mac-clip="assets/video/atlas-mac-review.mp4" width="1536" height="984" preload="none" playsinline muted aria-labelledby="product-film-title" aria-describedby="hz-film-caption"></video>
-                <p id="hz-film-caption" aria-live="polite" aria-atomic="true">
-                    <span data-cue="0">選取內建的單頁網站範例。</span>
-                    <span data-cue="2.06" hidden>ATLAS 讀取範例需求，列出待確認的問題。</span>
-                    <span data-cue="4.03" hidden>查看建議的程式碼交付方式。</span>
-                    <span data-cue="5.7" hidden>核對例外處理和檢查清單，按下確認。</span>
-                    <span data-cue="7.4" hidden>ATLAS 顯示架構分析與審查說明。</span>
-                </p>
-            </div>
-            <div class="product-film-stage" aria-live="polite" aria-atomic="true">
-                <article class="film-scene is-active" data-film-scene="0">
-                    <div class="film-scene-copy">
-                        <span class="film-scene-index">01 / 擷取</span>
-                        <h3>零散資訊，<br>都有去處。</h3>
-                        <p>一個靈感、一份文件或一場會議，都能進入同一個上下文。</p>
-                    </div>
-                    <div class="film-scene-visual film-capture" aria-hidden="true">
-                        <span class="film-orbit film-orbit-one"></span>
-                        <span class="film-orbit film-orbit-two"></span>
-                        <div class="film-note">「下週準備產品評審」</div>
-                        <div class="film-chips"><span>任務</span><span>行事曆</span><span>記憶</span></div>
-                        <div class="film-signal"><i></i> 範例：已加入上下文</div>
-                    </div>
-                </article>
-                <article class="film-scene" data-film-scene="1">
-                    <div class="film-scene-copy">
-                        <span class="film-scene-index">02 / 理解</span>
-                        <h3>看見關聯，<br>找到重點。</h3>
-                        <p>ATLAS 串聯相關記憶、時間安排與待決事項，幫您釐清優先順序。</p>
-                    </div>
-                    <div class="film-scene-visual film-understand" aria-hidden="true">
-                        <span class="film-orbit film-orbit-one"></span>
-                        <span class="film-orbit film-orbit-two"></span>
-                        <div class="film-memory-node node-main">產品評審</div>
-                        <div class="film-memory-node node-a">使用者訪談</div>
-                        <div class="film-memory-node node-b">設計原則</div>
-                        <div class="film-memory-node node-c">週五 14:00</div>
-                        <div class="film-connection connection-a"></div>
-                        <div class="film-connection connection-b"></div>
-                        <div class="film-connection connection-c"></div>
-                        <div class="film-signal"><i></i> 範例：找到相關資訊</div>
-                    </div>
-                </article>
-                <article class="film-scene" data-film-scene="2">
-                    <div class="film-scene-copy">
-                        <span class="film-scene-index">03 / 行動</span>
-                        <h3>明確下一步，<br>讓計畫推進。</h3>
-                        <p>從清晰的行動建議開始，由您確認每一步，重要事情不再只停留在待辦清單裡。</p>
-                    </div>
-                    <div class="film-scene-visual film-action" aria-hidden="true">
-                        <span class="film-orbit film-orbit-one"></span>
-                        <span class="film-orbit film-orbit-two"></span>
-                        <div class="film-action-card">
-                            <span>ATLAS 建議的下一步</span>
-                            <strong>確認使用者流程</strong>
-                            <small>範例建議 · 請先核對相關資料</small>
-                            <div class="film-action-status"><i></i> 等待使用者確認</div>
+    <section id="showcase" class="atlas-pass-showcase studio-pass" aria-labelledby="pass-showcase-title">
+ <div class="atlas-pass-showcase-inner">
+ <div class="pass-text"><small>ATLAS Pass</small><h2 id="pass-showcase-title">由你決定下一步。</h2>
+ <p>代理程式提出的外部操作，待你確認後才執行。你可以在設定中管理記憶與隱私權。</p><a href="privacy-policy-tw.html">閱讀隱私權政策 <span aria-hidden="true">↗</span></a></div>
+ <div class="atlas-pass-stage">
+                <div class="atlas-reflective-pass" data-studio-pass role="img" aria-label="ATLAS 反射通行證 320×500 即時物理金屬反射卡片，卡號 0001 2345 6789">
+                    <canvas class="atlas-reflective-pass__canvas" data-pass-canvas aria-hidden="true"></canvas>
+                    <div class="atlas-reflective-pass__hud">
+                        <div class="atlas-reflective-pass__top">
+                            <div>
+                                <span class="atlas-reflective-pass__kicker">ATLAS PERSONAL OS</span>
+                                <h3 class="atlas-reflective-pass__title">ATLAS Pass</h3>
+                            </div>
+                            <span class="atlas-reflective-pass__chip" aria-hidden="true"></span>
                         </div>
-                        <span class="film-action-spark">…</span>
+                        <div class="atlas-reflective-pass__emblem" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <polygon points="12 3 20 19 4 19"/>
+                                <circle cx="12" cy="13.5" r="2.2"/>
+                            </svg>
+                        </div>
+                        <div class="atlas-reflective-pass__bottom">
+                            <div class="atlas-reflective-pass__number">0001  2345  6789</div>
+                            <div class="atlas-reflective-pass__meta">
+                                <span>LOCAL-FIRST IDENTITY</span>
+
+                            </div>
+                        </div>
                     </div>
-                </article>
+                    <div class="atlas-reflective-pass__border" aria-hidden="true"></div>
+                </div>
+
             </div>
-
-            <footer class="product-film-controls">
-                <input type="range" data-film-seek aria-label="播放進度" min="0" max="12.13" step="0.1" value="0" hidden>
-                <div class="film-progress" role="group" aria-label="產品短片章節">
-                    <button class="is-active" type="button" data-film-go="0" aria-label="第 1 幕：擷取" aria-current="step"></button>
-                    <button type="button" data-film-go="1" aria-label="第 2 幕：理解"></button>
-                    <button type="button" data-film-go="2" aria-label="第 3 幕：行動"></button>
-                </div>
-                <div class="film-control-actions">
-                    <span class="film-time" data-film-time>01 / 03</span>
-                    <button class="film-play-toggle" type="button" data-film-toggle data-pause-label="暫停" data-play-label="繼續" aria-pressed="false">暫停</button>
-                    <button type="button" data-film-expand aria-label="全螢幕播放" title="全螢幕播放" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/></svg></button>
-                    <a class="film-start-link" href="signup.html">開始使用 <span aria-hidden="true">→</span></a>
-                </div>
-            </footer>
         </div>
-    </dialog>
-
+    </section>
+ <section class="choose" aria-labelledby="choose-heading"><div class="choose-head"><h2 id="choose-heading">選擇適合你的方案</h2>
+ <a href="pricing.html#compare">比較所有方案 <span aria-hidden="true">↗</span></a></div>
+ <div class="tiers"><div><h3>Free</h3><p>整理行程與資料，先從免費版開始。</p></div><div><h3>Pro</h3><p>需要更多對話和代理程式用量時，升級至 Pro。</p></div></div></section>
     <details class="atlas-chapter hz-archive">
         <summary>所有功能與說明</summary>
-    <section id="overview" class="workspace-preview" aria-labelledby="command-overview-title" tabindex="-1">
-        <div class="landing-inner">
-            <div>
-                <h2 id="command-overview-title">工作台預覽</h2>
-                <p>這裡顯示範例資料。儲存後，你會在這裡看到新內容。</p>
-                <a class="workspace-link" href="home.html">開啟完整工作台</a>
-            </div>
-            <div class="preview-entries">
-                <a href="life-tasks.html">
-                    <span>目前任務</span>
-                    <strong data-live-focus-title></strong>
-                    <small data-live-focus-meta></small>
-                </a>
-                <a href="memory.html">
-                    <span>最近記憶</span>
-                    <strong data-live-memory-title></strong>
-                    <small data-live-memory-meta></small>
-                </a>
-                <a href="agents.html">
-                    <span>待確認建議</span>
-                    <strong data-live-action-title></strong>
-                    <small data-live-action-meta></small>
-                </a>
-            </div>
-        </div>
-    </section>
+    <section id="overview" class="real-archive"><h2>ATLAS Horizon</h2><button class="real-zoom" type="button" data-capture="atlas" aria-label="放大實機畫面" aria-haspopup="dialog"><img class="real-photo" loading="lazy" decoding="async" draggable="false" srcset="assets/native/atlas-small.webp 864w, assets/native/atlas.webp 1920w" sizes="(max-width: 640px) 96vw, 1220px" src="assets/native/atlas.webp" alt="ATLAS · Atlas"><span aria-hidden="true">⤢</span></button><button class="real-play" data-reel="horizon"  aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z" style="fill:currentColor;stroke:none"/></svg><span data-native-text="film">觀看實錄</span></button></section>
 
-    <section class="workflow-demo" id="workflow" aria-labelledby="workflow-title" tabindex="-1">
-        <div class="workflow-heading">
-            <p class="section-eyebrow">從資訊，到行動</p>
-            <h2 class="section-title" id="workflow-title">一組專案資料，如何變成下一步？</h2>
-            <p class="section-description">以準備產品評審為例，看看資訊如何彙整成可檢視的行動建議。</p>
-        </div>
-        <div class="workflow-layout">
-            <div class="workflow-steps" role="group" aria-label="選擇流程步驟">
-                <button class="workflow-step is-active" type="button" data-workflow-step="0" aria-controls="workflow-panel-0" aria-pressed="true"><span>01</span>收集資料</button>
-                <button class="workflow-step" type="button" data-workflow-step="1" aria-controls="workflow-panel-1" aria-pressed="false"><span>02</span>理解上下文</button>
-                <button class="workflow-step" type="button" data-workflow-step="2" aria-controls="workflow-panel-2" aria-pressed="false"><span>03</span>智慧組織</button>
-                <button class="workflow-step" type="button" data-workflow-step="3" aria-controls="workflow-panel-3" aria-pressed="false"><span>04</span>提出建議</button>
-                <button class="workflow-step" type="button" data-workflow-step="4" aria-controls="workflow-panel-4" aria-pressed="false"><span>05</span>確認後行動</button>
-            </div>
-            <div class="workflow-panels" aria-live="polite" aria-atomic="true">
-                <article class="workflow-panel is-active" id="workflow-panel-0" data-workflow-panel="0">
-                    <p class="workflow-panel-kicker">01 / 收集資料</p>
-                    <h3>先把相關資訊放到一起。</h3>
-                    <p>使用者訪談摘錄、需求文件與上次會議紀錄，構成這次評審的資料起點。</p>
-                    <div class="workflow-artifact-list" aria-label="範例專案資料">
-                        <span><i aria-hidden="true">文</i>需求文件 · 評審範圍</span>
-                        <span><i aria-hidden="true">記</i>使用者訪談 · 關鍵回饋</span>
-                        <span><i aria-hidden="true">會</i>會議紀錄 · 待確認問題</span>
-                    </div>
-                </article>
-                <article class="workflow-panel" id="workflow-panel-1" data-workflow-panel="1" hidden>
-                    <p class="workflow-panel-kicker">02 / 理解上下文</p>
-                    <h3>把資料放回專案背景中。</h3>
-                    <p>將目前的評審目標與相關紀錄並列呈現，協助您檢視哪些資訊最值得關注。</p>
-                    <div class="workflow-context-map" aria-label="範例資料關聯">
-                        <span class="workflow-context-main">產品評審</span>
-                        <span>使用者回饋</span><span>目標客群</span><span>待確認問題</span>
-                    </div>
-                </article>
-                <article class="workflow-panel" id="workflow-panel-2" data-workflow-panel="2" hidden>
-                    <p class="workflow-panel-kicker">03 / 智慧組織</p>
-                    <h3>從資料中理出清晰結構。</h3>
-                    <p>把內容整理為評審目標、現有資訊與待確認事項；來源仍可隨時回到原始資料核對。</p>
-                    <div class="workflow-organized">
-                        <div><b>評審目標</b><span>確認新版使用者流程</span></div>
-                        <div><b>已有資訊</b><span>訪談中出現的主要阻礙</span></div>
-                        <div><b>待確認</b><span>範圍與負責人</span></div>
-                    </div>
-                </article>
-                <article class="workflow-panel" id="workflow-panel-3" data-workflow-panel="3" hidden>
-                    <p class="workflow-panel-kicker">04 / 提出建議</p>
-                    <h3>給出可檢視的下一步。</h3>
-                    <p>依據整理好的背景，建議先核對使用者流程與待確認問題，再進入評審。</p>
-                    <div class="workflow-suggestion">
-                        <span>下一步建議</span>
-                        <strong>檢查使用者流程與待確認問題</strong>
-                        <small>範例建議 · 請先核對資料來源</small>
-                    </div>
-                </article>
-                <article class="workflow-panel" id="workflow-panel-4" data-workflow-panel="4" hidden>
-                    <p class="workflow-panel-kicker">05 / 確認後行動</p>
-                    <h3>由您確認，再繼續推進。</h3>
-                    <p>確認後，工作台會新增一項待辦，提醒你核對使用者流程與產品評審問題。</p>
-                    <div class="workflow-confirmation">
-                        <span class="workflow-confirmation-status" role="status" aria-live="polite"><i aria-hidden="true"></i><span data-workflow-status>等待您的確認</span></span>
-                        <div class="workflow-confirmation-actions">
-                            <button type="button" class="workflow-confirm-button" data-workflow-confirm disabled>確認並加入待辦</button>
-                            <button type="button" class="workflow-defer-button" data-workflow-defer>暫不採用</button>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        </div>
-        <p class="workflow-disclaimer">專案資料為範例。只有確認加入時才會儲存任務。</p>
-    </section>
 
     <div class="landing-explore">
         <h2 id="explore" tabindex="-1">深入了解 ATLAS</h2>
@@ -902,175 +832,12 @@
     </details>
 
     <details class="atlas-chapter">
-        <summary><strong>裝置與下載</strong><span>Mac 與行動裝置示範、版本說明</span></summary>
-    <section class="platform-showcase" id="platforms" aria-labelledby="platforms-title">
-        <div class="platform-showcase-inner">
-            <header class="platform-heading">
-                <p class="platform-eyebrow">ATLAS · 跨裝置工作台</p>
-                <h2 id="platforms-title">從桌面梳理，<span>到隨手記錄。</span></h2>
-                <p class="platform-intro">以同一套個人上下文，將資料整理與靈感擷取無縫串聯。</p>
-            </header>
-            <div class="phone-device-stage" data-phone-stage>
-                <div class="phone-device-copy">
-                    <p class="phone-device-kicker" data-phone-kicker>ATLAS · 跨裝置硬體協同</p>
-                    <h3><span data-phone-headline-first>闔上輕裝，</span><br><span data-phone-headline-second>展開從容。</span></h3>
-                    <p class="phone-device-description" data-phone-description>闔上時快速瀏覽，展開後處理複雜任務。播放摺疊展示，看看 ATLAS 如何適應兩種螢幕狀態。</p>
-                    <a class="phone-device-link" href="home.html">探索 ATLAS 工作台 <span aria-hidden="true">→</span></a>
-                </div>
-                <div class="phone-model-column">
-                    <div class="phone-model-selector" role="group" aria-label="選擇裝置概念示意">
-                        <button class="phone-model-selector__button" type="button" data-phone-choice="duo" aria-pressed="true">iPhone Duo</button>
-                        <button class="phone-model-selector__button" type="button" data-phone-choice="iphone-18-pro-max" aria-pressed="false">iPhone 18 Pro Max</button>
-                    </div>
-                    <div class="phone-model-stage">
-                        <div class="phone-model-glow" aria-hidden="true"></div>
-                        <div class="phone-static-fallback phone-static-fallback--duo" data-phone-fallback="duo" aria-hidden="true">
-                            <img loading="lazy" decoding="async" width="1200" height="872" src="assets/img/dl-mockup-duo.webp" alt="iPhone Duo 標準摺疊機上執行的 ATLAS 工作台">
-                        </div>
-                        <div class="phone-static-fallback" data-phone-fallback="iphone-18-pro-max" aria-hidden="true" hidden>
-                            <img loading="lazy" decoding="async" width="560" height="1143" src="assets/img/dl-mockup-iphone.webp" alt="iPhone 上執行的 ATLAS 行動工作台">
-                        </div>
-                        <model-viewer
-                            class="phone-model-viewer"
-                            data-phone-model
-                            data-model-kind="duo"
-                            data-model-src="assets/models/apple-iphone-duo-fold-star-white.glb"
-                            data-animation-name="open-close"
-                            alt="摺疊機裝置概念模型，內外螢幕展示 ATLAS 介面示意"
-                            camera-controls
-                            disable-zoom
-                            interaction-prompt="none"
-                            camera-orbit="0deg 75deg 145%"
-                            field-of-view="32deg"
-                            exposure="1.1"
-                            shadow-intensity="0.85"
-                            environment-image="neutral"
-                            loading="eager"
-                            reveal="auto">
-                        </model-viewer>
-                    </div>
-                    <button
-                        class="phone-model-toggle"
-                        type="button"
-                        data-phone-animation-toggle
-                        data-play-label="播放摺疊展示"
-                        data-pause-label="暫停展示"
-                        data-loading-label="正在載入摺疊展示…"
-                        data-unavailable-label="摺疊展示暫不可用"
-                        aria-pressed="false"
-                        disabled>正在載入摺疊展示…</button>
-                    <p class="phone-model-hint" data-phone-hint role="status" aria-live="polite">正在載入 3D 硬體模型…</p>
-                </div>
-            </div>
-            <div class="platform-grid">
-                <a class="platform-card" href="home.html">
-                    <p class="platform-device">桌面工作台</p>
-                    <h3>聚焦</h3>
-                    <p class="platform-promise">先看清當下重點</p>
-                    <p class="platform-detail">把資料、任務與行事曆放在同一處檢視。</p>
-                    <span class="atlas-card-jump">開啟工作台 →</span>
-                </a>
-                <a class="platform-card" href="life-projects.html">
-                    <p class="platform-device">專案資料</p>
-                    <h3>關聯</h3>
-                    <p class="platform-promise">多份資料，連貫推進</p>
-                    <p class="platform-detail">將會議紀錄、文件與專案背景並列梳理。</p>
-                    <span class="atlas-card-jump">檢視專案空間 →</span>
-                </a>
-                <a class="platform-card" href="memory.html">
-                    <p class="platform-device">知識整理</p>
-                    <h3>結構</h3>
-                    <p class="platform-promise">複雜主題，層層展開</p>
-                    <p class="platform-detail">從線索中辨識關聯，形成便於持續完善的結構。</p>
-                    <span class="atlas-card-jump">進入知識庫 →</span>
-                </a>
-                <a class="platform-card platform-card-phone" href="life.html">
-                    <p class="platform-device">行動體驗</p>
-                    <h3>記錄</h3>
-                    <p class="platform-promise">靈感出現時，立即接住</p>
-                    <p class="platform-detail">隨手記錄想法，回到工作台後繼續整理。</p>
-                    <span class="atlas-card-jump">開啟生活檢視 →</span>
-                </a>
-            </div>
-            <div class="platform-release-strip" aria-label="桌面端下載與 iOS 發布說明">
-                <div class="platform-release-copy">
-                    <p class="platform-release-eyebrow">ATLAS 2.0 用戶端發布狀態 · MACOS &amp; IOS</p>
-                    <h3 class="platform-release-title">macOS 原生桌面端現已開放官網直接下載（Universal .dmg）</h3>
-                    <p class="platform-release-desc">支援 Apple Silicon 與 Intel（macOS 14.0+ · 35.8 MB）。iOS 端涵蓋 <strong>iPhone</strong>、<strong>iPhone Duo</strong> 與 <strong>iPad</strong>，正式推出時間將依 Apple 官方審核進度而定。</p>
-                </div>
-                <div class="platform-release-actions">
-                    <a class="platform-release-btn" href="download.html#macos-download" data-release="assets/downloads/ATLAS-2.0.1-macOS-Universal.dmg">下載 macOS (.dmg)</a>
-                    <a class="platform-release-btn platform-release-btn--ghost" href="download.html">下載中心與 iOS 審核說明 →</a>
-                </div>
-            </div>
-            <p class="platform-disclaimer">macOS 原生桌面端現已開放官網下載；iOS 端包括 iPhone、iPhone Duo 與 iPad，具體推出時間依 Apple 官方審核進度而定。</p>
-        </div>
-    </section>
-
-    <section class="apple-atlas-showcase atlas-no-reveal" id="apple-intelligence-atlas" aria-labelledby="apple-atlas-title">
-        <div class="apple-atlas-showcase__inner">
-            <div class="apple-atlas-showcase__copy">
-                <p class="apple-atlas-showcase__eyebrow">
-                    <span>APPLE INTELLIGENCE + ATLAS</span>
-                    <span class="apple-atlas-showcase__concept">體驗構想</span>
-                </p>
-                <h2 id="apple-atlas-title">把一次理解，<br><span>串聯成長期上下文。</span></h2>
-                <p class="apple-atlas-showcase__intro">
-                    當您主動分享一段文字或網頁，受支援的裝置端智慧可協助提煉；ATLAS 再將內容關聯至記憶、專案與待辦事項。每一步皆透明可檢視，儲存與行動由您確認。
-                </p>
-
-                <ol class="apple-atlas-showcase__steps">
-                    <li>
-                        <span class="apple-atlas-showcase__step-number">01</span>
-                        <span><strong>選擇分享</strong><small>僅處理您主動交給 ATLAS 的內容</small></span>
-                    </li>
-                    <li>
-                        <span class="apple-atlas-showcase__step-number">02</span>
-                        <span><strong>裝置端理解</strong><small>受支援時自動提煉摘要、人物與日期</small></span>
-                    </li>
-                    <li>
-                        <span class="apple-atlas-showcase__step-number">03</span>
-                        <span><strong>連接 ATLAS</strong><small>關聯記憶、專案與待辦事項</small></span>
-                    </li>
-                    <li>
-                        <span class="apple-atlas-showcase__step-number">04</span>
-                        <span><strong>由您確認</strong><small>檢視建議後，再決定是否儲存</small></span>
-                    </li>
-                </ol>
-
-                <div class="apple-atlas-showcase__actions">
-                    <a class="apple-atlas-showcase__primary" href="home.html">探索 ATLAS <span aria-hidden="true">→</span></a>
-                    <a class="apple-atlas-showcase__secondary" href="https://www.apple.com.cn/apple-intelligence/" target="_blank" rel="noopener noreferrer">
-                        Apple Intelligence 官方介紹
-                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11 5m0 0H5.5M11 5v5.5"/></svg>
-                    </a>
-                </div>
-                <p class="apple-atlas-showcase__note">
-                    本區域為產品體驗構想，不代表目前已完成 Apple Intelligence 系統級整合或 Apple 官方背書。實際功能取決於裝置、系統版本、地區與正式產品支援。
-                </p>
-            </div>
-
-            <div class="apple-atlas-showcase__visual" aria-hidden="true">
-                <div class="apple-atlas-showcase__visual-frame">
-                    <video
-                        class="apple-atlas-showcase__video"
-                        data-apple-atlas-video
-                        tabindex="-1"
-                        poster="assets/img/atlas-apple-intelligence-poster.jpg"
-                        muted
-                        playsinline
-                        webkit-playsinline
-                        preload="none">
-                        <source src="assets/video/atlas-apple-intelligence.mp4" type="video/mp4">
-                    </video>
-                </div>
-            </div>
-        </div>
-    </section>
+        <summary><strong>Mac 實錄與下載</strong><span>查看裝置與版本資訊</span></summary>
+    <section class="real-archive" id="platforms"><h2 id="apple-intelligence-atlas">ATLAS for Mac</h2><button class="real-zoom" type="button" data-capture="focus" aria-label="放大實機畫面" aria-haspopup="dialog"><img class="real-photo" loading="lazy" decoding="async" draggable="false" srcset="assets/native/focus-small.webp 864w, assets/native/focus.webp 1920w" sizes="(max-width: 640px) 96vw, 1220px" src="assets/native/focus.webp" alt="ATLAS · Focus"><span aria-hidden="true">⤢</span></button><div><button class="real-play" data-reel="horizon"  aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z" style="fill:currentColor;stroke:none"/></svg><span data-native-text="film">觀看實錄</span></button> <a href="download.html">查看裝置與版本資訊 →</a></div></section>
     </details>
 
     <details class="atlas-chapter">
-        <summary><strong>Apple 晶片與 AI 回應</strong><span>晶片效能比較與回應範例</span></summary>
+        <summary><strong>Apple Silicon</strong><span>晶片效能比較</span></summary>
     <section class="chip-performance atlas-no-reveal" id="chip-performance" data-chip-story aria-labelledby="chip-performance-title">
         <div class="chip-performance__inner">
             <header class="chip-performance__heading">
@@ -1113,30 +880,7 @@
                             <img src="assets/img/chip-m6-cutout.webp" alt="" width="900" height="900" loading="lazy" decoding="async">
                         </figure>
                         <figure class="chip-performance__visual chip-performance__visual--atlas-ai" data-chip-visual="atlas-ai">
-                            <div class="chip-performance__response-preview">
-                                <div class="chip-performance__response-top">
-                                    <span class="chip-performance__response-brand"><i aria-hidden="true"></i>ATLAS AI</span>
-                                    <small>RESPONSE PREVIEW</small>
-                                </div>
-                                <div class="chip-performance__response-prompt">
-                                    <small>您的提問</small>
-                                    <p>幫我整理明天的安排與優先事項。</p>
-                                </div>
-                                <div class="chip-performance__response-answer">
-                                    <small>示意回覆 · 非即時生成</small>
-                                    <p>我結合您的行事曆與待辦事項，整理出 3 個優先項目。</p>
-                                    <div class="chip-performance__response-next">
-                                        <span>下一步建議</span>
-                                        <strong>先完成產品方案，再準備評審</strong>
-                                        <i>等待您確認</i>
-                                    </div>
-                                </div>
-                                <div class="chip-performance__response-foot">
-                                    <span>上下文已關聯</span>
-                                    <span>儲存前由您確認</span>
-                                </div>
-                            </div>
-                        </figure>
+                            <img class="real-photo" loading="lazy" decoding="async" draggable="false" srcset="assets/native/atlas-small.webp 864w, assets/native/atlas.webp 1920w" sizes="(max-width: 640px) 96vw, 1220px" src="assets/native/atlas.webp" alt="ATLAS · Atlas"></figure>
                     </div>
 
                     <div class="chip-performance__stage-caption">
@@ -1289,7 +1033,7 @@
                 <p class="chip-performance__hint"><span aria-hidden="true">↓</span> 向下捲動，探索晶片與 AI 回應</p>
             </div>
 
-            <p class="chip-performance__disclaimer">Apple 晶片數據來自特定硬體、應用與測試條件下的官方說明；ATLAS 回覆卡僅為流程示意，並非即時生成或回應耗時測試。實際回應時間受模型、上下文與網路環境影響。</p>
+            <p class="chip-performance__disclaimer">晶片效能比較 · Apple Silicon / 中文介面 · Mac 實錄</p>
         </div>
     </section>
     </details>
@@ -1310,20 +1054,15 @@
                 <div class="story-step-index">01 / 擷取</div>
                 <h3>所有輸入，<br>都有去處。</h3>
                 <p>把想法、任務與資料匯聚在一起，作為後續整理的起點。</p>
-                <a class="story-visual story-visual-capture" href="life-tasks.html"><span>「下週準備產品評審」</span><i>進入任務 · 行事曆 · 記憶 →</i></a>
+                <button class="real-zoom" type="button" data-capture="brief" aria-label="放大實機畫面" aria-haspopup="dialog"><img class="real-photo" loading="lazy" decoding="async" draggable="false" srcset="assets/native/brief-small.webp 864w, assets/native/brief.webp 1920w" sizes="(max-width: 640px) 96vw, 1220px" src="assets/native/brief.webp" alt="ATLAS · Brief"><span aria-hidden="true">⤢</span></button>
             </article>
             <article class="story-step" data-story-step="1">
                 <div class="story-step-index">02 / 理解</div>
                 <h3>上下文，<br>轉化為判斷。</h3>
                 <p>結合相關資料與任務背景，協助辨識重點與待處理問題。</p>
-                <a class="story-visual story-visual-understand" href="memory.html"><b>產品評審</b><span>範例關聯資訊</span><i>檢視關聯記憶 →</i></a>
+                <button class="real-zoom" type="button" data-capture="choice" aria-label="放大實機畫面" aria-haspopup="dialog"><img class="real-photo" loading="lazy" decoding="async" draggable="false" srcset="assets/native/choice-small.webp 864w, assets/native/choice.webp 1920w" sizes="(max-width: 640px) 96vw, 1220px" src="assets/native/choice.webp" alt="ATLAS · Choice"><span aria-hidden="true">⤢</span></button>
             </article>
-            <article class="story-step" data-story-step="2">
-                <div class="story-step-index">03 / 行動</div>
-                <h3>從建議開始，<br>讓計畫推進。</h3>
-                <p>先檢視建議，再由您確認是否執行；展示內容不會觸發任何外部操作。</p>
-                <a class="story-visual story-visual-action" href="agents.html"><strong>確認使用者流程</strong><span>等待確認</span><i>前往智慧體檢視建議 →</i></a>
-            </article>
+            <article class="story-step" data-story-step="2"><div class="story-step-index">03 / 早期 Mac 建站實錄</div><h3>確認建站方案</h3><p>選擇建站任務，核對交付方式，確認後查看審查結果。此片錄自早期 Mac 版。</p><button class="real-zoom" type="button" data-capture="result" aria-label="放大實機畫面" aria-haspopup="dialog"><img class="real-photo" loading="lazy" decoding="async" draggable="false" srcset="assets/native/result-small.webp 864w, assets/native/result.webp 1920w" sizes="(max-width: 640px) 96vw, 1220px" src="assets/native/result.webp" alt="ATLAS · Result"><span aria-hidden="true">⤢</span></button></article>
         </div>
     </section>
 
@@ -1341,7 +1080,7 @@
             </div>
             <div class="product-stage-visual">
                 <div class="stage-orbit" aria-hidden="true"></div>
-                <img loading="lazy" decoding="async" width="900" height="520" src="assets/img/atlas-dashboard-preview-tw.svg" alt="ATLAS 個人工作台介面示意">
+                <img class="real-photo" loading="lazy" decoding="async" draggable="false" srcset="assets/native/focus-small.webp 864w, assets/native/focus.webp 1920w" sizes="(max-width: 640px) 96vw, 1220px" src="assets/native/focus.webp" alt="ATLAS · Focus">
             </div>
         </div>
     </section>
@@ -1448,22 +1187,7 @@
                         <a href="product.html" class="atlas-g-btn-secondary">檢視完整技術架構</a>
                     </div>
                 </div>
-                <div class="atlas-g-window" aria-label="ATLAS 2.0 功能模擬視窗">
-                    <div class="atlas-g-window-bar">
-                        <div class="atlas-g-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-                        <strong data-stage-win-title>AtlasModelExperience</strong>
-                        <span class="atlas-g-chip atlas-g-chip--accent" data-stage-win-badge>Live Spec</span>
-                    </div>
-                    <div class="atlas-g-window-body">
-                        <pre class="atlas-g-code-block" data-stage-win-code></pre>
-                        <div class="atlas-g-chip-row">
-                            <span class="atlas-g-chip">Apple Silicon MLX</span>
-                            <span class="atlas-g-chip">ATLAS Neural Engine</span>
-                            <span class="atlas-g-chip">Zero-Secret Redactor</span>
-                            <span class="atlas-g-chip">iOS · macOS · Web 同步</span>
-                        </div>
-                    </div>
-                </div>
+                <div class="real-tabshot"><button class="real-zoom" type="button" data-capture="models" aria-label="放大實機畫面" aria-haspopup="dialog"><img class="real-photo" loading="lazy" decoding="async" draggable="false" srcset="assets/native/models-small.webp 864w, assets/native/models.webp 1920w" sizes="(max-width: 640px) 96vw, 1220px" src="assets/native/models.webp" alt="ATLAS · Models"><span aria-hidden="true">⤢</span></button></div>
             </div>
         </div>
     </section>
@@ -1521,7 +1245,7 @@
                         <button type="button" class="atlas-g-reasoning-step" data-reasoning-level="max">Max</button>
                     </div>
                     <p data-reasoning-note style="margin:0;font-size:.82rem;color:var(--g-muted);line-height:1.55;"></p>
-                    <pre class="atlas-g-code-block" data-reasoning-trace></pre>
+                    <div class="real-tabshot"><button class="real-zoom" type="button" data-capture="models" aria-label="放大實機畫面" aria-haspopup="dialog"><img class="real-photo" loading="lazy" decoding="async" draggable="false" srcset="assets/native/models-small.webp 864w, assets/native/models.webp 1920w" sizes="(max-width: 640px) 96vw, 1220px" src="assets/native/models.webp" alt="ATLAS · Models"><span aria-hidden="true">⤢</span></button></div>
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;">
                         <span style="font-size:.76rem;color:var(--g-subtle);">支援 127.0.0.1:8788 本機模型閘道 &amp; 10 大 AI 通道 BYOK</span>
                         <a href="benchmarks.html" class="atlas-g-btn-secondary" style="padding:.52rem 1rem;font-size:.82rem;">查看模型跑分榜</a>
@@ -1615,53 +1339,7 @@
 
     <details class="atlas-chapter">
         <summary><strong>資料與操作權限</strong><span>記憶、隱私與操作確認</span></summary>
-    <section class="showcase atlas-pass-showcase" id="showcase" aria-labelledby="pass-showcase-title">
-        <div class="atlas-pass-showcase-inner">
-            <div class="showcase-text atlas-pass-copy">
-                <div class="section-eyebrow">WEBGL2 REAL-TIME OPTICS · 專屬智慧身分</div>
-                <h2 id="pass-showcase-title">不只是一個工具。<br>更是只屬於您的個人上下文通行證。</h2>
-                <p>
-                    ATLAS 將您的長期記憶、工作台狀態與受控智慧體凝聚在同一枚獨立上下文身分之中。移動游標輕觸右側金屬通行證，感受即時雙通道高斯環境模糊、微雜訊倒角法線平面反射與 120/16 物理彈簧的真實機械阻尼。
-                </p>
-                <div class="atlas-pass-specs" aria-label="即時物理渲染規格">
-                    <span class="atlas-pass-spec-pill">WebGL2 2-Pass Blur</span>
-                    <span class="atlas-pass-spec-pill">R = reflect(I, N)</span>
-                    <span class="atlas-pass-spec-pill">Spring 120 / 16 · ±12°</span>
-                    <span class="atlas-pass-spec-pill">320 × 500 · R24</span>
-                </div>
-                <a href="home.html" class="btn btn-primary">進入我的個人工作台</a>
-            </div>
-            <div class="atlas-pass-stage">
-                <div class="atlas-reflective-pass" data-atlas-reflective-pass role="img" aria-label="ATLAS 反射通行證 320×500 即時物理金屬反射卡片，卡號 0001 2345 6789">
-                    <canvas class="atlas-reflective-pass__canvas" data-pass-canvas aria-hidden="true"></canvas>
-                    <div class="atlas-reflective-pass__hud">
-                        <div class="atlas-reflective-pass__top">
-                            <div>
-                                <span class="atlas-reflective-pass__kicker">ATLAS PERSONAL OS</span>
-                                <h3 class="atlas-reflective-pass__title">反射通行證</h3>
-                            </div>
-                            <span class="atlas-reflective-pass__chip" aria-hidden="true"></span>
-                        </div>
-                        <div class="atlas-reflective-pass__emblem" aria-hidden="true">
-                            <svg viewBox="0 0 24 24">
-                                <polygon points="12 3 20 19 4 19"/>
-                                <circle cx="12" cy="13.5" r="2.2"/>
-                            </svg>
-                        </div>
-                        <div class="atlas-reflective-pass__bottom">
-                            <div class="atlas-reflective-pass__number">0001  2345  6789</div>
-                            <div class="atlas-reflective-pass__meta">
-                                <span>LOCAL-FIRST IDENTITY</span>
-                                <span data-pass-live-telemetry>MEM 04 · TASK 02</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="atlas-reflective-pass__border" aria-hidden="true"></div>
-                </div>
-                <span class="atlas-pass-caption">移動游標傾斜 ±12° · 移出自動彈簧回正</span>
-            </div>
-        </div>
-    </section>
+
     <!-- Tech Stack Section -->
     <section class="tech-stack" aria-labelledby="tech-stack-title">
         <div class="section-header">
@@ -1706,7 +1384,12 @@
     </details>
     <!-- FAQ Section -->
     <section class="faq" id="faq" aria-labelledby="faq-title" tabindex="-1">
-        <h2 class="section-title" id="faq-title">常見問題</h2>
+        <div class="support-intro"><h2 class="section-title" id="faq-title">常見問題</h2><nav class="hz-routes">
+        <a href="#overview">工作區預覽</a>
+        <a href="#workflow">查看工作流程</a>
+        <a href="#atlas-2-showcase">了解 2.0 新功能</a>
+        <a href="#explore">深入了解 ATLAS</a>
+    </nav></div>
         <div class="faq-list">
             <details class="faq-item">
                 <summary>ATLAS 是什麼？</summary>
@@ -1726,11 +1409,15 @@
             </details>
             <details class="faq-item">
                 <summary>如何開始體驗？</summary>
-                <p><a href="#live-sandbox">輸入一句話</a>即可預覽，無需註冊。登入後可進入<a href="home.html">完整工作台</a>。</p>
+                <p><a href="#planner">輸入一句話</a>即可預覽，無需註冊。登入後可進入<a href="home.html">完整工作台</a>。</p>
             </details>
         </div>
     </section>
 
+<section class="night-end hz-view" aria-labelledby="night-title">
+  <picture class="night-globe" aria-hidden="true"><source media="(max-width:940px)" srcset="assets/img/atlas-horizon/evening-sm.jpg"><img src="assets/img/atlas-horizon/evening.jpg" loading="lazy" decoding="async" alt=""></picture><h2 id="night-title">明天，從今天開始。</h2>
+  <a href="download.html" class="hz-pill">下載 Mac 版 <span aria-hidden="true">↓</span></a>
+ </section>
 </main>
 <details class="hz-archive hz-directory">
     <summary>網站導覽</summary>
@@ -1863,12 +1550,12 @@
     </section>
 
 
-    <script src="assets/js/atlas-shell.js?v=20261219-p2"></script>
+    <script src="assets/js/atlas-shell.js?v=chapters1"></script>
     <script src="assets/js/atlas-scroll.js?v=20261218-h1"></script>
-    <script src="assets/js/product-film.js?v=20261222-1"></script>
-    <script src="assets/js/homepage-workflow.js?v=20261214"></script>
-    <script src="assets/js/device-model.js?v=20261219-p2"></script>
-    <script src="assets/js/apple-atlas-video.js?v=20261204e"></script>
+
+
+
+
     <script src="assets/js/chip-performance-slider.js?v=20261205-scroll2" defer></script>
     <script src="assets/js/atlas-google-showcase.js?v=20261219-p1" defer></script>
     <script src="assets/js/atlas-model-3d.js?v=20261219-p1" defer></script>

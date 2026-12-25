@@ -1,0 +1,314 @@
+/* Public pages share a canvas. App windows and video keep their original colours. */
+html[data-atlas-site]{
+ --space:#06080d; --space-raised:#0e131d; --space-soft:#151c28;
+ --snow:#f4f6fa; --silver:#bac4d4; --steel:#9baabd; --glacier:#aecfff;
+ --seam:#ffffff24; --key:#e9eff9;
+ --page-inset:max(6.4vw,(100vw - 1424px)/2);
+ --page-gap:clamp(72px,8vw,148px);
+ color-scheme:dark;background:var(--space)
+}
+html[data-atlas-site][data-theme=dark]{
+ --ap-obsidian:var(--space);--ap-graphite:var(--space-raised);--ap-soft:var(--space-soft);
+ --ap-surface:var(--space-raised);--ap-page:var(--space);--ap-border:var(--seam);
+ --ap-text:var(--snow);--ap-muted:var(--silver);--ap-link:var(--glacier);
+ --sheet:var(--space);--studio-ink:var(--snow);--rule:var(--seam);--secondary:var(--silver)
+}
+html[data-theme=light][data-atlas-site]{color-scheme:light}
+html[data-theme=dark][data-atlas-site] body.has-global-nav{
+ background:var(--space)!important;color:var(--snow);
+ --news-bg:var(--space);--news-card:var(--space-raised);--news-border:var(--seam);--news-text:var(--snow);--news-muted:var(--silver);
+ --careers-bg:var(--space);--careers-card:var(--space-raised);--careers-border:var(--seam);--careers-text:var(--snow);--careers-muted:var(--silver)
+}
+html[data-theme=dark][data-atlas-site] body[data-horizon]{
+ --hz-sky:var(--space);--hz-black:var(--snow);--hz-paper:var(--space);--hz-white:#fcfdff;
+ --hz-surface:var(--space-raised);--hz-faint:var(--space-soft);--hz-night:var(--space);
+ --hz-body:var(--silver);--hz-muted:var(--steel);--hz-line:#272e3a;--hz-night-rule:#282f3c;
+ --hz-blue:var(--glacier);--hz-selected:#b3d3ff;--hz-blue-soft:#15263e;--hz-focus:#a2cfff
+}
+html[data-theme=dark] body.has-global-nav > .global-nav:not(#hz-nav),
+html[data-theme=dark] body.has-global-nav #hz-nav.is-scrolled,
+html[data-theme=dark] body.has-global-nav #hz-nav.is-open{
+ background:#06080deb!important;backdrop-filter:blur(24px);border-color:var(--seam)!important
+}
+html[data-theme=dark] body.has-global-nav :is(.site-legal-footer,.hz-foot,.hz-directory,.team-footer){
+ background:var(--space)!important;color:var(--steel)!important;border-color:var(--seam)!important
+}
+html[data-theme=dark] body.has-global-nav :is(.site-legal-footer,.team-footer) a{color:var(--silver)!important}
+html[data-atlas-site] :is(button,a,select,summary,textarea):focus-visible{outline:2px solid #8ebaff;outline-offset:4px}
+@supports (animation-timeline:scroll()){
+ @media(prefers-reduced-motion:no-preference){
+  body[data-horizon]:before{
+   content:"";position:fixed;inset:0 0 auto;height:2px;pointer-events:none;z-index:11000;
+   background:linear-gradient(90deg,#5779a2,#d8ebff);transform-origin:left;transform:scaleX(0);
+   animation:reading-progress auto linear both;animation-timeline:scroll(root block)
+  }
+  @keyframes reading-progress{to{transform:scaleX(1)}}
+ }
+}
+/* Night continues below the orbit, without a hard edge. */
+#top.hz-hero{background:var(--space)}
+#top.hz-hero:after{
+ background:linear-gradient(90deg,#06080dd9,#06080d63 30%,transparent 62%),
+ linear-gradient(0deg,var(--space),#06080dc7 13%,transparent 39%)
+}
+#top.hz-hero .hz-day{border-color:#b4caeb4d}
+#top.hz-hero .hz-day [aria-current] time{color:#fff}
+#top.hz-hero .hz-day [aria-current] span{color:#c9ddfc}
+#top.hz-hero .hz-day [aria-current] i{background:#eaf5ff;box-shadow:0 0 0 6px #102743,0 0 18px #74b8ff7a}
+#top.hz-hero .hz-day a:hover time{color:white}
+@media(max-width:700px){
+ #top.hz-hero:after{background:linear-gradient(0deg,var(--space),#06080dd9 13%,transparent 30%,transparent 36%,#06080d99 56%,#06080d38)}
+}
+/* The chapter selector, caption and frame are one figure. */
+html[data-atlas-site] #live-sandbox,html[data-atlas-site] #planner:not([open]){
+ --studio-ink:var(--snow);--sheet:var(--space);--secondary:var(--silver);--rule:var(--seam)
+}
+html[data-atlas-site] #live-sandbox.real-tour{
+ background:linear-gradient(180deg,var(--space),#090e17 42%,var(--space));color:var(--snow)
+}
+#live-sandbox .real-inner{padding-top:clamp(56px,6vw,104px)}
+#live-sandbox .real-cap,#product-tour .real-cap,#tessera .ts-label,#workflow.mac-follow .follow-text>small{
+ display:flex;align-items:center;gap:12px;line-height:1.55;font-size:14px;font-weight:480
+}
+html[data-atlas-site] #live-sandbox .real-cap,#product-tour .real-cap,#tessera .ts-label,#workflow.mac-follow .follow-text>small{color:var(--glacier)}
+:is(#live-sandbox,#product-tour) .real-cap:before,#tessera .ts-label:before,#workflow .follow-text>small:before{
+ content:"";width:26px;height:1px;background:currentColor;opacity:.78
+}
+html[data-atlas-site] #live-sandbox .real-picks button{color:var(--steel)}
+html[data-atlas-site] #live-sandbox .real-picks button:is([aria-pressed=true],:hover){color:var(--snow)}
+#live-sandbox .real-picks button[aria-pressed=true]:after,#workflow .follow-steps button[aria-pressed=true]{border-color:var(--glacier)}
+html[data-atlas-site] #live-sandbox .real-picks button[aria-pressed=true]:after{background:var(--glacier)}
+#live-sandbox .real-art[data-screen]{
+ position:relative;isolation:isolate;overflow:hidden;aspect-ratio:2.24;
+ border-radius:18px;border:1px solid #b0c8ea24;
+ background:radial-gradient(ellipse at 50% 95%,#30415d85,transparent 74%),linear-gradient(170deg,#141b27,#0b101a 63%)
+}
+#live-sandbox .real-art[data-screen="2"]{background:radial-gradient(ellipse at 50% 64%,#20304c,transparent 82%),#0b1019}
+#live-sandbox .real-art[data-screen] .real-zoom{
+ width:61%;border-radius:clamp(7px,1vw,16px);
+ box-shadow:0 32px 60px -22px #010307cc,0 1px 1px #ffffff30
+}
+#live-sandbox .real-art[data-screen="2"] .real-zoom{width:57%}
+html[data-atlas-site] #live-sandbox .real-copy .real-play,#product-tour .real-copy button.real-play{
+ background:var(--key);color:#101722;border:1px solid transparent
+}
+#live-sandbox .real-copy button.real-play:hover,#product-tour .real-copy button.real-play:hover{background:white}
+#live-sandbox .real-copy p{max-width:64em}
+html[data-atlas-site] #planner.planner-tool>summary{background:var(--space);color:var(--silver);border-bottom:1px solid var(--seam)}
+html[data-atlas-site] #planner>summary:hover{color:white}
+html[data-theme=light] #planner[open].planner-tool>summary{color:var(--studio-ink);background:var(--sheet)}
+html[data-theme=light] #live-sandbox .real-picks button[aria-pressed=true] small{color:var(--glacier)}
+html[data-theme=light] #live-sandbox .real-copy p{color:var(--silver)}
+html[data-theme=dark] #web-planner{background:var(--space)}
+html[data-theme=dark] #web-planner :is(.hz-entry,.hz-agenda){box-shadow:none;border-color:var(--seam)}
+#tessera .ts-scene{mask-image:linear-gradient(transparent,#000 26%,#000 76%,transparent)}
+#tessera.hz-view{background:var(--space)}
+#tessera.hz-view:before{
+ background:linear-gradient(90deg,#06080df0,#06080d94 31%,transparent 85%),
+ linear-gradient(0deg,var(--space),transparent 38%,transparent 68%,var(--space))
+}
+#tessera .ts-preview .real-zoom{box-shadow:0 18px 52px -12px #0009}
+#tessera .ts-preview .real-mode button{color:#c5d1e4}
+#tessera .ts-preview .real-mode button[aria-pressed=true]:after{background:var(--glacier)}
+#tessera .ts-preview .real-bar{color:var(--silver)}
+@media(max-width:800px){
+ #live-sandbox .real-art[data-screen]{aspect-ratio:1.45;border-radius:12px}
+ #live-sandbox .real-art[data-screen] .real-zoom{width:92%;border-radius:6px}
+ #live-sandbox .real-art[data-screen="2"] .real-zoom{width:86%}
+ #tessera.hz-view:before{background:linear-gradient(0deg,var(--space),transparent 32%,#06080db5 72%,var(--space))}
+}
+/* Scroll-linked product stage */
+#mac.hz-view{background:var(--space);color:var(--snow)}
+#mac.hz-view .unfold{
+ background:radial-gradient(ellipse 53% 48% at 50% 56%,#263650 0%,#131d2d 47%,transparent 100%)
+}
+#mac.hz-view #mac-heading{color:white}
+#mac.hz-view #mac-heading span{color:#a6b7cf}
+#mac.hz-view .mac-guidance{color:#c5cfdf}
+#mac.hz-view .hz-compat{color:var(--steel)}
+#mac.hz-view .mac-ops :is(.mac-toggle,.real-play){color:var(--silver)}
+#mac.hz-view .mac-ops :is(.mac-toggle,.real-play):hover{color:#fff}
+#mac.hz-view .mac-ops .hz-download{background:var(--key);color:#0a111d}
+#mac.hz-view .mac-ops .hz-download:hover{background:#fff}
+#mac.hz-view .machine .mac-shadow{background:radial-gradient(ellipse,#000 25%,#010205bb 45%,transparent 70%)}
+#mac.hz-view .monitor .bezel{box-shadow:inset 0 0 0 1.5px #101114,0 0 0 1px #aab3c0,0 -1px 1px #f1f7ff}
+#workflow.mac-follow{background:var(--space)}
+#workflow .follow-grid{border-top:1px solid var(--seam)}
+#workflow .follow-asset .real-zoom{border:1px solid #c3d7fa36}
+html[data-theme=dark] body[data-horizon] #faq.faq{color:var(--snow);background:var(--space)}
+html[data-theme=dark] body[data-horizon] #faq :is(summary,#faq-title){color:var(--snow)}
+html[data-theme=dark] body[data-horizon] #faq .faq-item p{color:var(--silver)}
+html[data-theme=dark] body[data-horizon] .hz-archive.atlas-chapter{color:var(--snow);background:var(--space)}
+html[data-theme=dark] body[data-horizon] .hz-archive.atlas-chapter>summary{border-block:1px solid var(--seam)}
+html[data-theme=dark] #product-tour{background:radial-gradient(ellipse at 75% 50%,#19273d,transparent 57%),var(--space)}
+html[data-theme=dark] body[data-horizon] :is(#features,#models,#plans,#verify-install,#macos-download,#ios-roadmap,.hz-white,.hz-comparison){
+ background:var(--space)
+}
+html[data-theme=dark] #features #prod-panel .atlas-g-btn-primary{background:var(--key);color:var(--space)}
+html[data-theme=dark] #features #prod-panel .atlas-g-stage-desc{color:var(--silver)}
+html[data-theme=dark] .hz-comparison #compare{
+ background:var(--space-raised);border:1px solid #ffffff1f;box-shadow:0 24px 80px -32px #0009
+}
+html[data-theme=dark] #compare .hz-price-head{border-color:var(--seam)}
+html[data-theme=dark] .hz-block :is(.dl-vault-card,.dl-ios-stage-card,.hz-drop){
+ background:var(--space-raised);border:1px solid var(--seam);box-shadow:none
+}
+html[data-theme=dark] #top.hz-devices:after{background:linear-gradient(0deg,var(--space),transparent 27%),linear-gradient(100deg,#06080dcd,transparent 86%)}
+html[data-theme=dark] #top.hz-devices .hz-enlarge{box-shadow:0 24px 68px -20px #03060b94}
+html[data-theme=dark] .hz-cover.hz-pricing:after{background:linear-gradient(0deg,var(--space),transparent 29%);opacity:1}
+/* The Tessera feature retains its mountain, with the same graphite floor. */
+html[data-atlas-site]:has(#workspace[data-mode]){--ink:var(--space);--muted:var(--silver);--line:var(--seam);--tint:#bdcffa}
+#intro #scenery:after{background:linear-gradient(180deg,#04082240,transparent 44%,transparent 62%,var(--space))}
+#intro #workspace .real-strip{background:#080d19e6;border-color:#dee9ff36}
+#intro .twins .columns{border-color:var(--seam)}
+#features.section,#devices.section{background-color:var(--space)}
+
+
+/* Support links share a single section with the answers. */
+body[data-horizon] #faq.faq{grid-template-columns:36fr 58fr;gap:6%;align-items:start}
+#faq .support-intro{min-width:0}
+#faq .support-intro #faq-title{text-align:left;margin:0;line-height:1.15;text-wrap:balance;overflow-wrap:break-word}
+#faq .support-intro .hz-routes{
+ display:flex;align-items:flex-start;flex-direction:column;justify-content:flex-start;
+ padding:0;gap:6px;background:none;border:0;margin:28px 0 0
+}
+#faq .support-intro .hz-routes a{
+ display:inline-flex;align-items:center;gap:12px;
+ font-size:15px;line-height:1.5;min-height:36px;color:var(--secondary);
+ padding:2px 0;text-align:left
+}
+#faq .support-intro .hz-routes a:after{
+ content:"";width:8px;height:8px;
+ background:linear-gradient(currentColor,currentColor) top/100% 1px no-repeat,
+ linear-gradient(currentColor,currentColor) right/1px 100% no-repeat,
+ linear-gradient(135deg,transparent 44%,currentColor 46% 54%,transparent 56%)
+}
+#faq .support-intro .hz-routes a:hover{color:var(--hz-blue)}
+#faq .faq-list .faq-item a{color:var(--hz-blue);text-underline-offset:4px}
+#faq .faq-item summary{font-weight:500;line-height:1.55}
+@media(max-width:760px){
+ body[data-horizon] #faq.faq{display:flex;flex-direction:column;gap:28px}
+ #faq .support-intro,#faq .faq-list{width:100%}
+ #faq .support-intro .hz-routes{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin:20px 0 0}
+ #faq .support-intro .hz-routes a{font-size:14px;text-wrap:balance;gap:8px}
+ #faq .support-intro .hz-routes a:after{flex:none}
+}
+/* Journal, company, documentation and service information */
+html[data-theme=dark] body.has-global-nav :is(.resource-hero,.page-hero,.team-hero){
+ background:radial-gradient(ellipse at 85% 0%,#17274180,transparent 66%),var(--space)!important;
+ color:var(--snow);box-shadow:none!important
+}
+body:is(.page-news,.page-careers,.page-partners) .page-hero{
+ padding:clamp(130px,13vw,224px) var(--page-inset) clamp(60px,7vw,120px)!important;
+ text-align:left!important;border-bottom:1px solid var(--ap-border)
+}
+body:is(.page-news,.page-careers,.page-partners) .page-hero>div{
+ max-width:1120px!important;margin:auto!important
+}
+html[data-atlas-site] body.has-global-nav :is(.resource-hero,.page-hero,.team-hero) h1{
+ font:580 clamp(42px,5.25vw,86px)/1.17 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;
+ letter-spacing:-.035em!important;margin:.26em 0 .32em!important;
+ text-wrap:balance;max-width:16em
+}
+body:is(.page-news,.page-careers,.page-partners) .page-hero p{
+ font-size:clamp(16px,1.4vw,21px)!important;line-height:1.65!important;margin:0!important
+}
+html[data-theme=dark] body.has-global-nav :is(.resource-hero,.page-hero,.team-hero) h1{
+ color:var(--snow)!important;-webkit-text-fill-color:var(--snow)!important
+}
+html[data-theme=dark] body.has-global-nav :is(.resource-hero,.page-hero,.team-hero) p:not(.team-kicker,.resource-eyebrow),
+html[data-theme=dark] body.has-global-nav :is(.resource-card,.resource-main,.partners-section) p{
+ color:var(--silver)!important
+}
+html[data-theme=dark] body.has-global-nav :is(.resource-eyebrow,.team-kicker,.news-details summary,.news-extra a,.careers-section a:not([style*="background"]),.resource-main p.resource-eyebrow){
+ color:var(--glacier)!important
+}
+html[data-theme=dark] body.has-global-nav .team-page{width:auto;max-width:none;margin:0;padding:0 var(--page-inset)}
+html[data-theme=dark] .team-page .team-hero{
+ margin:0 calc(-1 * var(--page-inset));padding:clamp(140px,12vw,220px) var(--page-inset) var(--page-gap);
+ width:auto;max-width:none
+}
+html[data-theme=dark] .team-page :is(.team-manifesto,.team-principles article,.team-direction){
+ border:0!important;background:transparent!important;border-top:1px solid var(--seam)!important;
+ box-shadow:none!important;border-radius:0!important;padding:clamp(32px,5vw,84px) 0!important
+}
+html[data-theme=dark] .team-page .team-principles{gap:clamp(20px,4vw,72px)}
+html[data-theme=dark] .resource-main :is(.resource-card,.resource-callout,.blog-card,.resource-section){
+ border-color:var(--seam)!important;box-shadow:none!important
+}
+html[data-theme=dark] body.resource-page .resource-main .resource-card{
+ border-radius:12px;background:var(--space-raised)!important
+}
+html[data-atlas-site] .partners-section{padding:var(--page-gap) var(--page-inset);color:var(--ap-text)}
+.partner-line,.partner-contact{
+ border-top:1px solid var(--ap-border);padding:32px 0;color:var(--ap-text);text-align:left
+}
+.partner-contact a{color:#0d141d!important;display:inline-flex;align-items:center}
+html[data-atlas-site] .news-section .news-art{
+ background:center / cover no-repeat url("../img/atlas-horizon/poster-sm.jpg");
+ border-radius:12px;aspect-ratio:16/10
+}
+html[data-atlas-site] .news-article:nth-child(2) .news-art{background-image:url("../tessera/alpenglow-small.webp")}
+html[data-atlas-site] .news-section .news-article{border-top:1px solid var(--ap-border);padding-top:32px}
+html[data-atlas-site] .news-section .news-article h2{font-size:clamp(22px,2vw,32px)!important}
+html[data-theme=dark] .careers-section .job-card{
+ border:none;border-top:1px solid var(--seam);border-radius:0;background:transparent;padding:28px 0
+}
+@media(max-width:760px){
+ html[data-atlas-site] .news-section .news-article{grid-template-columns:1fr!important;gap:18px!important}
+ html[data-atlas-site] .partners-section [style*="display: grid"]{grid-template-columns:1fr!important;gap:4px!important}
+ html[data-atlas-site] body.has-global-nav :is(.resource-hero,.page-hero,.team-hero) h1{font-size:clamp(32px,9.3vw,52px)!important}
+ html[data-theme=dark] .team-page .team-principles{grid-template-columns:1fr;gap:0}
+}
+
+/* Consistent navigation and readable secondary surfaces, including expanded controls. */
+html[data-theme=dark] body.has-global-nav .global-nav:not(#hz-nav) .atlas-brand{
+ min-width:90px;min-height:36px;background:url("../img/atlas-horizon/wordmark.svg") no-repeat left center / 90px auto!important
+}
+html[data-theme=dark] .global-nav:not(#hz-nav) .atlas-brand :is(.atlas-brand-logo,.atlas-brand-name){display:none!important}
+html[data-theme=dark] body.has-global-nav .global-nav .atlas-nav-link{color:#c3cad7!important}
+html[data-theme=dark] body.has-global-nav .global-nav .atlas-nav-link:is(.is-current,:hover,:focus-visible){color:#fff!important}
+html[data-theme=dark] body[data-horizon] .hz-archive :is(.atlas-chapter,.landing-explore,.tech-stack,.atlas-g-band,.atlas-story,.homepage-capabilities){
+ background:var(--space)!important;color:var(--snow)!important;border-color:var(--seam)!important
+}
+html[data-theme=dark] body[data-horizon] .hz-archive :is(.chip-performance__progress-name,.feature-title,.workspace-row span,.atlas-chapter>summary strong){
+ color:var(--snow)!important;-webkit-text-fill-color:var(--snow)!important
+}
+html[data-theme=dark] body[data-horizon] .hz-archive :is(.feature-more,.feature-more span){color:var(--glacier)!important}
+html[data-theme=dark] body[data-horizon] .hz-archive .feature-card{
+ background:var(--space-raised)!important;box-shadow:none!important;border:1px solid var(--seam)!important
+}
+html[data-theme=dark] .atlas-pass-stage .atlas-reflective-pass__hud :is(.atlas-reflective-pass__kicker,.atlas-reflective-pass__number,.atlas-reflective-pass__meta span){
+ color:var(--snow)!important;text-shadow:0 1px 4px #000,0 0 10px #000
+}
+html[data-theme=dark] .atlas-pass-stage .atlas-reflective-pass__hud{
+ background:linear-gradient(#070b168a,transparent 28% 66%,#070b16ba);border-radius:inherit
+}
+html[data-theme=dark] body.has-global-nav .hz-archive .atlas-footer{background:var(--space)!important}
+html[data-theme=dark] .page-careers .job-card a{background:var(--key)!important;color:#10151f!important}
+
+html[data-atlas-site] body.has-global-nav #atlasHelpFab{
+ background:#101620f5;color:#f2f6ff;border:1px solid #ffffff30;
+ min-height:44px;box-shadow:0 6px 20px #0003
+}
+@media(max-width:1080px){
+ html[data-theme=dark] body.has-global-nav .global-nav.is-open .atlas-nav-panel{background:#090d15!important}
+ html[data-atlas-site] #atlasHelpFab.atlas-help-fab{
+  width:44px;height:44px;bottom:calc(16px + env(safe-area-inset-bottom));right:16px;
+  padding:0;justify-content:center
+ }
+ html[data-atlas-site] #atlasHelpFab span{display:none}
+ html[data-atlas-site] #atlasHelpFab svg{width:20px;height:20px}
+ html[data-atlas-site] body:has(.global-nav.is-open) #atlasHelpFab{visibility:hidden}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ #faq .support-intro .hz-routes a:after{transition:transform .25s}
+ #faq .support-intro .hz-routes a:hover:after{transform:translate(2px,-2px)}
+ .hz-day a time{transition:color .25s}
+}
+
+
+body[data-horizon] #faq .faq-list .faq-item summary{padding-inline-end:36px}
+body[data-horizon] #faq .faq-list .faq-item summary:after{
+ top:50%;transform:translateY(-50%);line-height:1;font-family:-apple-system,BlinkMacSystemFont,sans-serif
+}

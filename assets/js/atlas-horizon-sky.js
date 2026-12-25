@@ -74,6 +74,7 @@
     gl.uniform2f(uniforms.viewport,W,H);
     gl.uniform1f(uniforms.phase,current);
     gl.uniform1f(uniforms.progress,intro);
+    gl.uniform1f(uniforms.journey,clamp(-root.getBoundingClientRect().top/H));
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
   function tick(now){
@@ -111,6 +112,7 @@ uniform vec2 resolution;
 uniform vec2 viewport;
 uniform float phase;
 uniform float progress;
+uniform float journey;
 uniform sampler2D dayMap;
 uniform sampler2D nightMap;
 uniform sampler2D clouds;
@@ -145,7 +147,7 @@ void main(){
     float h=viewport.y;
     float xs=smoothstep(.67,1.65,w/h);
     float R=max(1.09*w,h*.55);
-    float top=(.426-.017*(1.-progress)-.018*(1.-xs))*h;
+    float top=(.426+.026*journey-.017*(1.-progress)-.018*(1.-xs))*h;
     vec2 xy=vec2(p.x,p.y-top+R);
     float altitude=(length(xy)-R)/h;
     float drift=phase-1.;
@@ -179,7 +181,7 @@ void main(){
       model.xy=rotation(.13+drift*.039)*model.xy;
       model.yz=rotation(.506-.10*(1.-xs))*model.yz;
       vec2 geo=vec2(.5+atan(model.x,model.z)/(2.*pi),.5-asin(clamp(model.y,-1.,1.))/pi);
-      geo.x+=.298+.056*drift+.006*progress;
+      geo.x+=.298+.056*drift+.006*progress+.022*journey;
       vec3 albedo=texture2D(dayMap,geo).rgb;
       vec3 emission=texture2D(nightMap,geo).rgb;
       float lights=dot(emission,vec3(.30,.59,.11));
@@ -235,7 +237,7 @@ void main(){
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     gl.enableVertexAttribArray(pos);
     gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
-    ['resolution','viewport','phase','progress'].forEach(n=>uniforms[n]=gl.getUniformLocation(renderProgram,n));
+    ['resolution','viewport','phase','progress','journey'].forEach(n=>uniforms[n]=gl.getUniformLocation(renderProgram,n));
     Promise.all(textureUrls.map(url=>new Promise((resolve,reject)=>{
       const img=new Image();
       img.onload=()=>resolve(img);img.onerror=reject;img.src=url;
@@ -317,6 +319,7 @@ void main(){
     resume();
   },{threshold:[0,.2]}).observe(root);
   document.addEventListener('visibilitychange',()=>{visible=!document.hidden;resume();});
+  window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',schedule);
   window.addEventListener('pageshow',resume);
   window.addEventListener('load',resume,{once:true});

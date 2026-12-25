@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="960" viewBox="0 0 960 960" role="img" aria-labelledby="title">
+  <title id="title">ATLAS Tessera</title>
+  <g id="tessera" fill="#FFFFFF">
+    <path id="crown" d="M96 328C161 182 303 82 518 82C585 82 648 91 696 109L580 328Z"/>
+    <path id="keystone" d="M744 129C818 169 866 237 886 328H638Z"/>
+    <path id="west" d="M62 440H416L292 864C168 837 54 706 54 526C54 497 57 468 62 440Z"/>
+    <path id="east" d="M600 440H906C911 654 753 878 519 878C506 878 492 877.5 478 876.5Z"/>
+  </g>
+</svg>

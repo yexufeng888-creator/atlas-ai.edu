@@ -187,7 +187,7 @@
     ko: ['체험하기', 'Mac용 다운로드', '맨 위로', '도움말', '문의', '워크스페이스']
   }[currentLang];
   const links = horizon
-    ? [marketingLinks[0], { ...marketingLinks[3], label: horizonNav[0] }, marketingLinks[6], marketingLinks[5]]
+    ? [marketingLinks[0], { href: 'tessera/' + navHrefs[0], label: 'Tessera' }, { ...marketingLinks[3], label: horizonNav[0] }, marketingLinks[6], marketingLinks[5]]
     : isMarketingPage
     ? marketingLinks
     : navHrefs.map((href, index) => ({ href, label: navLabels[currentLang][index] }));
@@ -424,6 +424,8 @@
   const right = nav.querySelector('.atlas-nav-right');
   if (horizon) {
     nav.id = 'hz-nav';
+    // Keep the center links clear of longer localized Mac and account actions.
+    nav.querySelector('.atlas-nav-inner').style.gridTemplateColumns = 'minmax(max-content, 1fr) auto minmax(max-content, 1fr)';
     const brand = nav.querySelector('.atlas-brand');
     brand.innerHTML = '<img src="assets/img/atlas-horizon/wordmark.svg" width="106" height="20" alt="ATLAS">';
     if (isLandingPage) brand.setAttribute('href', '#top');
