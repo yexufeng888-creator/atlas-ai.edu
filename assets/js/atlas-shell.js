@@ -890,7 +890,7 @@
 
   const legalFooterCopy = {
     'zh-cn': {
-      region: '网站版权与备案信息',
+      region: '网站版权信息',
       nav: '法律信息',
       privacy: '隐私政策',
       terms: '服务条款',
@@ -898,7 +898,7 @@
       rights: '保留所有权利。'
     },
     'zh-hk': {
-      region: '網站版權與備案資訊',
+      region: '網站版權資訊',
       nav: '法律資訊',
       privacy: '隱私政策',
       terms: '服務條款',
@@ -906,7 +906,7 @@
       rights: '保留所有權利。'
     },
     'zh-tw': {
-      region: '網站版權與備案資訊',
+      region: '網站版權資訊',
       nav: '法律資訊',
       privacy: '隱私政策',
       terms: '服務條款',
@@ -914,7 +914,7 @@
       rights: '保留所有權利。'
     },
     en: {
-      region: 'Copyright and registration information',
+      region: 'Copyright information',
       nav: 'Legal information',
       privacy: 'Privacy',
       terms: 'Terms',
@@ -922,7 +922,7 @@
       rights: 'All rights reserved.'
     },
     ja: {
-      region: '著作権および登録情報',
+      region: '著作権情報',
       nav: '法的情報',
       privacy: 'プライバシー',
       terms: '利用規約',
@@ -930,7 +930,7 @@
       rights: 'All rights reserved.'
     },
     ko: {
-      region: '저작권 및 등록 정보',
+      region: '저작권 정보',
       nav: '법률 정보',
       privacy: '개인정보 처리방침',
       terms: '이용약관',
@@ -990,7 +990,7 @@
 
     const registration = document.createElement('p');
     registration.className = 'site-legal-meta';
-    registration.textContent = '沪ICP备20267238号-2 · wwwatlasai.com';
+    registration.textContent = 'wwwatlasai.com';
     inner.appendChild(registration);
     legalFooter.appendChild(inner);
 
@@ -1029,9 +1029,9 @@
   }
   localizePageLinks(document);
 
-  // Sync static .site-legal-meta notices so Mainland ICP only shows on zh-cn while keeping regional compliance links accurate
+  // Sync static .site-legal-meta notices with active regional compliance labels
   document.querySelectorAll('.site-legal-meta').forEach((el) => {
-    if (currentLang !== 'zh-cn' && /沪ICP备/.test(el.textContent || '')) {
+    if (currentLang !== 'zh-cn' && el.textContent?.trim() === 'wwwatlasai.com') {
       el.textContent = currentLang === 'ja' ? 'wwwatlasai.com · ATLAS Personal Intelligence OS（日本）' :
         currentLang === 'ko' ? 'wwwatlasai.com · ATLAS Personal Intelligence OS (대한민국)' :
         (currentLang === 'zh-hk' || currentLang === 'zh-tw') ? 'wwwatlasai.com · ATLAS 個人智能操作系統' :
@@ -1141,7 +1141,7 @@
           };
         }
       } else if (!window.ATLAS_I18N) {
-        appendScriptOnce('script[src*="atlas-site-i18n.js"]', 'assets/js/atlas-site-i18n.js?v=20261218-h1');
+        appendScriptOnce('script[src*="atlas-site-i18n.js"]', 'assets/js/atlas-site-i18n.js?v=20261228b');
       }
       appendScriptOnce('script[src*="atlas-command-palette.js"]', 'assets/js/atlas-command-palette.js?v=20261218-h1');
       appendScriptOnce('script[src*="atlas-highcraft-ui.js"]', 'assets/js/atlas-highcraft-ui.js?v=20261206-ui3');
