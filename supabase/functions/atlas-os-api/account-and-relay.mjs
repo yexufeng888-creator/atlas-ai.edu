@@ -5,6 +5,12 @@
  */
 
 export const USER_OWNED_TABLES_DELETE_ORDER = Object.freeze([
+    'atlas_studio_artifacts',
+    'atlas_fabric_snapshots',
+    'atlas_fabric_records',
+    'atlas_horizon_runs',
+    'atlas_horizon_branches',
+    'atlas_horizon_goals',
     'atlas_conversation_messages',
     'atlas_conversation_threads',
     'atlas_agent_actions',
@@ -32,6 +38,7 @@ export const USER_OWNED_TABLES_DELETE_ORDER = Object.freeze([
     'atlas_user_sync_cursors',
     'atlas_user_entitlements',
     'atlas_user_preferences',
+    'atlas_security_telemetry',
     'atlas_support_messages',
     'atlas_support_tickets',
     'atlas_audit_events'
@@ -209,4 +216,90 @@ export async function timingSafeEqualHex(a, b) {
         diff |= strA.charCodeAt(i) ^ strB.charCodeAt(i);
     }
     return diff === 0;
+}
+
+/**
+ * Issues a short-lived Atlas Vectis session token so signed-in clients do not require a BYOK Gemini key.
+ * Prefers an explicit proxy relay token (`VECTIS_RELAY_TOKEN`), or mints a constrained Gemini Live
+ * ephemeral token via `POST v1beta/auth_tokens` using server-side `GEMINI_API_KEY`.
+ * Never returns the raw server `GEMINI_API_KEY` to clients.
+ */
+export async function issueVectisSessionToken({
+    getEnv = () => undefined,
+    fetchFn = fetch,
+    nowMs = Date.now()
+} = {}) {
+    const relayToken = String(getEnv('VECTIS_RELAY_TOKEN') || '').trim();
+    if (relayToken) {
+        const interactionsUrl = String(getEnv('VECTIS_INTERACTIONS_URL') || '').trim() || null;
+        const liveWsUrl = String(getEnv('VECTIS_LIVE_WS_URL') || '').trim() || null;
+        const expiresAt = new Date(nowMs + 15 * 60 * 1000).toISOString();
+        return {
+            ok: true,
+            status: 200,
+            body: {
+                token: relayToken,
+                expires_at: expiresAt,
+                interactions_url: interactionsUrl,
+                live_ws_url: liveWsUrl
+            }
+        };
+    }
+
+    const geminiApiKey = String(getEnv('GEMINI_API_KEY') || '').trim();
+    if (!geminiApiKey) {
+        return {
+            ok: false,
+            status: 503,
+            error: 'vectis_relay_unconfigured',
+            message: 'Set GEMINI_API_KEY or VECTIS_RELAY_TOKEN on Supabase Edge secrets to enable keyless Vectis sessions.'
+        };
+    }
+
+    const expireTime = new Date(nowMs + 15 * 60 * 1000).toISOString();
+    const newSessionExpireTime = new Date(nowMs + 2 * 60 * 1000).toISOString();
+    const res = await fetchFn('https://generativelanguage.googleapis.com/v1beta/auth_tokens', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': geminiApiKey
+        },
+        body: JSON.stringify({
+            uses: 1,
+            expireTime,
+            newSessionExpireTime
+        })
+    });
+
+    if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        return {
+            ok: false,
+            status: 502,
+            error: 'vectis_token_mint_failed',
+            message: errText.slice(0, 240) || `Upstream HTTP ${res.status}`
+        };
+    }
+
+    const data = await res.json().catch(() => ({}));
+    const tokenName = String(data?.name || '').trim();
+    if (!tokenName) {
+        return {
+            ok: false,
+            status: 502,
+            error: 'vectis_token_mint_failed',
+            message: 'Upstream auth_tokens response did not include a token name.'
+        };
+    }
+
+    return {
+        ok: true,
+        status: 200,
+        body: {
+            token: tokenName,
+            expires_at: String(data?.expireTime || expireTime),
+            interactions_url: null,
+            live_ws_url: 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained'
+        }
+    };
 }

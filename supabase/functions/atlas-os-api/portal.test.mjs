@@ -437,3 +437,80 @@ test('Hosted /api/chat routes atlas-orvynt to ATLAS_ORVYNT_ENDPOINT and preserve
     );
     assert.equal(calls[2].headers.Authorization, 'Bearer orv-secret');
 });
+
+test('Hosted /api/chat injects Tavily real-time web search RAG on recency queries and skips when disabled', async () => {
+    const db = makeInMemoryPortalDb();
+    const calls = [];
+    const orvyntUrl = ['https://', 'example.com', '/v1/chat/completions'].join('');
+    const releaseUrl = ['https://', 'example.com', '/release-2026'].join('');
+    const fakeFetch = async (url, opts) => {
+        const parsedBody = JSON.parse(opts.body);
+        calls.push({ url, body: parsedBody });
+        if (url.includes('tavily.com')) {
+            return new Response(
+                JSON.stringify({
+                    results: [
+                        {
+                            title: 'ATLAS 2.0 Release Notes 2026',
+                            url: releaseUrl,
+                            content: 'ATLAS 2.0 launched in late 2026 with Orvynt 120B.'
+                        }
+                    ]
+                }),
+                { status: 200, headers: { 'Content-Type': 'application/json' } }
+            );
+        }
+        return new Response(
+            JSON.stringify({ choices: [{ message: { content: '2026 live answer OK' } }] }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+    };
+    const envMap = {
+        TAVILY_API_KEY: 'tvly-test-key',
+        ATLAS_ORVYNT_ENDPOINT: orvyntUrl
+    };
+    const { dispatch } = createAuthoritativeHandler(db, {
+        getEnv: (k) => envMap[k] || '',
+        fetchFn: fakeFetch
+    });
+    const jwtUser = async () => ({ userId: 'user-1', email: 'test@wwwatlasai.com', amr: [] });
+
+    const res = await dispatch(
+        { headers: new Headers() },
+        {
+            method: 'POST',
+            path: '/api/chat',
+            query: new URLSearchParams(),
+            payload: {
+                model: 'atlas-orvynt',
+                messages: [{ role: 'user', content: '2026 年最新 ATLAS 2.0 发布了什么？' }]
+            }
+        },
+        jwtUser
+    );
+    assert.equal(res.status, 200);
+    assert.equal(calls.length, 2);
+    assert.ok(calls[0].url.includes('tavily.com'));
+    assert.equal(calls[0].body.api_key, 'tvly-test-key');
+    assert.ok(calls[1].body.messages[0].content.includes('实时联网检索结果（Tavily）'));
+    assert.ok(calls[1].body.messages[0].content.includes('ATLAS 2.0 Release Notes 2026'));
+    assert.equal(res.body.web_sources.length, 1);
+
+    calls.length = 0;
+    await dispatch(
+        { headers: new Headers() },
+        {
+            method: 'POST',
+            path: '/api/chat',
+            query: new URLSearchParams(),
+            payload: {
+                model: 'atlas-orvynt',
+                web_search: false,
+                messages: [{ role: 'user', content: '2026 年最新动态' }]
+            }
+        },
+        jwtUser
+    );
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, orvyntUrl);
+});

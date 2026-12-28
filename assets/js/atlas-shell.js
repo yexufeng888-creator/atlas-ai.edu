@@ -149,12 +149,13 @@
     const sfx = LOCALE_SUFFIX[locale];
     return sfx ? `${docName}-${sfx}.html` : `${docName}.html`;
   };
+  const landingHref = isLandingPage ? '' : navHrefs[0];
   const marketingLinks = [
     { href: 'product.html', label: marketingNavLabels[currentLang][0] },
     { href: 'benchmarks.html', label: marketingNavLabels[currentLang][1] },
     { href: 'download.html', label: marketingNavLabels[currentLang][2] },
-    { href: 'home.html', label: marketingNavLabels[currentLang][3] },
-    { href: `${navHrefs[0]}#chip-performance`, label: marketingNavLabels[currentLang][4] },
+    { href: `${landingHref}#live-sandbox`, label: marketingNavLabels[currentLang][3] },
+    { href: `${landingHref}#chip-performance`, label: marketingNavLabels[currentLang][4] },
     { href: 'team.html', label: marketingNavLabels[currentLang][5] },
     { href: 'pricing.html', label: marketingNavLabels[currentLang][6] }
   ];
@@ -253,12 +254,12 @@
 
   nav.className = 'global-nav';
   const navigationCopy = {
-    'zh-cn': { nav: '主导航', home: 'ATLAS 首页', open: '打开导航菜单', close: '关闭导航菜单', cta: '开始体验' },
-    'zh-hk': { nav: '主導覽', home: 'ATLAS 首頁', open: '開啟導覽選單', close: '關閉導覽選單', cta: '開始體驗' },
-    'zh-tw': { nav: '主導覽', home: 'ATLAS 首頁', open: '開啟導覽選單', close: '關閉導覽選單', cta: '開始體驗' },
-    en: { nav: 'Main navigation', home: 'ATLAS home', open: 'Open navigation menu', close: 'Close navigation menu', cta: 'Get started' },
-    ja: { nav: 'メインナビゲーション', home: 'ATLAS ホーム', open: 'メニューを開く', close: 'メニューを閉じる', cta: '利用を開始' },
-    ko: { nav: '주요 탐색', home: 'ATLAS 홈', open: '탐색 메뉴 열기', close: '탐색 메뉴 닫기', cta: '시작하기' }
+    'zh-cn': { nav: '主导航', home: 'ATLAS 首页', open: '打开导航菜单', close: '关闭导航菜单', cta: '注册' },
+    'zh-hk': { nav: '主導覽', home: 'ATLAS 首頁', open: '開啟導覽選單', close: '關閉導覽選單', cta: '註冊' },
+    'zh-tw': { nav: '主導覽', home: 'ATLAS 首頁', open: '開啟導覽選單', close: '關閉導覽選單', cta: '註冊' },
+    en: { nav: 'Main navigation', home: 'ATLAS home', open: 'Open navigation menu', close: 'Close navigation menu', cta: 'Sign up' },
+    ja: { nav: 'メインナビゲーション', home: 'ATLAS ホーム', open: 'メニューを開く', close: 'メニューを閉じる', cta: '新規登録' },
+    ko: { nav: '주요 탐색', home: 'ATLAS 홈', open: '탐색 메뉴 열기', close: '탐색 메뉴 닫기', cta: '회원가입' }
   }[currentLang];
   nav.setAttribute('aria-label', navigationCopy.nav);
 
@@ -1012,7 +1013,7 @@
       if (!window.ATLAS_I18N) {
         appendScriptOnce('script[src*="atlas-site-i18n.js"]', 'assets/js/atlas-site-i18n.js?v=20261204e');
       }
-      appendScriptOnce('script[src*="atlas-command-palette.js"]', 'assets/js/atlas-command-palette.js?v=20261211d');
+      appendScriptOnce('script[src*="atlas-command-palette.js"]', 'assets/js/atlas-command-palette.js?v=20261214');
       appendScriptOnce('script[src*="atlas-highcraft-ui.js"]', 'assets/js/atlas-highcraft-ui.js?v=20261206-ui3');
       if (document.querySelector('[data-atlas-reflective-pass]')) {
         appendScriptOnce('script[src*="atlas-reflective-pass.js"]', 'assets/js/atlas-reflective-pass.js?v=20261204e');
@@ -1024,7 +1025,7 @@
     const loadStateEngine = () => {
       if (!window.AtlasOS && !document.querySelector('script[src*="atlas-os-state.js"]')) {
         const stateScript = document.createElement('script');
-        stateScript.src = 'assets/js/atlas-os-state.js?v=20261211d';
+        stateScript.src = 'assets/js/atlas-os-state.js?v=20261214';
         stateScript.onload = loadInteractiveModules;
         document.body.appendChild(stateScript);
       } else {
@@ -1078,7 +1079,7 @@
                   ensureScript(
                     () => Boolean(window.AtlasSupport),
                     'script[src*="atlas-support.js"]',
-                    'assets/js/atlas-support.js?v=20261211e',
+                    'assets/js/atlas-support.js?v=20261228a',
                     () => {}
                   );
                 }

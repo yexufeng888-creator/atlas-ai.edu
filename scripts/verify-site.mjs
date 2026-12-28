@@ -54,6 +54,7 @@ if (!fs.existsSync(aasaPath)) {
 
 // 3. Verify macOS release manifest, DMG binary integrity, and SHA256SUMS.txt
 let latestDmgRel = '';
+let latestDmgSize = '';
 const latestJsonPath = path.join(rootDir, 'assets/downloads/latest.json');
 if (!fs.existsSync(latestJsonPath)) {
     errors.push('Missing assets/downloads/latest.json');
@@ -66,6 +67,10 @@ if (!fs.existsSync(latestJsonPath)) {
             errors.push(`latest.json points to missing DMG: ${latestDmgRel}`);
         } else {
             const actualBytes = fs.statSync(dmgAbs).size;
+            latestDmgSize = (actualBytes / 1_000_000).toFixed(1) + ' MB';
+            if (manifest.macos.size_label !== latestDmgSize) {
+                errors.push('latest.json size_label does not match the DMG size');
+            }
             if (actualBytes !== manifest.macos.size_bytes) {
                 errors.push(`DMG size mismatch: disk=${actualBytes}, manifest=${manifest.macos.size_bytes}`);
             }
@@ -138,6 +143,10 @@ for (const idx of ['index.html', 'index-en.html', 'index-hk.html', 'index-tw.htm
     const content = fs.readFileSync(path.join(rootDir, idx), 'utf8');
     if (!content.includes('benchmarks.html')) {
         errors.push(`${idx} missing link to benchmarks.html`);
+    }
+    const releaseDescription = content.match(/<p class="platform-release-desc">(.+?)<\/p>/)?.[1];
+    if (latestDmgSize && !releaseDescription?.includes(latestDmgSize)) {
+        errors.push(idx + ' must display the current macOS release size: ' + latestDmgSize);
     }
     if (latestDmgRel && !content.includes(latestDmgRel)) {
         errors.push(`${idx} missing link to latest release ${latestDmgRel}`);

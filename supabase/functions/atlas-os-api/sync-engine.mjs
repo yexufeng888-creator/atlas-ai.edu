@@ -10,7 +10,13 @@ export const CONFLICT_POLICIES = Object.freeze({
     document: 'preserve_both_or_prompt',
     trip: 'field_merge_or_prompt',
     thread: 'field_merge_or_prompt',
-    automation_rule: 'field_merge_or_prompt'
+    automation_rule: 'field_merge_or_prompt',
+    horizon_goal: 'field_merge_or_prompt',
+    horizon_branch: 'field_merge_or_prompt',
+    horizon_run: 'field_merge_or_prompt',
+    fabric_record: 'preserve_both_or_prompt',
+    fabric_snapshot: 'server_authoritative_prompt',
+    studio_artifact: 'preserve_both_or_prompt'
 });
 
 export const ENTITY_TRACKED_FIELDS = Object.freeze({
@@ -39,7 +45,13 @@ export const ENTITY_TRACKED_FIELDS = Object.freeze({
     document: ['title', 'category', 'content_markdown', 'extracted_text', 'source_kind', 'is_starred', 'related_task_ids', 'related_memory_ids'],
     trip: ['destination', 'date_range', 'purpose', 'transport_hint', 'is_upcoming', 'calendar_event_id'],
     thread: ['title', 'mode', 'reasoning_depth', 'persona', 'archived_at'],
-    automation_rule: ['kind', 'is_enabled', 'schedule_hour', 'schedule_minute', 'weekdays', 'last_run_at']
+    automation_rule: ['kind', 'is_enabled', 'schedule_hour', 'schedule_minute', 'weekdays', 'last_run_at'],
+    horizon_goal: ['title', 'raw_intent', 'target_deadline', 'allow_private_cloud', 'status', 'selected_branch_id', 'committed_branch_id', 'revision', 'context_summary'],
+    horizon_branch: ['label', 'title', 'thesis', 'status', 'milestones_json', 'risks_json', 'estimated_completion', 'conflict_count', 'revision'],
+    horizon_run: ['status', 'attempt_count', 'locality', 'requires_approval', 'rollback_note'],
+    fabric_record: ['title', 'content', 'trust_state', 'access_scope', 'version', 'contradiction_note', 'excluded_by_user'],
+    fabric_snapshot: ['included_record_ids_json', 'excluded_record_ids_json', 'blocked_private_count', 'contradicted_count', 'provenance_summary'],
+    studio_artifact: ['title', 'kind', 'current_content', 'current_revision', 'cited_context_ids_json', 'pending_proposal_json', 'comments_json']
 });
 
 export const ALLOWED_RESOLUTIONS_BY_POLICY = Object.freeze({

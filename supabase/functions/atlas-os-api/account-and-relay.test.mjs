@@ -5,6 +5,7 @@ import {
     USER_OWNED_TABLES_DELETE_ORDER,
     createApnsJwt,
     dispatchLiveActivityApnsPush,
+    issueVectisSessionToken,
     sanitizeBotInboundEvent
 } from './account-and-relay.mjs';
 
@@ -186,4 +187,53 @@ test('APNs Live Activity dispatch returns honest unconfigured status and signs E
     assert.equal(capturedUrl, 'https://api.sandbox.push.apple.com/3/device/0123456789abcdef0123456789abcdef');
     assert.equal(capturedHeaders['apns-topic'], 'com.yexufeng.atlasai.push-type.liveactivity');
     assert.equal(capturedHeaders['apns-priority'], '10');
+});
+
+test('POST /api/vectis/token enforces session auth, handles unconfigured honestly, and mints ephemeral Gemini tokens without leaking keys', async () => {
+    const unconfiguredHandler = createAuthoritativeHandler({}, { getEnv: () => '' });
+    const { request, session } = makeAuthReq();
+
+    // Reject PATs
+    const patSession = { userId: session.userId, amr: ['pat'], tokenScopes: ['read', 'write'] };
+    await assert.rejects(
+        () => unconfiguredHandler.dispatch(request, { method: 'POST', path: '/api/vectis/token', query: new URLSearchParams(), payload: {} }, async () => patSession),
+        (err) => err.status === 403
+    );
+
+    // Honest 503 when neither GEMINI_API_KEY nor VECTIS_RELAY_TOKEN is set
+    await assert.rejects(
+        () => unconfiguredHandler.dispatch(request, { method: 'POST', path: '/api/vectis/token', query: new URLSearchParams(), payload: {} }, async () => session),
+        (err) => err.status === 503 && err.message === 'vectis_relay_unconfigured'
+    );
+
+    // Relay token mode
+    const relayRes = await issueVectisSessionToken({
+        getEnv: (k) => ({
+            VECTIS_RELAY_TOKEN: 'relay-eph-123',
+            VECTIS_INTERACTIONS_URL: 'https://relay.example/v1beta/interactions',
+            VECTIS_LIVE_WS_URL: 'wss://relay.example/ws/bidi'
+        })[k] || '',
+        nowMs: 1700000000000
+    });
+    assert.equal(relayRes.ok, true);
+    assert.equal(relayRes.body.token, 'relay-eph-123');
+    assert.equal(relayRes.body.interactions_url, 'https://relay.example/v1beta/interactions');
+
+    // Gemini ephemeral token minting never exposes GEMINI_API_KEY
+    let mintHeaders = null;
+    const mintRes = await issueVectisSessionToken({
+        getEnv: (k) => (k === 'GEMINI_API_KEY' ? 'AIza-server-secret-never-leak' : ''),
+        fetchFn: async (_url, init) => {
+            mintHeaders = init.headers;
+            return new Response(JSON.stringify({
+                name: 'auth_tokens/ephemeral-xyz',
+                expireTime: '2026-12-25T11:00:00Z'
+            }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+    });
+    assert.equal(mintRes.ok, true);
+    assert.equal(mintHeaders['x-goog-api-key'], 'AIza-server-secret-never-leak');
+    assert.equal(mintRes.body.token, 'auth_tokens/ephemeral-xyz');
+    assert.ok(!JSON.stringify(mintRes.body).includes('AIza-server-secret-never-leak'));
+    assert.ok(mintRes.body.live_ws_url.includes('BidiGenerateContentConstrained'));
 });

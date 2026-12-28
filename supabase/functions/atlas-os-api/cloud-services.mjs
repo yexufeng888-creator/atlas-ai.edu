@@ -165,12 +165,61 @@ export function summarizeUsageAndAudit({
     };
 }
 
+const WEB_SEARCH_INTENT_RE = /(?:2025|2026|2027|最新|今天|今日|昨天|本周|本月|今年|最近|实时|刚刚|新闻|热搜|汇率|股价|价格|多少钱|天气|官网|发布|上线|比分|战绩|谁赢|现任|latest|today|recent|current|news|price|weather|release|score|who is the current)/i;
+
+export function shouldAutoWebSearch(messages = [], explicitFlag = undefined) {
+    if (explicitFlag === true) return true;
+    if (explicitFlag === false) return false;
+    const latestUser = [...(messages || [])].reverse().find((m) => m?.role === 'user')?.content || '';
+    return WEB_SEARCH_INTENT_RE.test(String(latestUser));
+}
+
+export async function runTavilyWebSearch({
+    query,
+    apiKey = '',
+    maxResults = 5,
+    fetchFn = fetch
+}) {
+    const cleanKey = String(apiKey || '').trim();
+    const cleanQuery = String(query || '').trim().slice(0, 400);
+    if (!cleanKey || !cleanQuery) return [];
+    try {
+        const res = await fetchFn('https://api.tavily.com/search', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                api_key: cleanKey,
+                query: cleanQuery,
+                search_depth: 'basic',
+                max_results: Math.max(1, Math.min(8, Number(maxResults) || 5)),
+                include_answer: false
+            }),
+            signal: AbortSignal.timeout(8_000)
+        });
+        if (!res.ok) return [];
+        const data = await res.json().catch(() => null);
+        const rows = Array.isArray(data?.results) ? data.results : [];
+        return rows
+            .filter((r) => r && (r.title || r.content))
+            .slice(0, maxResults)
+            .map((r) => ({
+                title: String(r.title || '').trim().slice(0, 160),
+                url: String(r.url || '').trim().slice(0, 300),
+                snippet: String(r.content || '').replace(/\s+/g, ' ').trim().slice(0, 360)
+            }));
+    } catch {
+        return [];
+    }
+}
+
 export function buildHostedChatPrompt({
     messages = [],
     modelId = 'atlas-astryv',
     reasoningDepth = 'medium',
     persona = 'general',
-    state = {}
+    state = {},
+    webResults = [],
+    nowIso = new Date().toISOString()
 }) {
     const modelSpec = ATLAS_HOSTED_MODELS[modelId] || ATLAS_HOSTED_MODELS['atlas-astryv'];
     const level = REASONING_SPEC[reasoningDepth] || REASONING_SPEC.medium;
@@ -210,13 +259,25 @@ export function buildHostedChatPrompt({
         ? refItems.map((r) => `- [${r.type}] ${r.title}${r.snippet ? ` — ${r.snippet.slice(0, 90)}` : ''}`).join('\n')
         : '（当前工作台暂无已同步记忆或待办）';
 
-    const systemPrompt = [
+    const promptSections = [
         `你是 ATLAS OS 云端推理引擎 (${modelSpec.name})。`,
+        `当前日期：${String(nowIso).slice(0, 10)}。`,
         `推理档位：${level.label} — ${level.promptHint}`,
         `角色策略：${persona || 'general'}。`,
         `仅把下方个人 AtlasOS 上下文作为真实参考；如用户询问的工作台事实不在其中，请坦诚说明而不要编造：`,
         contextLines
-    ].join('\n');
+    ];
+
+    if (Array.isArray(webResults) && webResults.length > 0) {
+        const webLines = webResults
+            .map((item, idx) => `[${idx + 1}] ${item.title}${item.snippet ? ` — ${item.snippet}` : ''}${item.url ? ` (${item.url})` : ''}`)
+            .join('\n');
+        promptSections.push(
+            `\n【实时联网检索结果（Tavily）】请优先依据以下最新检索信息回答时效性问题，并在合适位置附上来源链接；如结果不足以覆盖问题，请如实说明：\n${webLines}`
+        );
+    }
+
+    const systemPrompt = promptSections.join('\n');
 
     return {
         modelSpec,

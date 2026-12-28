@@ -180,7 +180,7 @@
       // 3) Sync homepage Tech anchor nav state when scrolled into #chip-performance
       if (techNavLink && techSection && document.body.classList.contains('atlas-marketing-home')) {
         const rect = techSection.getBoundingClientRect();
-        const active = rect.top <= viewportH * 0.45 && rect.bottom >= viewportH * 0.25;
+        const active = !techSection.closest('details:not([open])') && rect.top <= viewportH * 0.45 && rect.bottom >= viewportH * 0.25;
         techNavLink.classList.toggle('is-current', active);
         if (active) techNavLink.setAttribute('aria-current', 'location');
         else techNavLink.removeAttribute('aria-current');
@@ -1318,7 +1318,25 @@
    * 4. Smooth Anchor Navigation (Fixed-Nav Offset & Target Reveal)
    * ------------------------------------------------------------------------ */
   function initSmoothAnchors(reducedMotion, revealApi) {
+    // Open the right chapter before measuring a destination, including on history navigation.
+    function openChapter(target) {
+      const chapter = target.closest('details.atlas-chapter');
+      if (chapter && !chapter.open) chapter.open = true;
+    }
+
+    function revealHash() {
+      if (!window.location.hash) return;
+      let target;
+      try {
+        target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+      } catch (_) { return; }
+      if (!target) return;
+      openChapter(target);
+      revealApi.revealTarget(target);
+    }
+
     document.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (!(event.target instanceof Element)) return;
       const anchor = event.target.closest('a[href]');
       if (!(anchor instanceof HTMLAnchorElement)) return;
@@ -1345,11 +1363,13 @@
       if (!target) return;
 
       event.preventDefault();
+      openChapter(target);
       revealApi.revealTarget(target);
+      if (target.matches('[tabindex="-1"]')) target.focus({ preventScroll: true });
       const parentReveal = target.closest('section, article');
       if (parentReveal) revealApi.revealTarget(parentReveal);
 
-      const offsetTop = Math.max(0, target.getBoundingClientRect().top + getScrollTop() - getNavHeight() - 16);
+      const offsetTop = Math.max(0, target.getBoundingClientRect().top + getScrollTop() - getNavHeight() - (target.matches("#live-sandbox, #overview") ? 0 : 16));
       window.scrollTo({
         top: offsetTop,
         behavior: reducedMotion.matches ? 'instant' : 'smooth'
@@ -1364,13 +1384,8 @@
       }
     });
 
-    window.addEventListener('hashchange', () => {
-      if (!window.location.hash) return;
-      try {
-        const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
-        if (target) revealApi.revealTarget(target);
-      } catch (_) {}
-    });
+    revealHash();
+    window.addEventListener('hashchange', revealHash);
   }
 
   /* ------------------------------------------------------------------------
