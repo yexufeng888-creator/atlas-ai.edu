@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>ATLAS 开发者客服与退款工作台</title>
+    <link rel="icon" type="image/jpeg" href="assets/img/atlas-logo.jpg">
+    <link rel="stylesheet" href="assets/css/atlas-v3-tokens.css?v=20261206-v3">
+    <link rel="stylesheet" href="assets/css/atlas-support-admin.css?v=20261225a">
+</head>
+<body class="ops-body" data-theme="light">
+    <div id="opsGate" class="ops-gate" hidden>
+        <div class="ops-gate-card">
+            <div class="ops-brand-mark" aria-hidden="true">A</div>
+            <h1 id="opsGateTitle">ATLAS 开发者客服工作台</h1>
+            <p id="opsGateMessage">正在验证管理员专席会话…</p>
+            <div class="ops-gate-actions">
+                <a id="opsGateLoginLink" class="ops-btn ops-btn-primary" href="login.html?redirect=support-admin.html" hidden>前往登录专席账号</a>
+                <a class="ops-btn ops-btn-secondary" href="contact.html">返回公开客服页</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="opsApp" class="ops-app" hidden>
+        <!-- Top Operator Bar -->
+        <header class="ops-topbar">
+            <div class="ops-topbar-left">
+                <a class="ops-brand" href="support-admin.html" aria-label="ATLAS 客服工作台">
+                    <span class="ops-brand-mark" aria-hidden="true">A</span>
+                    <span class="ops-brand-copy">
+                        <strong>客服与退款工作台</strong>
+                        <small>Developer Ops Console</small>
+                    </span>
+                </a>
+                <div class="ops-search-wrap">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    <input id="opsSearchInput" type="search" placeholder="搜索邮箱 / TKT- / ord_ / 主题" autocomplete="off">
+                </div>
+            </div>
+            <div class="ops-topbar-right">
+                <button type="button" id="opsStepUpBadge" class="ops-pill ops-pill-warn" title="点击提前完成二次验证（退款与审批必需）">
+                    <span class="ops-dot" aria-hidden="true"></span>
+                    <span id="opsStepUpText">二次验证：未激活</span>
+                </button>
+                <button type="button" id="opsSweepGraceBtn" class="ops-btn ops-btn-ghost" title="立即扫描并降级已超 24 小时的后台部分退款宽限单">扫描过期宽限</button>
+                <button type="button" id="opsRefreshBtn" class="ops-btn ops-btn-ghost" title="刷新队列与当前工单">刷新</button>
+                <button type="button" id="opsThemeBtn" class="ops-btn ops-btn-ghost" title="切换深浅主题">深色</button>
+                <span id="opsStaffEmail" class="ops-staff-chip">—</span>
+                <a class="ops-btn ops-btn-ghost" href="account.html">账户</a>
+            </div>
+        </header>
+
+        <!-- Filter Tabs Bar -->
+        <nav class="ops-filterbar" aria-label="工单队列筛选">
+            <div class="ops-tabs" id="opsQueueTabs" role="tablist">
+                <button type="button" class="ops-tab is-active" data-tab="waiting_human" role="tab">待人工</button>
+                <button type="button" class="ops-tab" data-tab="refund" role="tab">退款申请</button>
+                <button type="button" class="ops-tab" data-tab="grace_24h" role="tab">24h 宽限</button>
+                <button type="button" class="ops-tab" data-tab="high_risk" role="tab">高风险提示</button>
+                <button type="button" class="ops-tab" data-tab="apple_redirect" role="tab">Apple 已分流</button>
+                <button type="button" class="ops-tab" data-tab="other" role="tab">其他工单</button>
+                <button type="button" class="ops-tab" data-tab="resolved" role="tab">已结单</button>
+            </div>
+            <div class="ops-filter-meta">
+                <span id="opsQueueCount">0 条工单</span>
+                <span class="ops-mobile-switch" id="opsMobileSwitch">
+                    <button type="button" data-pane="queue" class="is-active">队列</button>
+                    <button type="button" data-pane="thread">对话</button>
+                    <button type="button" data-pane="panel">核验与退款</button>
+                </span>
+            </div>
+        </nav>
+
+        <!-- Toast / Global Status Banner -->
+        <div id="opsToast" class="ops-toast" role="status" aria-live="polite" hidden></div>
+
+        <!-- Three-Column Single-Screen Workbench -->
+        <main class="ops-workspace" id="opsWorkspace" data-active-pane="queue">
+            <!-- Column 1: Queue -->
+            <aside class="ops-col ops-col-queue" aria-label="工单队列">
+                <div id="opsQueueList" class="ops-queue-list">
+                    <p class="ops-empty">正在加载工单队列…</p>
+                </div>
+            </aside>
+
+            <!-- Column 2: Conversation & Composer -->
+            <section class="ops-col ops-col-thread" aria-label="工单对话与操作">
+                <div id="opsThreadEmpty" class="ops-empty-pane">
+                    <p>从左侧选择一条工单，即可在同一屏查看对话、订单资格、云端用量与 IP 风险提示。</p>
+                </div>
+
+                <div id="opsThreadWrap" class="ops-thread-wrap" hidden>
+                    <header class="ops-thread-header">
+                        <div class="ops-thread-title-group">
+                            <div class="ops-thread-id-row">
+                                <code id="opsTicketId">—</code>
+                                <span id="opsTicketChannelBadge" class="ops-badge">—</span>
+                                <span id="opsTicketRiskBadge" class="ops-badge" hidden>—</span>
+                            </div>
+                            <h2 id="opsTicketSubject">—</h2>
+                            <p id="opsTicketMeta">—</p>
+                        </div>
+                        <div class="ops-thread-header-actions">
+                            <label class="ops-sr-only" for="opsStatusSelect">工单状态</label>
+                            <select id="opsStatusSelect" class="ops-select">
+                                <option value="open">待处理 (open)</option>
+                                <option value="ai_replied">AI 已首响 (ai_replied)</option>
+                                <option value="waiting_human">待人工 (waiting_human)</option>
+                                <option value="waiting_user">已回复待用户 (waiting_user)</option>
+                                <option value="resolved">已解决 (resolved)</option>
+                                <option value="closed">已关闭 (closed)</option>
+                            </select>
+                        </div>
+                    </header>
+
+                    <div id="opsDiagnosticsBox" class="ops-diagnostics" hidden>
+                        <button type="button" id="opsDiagnosticsToggle" class="ops-diagnostics-toggle">脱敏环境诊断快照（点击展开）</button>
+                        <pre id="opsDiagnosticsContent" hidden></pre>
+                    </div>
+
+                    <div id="opsMessageStream" class="ops-message-stream"></div>
+
+                    <footer class="ops-composer">
+                        <div class="ops-composer-toolbar">
+                            <div class="ops-mode-toggle" role="group" aria-label="消息类型">
+                                <button type="button" id="opsModeReplyBtn" class="ops-mode-btn is-active">回复用户</button>
+                                <button type="button" id="opsModeNoteBtn" class="ops-mode-btn">写内部备注</button>
+                            </div>
+                            <div class="ops-composer-helpers">
+                                <select id="opsTemplateSelect" class="ops-select ops-select-sm" aria-label="插入常用回复模板">
+                                    <option value="">插入模板…</option>
+                                    <option value="full_refund">全额退款已处理</option>
+                                    <option value="partial_keep">部分退款（保留当前周期）</option>
+                                    <option value="creem_partial">Creem 部分退款人工办理中</option>
+                                    <option value="grace_confirm">24h 宽限期确认通知</option>
+                                    <option value="reject_usage">不符合退款条件说明</option>
+                                    <option value="apple_guide">Apple 内购退款官方引导</option>
+                                </select>
+                                <button type="button" id="opsAiDraftBtn" class="ops-btn ops-btn-secondary ops-btn-sm">生成 AI 草稿</button>
+                            </div>
+                        </div>
+                        <textarea id="opsComposerInput" class="ops-textarea" rows="3" maxlength="4000" placeholder="输入发给用户的官方回复…"></textarea>
+                        <div class="ops-composer-foot">
+                            <span id="opsComposerHint" class="ops-composer-hint">回复将同步写入工单并通知用户查看。</span>
+                            <button type="button" id="opsComposerSendBtn" class="ops-btn ops-btn-primary">发送回复</button>
+                        </div>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- Column 3: Verification, Telemetry, Risk & Refund Decision -->
+            <aside class="ops-col ops-col-panel" aria-label="订单核验、风控与退款决策">
+                <div id="opsPanelEmpty" class="ops-empty-pane">
+                    <p>选择工单后在此显示订单资格、云端 Token 消耗、IP / ASN 提示与退款操作。</p>
+                </div>
+
+                <div id="opsPanelContent" class="ops-panel-stack" hidden>
+                    <!-- 24h Out-of-band Partial Refund Grace Alert -->
+                    <section id="opsGraceCard" class="ops-card ops-card-danger" hidden>
+                        <div class="ops-card-head">
+                            <h3>24 小时联系客服宽限期</h3>
+                            <span id="opsGraceCountdown" class="ops-badge ops-badge-danger ops-mono">—</span>
+                        </div>
+                        <p class="ops-card-note">检测到商户后台直接发起的部分退款。用户逾期未联系确认将自动降级为 Free。</p>
+                        <div class="ops-btn-row">
+                            <button type="button" id="opsGraceKeepBtn" class="ops-btn ops-btn-primary ops-btn-sm">保留订阅并解除</button>
+                            <button type="button" id="opsGraceRevokeBtn" class="ops-btn ops-btn-danger ops-btn-sm">立即降级 Free</button>
+                        </div>
+                    </section>
+
+                    <!-- Order & Eligibility -->
+                    <section class="ops-card">
+                        <div class="ops-card-head">
+                            <h3>订单与资格核验</h3>
+                            <span id="opsPolicyBadge" class="ops-badge" hidden>—</span>
+                        </div>
+                        <div id="opsOrderBody" class="ops-kv-grid">
+                            <p class="ops-muted">该工单未关联支付订单。</p>
+                        </div>
+                    </section>
+
+                    <!-- Cloud Usage -->
+                    <section class="ops-card">
+                        <div class="ops-card-head">
+                            <h3>云端使用记录</h3>
+                            <span id="opsUsagePercentBadge" class="ops-badge">—</span>
+                        </div>
+                        <div id="opsUsageBody">
+                            <div class="ops-meter"><span id="opsUsageMeterFill" style="width:0%"></span></div>
+                            <p id="opsUsageNumbers" class="ops-usage-numbers ops-mono">—</p>
+                            <p class="ops-card-note">统计窗口自付款时刻起，分母统一按单月云端池计算；端侧 MLX 与 BYOK 恒计为 0。</p>
+                        </div>
+                    </section>
+
+                    <!-- IP / Proxy & Advisory Risk Signals -->
+                    <section class="ops-card">
+                        <div class="ops-card-head">
+                            <h3>IP / 代理与风控提示</h3>
+                            <span id="opsRiskLevelBadge" class="ops-badge">—</span>
+                        </div>
+                        <div id="opsRiskFlags" class="ops-flag-list"></div>
+                        <div class="ops-subhead-row">
+                            <span class="ops-subhead">安全遥测时间线（默认脱敏）</span>
+                            <button type="button" id="opsRevealIpBtn" class="ops-link-btn">查看完整 IP（记审计）</button>
+                        </div>
+                        <div id="opsTelemetryList" class="ops-telemetry-list">
+                            <p class="ops-muted">暂无遥测记录。</p>
+                        </div>
+                    </section>
+
+                    <!-- Apple Managed Notice -->
+                    <section id="opsAppleCard" class="ops-card ops-card-success" hidden>
+                        <div class="ops-card-head">
+                            <h3>Apple 官方统一管理退款</h3>
+                            <span class="ops-badge ops-badge-ok">app_store</span>
+                        </div>
+                        <p class="ops-card-note">StoreKit 2 内购订单由 Apple 审核与退款，本后台禁止直接退单。可指引用户通过 App 内退款面板或 reportaproblem.apple.com 申请。</p>
+                    </section>
+
+                    <!-- Pending Manual Dashboard Refund Confirm -->
+                    <section id="opsManualPendingCard" class="ops-card ops-card-warn" hidden>
+                        <div class="ops-card-head">
+                            <h3>待商户后台手工退款回填</h3>
+                            <span class="ops-badge ops-badge-warn">manual_pending</span>
+                        </div>
+                        <p id="opsManualPendingDesc" class="ops-card-note">Creem 公开 API 仅支持全额退款，请先在商户后台完成退款后再回填渠道退款单号。</p>
+                        <input id="opsManualRefundIdInput" class="ops-input" type="text" placeholder="填入渠道退款单号（例如 re_...）">
+                        <input id="opsManualNoteInput" class="ops-input" type="text" placeholder="补充备注（可选）">
+                        <button type="button" id="opsConfirmManualBtn" class="ops-btn ops-btn-primary">确认已完成人工退款（需二次验证）</button>
+                    </section>
+
+                    <!-- Refund Decision Form -->
+                    <section id="opsRefundCard" class="ops-card" hidden>
+                        <div class="ops-card-head">
+                            <h3>退款决策（仅人工拍板）</h3>
+                            <span class="ops-badge">需 OTP/TOTP</span>
+                        </div>
+
+                        <div id="opsSuggestions" class="ops-suggest-grid">
+                            <button type="button" class="ops-suggest-chip" id="opsSuggestUsageBtn">
+                                <small>按剩余算力建议</small>
+                                <strong id="opsSuggestUsageAmt">—</strong>
+                                <span id="opsSuggestUsageHint">点击填入</span>
+                            </button>
+                            <button type="button" class="ops-suggest-chip" id="opsSuggestTimeBtn">
+                                <small>按剩余天数建议</small>
+                                <strong id="opsSuggestTimeAmt">—</strong>
+                                <span id="opsSuggestTimeHint">点击填入</span>
+                            </button>
+                        </div>
+
+                        <div class="ops-field">
+                            <label for="opsRefundAmountInput">部分退款金额（主单位，如 86.42）</label>
+                            <div class="ops-input-group">
+                                <span id="opsRefundCurrency" class="ops-input-prefix">CNY</span>
+                                <input id="opsRefundAmountInput" class="ops-input ops-mono" type="number" min="0.01" step="0.01" placeholder="输入自定义金额">
+                            </div>
+                        </div>
+
+                        <div class="ops-field">
+                            <label for="opsReasonCodeSelect">决策原因分类</label>
+                            <select id="opsReasonCodeSelect" class="ops-select">
+                                <option value="partial_usage">已消耗部分云端算力 (partial_usage)</option>
+                                <option value="within_policy">符合退款政策 (within_policy)</option>
+                                <option value="technical_issue">未解决技术故障 (technical_issue)</option>
+                                <option value="duplicate_charge">重复扣费 (duplicate_charge)</option>
+                                <option value="goodwill">体验关怀补偿 (goodwill)</option>
+                                <option value="outside_window">超出退款窗口 (outside_window)</option>
+                                <option value="abuse_suspected">疑似恶意套退 (abuse_suspected)</option>
+                                <option value="aup_violation">违反 AUP / 红线条款 (aup_violation)</option>
+                            </select>
+                        </div>
+
+                        <div class="ops-field">
+                            <label>部分退款后的订阅权益处理</label>
+                            <div class="ops-radio-row">
+                                <label class="ops-radio-chip"><input type="radio" name="opsEntitlementAction" value="keep" checked> 保留当前周期有效</label>
+                                <label class="ops-radio-chip"><input type="radio" name="opsEntitlementAction" value="revoke_to_free"> 立即降级 Free</label>
+                            </div>
+                        </div>
+
+                        <div class="ops-field">
+                            <label for="opsReasonNoteInput">内部审批备注（仅团队可见）</label>
+                            <textarea id="opsReasonNoteInput" class="ops-textarea" rows="2" maxlength="1000" placeholder="记录核查依据（切勿写入用户隐私敏感明文）"></textarea>
+                        </div>
+
+                        <div class="ops-field">
+                            <label for="opsDecisionReplyInput">同步回复给用户（可选，可点击 AI 草稿润色）</label>
+                            <textarea id="opsDecisionReplyInput" class="ops-textarea" rows="2" maxlength="2000" placeholder="留空则不额外发工单消息，仅发邮件通知"></textarea>
+                        </div>
+
+                        <div class="ops-decision-actions">
+                            <button type="button" id="opsPartialRefundBtn" class="ops-btn ops-btn-primary">执行部分退款</button>
+                            <button type="button" id="opsFullRefundBtn" class="ops-btn ops-btn-secondary">全额退款</button>
+                            <button type="button" id="opsRejectRefundBtn" class="ops-btn ops-btn-danger">拒绝退款</button>
+                        </div>
+                    </section>
+
+                    <!-- History: Decisions & Audit -->
+                    <section class="ops-card">
+                        <details>
+                            <summary class="ops-summary">历史退款决策与操作审计</summary>
+                            <div id="opsHistoryList" class="ops-history-list">
+                                <p class="ops-muted">暂无记录。</p>
+                            </div>
+                        </details>
+                    </section>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Step-Up Verification Modal (OTP / TOTP) -->
+    <div id="opsStepUpModal" class="ops-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="opsStepUpModalTitle" hidden>
+        <div class="ops-modal">
+            <div class="ops-modal-head">
+                <h2 id="opsStepUpModalTitle">管理员二次身份验证</h2>
+                <button type="button" id="opsStepUpCloseBtn" class="ops-btn ops-btn-ghost ops-btn-sm">关闭</button>
+            </div>
+            <p class="ops-modal-desc">执行退款、拒绝退款或确认手工退款前，需要验证 10 分钟内有效的 TOTP 动态口令或邮箱验证码。</p>
+
+            <div class="ops-mode-toggle" style="margin-bottom:12px;">
+                <button type="button" id="opsMfaTabTotp" class="ops-mode-btn is-active">Authenticator TOTP</button>
+                <button type="button" id="opsMfaTabOtp" class="ops-mode-btn">邮箱验证码 OTP</button>
+            </div>
+
+            <div id="opsMfaTotpPane" class="ops-mfa-pane">
+                <p id="opsTotpHint" class="ops-card-note">正在检查已绑定的 TOTP 验证器…</p>
+                <input id="opsTotpCodeInput" class="ops-input ops-mono" type="text" inputmode="numeric" maxlength="6" placeholder="输入 6 位动态口令">
+                <button type="button" id="opsTotpVerifyBtn" class="ops-btn ops-btn-primary">验证 TOTP 并继续</button>
+            </div>
+
+            <div id="opsMfaOtpPane" class="ops-mfa-pane" hidden>
+                <p class="ops-card-note">向当前管理员邮箱 <strong id="opsOtpEmailLabel">—</strong> 发送一次性验证码。</p>
+                <div class="ops-btn-row">
+                    <button type="button" id="opsSendOtpBtn" class="ops-btn ops-btn-secondary">发送邮箱验证码</button>
+                </div>
+                <input id="opsOtpCodeInput" class="ops-input ops-mono" type="text" inputmode="numeric" maxlength="8" placeholder="输入收到的验证码">
+                <button type="button" id="opsOtpVerifyBtn" class="ops-btn ops-btn-primary">验证 OTP 并继续</button>
+            </div>
+
+            <p id="opsStepUpStatus" class="ops-modal-status" role="status" aria-live="polite" hidden></p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script src="assets/js/supabase-config.js?v=20261204e"></script>
+    <script src="assets/js/atlas-ai-config.js?v=20261204e"></script>
+    <script src="assets/js/atlas-support-admin.js?v=20261225a"></script>
+</body>
+</html>

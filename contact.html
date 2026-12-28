@@ -146,6 +146,11 @@
                         </div>
 
                         <div class="atlas-support-field">
+                            <label for="contactOrderId">关联订单号（退款/账单问题选填，例如 ord_...）</label>
+                            <input id="contactOrderId" class="atlas-support-input" type="text" maxlength="120" placeholder="Web 订单填写 ord_...；Apple App Store 内购建议直接在 App 或 reportaproblem.apple.com 申请">
+                        </div>
+
+                        <div class="atlas-support-field">
                             <label for="contactSubject">工单主题</label>
                             <input id="contactSubject" class="atlas-support-input" type="text" maxlength="180" required placeholder="用一句话概括您遇到的问题或需求">
                         </div>
@@ -291,7 +296,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="assets/js/supabase-config.js?v=20261204e"></script>
-    <script src="assets/js/supabase-auth.js?v=20261204e"></script>
+    <script src="assets/js/supabase-auth.js?v=20261228a"></script>
     <script src="assets/js/atlas-ai-config.js?v=20261204e"></script>
     <script src="assets/js/atlas-turnstile.js?v=20261204e"></script>
     <script src="assets/js/atlas-shell.js?v=20261211e"></script>

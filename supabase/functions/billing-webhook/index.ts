@@ -1,4 +1,10 @@
 import { BillingError, processPaymentWebhook } from "../atlas-os-api/billing.mjs";
+import { sha256Hex } from "../atlas-os-api/portal.mjs";
+import {
+    generateSupportTicketId,
+    generateTicketAccessToken,
+    notifyRefundGraceEmail,
+} from "../atlas-os-api/support.mjs";
 
 function envOrThrow(name: string): string {
     const val = Deno.env.get(name);
@@ -98,7 +104,103 @@ const webhookDb = {
         });
         return Array.isArray(rows) ? (rows[0] || null) : null;
     },
+
+    async findLatestRefundDecisionByOrder(orderId: string) {
+        const query = new URLSearchParams({
+            select: "*",
+            order_id: `eq.${orderId}`,
+            order: "created_at.desc",
+            limit: "1",
+        });
+        const rows = await dbRest(`atlas_refund_decisions?${query.toString()}`).catch(() => []);
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async updateRefundDecision(decisionId: string, patch: Record<string, unknown>) {
+        const query = new URLSearchParams({ id: `eq.${decisionId}` });
+        const rows = await dbRest(`atlas_refund_decisions?${query.toString()}`, {
+            method: "PATCH",
+            body: patch,
+            prefer: "return=representation",
+        }).catch(() => []);
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async insertGraceAlertTicket({
+        order,
+        provider,
+        refundedAmountMinor,
+        graceUntilIso,
+        nowIso,
+    }: {
+        order: Record<string, unknown>;
+        provider: string;
+        refundedAmountMinor: number;
+        graceUntilIso: string;
+        nowIso: string;
+    }) {
+        const ticketId = generateSupportTicketId();
+        const secretHash = await sha256Hex(generateTicketAccessToken());
+        const userEmail = await resolveUserEmail(String(order.user_id || "")) || "unknown@wwwatlasai.com";
+        const amountText = `${String(order.currency || "cny").toUpperCase()} ${(Number(refundedAmountMinor || 0) / 100).toFixed(2)}`;
+        await dbRest("atlas_support_tickets", {
+            method: "POST",
+            body: {
+                id: ticketId,
+                user_id: order.user_id || null,
+                requester_name: userEmail.split("@")[0].slice(0, 80) || "ATLAS User",
+                requester_email: userEmail,
+                category: "billing",
+                priority: "high",
+                subject: `后台直退部分款 24h 宽限提醒 · ${String(order.id)}`,
+                status: "waiting_user",
+                source_page: "billing-webhook",
+                locale: "zh-cn",
+                ticket_secret_hash: secretHash,
+                ai_reply_count: 0,
+                email_notified: false,
+                order_id: String(order.id),
+                order_provider: provider,
+                refund_channel: "out_of_band_grace",
+                metadata: { grace_until: graceUntilIso, refunded_amount_minor: refundedAmountMinor },
+                created_at: nowIso,
+                updated_at: nowIso,
+            },
+            prefer: "return=minimal",
+        });
+        await dbRest("atlas_support_messages", {
+            method: "POST",
+            body: {
+                id: `msg-${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`,
+                ticket_id: ticketId,
+                sender_role: "system",
+                sender_label: "账单风控通知",
+                body: `系统检测到订单 ${String(order.id)} 在 ${provider} 商户后台发生部分退款（${amountText}）。请在 24 小时内（截止 ${graceUntilIso} UTC）联系客服确认套餐状态，否则订阅将自动降级为 Free。`,
+                is_internal: false,
+                metadata: { event: "out_of_band_partial_refund_grace", grace_until: graceUntilIso },
+                created_at: nowIso,
+            },
+            prefer: "return=minimal",
+        });
+    },
 };
+
+async function resolveUserEmail(userId: string): Promise<string | null> {
+    if (!userId) return null;
+    try {
+        const baseUrl = envOrThrow("SUPABASE_URL").replace(/\/+$/, "");
+        const res = await fetch(`${baseUrl}/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
+            method: "GET",
+            headers: serviceHeaders(),
+            signal: AbortSignal.timeout(6_000),
+        });
+        if (!res.ok) return null;
+        const data = await res.json().catch(() => null);
+        return typeof data?.email === "string" && data.email.trim() ? data.email.trim() : null;
+    } catch {
+        return null;
+    }
+}
 
 function resolveProvider(request: Request): "creem" | "lemonsqueezy" {
     const url = new URL(request.url);
@@ -130,6 +232,19 @@ Deno.serve(async (request) => {
             headers: request.headers,
             secret,
             db: webhookDb,
+            onGraceStarted: async ({ order, refundedAmountMinor, graceUntilIso }) => {
+                const email = await resolveUserEmail(String(order?.user_id || ""));
+                if (!email) return;
+                await notifyRefundGraceEmail({
+                    recipientEmail: email,
+                    orderId: String(order.id),
+                    graceUntilIso,
+                    currency: String(order.currency || "cny"),
+                    refundedAmountMinor,
+                    getEnv: (name: string) => Deno.env.get(name),
+                    fetchFn: fetch,
+                });
+            },
         });
         return new Response(JSON.stringify(result), {
             status: 200,

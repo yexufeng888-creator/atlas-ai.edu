@@ -34,6 +34,7 @@ export function assertPatAuthorization(authSession, method, path, APIError) {
         return;
     }
     if (
+        path.startsWith('/api/admin') ||
         path.startsWith('/api/billing') ||
         path.startsWith('/api/tokens') ||
         path.startsWith('/api/notifications/email') ||

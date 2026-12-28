@@ -5,15 +5,32 @@
   'use strict';
 
   const SAVED_TICKETS_KEY = 'atlas_support_saved_tickets_v1';
+  const DEVICE_HASH_KEY = 'atlas_install_device_hash_v1';
   const SKIP_DRAWER_PAGES = new Set([
     'ask.html',
     'contact.html',
+    'support-admin.html',
     'checkout.html',
     'login.html',
     'signup.html',
     'reset-password.html',
     '404.html'
   ]);
+
+  function getOrCreateDeviceHash() {
+    try {
+      const existing = window.localStorage.getItem(DEVICE_HASH_KEY);
+      if (existing && /^[A-Za-z0-9:_-]{8,128}$/.test(existing)) return existing;
+      const raw = window.crypto?.randomUUID
+        ? window.crypto.randomUUID().replaceAll('-', '')
+        : `${Date.now()}${Math.random().toString(16).slice(2)}`;
+      const next = `web_${raw}`;
+      window.localStorage.setItem(DEVICE_HASH_KEY, next);
+      return next;
+    } catch (_) {
+      return '';
+    }
+  }
 
   const STATUS_META = {
     open: { label: '等待处理', cls: '' },
@@ -324,6 +341,15 @@
 
       if (staffScopeWrap) {
         staffScopeWrap.hidden = !isStaff;
+        if (isStaff && !document.getElementById('supAdminWorkbenchLink')) {
+          const adminLink = document.createElement('a');
+          adminLink.id = 'supAdminWorkbenchLink';
+          adminLink.href = 'support-admin.html';
+          adminLink.className = 'atlas-support-btn-primary';
+          adminLink.style.marginLeft = '0.5rem';
+          adminLink.textContent = '打开开发者客服与退款工作台 →';
+          staffScopeWrap.appendChild(adminLink);
+        }
       }
       if (staffScopeBtn) {
         staffScopeBtn.textContent = staffViewAll ? '仅看我的工单' : '切换到全站客服队列 (团队专席)';
@@ -397,12 +423,16 @@
     form?.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       setBanner(createStatus, '', 'info');
+      const signedInUser = await getAuthUser();
       const turnstileToken = tsCtrl ? tsCtrl.getToken() : '';
-      if (!turnstileToken) {
+      if (!signedInUser && !turnstileToken) {
         setBanner(createStatus, '请先完成 Cloudflare Turnstile 人机验证后提交工单。', 'error');
         tsSlot?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
+      const orderIdInput = document.getElementById('contactOrderId');
+      const orderIdVal = (orderIdInput?.value || '').trim();
+      const deviceHash = getOrCreateDeviceHash();
 
       submitBtn.disabled = true;
       submitBtn.textContent = '正在建单并分析…';
@@ -416,8 +446,10 @@
             priority: prioritySelect.value,
             subject: subjectInput.value.trim(),
             message: msgInput.value.trim(),
+            order_id: orderIdVal || undefined,
+            device_hash: deviceHash || undefined,
             escalate_only: Boolean(escalateCheck?.checked),
-            turnstile_token: turnstileToken,
+            turnstile_token: turnstileToken || undefined,
             source_page: 'contact.html',
             locale: document.documentElement.lang || 'zh-cn'
           }

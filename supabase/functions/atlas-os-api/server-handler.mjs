@@ -13,6 +13,9 @@ import {
     extractMemoryExtensionFields,
     extractTaskExtensionCreateFields
 } from './extended-entities.mjs';
+import { V3_ENTITY_SPECS } from './v3-entities.mjs';
+
+const ALL_ENTITY_SPECS = Object.freeze({ ...EXTENDED_ENTITY_SPECS, ...V3_ENTITY_SPECS });
 import {
     buildInboxTriageProposals,
     buildServerBriefing,
@@ -28,8 +31,11 @@ import {
     TIER_RANK,
     createExternalCheckout,
     dispatchNotificationEmail,
+    executeMerchantRefund,
+    expireRefundGraceIfNeeded,
     issueSiteGatePass,
     resolvePlanPricing,
+    verifyAdminStepUpClaim,
     verifySiteGatePass,
     verifyStepUpOtpClaim,
     verifyStoreKitSignedTransaction,
@@ -47,8 +53,10 @@ import {
 import {
     buildHostedChatPrompt,
     resolveDailyHostedQuota,
+    runTavilyWebSearch,
     runUpstreamHostedChat,
     searchUserEntities,
+    shouldAutoWebSearch,
     summarizeUsageAndAudit
 } from './cloud-services.mjs';
 import {
@@ -59,10 +67,13 @@ import {
 import {
     MAX_AI_REPLIES_PER_TICKET,
     SUPPORT_STATUSES,
+    filterMessagesForCaller,
     generateSupportTicketId,
     generateTicketAccessToken,
     isSupportStaff,
+    notifyRefundDecisionEmail,
     notifySupportTeamEmail,
+    runSupportAiDraft,
     runSupportAiReply,
     runSupportAssistantQuickAnswer,
     validateTicketSubmission,
@@ -70,8 +81,16 @@ import {
     withoutTicketSecret
 } from './support.mjs';
 import {
+    REFUND_REASON_CODES,
+    evaluateRefundRiskAndSuggestion,
+    extractEdgeTelemetry,
+    sanitizeDeviceHash,
+    sanitizeTelemetryForAdmin
+} from './refund-risk.mjs';
+import {
     USER_OWNED_TABLES_DELETE_ORDER,
     dispatchLiveActivityApnsPush,
+    issueVectisSessionToken,
     sanitizeBotInboundEvent
 } from './account-and-relay.mjs';
 
@@ -302,6 +321,8 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
         const [
             memories, projects, tasks, inbox, actions,
             habits, focusSessions, documents, trips, threads,
+            horizonGoals, horizonBranches, horizonRuns,
+            fabricRecords, fabricSnapshots, studioArtifacts,
             prefsRow, imports, cursorSeq
         ] = await Promise.all([
             db.listRows('atlas_memories', userId, { activeOnly: true, order: 'updated_at.desc' }),
@@ -314,6 +335,12 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
             listOptionalRows('atlas_documents', userId, { activeOnly: true, order: 'updated_at.desc' }),
             listOptionalRows('atlas_trips', userId, { activeOnly: true, order: 'updated_at.desc' }),
             listOptionalRows('atlas_conversation_threads', userId, { activeOnly: true, order: 'updated_at.desc' }),
+            listOptionalRows('atlas_horizon_goals', userId, { activeOnly: true, order: 'updated_at.desc' }),
+            listOptionalRows('atlas_horizon_branches', userId, { activeOnly: true, order: 'updated_at.desc' }),
+            listOptionalRows('atlas_horizon_runs', userId, { activeOnly: true, order: 'updated_at.desc' }),
+            listOptionalRows('atlas_fabric_records', userId, { activeOnly: true, order: 'updated_at.desc' }),
+            listOptionalRows('atlas_fabric_snapshots', userId, { activeOnly: true, order: 'updated_at.desc' }),
+            listOptionalRows('atlas_studio_artifacts', userId, { activeOnly: true, order: 'updated_at.desc' }),
             db.findPreferences(userId),
             db.isStateInitialized(userId),
             db.getCursorSeq(userId)
@@ -328,6 +355,12 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
         const cleanDocs = documents.map(withoutUserId);
         const cleanTrips = trips.map(withoutUserId);
         const cleanThreads = threads.map(withoutUserId);
+        const cleanHorizonGoals = horizonGoals.map(withoutUserId);
+        const cleanHorizonBranches = horizonBranches.map(withoutUserId);
+        const cleanHorizonRuns = horizonRuns.map(withoutUserId);
+        const cleanFabricRecords = fabricRecords.map(withoutUserId);
+        const cleanFabricSnapshots = fabricSnapshots.map(withoutUserId);
+        const cleanStudioArtifacts = studioArtifacts.map(withoutUserId);
         const cleanPrefs = prefsRow ? withoutUserId(prefsRow) : withoutUserId(defaultPreferences(userId));
         return {
             initialized: Boolean(imports),
@@ -343,6 +376,12 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
             documents: cleanDocs,
             trips: cleanTrips,
             threads: cleanThreads,
+            horizon_goals: cleanHorizonGoals,
+            horizon_branches: cleanHorizonBranches,
+            horizon_runs: cleanHorizonRuns,
+            fabric_records: cleanFabricRecords,
+            fabric_snapshots: cleanFabricSnapshots,
+            studio_artifacts: cleanStudioArtifacts,
             preferences: cleanPrefs,
             summary: buildSummary({
                 memories: cleanMemories,
@@ -364,6 +403,8 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
         const [
             memories, projects, tasks, inbox, actions,
             habits, focusSessions, documents, trips, threads, messages,
+            horizonGoals, horizonBranches, horizonRuns,
+            fabricRecords, fabricSnapshots, studioArtifacts,
             prefsRow, initialized, latestSeq
         ] = await Promise.all([
             db.listChangesSince('atlas_memories', userId, sinceSeq, limit + 1),
@@ -377,6 +418,12 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
             listOptionalChanges('atlas_trips', userId, sinceSeq, limit + 1),
             listOptionalChanges('atlas_conversation_threads', userId, sinceSeq, limit + 1),
             listOptionalChanges('atlas_conversation_messages', userId, sinceSeq, limit + 1),
+            listOptionalChanges('atlas_horizon_goals', userId, sinceSeq, limit + 1),
+            listOptionalChanges('atlas_horizon_branches', userId, sinceSeq, limit + 1),
+            listOptionalChanges('atlas_horizon_runs', userId, sinceSeq, limit + 1),
+            listOptionalChanges('atlas_fabric_records', userId, sinceSeq, limit + 1),
+            listOptionalChanges('atlas_fabric_snapshots', userId, sinceSeq, limit + 1),
+            listOptionalChanges('atlas_studio_artifacts', userId, sinceSeq, limit + 1),
             db.findPreferences(userId),
             db.isStateInitialized(userId),
             db.getCursorSeq(userId)
@@ -394,6 +441,12 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
         for (const row of trips) tagged.push({ type: 'trip', seq: Number(row.sync_seq || 0), row: withoutUserId(row) });
         for (const row of threads) tagged.push({ type: 'thread', seq: Number(row.sync_seq || 0), row: withoutUserId(row) });
         for (const row of messages) tagged.push({ type: 'message', seq: Number(row.sync_seq || 0), row: withoutUserId(row) });
+        for (const row of horizonGoals) tagged.push({ type: 'horizon_goal', seq: Number(row.sync_seq || 0), row: withoutUserId(row) });
+        for (const row of horizonBranches) tagged.push({ type: 'horizon_branch', seq: Number(row.sync_seq || 0), row: withoutUserId(row) });
+        for (const row of horizonRuns) tagged.push({ type: 'horizon_run', seq: Number(row.sync_seq || 0), row: withoutUserId(row) });
+        for (const row of fabricRecords) tagged.push({ type: 'fabric_record', seq: Number(row.sync_seq || 0), row: withoutUserId(row) });
+        for (const row of fabricSnapshots) tagged.push({ type: 'fabric_snapshot', seq: Number(row.sync_seq || 0), row: withoutUserId(row) });
+        for (const row of studioArtifacts) tagged.push({ type: 'studio_artifact', seq: Number(row.sync_seq || 0), row: withoutUserId(row) });
         if (prefsRow && Number(prefsRow.sync_seq || 0) > sinceSeq) {
             tagged.push({ type: 'preferences', seq: Number(prefsRow.sync_seq || 0), row: withoutUserId(prefsRow) });
         }
@@ -414,6 +467,12 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
             trips: [],
             threads: [],
             messages: [],
+            horizon_goals: [],
+            horizon_branches: [],
+            horizon_runs: [],
+            fabric_records: [],
+            fabric_snapshots: [],
+            studio_artifacts: [],
             preferences: null
         };
         for (const entry of pageItems) {
@@ -428,6 +487,12 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
             else if (entry.type === 'trip') out.trips.push(entry.row);
             else if (entry.type === 'thread') out.threads.push(entry.row);
             else if (entry.type === 'message') out.messages.push(entry.row);
+            else if (entry.type === 'horizon_goal') out.horizon_goals.push(entry.row);
+            else if (entry.type === 'horizon_branch') out.horizon_branches.push(entry.row);
+            else if (entry.type === 'horizon_run') out.horizon_runs.push(entry.row);
+            else if (entry.type === 'fabric_record') out.fabric_records.push(entry.row);
+            else if (entry.type === 'fabric_snapshot') out.fabric_snapshots.push(entry.row);
+            else if (entry.type === 'studio_artifact') out.studio_artifacts.push(entry.row);
             else if (entry.type === 'preferences') out.preferences = entry.row;
         }
 
@@ -1696,8 +1761,8 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                     else throw new APIError(400, `Unsupported inbox operation: ${operation}`);
                 } else if (entityType === 'preferences') {
                     res = await updatePreferences(userId, opPayload, headers);
-                } else if (Object.hasOwn(EXTENDED_ENTITY_SPECS, entityType)) {
-                    const spec = EXTENDED_ENTITY_SPECS[entityType];
+                } else if (Object.hasOwn(ALL_ENTITY_SPECS, entityType)) {
+                    const spec = ALL_ENTITY_SPECS[entityType];
                     if (operation === 'create') res = await createExtendedEntity(userId, spec, opPayload, headers);
                     else if (operation === 'update') res = await updateExtendedEntity(userId, spec, entityId, opPayload, headers);
                     else if (operation === 'delete') res = await softDeleteEntity(userId, spec.table, entityType, entityId, opPayload, headers);
@@ -1721,6 +1786,12 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                     res.body?.trip ||
                     res.body?.thread ||
                     res.body?.message ||
+                    res.body?.horizon_goal ||
+                    res.body?.horizon_branch ||
+                    res.body?.horizon_run ||
+                    res.body?.fabric_record ||
+                    res.body?.fabric_snapshot ||
+                    res.body?.studio_artifact ||
                     res.body?.tombstone ||
                     null;
                 const statusLabel = res.body?.idempotent_replay || res.idempotentReplay
@@ -1845,7 +1916,13 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                     focus_session: 'atlas_focus_sessions',
                     document: 'atlas_documents',
                     trip: 'atlas_trips',
-                    thread: 'atlas_conversation_threads'
+                    thread: 'atlas_conversation_threads',
+                    horizon_goal: 'atlas_horizon_goals',
+                    horizon_branch: 'atlas_horizon_branches',
+                    horizon_run: 'atlas_horizon_runs',
+                    fabric_record: 'atlas_fabric_records',
+                    fabric_snapshot: 'atlas_fabric_snapshots',
+                    studio_artifact: 'atlas_studio_artifacts'
                 };
                 const table = tableMap[entityType];
                 if (!table) throw new APIError(400, `Unsupported entity_type: ${entityType}`);
@@ -1927,8 +2004,8 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                             title: copyTitle,
                             device_id: deviceId
                         }, headers);
-                    } else if (Object.hasOwn(EXTENDED_ENTITY_SPECS, entityType)) {
-                        const spec = EXTENDED_ENTITY_SPECS[entityType];
+                    } else if (Object.hasOwn(ALL_ENTITY_SPECS, entityType)) {
+                        const spec = ALL_ENTITY_SPECS[entityType];
                         createdRes = await createExtendedEntity(userId, spec, {
                             ...current,
                             ...localData,
@@ -1945,6 +2022,11 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                         createdRes.body?.document ||
                         createdRes.body?.habit ||
                         createdRes.body?.trip ||
+                        createdRes.body?.horizon_goal ||
+                        createdRes.body?.horizon_branch ||
+                        createdRes.body?.horizon_run ||
+                        createdRes.body?.fabric_record ||
+                        createdRes.body?.studio_artifact ||
                         null;
                     return {
                         status: 200,
@@ -2002,8 +2084,8 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                     const res = await updateMemory(userId, entityId, { ...cleanFields, base_version: current.version, device_id: deviceId }, headers);
                     return { status: 200, body: { resolution, entity_type: entityType, record: res.body.memory } };
                 }
-                if (Object.hasOwn(EXTENDED_ENTITY_SPECS, entityType)) {
-                    const spec = EXTENDED_ENTITY_SPECS[entityType];
+                if (Object.hasOwn(ALL_ENTITY_SPECS, entityType)) {
+                    const spec = ALL_ENTITY_SPECS[entityType];
                     const res = await updateExtendedEntity(userId, spec, entityId, { ...cleanFields, base_version: current.version, device_id: deviceId }, headers);
                     return { status: 200, body: { resolution, entity_type: entityType, record: res.body[spec.responseKey] } };
                 }
@@ -2041,9 +2123,9 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
             }
             return out;
         }
-        if (Object.hasOwn(EXTENDED_ENTITY_SPECS, entityType)) {
+        if (Object.hasOwn(ALL_ENTITY_SPECS, entityType)) {
             const out = {};
-            for (const f of EXTENDED_ENTITY_SPECS[entityType].resolutionFields) {
+            for (const f of ALL_ENTITY_SPECS[entityType].resolutionFields) {
                 if (Object.hasOwn(data, f)) out[f] = data[f];
             }
             return out;
@@ -2061,7 +2143,13 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
         focus_session: ['keep_local', 'keep_server'],
         document: ['keep_both', 'keep_local', 'keep_server', 'custom_merge'],
         trip: ['keep_local', 'keep_server', 'keep_both', 'custom_merge'],
-        thread: ['keep_local', 'keep_server', 'custom_merge']
+        thread: ['keep_local', 'keep_server', 'custom_merge'],
+        horizon_goal: ['keep_local', 'keep_server', 'keep_both', 'custom_merge'],
+        horizon_branch: ['keep_local', 'keep_server', 'keep_both', 'custom_merge'],
+        horizon_run: ['keep_local', 'keep_server', 'custom_merge'],
+        fabric_record: ['keep_both', 'keep_local', 'keep_server', 'custom_merge'],
+        fabric_snapshot: ['keep_server', 'keep_local'],
+        studio_artifact: ['keep_both', 'keep_local', 'keep_server', 'custom_merge']
     };
 
     async function dispatch(request, envelope, authenticateUser) {
@@ -2255,15 +2343,6 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
             if (typeof db.insertSupportTicket !== 'function' || typeof db.insertSupportMessage !== 'function') {
                 throw new APIError(503, 'Customer support storage is not enabled.');
             }
-            await enforceRateLimit({
-                db,
-                scope: 'support_ticket_create',
-                subject: clientHash,
-                windowSeconds: 900,
-                maxHits: 6,
-                APIError
-            });
-
             const optionalAuth = await authenticateUser(request).catch(() => null);
             const optionalSession = typeof optionalAuth === 'string'
                 ? { userId: optionalAuth, email: null, emailVerified: false, amr: [] }
@@ -2272,27 +2351,81 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                 throw new APIError(403, 'Personal API tokens cannot submit customer support tickets.');
             }
 
-            const secretKey = String(getEnv('TURNSTILE_SECRET_KEY') || '').trim();
-            const allowedHosts = String(getEnv('TURNSTILE_ALLOWED_HOSTNAMES') || '')
-                .split(',')
-                .map((item) => item.trim())
-                .filter(Boolean);
-            await verifyAndConsumeTurnstile({
-                secretKey,
-                token: payload.turnstile_token,
-                request,
-                expectedAction: 'atlas_support_ticket',
-                allowedHostnames: allowedHosts,
-                fetchFn,
+            const isAuthenticatedSession = Boolean(optionalSession?.userId);
+            await enforceRateLimit({
                 db,
+                scope: isAuthenticatedSession ? 'support_ticket_create_auth' : 'support_ticket_create',
+                subject: isAuthenticatedSession ? optionalSession.userId : clientHash,
+                windowSeconds: 900,
+                maxHits: isAuthenticatedSession ? 12 : 6,
                 APIError
             });
 
+            // Authenticated non-PAT sessions are exempt from Turnstile (JWT + strict per-user limit);
+            // unauthenticated / guest Web callers must still pass anti-replay Turnstile.
+            if (!isAuthenticatedSession) {
+                const secretKey = String(getEnv('TURNSTILE_SECRET_KEY') || '').trim();
+                const allowedHosts = String(getEnv('TURNSTILE_ALLOWED_HOSTNAMES') || '')
+                    .split(',')
+                    .map((item) => item.trim())
+                    .filter(Boolean);
+                await verifyAndConsumeTurnstile({
+                    secretKey,
+                    token: payload.turnstile_token,
+                    request,
+                    expectedAction: 'atlas_support_ticket',
+                    allowedHostnames: allowedHosts,
+                    fetchFn,
+                    db,
+                    APIError
+                });
+            }
+
             const clean = validateTicketSubmission(payload, optionalSession, { APIError, text });
+            const requestedOrderId = text(payload.order_id || '', 'order_id', 120);
+            const requestedProviderRaw = text(payload.order_provider || '', 'order_provider', 32).toLowerCase();
+            const deviceHash = sanitizeDeviceHash(payload.device_hash);
+
+            let linkedOrderId = requestedOrderId || null;
+            let linkedOrderProvider = ['app_store', 'creem', 'lemonsqueezy', 'wechat_pay'].includes(requestedProviderRaw)
+                ? requestedProviderRaw
+                : null;
+            let refundChannel = 'none';
+
+            if (linkedOrderId && isAuthenticatedSession) {
+                if (linkedOrderProvider === 'app_store' && typeof db.findAppStoreTransaction === 'function') {
+                    const tx = await db.findAppStoreTransaction(linkedOrderId).catch(() => null);
+                    if (tx && tx.user_id === optionalSession.userId) {
+                        linkedOrderProvider = 'app_store';
+                    }
+                } else if (typeof db.findBillingOrder === 'function') {
+                    const ord = await db.findBillingOrder(optionalSession.userId, linkedOrderId).catch(() => null);
+                    if (ord) {
+                        linkedOrderProvider = ord.provider;
+                    } else if (typeof db.findAppStoreTransaction === 'function') {
+                        const tx = await db.findAppStoreTransaction(linkedOrderId).catch(() => null);
+                        if (tx && tx.user_id === optionalSession.userId) {
+                            linkedOrderProvider = 'app_store';
+                        }
+                    }
+                }
+            }
+
+            if (clean.category === 'billing' || linkedOrderId) {
+                if (linkedOrderProvider === 'app_store') {
+                    refundChannel = 'apple_managed';
+                } else {
+                    refundChannel = 'merchant_review';
+                }
+            }
+
             const ticketId = generateSupportTicketId();
             const accessToken = generateTicketAccessToken();
             const secretHash = await sha256Hex(accessToken);
             const nowIso = new Date().toISOString();
+            const initialStatus = refundChannel === 'apple_managed'
+                ? 'resolved'
+                : (refundChannel === 'merchant_review' || clean.escalate_only ? 'waiting_human' : 'open');
 
             const savedTicket = await db.insertSupportTicket({
                 id: ticketId,
@@ -2300,18 +2433,39 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                 requester_name: clean.requester_name,
                 requester_email: clean.requester_email,
                 category: clean.category,
-                priority: clean.priority,
+                priority: refundChannel === 'merchant_review' ? 'high' : clean.priority,
                 subject: clean.subject,
-                status: clean.escalate_only ? 'waiting_human' : 'open',
+                status: initialStatus,
                 source_page: clean.source_page,
                 locale: clean.locale,
                 ticket_secret_hash: secretHash,
                 ai_reply_count: 0,
                 email_notified: false,
-                metadata: { client_hash: clientHash },
+                order_id: linkedOrderId,
+                order_provider: linkedOrderProvider,
+                refund_channel: refundChannel,
+                device_hash: deviceHash,
+                metadata: {
+                    client_hash: clientHash,
+                    ...(payload.diagnostics && typeof payload.diagnostics === 'string'
+                        ? { diagnostics: payload.diagnostics.slice(0, 3000) }
+                        : {})
+                },
                 created_at: nowIso,
                 updated_at: nowIso
             });
+
+            if (typeof db.insertSecurityTelemetry === 'function') {
+                const telRow = extractEdgeTelemetry(request, {
+                    eventKind: refundChannel !== 'none' ? 'refund_request' : 'ticket_create',
+                    userId: optionalSession?.userId || null,
+                    deviceHash,
+                    orderId: linkedOrderId,
+                    ticketId,
+                    nowIso
+                });
+                await db.insertSecurityTelemetry(telRow).catch(() => null);
+            }
 
             const userMessage = await db.insertSupportMessage({
                 id: makeId('msg'),
@@ -2319,6 +2473,7 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                 sender_role: 'user',
                 sender_label: clean.requester_name,
                 body: clean.message,
+                is_internal: false,
                 metadata: { source_page: clean.source_page },
                 created_at: nowIso
             });
@@ -2326,7 +2481,19 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
             const messages = [userMessage];
             let finalTicket = savedTicket;
 
-            if (!clean.escalate_only) {
+            if (refundChannel === 'apple_managed') {
+                const appleMsg = await db.insertSupportMessage({
+                    id: makeId('msg'),
+                    ticket_id: ticketId,
+                    sender_role: 'system',
+                    sender_label: 'Apple 退款通道引导',
+                    body: '已识别为 Apple App Store 内购订单。根据 Apple 平台规则，退款由 Apple 官方统一审核处理，请通过 App 内「申请退款」或前往 https://reportaproblem.apple.com 提交，本工单已为您保留记录。',
+                    is_internal: false,
+                    metadata: { event: 'apple_managed_refund' },
+                    created_at: new Date().toISOString()
+                });
+                messages.push(appleMsg);
+            } else if (!clean.escalate_only && refundChannel !== 'merchant_review') {
                 const aiAnswer = await runSupportAiReply({
                     ticket: savedTicket,
                     messages,
@@ -2342,6 +2509,7 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                         sender_role: 'ai_support',
                         sender_label: 'ATLAS 智能客服工程师',
                         body: aiAnswer,
+                        is_internal: false,
                         metadata: { kind: 'first_response' },
                         created_at: aiMsgIso
                     });
@@ -2388,8 +2556,9 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                 body: {
                     ticket: withoutTicketSecret(finalTicket),
                     ticket_token: accessToken,
-                    messages,
+                    messages: filterMessagesForCaller(messages, false),
                     ai_replied: messages.some((m) => m.sender_role === 'ai_support'),
+                    refund_channel: refundChannel,
                     email_notified: emailNotified
                 }
             };
@@ -2432,7 +2601,7 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                 status: 200,
                 body: {
                     ticket: withoutTicketSecret(ticket),
-                    messages,
+                    messages: filterMessagesForCaller(messages, access.isStaff),
                     is_staff: access.isStaff
                 }
             };
@@ -2550,7 +2719,7 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                 status: 200,
                 body: {
                     ticket: withoutTicketSecret(updatedTicket || ticket),
-                    messages: existingMessages
+                    messages: filterMessagesForCaller(existingMessages, access.isStaff)
                 }
             };
         }
@@ -2647,11 +2816,18 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
         }
 
         if (path === '/api/usage' && method === 'GET') {
-            const [usageRows, auditRows, entitlement] = await Promise.all([
+            const [usageRows, auditRows, rawEntitlement] = await Promise.all([
                 typeof db.listInferenceUsage === 'function' ? db.listInferenceUsage(userId, 120) : Promise.resolve([]),
                 typeof db.listAuditEvents === 'function' ? db.listAuditEvents(userId, 20) : Promise.resolve([]),
-                typeof db.getUserEntitlement === 'function' ? db.getUserEntitlement(userId) : Promise.resolve(null)
+                typeof db.getUserEntitlement === 'function'
+                    ? db.getUserEntitlement(userId)
+                    : (typeof db.findEntitlement === 'function' ? db.findEntitlement(userId) : Promise.resolve(null))
             ]);
+            const { entitlement } = await expireRefundGraceIfNeeded({
+                entitlement: rawEntitlement,
+                db,
+                makeIdFn: makeId
+            });
             const summary = summarizeUsageAndAudit({
                 usageRows,
                 auditRows,
@@ -2659,6 +2835,661 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                 withoutUserId
             });
             return { status: 200, body: { usage: summary } };
+        }
+
+        if (path === '/api/security/telemetry/event' && method === 'POST') {
+            await enforceRateLimit({
+                db,
+                scope: 'security_telemetry',
+                subject: userId,
+                windowSeconds: 300,
+                maxHits: 20,
+                APIError
+            });
+            const eventKind = text(payload.event_kind || 'login', 'event_kind', 32).toLowerCase();
+            if (eventKind !== 'login') {
+                throw new APIError(400, 'Only login telemetry events may be reported by clients.');
+            }
+            if (typeof db.insertSecurityTelemetry === 'function') {
+                const telRow = extractEdgeTelemetry(request, {
+                    eventKind: 'login',
+                    userId,
+                    deviceHash: sanitizeDeviceHash(payload.device_hash)
+                });
+                await db.insertSecurityTelemetry(telRow).catch(() => null);
+            }
+            return { status: 200, body: { accepted: true } };
+        }
+
+        if (path.startsWith('/api/admin/')) {
+            if (!isSupportStaff(authSession, getEnv)) {
+                throw new APIError(403, 'Administrator support privileges are required.');
+            }
+
+            const buildAdminTicketContext = async (ticketId, { revealIp = false } = {}) => {
+                if (typeof db.findSupportTicket !== 'function') {
+                    throw new APIError(503, 'Customer support storage is not enabled.');
+                }
+                const ticket = await db.findSupportTicket(ticketId);
+                if (!ticket) {
+                    throw new APIError(404, '未找到对应客服工单。');
+                }
+                const messages = typeof db.listSupportMessages === 'function'
+                    ? await db.listSupportMessages(ticketId, 200)
+                    : [];
+
+                let order = null;
+                let userOrders = [];
+                if (ticket.user_id && typeof db.listBillingOrders === 'function') {
+                    userOrders = await db.listBillingOrders(ticket.user_id, 20).catch(() => []);
+                }
+                if (ticket.order_id) {
+                    if (ticket.user_id && typeof db.findBillingOrder === 'function') {
+                        order = await db.findBillingOrder(ticket.user_id, ticket.order_id).catch(() => null);
+                    }
+                    if (!order && typeof db.findBillingOrderById === 'function') {
+                        order = await db.findBillingOrderById(ticket.order_id).catch(() => null);
+                    }
+                }
+                if (!order && userOrders.length) {
+                    order = userOrders.find((o) => o.status === 'paid' || o.status === 'refunded') || userOrders[0];
+                }
+
+                const ownerUserId = ticket.user_id || order?.user_id || null;
+                const [rawEnt, rawTelemetry, pastDecisions, auditRows] = await Promise.all([
+                    ownerUserId && typeof db.findEntitlement === 'function'
+                        ? db.findEntitlement(ownerUserId).catch(() => null)
+                        : Promise.resolve(null),
+                    ownerUserId && typeof db.listSecurityTelemetryForUser === 'function'
+                        ? db.listSecurityTelemetryForUser(ownerUserId, 40).catch(() => [])
+                        : Promise.resolve([]),
+                    order?.id && typeof db.findRefundDecisionsByOrder === 'function'
+                        ? db.findRefundDecisionsByOrder(order.id, 20).catch(() => [])
+                        : (ownerUserId && typeof db.findRefundDecisionsByUser === 'function'
+                            ? db.findRefundDecisionsByUser(ownerUserId, 20).catch(() => [])
+                            : Promise.resolve([])),
+                    ownerUserId && typeof db.listAuditEvents === 'function'
+                        ? db.listAuditEvents(ownerUserId, 25).catch(() => [])
+                        : Promise.resolve([])
+                ]);
+
+                const { entitlement } = await expireRefundGraceIfNeeded({
+                    entitlement: rawEnt,
+                    db,
+                    makeIdFn: makeId
+                });
+
+                const paidWindowStart = order?.paid_at || order?.created_at || new Date(Date.now() - 14 * 86_400_000).toISOString();
+                let usageSincePaid = { request_count: 0, total_tokens: 0 };
+                if (ownerUserId) {
+                    if (typeof db.summarizeUsageSince === 'function') {
+                        usageSincePaid = await db.summarizeUsageSince(ownerUserId, paidWindowStart).catch(() => usageSincePaid);
+                    } else if (typeof db.listInferenceUsage === 'function') {
+                        const rows = await db.listInferenceUsage(ownerUserId, 500).catch(() => []);
+                        const sinceMs = Date.parse(paidWindowStart);
+                        const filtered = rows.filter((r) => !Number.isFinite(sinceMs) || Date.parse(String(r.created_at || '')) >= sinceMs);
+                        usageSincePaid = {
+                            request_count: filtered.length,
+                            total_tokens: filtered.reduce((sum, r) => sum + Math.max(0, Number(r.estimated_tokens || 0)), 0)
+                        };
+                    }
+                }
+
+                let relatedAccountsCount = 0;
+                if (ownerUserId && typeof db.countRelatedTelemetryAccounts === 'function') {
+                    const deviceHashes = Array.from(new Set(
+                        [ticket.device_hash, ...(rawTelemetry || []).map((t) => t.device_hash)].filter(Boolean)
+                    ));
+                    const ipAddresses = Array.from(new Set(
+                        (rawTelemetry || []).map((t) => t.ip_address).filter(Boolean)
+                    ));
+                    if (deviceHashes.length || ipAddresses.length) {
+                        relatedAccountsCount = await db.countRelatedTelemetryAccounts({
+                            userId: ownerUserId,
+                            deviceHashes,
+                            ipAddresses,
+                            sinceIso: new Date(Date.now() - 30 * 86_400_000).toISOString()
+                        }).catch(() => 0);
+                    }
+                }
+
+                const paidOrders = userOrders.filter((o) => o.paid_at || o.status === 'paid' || o.status === 'refunded');
+                const isFirstPaidOrder = order
+                    ? paidOrders.filter((o) => o.id !== order.id && Date.parse(String(o.paid_at || o.created_at || 0)) < Date.parse(String(order.paid_at || order.created_at || 0))).length === 0
+                    : true;
+                const priorRefundCount = (pastDecisions || []).filter((d) =>
+                    ['full', 'partial', 'reject'].includes(d.decision_type) && d.order_id !== order?.id
+                ).length;
+
+                const risk = order
+                    ? evaluateRefundRiskAndSuggestion({
+                        order,
+                        usageSincePaid,
+                        telemetryEvents: rawTelemetry || [],
+                        relatedAccountsCount,
+                        priorRefundCount,
+                        isFirstPaidOrder,
+                        policyEffectiveAt: getEnv('ATLAS_PARTIAL_REFUND_POLICY_EFFECTIVE_AT') || ''
+                    })
+                    : null;
+
+                return {
+                    ticket: withoutTicketSecret(ticket),
+                    messages,
+                    order: order ? withoutUserId(order) : null,
+                    entitlement: entitlement ? withoutUserId(entitlement) : null,
+                    usage_since_paid: usageSincePaid,
+                    telemetry: (rawTelemetry || []).map((row) => sanitizeTelemetryForAdmin(row, { revealIp })),
+                    risk,
+                    refund_decisions: pastDecisions || [],
+                    audit_events: (auditRows || []).map(withoutUserId)
+                };
+            };
+
+            if (path === '/api/admin/support/queue' && method === 'GET') {
+                if (typeof db.listSupportTickets !== 'function') {
+                    throw new APIError(503, 'Customer support storage is not enabled.');
+                }
+                const tab = text(query.get('tab') || 'waiting_human', 'tab', 32).toLowerCase();
+                const search = text(query.get('q') || '', 'q', 80).toLowerCase();
+                const limit = Math.min(100, Math.max(1, Number(query.get('limit')) || 60));
+                const allRows = await db.listSupportTickets({ userId, includeAll: true, limit: 150 });
+                let filtered = (allRows || []).map(withoutTicketSecret);
+
+                if (tab === 'waiting_human') {
+                    filtered = filtered.filter((t) => ['open', 'waiting_human', 'ai_replied'].includes(t.status) && t.refund_channel !== 'apple_managed');
+                } else if (tab === 'refund') {
+                    filtered = filtered.filter((t) => t.category === 'billing' || t.refund_channel === 'merchant_review' || t.refund_channel === 'out_of_band_grace');
+                } else if (tab === 'grace_24h') {
+                    filtered = filtered.filter((t) => t.refund_channel === 'out_of_band_grace' && t.status !== 'resolved' && t.status !== 'closed');
+                } else if (tab === 'apple_redirect') {
+                    filtered = filtered.filter((t) => t.refund_channel === 'apple_managed' || t.order_provider === 'app_store');
+                } else if (tab === 'other') {
+                    filtered = filtered.filter((t) => t.category !== 'billing' && (!t.refund_channel || t.refund_channel === 'none'));
+                } else if (tab === 'resolved') {
+                    filtered = filtered.filter((t) => t.status === 'resolved' || t.status === 'closed');
+                } else if (tab === 'high_risk') {
+                    filtered = filtered.filter((t) => t.priority === 'high' || t.priority === 'urgent' || t.refund_channel === 'out_of_band_grace');
+                }
+
+                if (search) {
+                    filtered = filtered.filter((t) =>
+                        String(t.id || '').toLowerCase().includes(search) ||
+                        String(t.requester_email || '').toLowerCase().includes(search) ||
+                        String(t.order_id || '').toLowerCase().includes(search) ||
+                        String(t.subject || '').toLowerCase().includes(search)
+                    );
+                }
+
+                return {
+                    status: 200,
+                    body: {
+                        tab,
+                        tickets: filtered.slice(0, limit),
+                        total_count: filtered.length
+                    }
+                };
+            }
+
+            const ticketDetailMatch = path.match(/^\/api\/admin\/support\/tickets\/(TKT-[A-Z0-9]{6,16})$/i);
+            if (ticketDetailMatch && method === 'GET') {
+                const detail = await buildAdminTicketContext(ticketDetailMatch[1].toUpperCase(), { revealIp: false });
+                return { status: 200, body: detail };
+            }
+
+            const ipRevealMatch = path.match(/^\/api\/admin\/support\/tickets\/(TKT-[A-Z0-9]{6,16})\/ip-reveal$/i);
+            if (ipRevealMatch && method === 'POST') {
+                const ticketId = ipRevealMatch[1].toUpperCase();
+                const detail = await buildAdminTicketContext(ticketId, { revealIp: true });
+                await recordAudit(
+                    userId,
+                    authSession,
+                    'support.ip_revealed',
+                    ticketId,
+                    `Staff ${authSession.email} revealed full IP addresses for ticket ${ticketId}.`
+                );
+                return { status: 200, body: { ticket_id: ticketId, telemetry: detail.telemetry } };
+            }
+
+            const noteMatch = path.match(/^\/api\/admin\/support\/tickets\/(TKT-[A-Z0-9]{6,16})\/note$/i);
+            if (noteMatch && method === 'POST') {
+                const ticketId = noteMatch[1].toUpperCase();
+                if (typeof db.findSupportTicket !== 'function' || typeof db.insertSupportMessage !== 'function') {
+                    throw new APIError(503, 'Customer support storage is not enabled.');
+                }
+                const ticket = await db.findSupportTicket(ticketId);
+                if (!ticket) throw new APIError(404, '未找到对应客服工单。');
+                const noteBody = text(payload.body || payload.message, 'body', 4000);
+                if (!noteBody || noteBody.length < 2) {
+                    throw new APIError(400, '请输入内部备注内容。');
+                }
+                const nowIso = new Date().toISOString();
+                const note = await db.insertSupportMessage({
+                    id: makeId('msg'),
+                    ticket_id: ticketId,
+                    sender_role: 'human_staff',
+                    sender_label: `${authSession.email?.split('@')[0] || 'Staff'}（内部备注）`,
+                    body: noteBody,
+                    is_internal: true,
+                    metadata: { internal: true, author_email: authSession.email || null },
+                    created_at: nowIso
+                });
+                return { status: 201, body: { note } };
+            }
+
+            const draftMatch = path.match(/^\/api\/admin\/support\/tickets\/(TKT-[A-Z0-9]{6,16})\/ai-draft$/i);
+            if (draftMatch && method === 'POST') {
+                const ticketId = draftMatch[1].toUpperCase();
+                const detail = await buildAdminTicketContext(ticketId, { revealIp: false });
+                const result = await runSupportAiDraft({
+                    ticket: detail.ticket,
+                    messages: detail.messages,
+                    riskSummary: detail.risk,
+                    getEnv,
+                    fetchFn
+                });
+                return { status: 200, body: result };
+            }
+
+            if (path === '/api/admin/refunds/decide' && method === 'POST') {
+                let stepUp;
+                try {
+                    stepUp = verifyAdminStepUpClaim(authSession);
+                } catch (err) {
+                    if (err instanceof BillingError) throw new APIError(err.status, err.message, err.details);
+                    throw err;
+                }
+                const ticketId = text(payload.ticket_id, 'ticket_id', 32).toUpperCase();
+                const decisionType = text(payload.decision_type, 'decision_type', 32).toLowerCase();
+                if (!['full', 'partial', 'reject', 'resolve_grace_keep', 'resolve_grace_revoke'].includes(decisionType)) {
+                    throw new APIError(400, 'Invalid refund decision_type.');
+                }
+                const reasonCode = text(payload.reason_code || 'within_policy', 'reason_code', 64).toLowerCase();
+                if (!REFUND_REASON_CODES.has(reasonCode)) {
+                    throw new APIError(400, 'Invalid refund reason_code.');
+                }
+                const reasonNote = text(payload.reason_note || '', 'reason_note', 2000);
+                const idempotencyKey = text(payload.idempotency_key || `rfd:${ticketId}:${decisionType}:${payload.approved_amount_minor ?? 0}`, 'idempotency_key', 160);
+                if (idempotencyKey.length < 8) {
+                    throw new APIError(400, 'idempotency_key must be at least 8 characters.');
+                }
+
+                const ctx = await buildAdminTicketContext(ticketId, { revealIp: false });
+                if (!ctx.order) {
+                    throw new APIError(400, '当前工单未关联任何可审核的支付订单。');
+                }
+                const order = ctx.order;
+                if (order.provider === 'app_store') {
+                    throw new APIError(400, 'Apple App Store 内购订单仅由 Apple 官方审核退款，禁止后台直接执行。', {
+                        code: 'apple_managed_refund'
+                    });
+                }
+
+                const ownerUserId = ctx.ticket.user_id || ctx.entitlement?.user_id || null;
+                const nowIso = new Date().toISOString();
+                const chargedMinor = Math.max(0, Math.round(Number(order.paid_amount_minor ?? order.expected_amount_minor ?? 0)));
+                const alreadyRefunded = Math.max(0, Math.round(Number(order.refunded_amount_minor || 0)));
+                const remainingRefundable = Math.max(0, chargedMinor - alreadyRefunded);
+
+                // Resolve 24h out-of-band partial refund grace hold directly
+                if (decisionType === 'resolve_grace_keep' || decisionType === 'resolve_grace_revoke') {
+                    const keep = decisionType === 'resolve_grace_keep';
+                    if (ownerUserId && typeof db.upsertEntitlement === 'function') {
+                        await db.upsertEntitlement(ownerUserId, {
+                            user_id: ownerUserId,
+                            tier_id: keep ? order.tier_id : 'free',
+                            billing_cycle: order.billing_cycle,
+                            status: keep ? 'active' : 'refunded',
+                            provider: order.provider,
+                            provider_subscription_id: ctx.entitlement?.provider_subscription_id || null,
+                            provider_customer_id: ctx.entitlement?.provider_customer_id || null,
+                            current_period_end: keep ? (ctx.entitlement?.current_period_end || null) : null,
+                            last_order_id: order.id,
+                            refund_grace_until: null,
+                            refund_grace_order_id: null,
+                            refund_grace_notified_at: null,
+                            updated_at: nowIso
+                        });
+                    }
+                    if (typeof db.updateBillingOrder === 'function') {
+                        await db.updateBillingOrder(order.id, {
+                            refund_status: 'partial',
+                            updated_at: nowIso
+                        });
+                    }
+                    const decision = typeof db.insertRefundDecision === 'function'
+                        ? await db.insertRefundDecision({
+                            id: makeId('rfd'),
+                            ticket_id: ticketId,
+                            order_id: order.id,
+                            user_id: ownerUserId,
+                            provider: order.provider,
+                            decision_type: 'partial',
+                            execution_mode: 'manual_dashboard_confirmed',
+                            entitlement_action: keep ? 'keep' : 'revoke_to_free',
+                            currency: order.currency || 'cny',
+                            order_amount_minor: Math.round(Number(order.expected_amount_minor || 0)),
+                            paid_amount_minor: chargedMinor,
+                            suggested_by_usage_minor: ctx.risk?.suggestions?.by_usage_minor ?? null,
+                            suggested_by_time_minor: ctx.risk?.suggestions?.by_time_minor ?? null,
+                            approved_amount_minor: alreadyRefunded,
+                            reason_code: keep ? 'grace_resolved_keep' : 'grace_resolved_revoke',
+                            reason_note: reasonNote,
+                            risk_snapshot: ctx.risk || {},
+                            provider_refund_id: null,
+                            actor_user_id: userId,
+                            actor_email: authSession.email,
+                            step_up_method: stepUp.method,
+                            step_up_verified_at: stepUp.verifiedAt,
+                            idempotency_key: idempotencyKey,
+                            error_detail: null,
+                            created_at: nowIso,
+                            completed_at: nowIso
+                        })
+                        : null;
+                    if (typeof db.updateSupportTicket === 'function') {
+                        await db.updateSupportTicket(ticketId, { status: 'resolved', updated_at: nowIso });
+                    }
+                    await recordAudit(userId, authSession, 'support.refund_grace_resolved', order.id, `Resolved 24h grace (${decisionType})`);
+                    return { status: 200, body: { decision, execution_mode: 'manual_dashboard_confirmed', entitlement_action: keep ? 'keep' : 'revoke_to_free' } };
+                }
+
+                if (decisionType === 'reject') {
+                    const decision = typeof db.insertRefundDecision === 'function'
+                        ? await db.insertRefundDecision({
+                            id: makeId('rfd'),
+                            ticket_id: ticketId,
+                            order_id: order.id,
+                            user_id: ownerUserId,
+                            provider: order.provider,
+                            decision_type: 'reject',
+                            execution_mode: 'rejected',
+                            entitlement_action: 'keep',
+                            currency: order.currency || 'cny',
+                            order_amount_minor: Math.round(Number(order.expected_amount_minor || 0)),
+                            paid_amount_minor: chargedMinor,
+                            suggested_by_usage_minor: ctx.risk?.suggestions?.by_usage_minor ?? null,
+                            suggested_by_time_minor: ctx.risk?.suggestions?.by_time_minor ?? null,
+                            approved_amount_minor: 0,
+                            reason_code: reasonCode,
+                            reason_note: reasonNote,
+                            risk_snapshot: ctx.risk || {},
+                            provider_refund_id: null,
+                            actor_user_id: userId,
+                            actor_email: authSession.email,
+                            step_up_method: stepUp.method,
+                            step_up_verified_at: stepUp.verifiedAt,
+                            idempotency_key: idempotencyKey,
+                            error_detail: null,
+                            created_at: nowIso,
+                            completed_at: nowIso
+                        })
+                        : null;
+                    if (typeof db.updateBillingOrder === 'function') {
+                        await db.updateBillingOrder(order.id, { refund_status: 'rejected', updated_at: nowIso });
+                    }
+                    if (payload.reply_to_user && typeof db.insertSupportMessage === 'function') {
+                        await db.insertSupportMessage({
+                            id: makeId('msg'),
+                            ticket_id: ticketId,
+                            sender_role: 'human_staff',
+                            sender_label: 'ATLAS 官方支持工程师',
+                            body: text(payload.reply_to_user, 'reply_to_user', 4000),
+                            is_internal: false,
+                            metadata: { event: 'refund_rejected', decision_id: decision?.id || null },
+                            created_at: nowIso
+                        });
+                    }
+                    if (typeof db.updateSupportTicket === 'function') {
+                        await db.updateSupportTicket(ticketId, { status: 'resolved', updated_at: nowIso });
+                    }
+                    await notifyRefundDecisionEmail({
+                        recipientEmail: ctx.ticket.requester_email,
+                        ticketId,
+                        orderId: order.id,
+                        decisionType: 'reject',
+                        currency: order.currency || 'cny',
+                        amountMinor: 0,
+                        reasonNote: payload.reply_to_user || '',
+                        getEnv,
+                        fetchFn
+                    }).catch(() => false);
+                    await recordAudit(userId, authSession, 'support.refund_rejected', order.id, `Rejected refund for ${order.id} (${reasonCode})`);
+                    return { status: 200, body: { decision, execution_mode: 'rejected' } };
+                }
+
+                // Full or partial refund execution
+                const isFull = decisionType === 'full';
+                const requestedMinor = isFull
+                    ? remainingRefundable
+                    : Math.round(Number(payload.approved_amount_minor || 0));
+                if (!Number.isFinite(requestedMinor) || requestedMinor <= 0) {
+                    throw new APIError(400, '退款金额必须大于 0。');
+                }
+                if (requestedMinor > remainingRefundable) {
+                    throw new APIError(400, `退款金额超出剩余可退上限（${remainingRefundable} 分）。`, {
+                        code: 'refund_exceeds_refundable',
+                        remaining_refundable_minor: remainingRefundable
+                    });
+                }
+
+                const entitlementAction = isFull
+                    ? 'revoke_to_free'
+                    : (payload.entitlement_action === 'revoke_to_free' ? 'revoke_to_free' : 'keep');
+
+                let providerResult;
+                try {
+                    providerResult = await executeMerchantRefund({
+                        provider: order.provider,
+                        order,
+                        amountMinor: requestedMinor,
+                        isFullRefund: isFull,
+                        reason: reasonNote || reasonCode,
+                        idempotencyKey,
+                        getEnv,
+                        fetchFn
+                    });
+                } catch (err) {
+                    if (err instanceof BillingError) {
+                        throw new APIError(err.status, err.message, err.details);
+                    }
+                    throw err;
+                }
+
+                const decision = typeof db.insertRefundDecision === 'function'
+                    ? await db.insertRefundDecision({
+                        id: makeId('rfd'),
+                        ticket_id: ticketId,
+                        order_id: order.id,
+                        user_id: ownerUserId,
+                        provider: order.provider,
+                        decision_type: decisionType,
+                        execution_mode: providerResult.executionMode,
+                        entitlement_action: entitlementAction,
+                        currency: order.currency || 'cny',
+                        order_amount_minor: Math.round(Number(order.expected_amount_minor || 0)),
+                        paid_amount_minor: chargedMinor,
+                        suggested_by_usage_minor: ctx.risk?.suggestions?.by_usage_minor ?? null,
+                        suggested_by_time_minor: ctx.risk?.suggestions?.by_time_minor ?? null,
+                        approved_amount_minor: requestedMinor,
+                        reason_code: reasonCode,
+                        reason_note: reasonNote,
+                        risk_snapshot: ctx.risk || {},
+                        provider_refund_id: providerResult.providerRefundId || null,
+                        actor_user_id: userId,
+                        actor_email: authSession.email,
+                        step_up_method: stepUp.method,
+                        step_up_verified_at: stepUp.verifiedAt,
+                        idempotency_key: idempotencyKey,
+                        error_detail: null,
+                        created_at: nowIso,
+                        completed_at: providerResult.executionMode === 'api_executed' ? nowIso : null
+                    })
+                    : null;
+
+                if (providerResult.executionMode === 'api_executed') {
+                    const nextRefunded = alreadyRefunded + requestedMinor;
+                    if (typeof db.updateBillingOrder === 'function') {
+                        await db.updateBillingOrder(order.id, {
+                            status: isFull ? 'refunded' : 'paid',
+                            refund_status: isFull ? 'full' : 'partial',
+                            refunded_amount_minor: nextRefunded,
+                            updated_at: nowIso
+                        });
+                    }
+                    if (ownerUserId && typeof db.upsertEntitlement === 'function') {
+                        await db.upsertEntitlement(ownerUserId, {
+                            user_id: ownerUserId,
+                            tier_id: entitlementAction === 'revoke_to_free' ? 'free' : order.tier_id,
+                            billing_cycle: order.billing_cycle,
+                            status: entitlementAction === 'revoke_to_free' ? 'refunded' : 'active',
+                            provider: order.provider,
+                            provider_subscription_id: ctx.entitlement?.provider_subscription_id || null,
+                            provider_customer_id: ctx.entitlement?.provider_customer_id || null,
+                            current_period_end: entitlementAction === 'revoke_to_free' ? null : (ctx.entitlement?.current_period_end || null),
+                            last_order_id: order.id,
+                            refund_grace_until: null,
+                            refund_grace_order_id: null,
+                            refund_grace_notified_at: null,
+                            updated_at: nowIso
+                        });
+                    }
+                    if (typeof db.updateSupportTicket === 'function') {
+                        await db.updateSupportTicket(ticketId, { status: 'resolved', updated_at: nowIso });
+                    }
+                    await notifyRefundDecisionEmail({
+                        recipientEmail: ctx.ticket.requester_email,
+                        ticketId,
+                        orderId: order.id,
+                        decisionType,
+                        currency: order.currency || 'cny',
+                        amountMinor: requestedMinor,
+                        entitlementAction,
+                        reasonNote: payload.reply_to_user || '',
+                        getEnv,
+                        fetchFn
+                    }).catch(() => false);
+                } else if (typeof db.updateBillingOrder === 'function') {
+                    await db.updateBillingOrder(order.id, {
+                        refund_status: 'partial_pending_manual',
+                        updated_at: nowIso
+                    });
+                }
+
+                if (payload.reply_to_user && typeof db.insertSupportMessage === 'function') {
+                    await db.insertSupportMessage({
+                        id: makeId('msg'),
+                        ticket_id: ticketId,
+                        sender_role: 'human_staff',
+                        sender_label: 'ATLAS 官方支持工程师',
+                        body: text(payload.reply_to_user, 'reply_to_user', 4000),
+                        is_internal: false,
+                        metadata: { event: `refund_${decisionType}`, execution_mode: providerResult.executionMode },
+                        created_at: nowIso
+                    });
+                }
+
+                await recordAudit(
+                    userId,
+                    authSession,
+                    `support.refund_${providerResult.executionMode}`,
+                    order.id,
+                    `${decisionType} refund ${requestedMinor} (${order.currency}) via ${order.provider} [${providerResult.executionMode}]`
+                );
+
+                return {
+                    status: 200,
+                    body: {
+                        decision,
+                        execution_mode: providerResult.executionMode,
+                        provider_refund_id: providerResult.providerRefundId || null,
+                        message: providerResult.message,
+                        entitlement_action: entitlementAction
+                    }
+                };
+            }
+
+            const confirmManualMatch = path.match(/^\/api\/admin\/refunds\/([A-Za-z0-9_-]{4,80})\/confirm-manual$/i);
+            if (confirmManualMatch && method === 'POST') {
+                try {
+                    verifyAdminStepUpClaim(authSession);
+                } catch (err) {
+                    if (err instanceof BillingError) throw new APIError(err.status, err.message, err.details);
+                    throw err;
+                }
+                const decisionId = confirmManualMatch[1];
+                if (typeof db.findRefundDecision !== 'function' || typeof db.updateRefundDecision !== 'function') {
+                    throw new APIError(503, 'Refund decision storage is not enabled.');
+                }
+                const decision = await db.findRefundDecision(decisionId);
+                if (!decision) throw new APIError(404, '未找到对应退款审批记录。');
+                if (decision.execution_mode !== 'manual_dashboard_pending') {
+                    throw new APIError(409, '该退款决策不处于待人工确认状态。');
+                }
+                const providerRefundId = text(payload.provider_refund_id, 'provider_refund_id', 160);
+                if (!providerRefundId) {
+                    throw new APIError(400, '请填写渠道后台的退款单号（provider_refund_id）。');
+                }
+                const nowIso = new Date().toISOString();
+                const updated = await db.updateRefundDecision(decisionId, {
+                    execution_mode: 'manual_dashboard_confirmed',
+                    provider_refund_id: providerRefundId,
+                    reason_note: payload.note ? `${decision.reason_note}\n[人工回填] ${text(payload.note, 'note', 500)}`.trim() : decision.reason_note,
+                    completed_at: nowIso
+                });
+                const order = typeof db.findBillingOrderById === 'function'
+                    ? await db.findBillingOrderById(decision.order_id).catch(() => null)
+                    : null;
+                if (order && typeof db.updateBillingOrder === 'function') {
+                    const isFull = decision.decision_type === 'full';
+                    await db.updateBillingOrder(order.id, {
+                        status: isFull ? 'refunded' : 'paid',
+                        refund_status: isFull ? 'full' : 'partial',
+                        refunded_amount_minor: Math.max(0, Number(order.refunded_amount_minor || 0)) + Math.max(0, Number(decision.approved_amount_minor || 0)),
+                        updated_at: nowIso
+                    });
+                }
+                if (decision.user_id && order && typeof db.upsertEntitlement === 'function') {
+                    const shouldRevoke = decision.entitlement_action === 'revoke_to_free';
+                    const existingEnt = typeof db.findEntitlement === 'function'
+                        ? await db.findEntitlement(decision.user_id).catch(() => null)
+                        : null;
+                    await db.upsertEntitlement(decision.user_id, {
+                        user_id: decision.user_id,
+                        tier_id: shouldRevoke ? 'free' : order.tier_id,
+                        billing_cycle: order.billing_cycle,
+                        status: shouldRevoke ? 'refunded' : 'active',
+                        provider: order.provider,
+                        provider_subscription_id: existingEnt?.provider_subscription_id || null,
+                        provider_customer_id: existingEnt?.provider_customer_id || null,
+                        current_period_end: shouldRevoke ? null : (existingEnt?.current_period_end || null),
+                        last_order_id: order.id,
+                        refund_grace_until: null,
+                        refund_grace_order_id: null,
+                        refund_grace_notified_at: null,
+                        updated_at: nowIso
+                    });
+                }
+                if (decision.ticket_id && typeof db.updateSupportTicket === 'function') {
+                    await db.updateSupportTicket(decision.ticket_id, { status: 'resolved', updated_at: nowIso });
+                }
+                await recordAudit(userId, authSession, 'support.refund_manual_confirmed', decision.order_id, `Confirmed manual refund ${providerRefundId}`);
+                return { status: 200, body: { decision: updated } };
+            }
+
+            if (path === '/api/admin/refunds/sweep-grace' && method === 'POST') {
+                const expiredRows = typeof db.listExpiredGraceEntitlements === 'function'
+                    ? await db.listExpiredGraceEntitlements(new Date().toISOString(), 100)
+                    : [];
+                let downgraded = 0;
+                for (const ent of expiredRows) {
+                    const res = await expireRefundGraceIfNeeded({ entitlement: ent, db, makeIdFn: makeId });
+                    if (res.expired) downgraded += 1;
+                }
+                return { status: 200, body: { scanned: expiredRows.length, downgraded } };
+            }
+
+            throw new APIError(404, 'Admin route not found.');
         }
 
         if (path === '/api/chat' && method === 'POST') {
@@ -2690,12 +3521,19 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                 throw new APIError(429, `Daily hosted inference quota reached (${dailyUsed}/${dailyLimit}). Add a BYOK key or upgrade plan.`);
             }
 
+            const tavilyKey = String(getEnv('TAVILY_API_KEY') || '').trim();
+            const latestUserText = cleanMessages[cleanMessages.length - 1]?.content || '';
+            const webResults = (tavilyKey && shouldAutoWebSearch(cleanMessages, payload.web_search))
+                ? await runTavilyWebSearch({ query: latestUserText, apiKey: tavilyKey, fetchFn })
+                : [];
+
             const { modelSpec, systemPrompt, contextRefs } = buildHostedChatPrompt({
                 messages: cleanMessages,
                 modelId,
                 reasoningDepth,
                 persona,
-                state
+                state,
+                webResults
             });
 
             const wantStream = Boolean(payload.stream);
@@ -2789,7 +3627,8 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                     stream: upstream.response.body.pipeThrough(transform),
                     headers: {
                         'Content-Type': 'text/event-stream; charset=utf-8',
-                        'X-Atlas-Context-Count': String(contextRefs.length)
+                        'X-Atlas-Context-Count': String(contextRefs.length),
+                        'X-Atlas-Web-Search-Count': String(webResults.length)
                     }
                 };
             }
@@ -2807,6 +3646,7 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                     model: modelId,
                     upstream_model: upstream.upstreamModel,
                     context_refs: contextRefs,
+                    web_sources: webResults,
                     usage: {
                         estimated_tokens: stats.estimatedTokens,
                         latency_ms: stats.latencyMs,
@@ -2918,14 +3758,41 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
             return decideAgentAction(userId, decisionMatch[1], payload, request.headers);
         }
 
-        // Phase 7 Extended Entity Routes (habits, focus-sessions, documents, trips, threads)
+        // Phase 7 & V3 Extended Entity Routes (habits, focus-sessions, documents, trips, threads, Horizon, Fabric, Studio)
         const extendedRoutes = [
             { base: '/api/habits', spec: EXTENDED_ENTITY_SPECS.habit },
             { base: '/api/focus-sessions', spec: EXTENDED_ENTITY_SPECS.focus_session },
             { base: '/api/documents', spec: EXTENDED_ENTITY_SPECS.document },
             { base: '/api/trips', spec: EXTENDED_ENTITY_SPECS.trip },
-            { base: '/api/threads', spec: EXTENDED_ENTITY_SPECS.thread }
+            { base: '/api/threads', spec: EXTENDED_ENTITY_SPECS.thread },
+            { base: '/api/horizon-goals', spec: V3_ENTITY_SPECS.horizon_goal },
+            { base: '/api/horizon-branches', spec: V3_ENTITY_SPECS.horizon_branch },
+            { base: '/api/horizon-runs', spec: V3_ENTITY_SPECS.horizon_run },
+            { base: '/api/fabric-records', spec: V3_ENTITY_SPECS.fabric_record },
+            { base: '/api/fabric-snapshots', spec: V3_ENTITY_SPECS.fabric_snapshot },
+            { base: '/api/studio-artifacts', spec: V3_ENTITY_SPECS.studio_artifact }
         ];
+        if (path === '/api/horizon-runs/pending-approvals' && method === 'GET') {
+            const rows = await listOptionalRows('atlas_horizon_runs', userId, { activeOnly: true, order: 'updated_at.asc' });
+            const pending = rows
+                .filter((r) => r.status === 'awaitingApproval' || r.status === 'awaitingPermission')
+                .map(withoutUserId);
+            return { status: 200, body: { pending_approvals: pending } };
+        }
+        const horizonRunDecisionMatch = path.match(/^\/api\/horizon-runs\/([A-Za-z0-9_-]+)\/decision$/);
+        if (horizonRunDecisionMatch && method === 'POST') {
+            const decision = String(payload.decision || '').trim().toLowerCase();
+            if (!['approve', 'reject', 'cancel'].includes(decision)) {
+                throw new APIError(400, 'decision must be approve, reject, or cancel.');
+            }
+            const nextStatus = decision === 'approve' ? 'pending' : 'cancelled';
+            const updated = await updateExtendedEntity(userId, V3_ENTITY_SPECS.horizon_run, horizonRunDecisionMatch[1], {
+                status: nextStatus,
+                base_version: payload.base_version,
+                device_id: payload.device_id
+            }, request.headers);
+            return { status: updated.status, body: { decision, horizon_run: updated.body.horizon_run } };
+        }
         for (const route of extendedRoutes) {
             if (path === route.base && method === 'GET') {
                 const rows = await listOptionalRows(route.spec.table, userId, { activeOnly: true, order: route.spec.order });
@@ -3166,20 +4033,65 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
         }
 
         if (path === '/api/billing/status' && method === 'GET') {
-            const [entitlement, orders] = await Promise.all([
+            const [rawEntitlement, orders] = await Promise.all([
                 typeof db.findEntitlement === 'function' ? db.findEntitlement(userId) : Promise.resolve(null),
                 typeof db.listBillingOrders === 'function' ? db.listBillingOrders(userId, 10) : Promise.resolve([])
             ]);
+            const { entitlement } = await expireRefundGraceIfNeeded({
+                entitlement: rawEntitlement,
+                db,
+                makeIdFn: makeId
+            });
             const configuredProvider = String(getEnv('ATLAS_BILLING_PROVIDER') || 'creem').trim().toLowerCase();
+            const refundGrace = entitlement?.refund_grace_until
+                ? { order_id: entitlement.refund_grace_order_id || entitlement.last_order_id || null, grace_until: entitlement.refund_grace_until }
+                : null;
             return {
                 status: 200,
                 body: {
                     entitlement: entitlement ? withoutUserId(entitlement) : { tier_id: 'free', status: 'inactive' },
+                    refund_grace: refundGrace,
                     orders: (orders || []).map(withoutUserId),
                     provider: configuredProvider === 'lemonsqueezy' ? 'lemonsqueezy' : 'creem',
                     plans: Object.values(BILLING_PLANS)
                 }
             };
+        }
+        if (path === '/api/billing/orders' && method === 'GET') {
+            const [webOrders, appStoreTxs] = await Promise.all([
+                typeof db.listBillingOrders === 'function' ? db.listBillingOrders(userId, 30) : Promise.resolve([]),
+                typeof db.listAppStoreTransactionsForUser === 'function' ? db.listAppStoreTransactionsForUser(userId, 30) : Promise.resolve([])
+            ]);
+            const normalized = [
+                ...(webOrders || []).map((o) => ({
+                    id: o.id,
+                    provider: o.provider,
+                    tier_id: o.tier_id,
+                    billing_cycle: o.billing_cycle,
+                    currency: o.currency,
+                    amount_minor: o.paid_amount_minor ?? o.expected_amount_minor,
+                    refunded_amount_minor: o.refunded_amount_minor ?? 0,
+                    status: o.status,
+                    refund_status: o.refund_status || 'none',
+                    paid_at: o.paid_at || o.created_at || null,
+                    created_at: o.created_at || null
+                })),
+                ...(appStoreTxs || []).map((tx) => ({
+                    id: tx.original_transaction_id,
+                    transaction_id: tx.transaction_id,
+                    provider: 'app_store',
+                    tier_id: tx.tier_id,
+                    billing_cycle: tx.billing_cycle,
+                    currency: 'apple_iap',
+                    amount_minor: null,
+                    refunded_amount_minor: 0,
+                    status: tx.revoked_at ? 'refunded' : 'paid',
+                    refund_status: tx.revoked_at ? 'full' : 'none',
+                    paid_at: tx.updated_at || null,
+                    created_at: tx.updated_at || null
+                }))
+            ];
+            return { status: 200, body: { orders: normalized } };
         }
         if (path === '/api/billing/order' && method === 'GET') {
             const orderId = validId(query.get('id') || payload.id || '', 'orderId');
@@ -3526,12 +4438,25 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
             const rows = await db.listBotInboundEvents(userId, limit);
             return { status: 200, body: { events: rows.map(withoutUserId) } };
         }
+        if (path === '/api/vectis/token' && method === 'POST') {
+            if (Array.isArray(authSession?.amr) && authSession.amr.includes('pat')) {
+                throw new APIError(403, 'Vectis session tokens require an interactive user session JWT.');
+            }
+            const issued = await issueVectisSessionToken({ getEnv, fetchFn });
+            if (!issued.ok) {
+                throw new APIError(issued.status, issued.error, { message: issued.message });
+            }
+            return { status: issued.status, body: issued.body };
+        }
         if (path === '/api/account' && method === 'DELETE') {
             if (Array.isArray(authSession?.amr) && authSession.amr.includes('pat')) {
                 throw new APIError(403, 'Account deletion requires an interactive user session JWT.');
             }
             if (typeof db.deleteAccountData !== 'function' || typeof db.deleteAuthUser !== 'function') {
                 throw new APIError(501, 'Authoritative account deletion backend is not configured.');
+            }
+            if (typeof db.scrubRefundDecisionsForUser === 'function') {
+                await db.scrubRefundDecisionsForUser(userId).catch(() => null);
             }
             const stageResult = await db.deleteAccountData(userId, USER_OWNED_TABLES_DELETE_ORDER);
             if (!stageResult?.ok) {
@@ -3615,6 +4540,17 @@ export function createAuthoritativeHandler(db, runtimeDeps = {}) {
                     created_at: ts,
                     updated_at: ts
                 });
+
+                if (typeof db.insertSecurityTelemetry === 'function') {
+                    const telRow = extractEdgeTelemetry(request, {
+                        eventKind: 'checkout',
+                        userId,
+                        deviceHash: sanitizeDeviceHash(payload.device_hash),
+                        orderId,
+                        nowIso: ts
+                    });
+                    await db.insertSecurityTelemetry(telRow).catch(() => null);
+                }
 
                 return {
                     status: 201,

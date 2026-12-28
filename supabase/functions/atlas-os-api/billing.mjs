@@ -90,6 +90,30 @@ export function verifyStepUpOtpClaim(session, { maxAgeSeconds = STEP_UP_OTP_MAX_
     return new Date(verifiedAtSec * 1000).toISOString();
 }
 
+export function verifyAdminStepUpClaim(session, { maxAgeSeconds = STEP_UP_OTP_MAX_AGE_SECONDS, nowSec = Math.floor(Date.now() / 1000) } = {}) {
+    const amrList = Array.isArray(session?.amr) ? session.amr : [];
+    const candidates = amrList
+        .filter((entry) => entry && (entry.method === 'totp' || entry.method === 'otp') && Number.isFinite(Number(entry.timestamp)))
+        .sort((a, b) => Number(b.timestamp) - Number(a.timestamp));
+    const entry = candidates[0];
+    if (!entry) {
+        throw new BillingError(403, '执行退款或终态审批前必须先完成邮箱 OTP 或 Authenticator TOTP 二次验证。', {
+            code: 'admin_step_up_required',
+        });
+    }
+    const verifiedAtSec = Number(entry.timestamp);
+    const ageSec = nowSec - verifiedAtSec;
+    if (ageSec < -30 || ageSec > maxAgeSeconds) {
+        throw new BillingError(403, '管理员二次验证凭证已超过 10 分钟有效期，请重新完成 OTP/TOTP 验证。', {
+            code: 'admin_step_up_expired',
+        });
+    }
+    return {
+        method: entry.method === 'totp' ? 'totp' : 'otp',
+        verifiedAt: new Date(verifiedAtSec * 1000).toISOString(),
+    };
+}
+
 export async function verifyTurnstileToken({
     secretKey,
     token,
@@ -467,6 +491,13 @@ export async function verifyWebhookSignature(provider, rawBody, headers, secret)
     return timingSafeEqualString(computed.toLowerCase(), cleanSig);
 }
 
+function parsePositiveMinorInt(val) {
+    if (val == null || val === '') return null;
+    const n = Number(val);
+    if (!Number.isFinite(n) || n < 0) return null;
+    return Math.round(n);
+}
+
 export function normalizeWebhookEvent(provider, payload) {
     if (provider === 'creem') {
         const eventType = String(payload?.eventType || payload?.type || '');
@@ -478,6 +509,30 @@ export function normalizeWebhookEvent(provider, payload) {
         const tierId = String(metadata?.tier_id || '');
         const billingCycle = metadata?.billing_cycle === 'annual' ? 'annual' : 'monthly';
         const periodEnd = obj?.subscription?.current_period_end_date || obj?.current_period_end_date || null;
+        const providerTransactionId = String(
+            obj?.order?.transaction ||
+            obj?.transaction?.id ||
+            obj?.last_transaction_id ||
+            obj?.order?.transaction_id ||
+            obj?.last_transaction?.id ||
+            ''
+        );
+        const paidAmountMinor = parsePositiveMinorInt(
+            obj?.order?.amount_paid ??
+            obj?.order?.amount ??
+            obj?.amount_paid ??
+            (eventType !== 'refund.created' ? obj?.amount : null)
+        );
+        const taxAmountMinor = parsePositiveMinorInt(
+            obj?.order?.tax_amount ?? obj?.tax_amount ?? null
+        );
+        const refundedAmountMinor = eventType === 'refund.created'
+            ? parsePositiveMinorInt(obj?.refund_amount ?? obj?.amount ?? obj?.order?.amount_refunded ?? null)
+            : null;
+        const isPartialRefund = eventType === 'refund.created' && (
+            obj?.partial === true ||
+            (refundedAmountMinor != null && paidAmountMinor != null && paidAmountMinor > 0 && refundedAmountMinor > 0 && refundedAmountMinor < paidAmountMinor)
+        );
 
         let nextStatus = null;
         if (eventType === 'checkout.completed' || eventType === 'subscription.active' || eventType === 'subscription.paid') {
@@ -497,8 +552,14 @@ export function normalizeWebhookEvent(provider, payload) {
             tierId,
             billingCycle,
             providerOrderId: String(obj?.order?.id || obj?.id || ''),
+            providerTransactionId,
             providerSubscriptionId: String(obj?.subscription?.id || obj?.id || ''),
             providerCustomerId: String(obj?.customer?.id || obj?.customer || ''),
+            paidAmountMinor,
+            taxAmountMinor,
+            refundedAmountMinor,
+            isPartialRefund,
+            providerRefundId: eventType === 'refund.created' ? String(obj?.id || '') : '',
             currentPeriodEnd: periodEnd,
             nextStatus,
         };
@@ -515,6 +576,15 @@ export function normalizeWebhookEvent(provider, payload) {
         const tierId = String(custom?.tier_id || '');
         const billingCycle = custom?.billing_cycle === 'annual' ? 'annual' : 'monthly';
         const periodEnd = attrs?.renews_at || attrs?.ends_at || null;
+        const paidAmountMinor = parsePositiveMinorInt(attrs?.total ?? attrs?.subtotal ?? null);
+        const taxAmountMinor = parsePositiveMinorInt(attrs?.tax ?? null);
+        const refundedAmountMinor = eventType === 'order_refunded'
+            ? parsePositiveMinorInt(attrs?.refunded_amount ?? null)
+            : null;
+        const isPartialRefund = eventType === 'order_refunded' && (
+            attrs?.refunded === false ||
+            (refundedAmountMinor != null && paidAmountMinor != null && paidAmountMinor > 0 && refundedAmountMinor > 0 && refundedAmountMinor < paidAmountMinor)
+        );
 
         let nextStatus = null;
         if (eventType === 'order_created' && (attrs?.status === 'paid' || attrs?.status == null)) {
@@ -536,8 +606,14 @@ export function normalizeWebhookEvent(provider, payload) {
             tierId,
             billingCycle,
             providerOrderId: String(attrs?.order_id || payload?.data?.id || ''),
+            providerTransactionId: String(attrs?.identifier || attrs?.order_number || payload?.data?.id || ''),
             providerSubscriptionId: String(payload?.data?.id || ''),
             providerCustomerId: String(attrs?.customer_id || ''),
+            paidAmountMinor,
+            taxAmountMinor,
+            refundedAmountMinor,
+            isPartialRefund,
+            providerRefundId: eventType === 'order_refunded' ? String(payload?.data?.id || '') : '',
             currentPeriodEnd: periodEnd,
             nextStatus,
         };
@@ -834,7 +910,230 @@ export async function dispatchNotificationEmail({
     };
 }
 
-export async function processPaymentWebhook({ provider, rawBody, headers, secret, db }) {
+export async function executeMerchantRefund({
+    provider,
+    order,
+    amountMinor,
+    isFullRefund,
+    reason = '',
+    idempotencyKey = '',
+    getEnv = () => undefined,
+    fetchFn = globalThis.fetch,
+}) {
+    const cleanProvider = String(provider || order?.provider || '').trim().toLowerCase();
+    if (cleanProvider === 'app_store') {
+        throw new BillingError(400, 'Apple App Store 内购订单仅由 Apple 官方审核退款，禁止后台直接执行。', {
+            code: 'apple_managed_refund',
+        });
+    }
+    if (cleanProvider === 'wechat_pay') {
+        throw new BillingError(501, '微信支付直连退款适配器尚未配置商户凭据。', {
+            code: 'provider_not_configured',
+        });
+    }
+
+    if (cleanProvider === 'creem') {
+        if (!isFullRefund) {
+            return {
+                executionMode: 'manual_dashboard_pending',
+                providerRefundId: null,
+                message: 'Creem 公开 API 仅支持全额退款。请在 Creem Dashboard 手动退回指定金额后，回到本工作台填入渠道退款单号并点击「确认已完成人工退款」。',
+            };
+        }
+        const apiKey = String(getEnv('CREEM_API_KEY') || '').trim();
+        const txId = String(order?.provider_transaction_id || '').trim();
+        if (!apiKey || !txId) {
+            return {
+                executionMode: 'manual_dashboard_pending',
+                providerRefundId: null,
+                message: !txId
+                    ? '该 Creem 订单缺少 provider_transaction_id，请在 Creem Dashboard 手动全额退款后点击「确认已完成人工退款」回填单号。'
+                    : '服务端尚未配置 CREEM_API_KEY，请在 Creem Dashboard 手动全额退款后点击「确认已完成人工退款」。',
+            };
+        }
+        const baseUrl = apiKey.startsWith('creem_test_')
+            ? 'https://test-api.creem.io'
+            : 'https://api.creem.io';
+        const response = await fetchFn(`${baseUrl}/v1/refunds`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': apiKey,
+                ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
+            },
+            body: JSON.stringify({ transaction_id: txId }),
+            signal: AbortSignal.timeout(15_000),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new BillingError(502, data?.message || data?.error || `Creem 退款接口失败 (HTTP ${response.status})。`, {
+                code: 'provider_refund_failed',
+            });
+        }
+        return {
+            executionMode: 'api_executed',
+            providerRefundId: String(data?.id || data?.refund_id || txId),
+            message: '已通过 Creem API 提交全额退款。',
+        };
+    }
+
+    if (cleanProvider === 'lemonsqueezy') {
+        const apiKey = String(getEnv('LEMON_SQUEEZY_API_KEY') || '').trim();
+        const providerOrderId = String(order?.provider_order_id || '').trim();
+        if (!apiKey || !providerOrderId) {
+            return {
+                executionMode: 'manual_dashboard_pending',
+                providerRefundId: null,
+                message: !providerOrderId
+                    ? '该 Lemon Squeezy 订单缺少 provider_order_id，请在 Lemon Squeezy 后台手动退款后回填单号。'
+                    : '服务端尚未配置 LEMON_SQUEEZY_API_KEY，请在 Lemon Squeezy 后台手动退款后回填单号。',
+            };
+        }
+        const attributes = {};
+        if (!isFullRefund) {
+            attributes.amount = Math.round(Number(amountMinor || 0));
+        }
+        const response = await fetchFn(`https://api.lemonsqueezy.com/v1/orders/${encodeURIComponent(providerOrderId)}/refund`, {
+            method: 'POST',
+            headers: {
+                Authorization: `Bearer ${apiKey}`,
+                Accept: 'application/vnd.api+json',
+                'Content-Type': 'application/vnd.api+json',
+                ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
+            },
+            body: JSON.stringify({
+                data: {
+                    type: 'order-refunds',
+                    attributes,
+                },
+            }),
+            signal: AbortSignal.timeout(15_000),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            const detail = data?.errors?.[0]?.detail || data?.message || `Lemon Squeezy 退款接口失败 (HTTP ${response.status})。`;
+            throw new BillingError(502, detail, {
+                code: 'provider_refund_failed',
+            });
+        }
+        return {
+            executionMode: 'api_executed',
+            providerRefundId: String(data?.data?.id || providerOrderId),
+            message: isFullRefund ? '已通过 Lemon Squeezy API 执行全额退款。' : `已通过 Lemon Squeezy API 执行部分退款（${Math.round(Number(amountMinor || 0))} 分）。`,
+            reasonNote: reason || '',
+        };
+    }
+
+    throw new BillingError(400, `不支持的退款渠道：${cleanProvider || 'unknown'}`);
+}
+
+export async function expireRefundGraceIfNeeded({
+    entitlement,
+    db,
+    nowMs = Date.now(),
+    makeIdFn = (prefix) => `${prefix}-${globalThis.crypto.randomUUID().replaceAll('-', '').slice(0, 12)}`,
+}) {
+    if (!entitlement || !entitlement.refund_grace_until) {
+        return { expired: false, entitlement };
+    }
+    const graceMs = Date.parse(String(entitlement.refund_grace_until));
+    if (!Number.isFinite(graceMs) || graceMs > nowMs) {
+        return { expired: false, entitlement };
+    }
+
+    const nowIso = new Date(nowMs).toISOString();
+    const graceOrderId = entitlement.refund_grace_order_id || entitlement.last_order_id || 'unknown_order';
+    const userId = entitlement.user_id;
+
+    const updated = typeof db?.upsertEntitlement === 'function'
+        ? await db.upsertEntitlement(userId, {
+            user_id: userId,
+            tier_id: 'free',
+            billing_cycle: entitlement.billing_cycle || 'monthly',
+            status: 'refunded',
+            provider: entitlement.provider || null,
+            provider_subscription_id: entitlement.provider_subscription_id || null,
+            provider_customer_id: entitlement.provider_customer_id || null,
+            current_period_end: null,
+            last_order_id: entitlement.last_order_id || null,
+            refund_grace_until: null,
+            refund_grace_order_id: null,
+            refund_grace_notified_at: null,
+            updated_at: nowIso,
+        })
+        : {
+            ...entitlement,
+            tier_id: 'free',
+            status: 'refunded',
+            refund_grace_until: null,
+            refund_grace_order_id: null,
+            refund_grace_notified_at: null,
+            updated_at: nowIso,
+        };
+
+    if (graceOrderId && graceOrderId !== 'unknown_order' && typeof db?.updateBillingOrder === 'function') {
+        await db.updateBillingOrder(graceOrderId, {
+            refund_status: 'partial',
+            updated_at: nowIso,
+        }).catch(() => null);
+    }
+
+    if (typeof db?.insertRefundDecision === 'function') {
+        await db.insertRefundDecision({
+            id: makeIdFn('rfd'),
+            ticket_id: null,
+            order_id: graceOrderId,
+            user_id: userId,
+            provider: entitlement.provider || 'creem',
+            decision_type: 'grace_expired_downgrade',
+            execution_mode: 'auto_downgraded',
+            entitlement_action: 'revoke_to_free',
+            currency: 'cny',
+            order_amount_minor: 0,
+            paid_amount_minor: null,
+            suggested_by_usage_minor: null,
+            suggested_by_time_minor: null,
+            approved_amount_minor: 0,
+            reason_code: 'grace_resolved_revoke',
+            reason_note: '商户后台部分退款后 24 小时内未联系客服确认，系统自动降级为 Free。',
+            risk_snapshot: { grace_expired_at: nowIso, previous_tier: entitlement.tier_id },
+            provider_refund_id: null,
+            actor_user_id: null,
+            actor_email: 'system@wwwatlasai.com',
+            step_up_method: null,
+            step_up_verified_at: null,
+            idempotency_key: `grace_exp:${userId}:${graceOrderId}:${entitlement.refund_grace_until}`,
+            error_detail: null,
+            created_at: nowIso,
+            completed_at: nowIso,
+        }).catch(() => null);
+    }
+
+    if (typeof db?.insertAuditEvent === 'function') {
+        await db.insertAuditEvent({
+            id: makeIdFn('aud'),
+            user_id: userId,
+            event_type: 'billing.partial_refund_grace_expired',
+            actor_type: 'system',
+            resource: graceOrderId,
+            summary: 'Partial refund 24h contact window expired; downgraded entitlement to Free.',
+            metadata: { previous_tier: entitlement.tier_id, grace_until: entitlement.refund_grace_until },
+            created_at: nowIso,
+        }).catch(() => null);
+    }
+
+    return { expired: true, entitlement: updated || entitlement };
+}
+
+export async function processPaymentWebhook({
+    provider,
+    rawBody,
+    headers,
+    secret,
+    db,
+    onGraceStarted = null,
+    nowMs = Date.now(),
+}) {
     const valid = await verifyWebhookSignature(provider, rawBody, headers, secret);
     if (!valid) {
         throw new BillingError(401, 'Invalid payment webhook signature.');
@@ -857,33 +1156,165 @@ export async function processPaymentWebhook({ provider, rawBody, headers, secret
         return { received: true, duplicate: true, eventId: evt.eventId };
     }
 
-    const nowIso = new Date().toISOString();
+    const nowIso = new Date(nowMs).toISOString();
     let order = null;
+    let graceStarted = false;
     if (evt.orderId && evt.userId) {
         order = await db.findBillingOrder(evt.userId, evt.orderId);
         if (order && order.provider === provider && evt.nextStatus) {
-            const orderPatch = {
-                status: evt.nextStatus === 'paid' ? 'paid' : evt.nextStatus,
-                provider_order_id: evt.providerOrderId || order.provider_order_id || null,
-                updated_at: nowIso,
-                ...(evt.nextStatus === 'paid' && !order.paid_at ? { paid_at: nowIso } : {}),
-            };
-            order = await db.updateBillingOrder(order.id, orderPatch);
+            if (evt.nextStatus === 'refunded') {
+                const baseCharged = Math.max(
+                    0,
+                    Math.round(Number(order.paid_amount_minor ?? evt.paidAmountMinor ?? order.expected_amount_minor ?? 0))
+                );
+                const incomingRefunded = evt.refundedAmountMinor;
+                const isPartial = evt.isPartialRefund === true || (
+                    incomingRefunded != null && baseCharged > 0 && incomingRefunded > 0 && incomingRefunded < baseCharged
+                );
 
-            const entitlementStatus = evt.nextStatus === 'paid' ? 'active' : evt.nextStatus;
-            const resolvedTier = evt.nextStatus === 'paid' ? order.tier_id : 'free';
-            await db.upsertEntitlement(order.user_id, {
-                user_id: order.user_id,
-                tier_id: resolvedTier,
-                billing_cycle: order.billing_cycle,
-                status: entitlementStatus,
-                provider,
-                provider_subscription_id: evt.providerSubscriptionId || null,
-                provider_customer_id: evt.providerCustomerId || null,
-                current_period_end: evt.currentPeriodEnd || null,
-                last_order_id: order.id,
-                updated_at: nowIso,
-            });
+                if (!isPartial) {
+                    order = await db.updateBillingOrder(order.id, {
+                        status: 'refunded',
+                        refund_status: 'full',
+                        refunded_amount_minor: baseCharged || Number(order.refunded_amount_minor || 0),
+                        provider_order_id: evt.providerOrderId || order.provider_order_id || null,
+                        provider_transaction_id: evt.providerTransactionId || order.provider_transaction_id || null,
+                        updated_at: nowIso,
+                    });
+                    await db.upsertEntitlement(order.user_id, {
+                        user_id: order.user_id,
+                        tier_id: 'free',
+                        billing_cycle: order.billing_cycle,
+                        status: 'refunded',
+                        provider,
+                        provider_subscription_id: evt.providerSubscriptionId || null,
+                        provider_customer_id: evt.providerCustomerId || null,
+                        current_period_end: null,
+                        last_order_id: order.id,
+                        refund_grace_until: null,
+                        refund_grace_order_id: null,
+                        refund_grace_notified_at: null,
+                        updated_at: nowIso,
+                    });
+                } else {
+                    const latestDecision = typeof db.findLatestRefundDecisionByOrder === 'function'
+                        ? await db.findLatestRefundDecisionByOrder(order.id).catch(() => null)
+                        : null;
+                    const matchedWorkbench = latestDecision &&
+                        latestDecision.decision_type === 'partial' &&
+                        ['manual_dashboard_pending', 'api_executed', 'manual_dashboard_confirmed'].includes(latestDecision.execution_mode);
+                    const totalRefunded = incomingRefunded != null
+                        ? Math.max(Number(order.refunded_amount_minor || 0), incomingRefunded)
+                        : Number(order.refunded_amount_minor || 0);
+
+                    if (matchedWorkbench) {
+                        const shouldRevoke = latestDecision.entitlement_action === 'revoke_to_free';
+                        order = await db.updateBillingOrder(order.id, {
+                            status: 'paid',
+                            refund_status: 'partial',
+                            refunded_amount_minor: totalRefunded,
+                            provider_order_id: evt.providerOrderId || order.provider_order_id || null,
+                            provider_transaction_id: evt.providerTransactionId || order.provider_transaction_id || null,
+                            updated_at: nowIso,
+                        });
+                        if (latestDecision.execution_mode === 'manual_dashboard_pending' && typeof db.updateRefundDecision === 'function') {
+                            await db.updateRefundDecision(latestDecision.id, {
+                                execution_mode: 'manual_dashboard_confirmed',
+                                provider_refund_id: evt.providerRefundId || latestDecision.provider_refund_id || null,
+                                completed_at: nowIso,
+                            }).catch(() => null);
+                        }
+                        await db.upsertEntitlement(order.user_id, {
+                            user_id: order.user_id,
+                            tier_id: shouldRevoke ? 'free' : order.tier_id,
+                            billing_cycle: order.billing_cycle,
+                            status: shouldRevoke ? 'refunded' : 'active',
+                            provider,
+                            provider_subscription_id: evt.providerSubscriptionId || null,
+                            provider_customer_id: evt.providerCustomerId || null,
+                            current_period_end: shouldRevoke ? null : (evt.currentPeriodEnd || null),
+                            last_order_id: order.id,
+                            refund_grace_until: null,
+                            refund_grace_order_id: null,
+                            refund_grace_notified_at: null,
+                            updated_at: nowIso,
+                        });
+                    } else {
+                        // Out-of-band dashboard partial refund: 24h contact-support grace hold
+                        const graceUntilIso = new Date(nowMs + 24 * 60 * 60 * 1000).toISOString();
+                        graceStarted = true;
+                        order = await db.updateBillingOrder(order.id, {
+                            status: 'paid',
+                            refund_status: 'partial_grace_pending',
+                            refunded_amount_minor: totalRefunded,
+                            provider_order_id: evt.providerOrderId || order.provider_order_id || null,
+                            provider_transaction_id: evt.providerTransactionId || order.provider_transaction_id || null,
+                            updated_at: nowIso,
+                        });
+                        await db.upsertEntitlement(order.user_id, {
+                            user_id: order.user_id,
+                            tier_id: order.tier_id,
+                            billing_cycle: order.billing_cycle,
+                            status: 'active',
+                            provider,
+                            provider_subscription_id: evt.providerSubscriptionId || null,
+                            provider_customer_id: evt.providerCustomerId || null,
+                            current_period_end: evt.currentPeriodEnd || null,
+                            last_order_id: order.id,
+                            refund_grace_until: graceUntilIso,
+                            refund_grace_order_id: order.id,
+                            refund_grace_notified_at: nowIso,
+                            updated_at: nowIso,
+                        });
+                        if (typeof db.insertGraceAlertTicket === 'function') {
+                            await db.insertGraceAlertTicket({
+                                order,
+                                provider,
+                                refundedAmountMinor: totalRefunded,
+                                graceUntilIso,
+                                nowIso,
+                            }).catch(() => null);
+                        }
+                        if (typeof onGraceStarted === 'function') {
+                            await onGraceStarted({
+                                order,
+                                provider,
+                                refundedAmountMinor: totalRefunded,
+                                graceUntilIso,
+                            }).catch(() => null);
+                        }
+                    }
+                }
+            } else {
+                const orderPatch = {
+                    status: evt.nextStatus === 'paid' ? 'paid' : evt.nextStatus,
+                    provider_order_id: evt.providerOrderId || order.provider_order_id || null,
+                    provider_transaction_id: evt.providerTransactionId || order.provider_transaction_id || null,
+                    ...(evt.paidAmountMinor != null ? { paid_amount_minor: evt.paidAmountMinor } : {}),
+                    ...(evt.taxAmountMinor != null ? { tax_amount_minor: evt.taxAmountMinor } : {}),
+                    updated_at: nowIso,
+                    ...(evt.nextStatus === 'paid' && !order.paid_at ? { paid_at: nowIso } : {}),
+                };
+                order = await db.updateBillingOrder(order.id, orderPatch);
+
+                const entitlementStatus = evt.nextStatus === 'paid' ? 'active' : evt.nextStatus;
+                const resolvedTier = evt.nextStatus === 'paid' ? order.tier_id : 'free';
+                await db.upsertEntitlement(order.user_id, {
+                    user_id: order.user_id,
+                    tier_id: resolvedTier,
+                    billing_cycle: order.billing_cycle,
+                    status: entitlementStatus,
+                    provider,
+                    provider_subscription_id: evt.providerSubscriptionId || null,
+                    provider_customer_id: evt.providerCustomerId || null,
+                    current_period_end: evt.currentPeriodEnd || null,
+                    last_order_id: order.id,
+                    refund_grace_until: null,
+                    refund_grace_order_id: null,
+                    refund_grace_notified_at: null,
+                    updated_at: nowIso,
+                });
+            }
         }
     }
 
@@ -901,5 +1332,7 @@ export async function processPaymentWebhook({ provider, rawBody, headers, secret
         eventId: evt.eventId,
         orderId: order?.id || null,
         status: order?.status || null,
+        refundStatus: order?.refund_status || null,
+        graceStarted,
     };
 }

@@ -98,6 +98,20 @@
     planProviderEl.textContent = PROVIDER_NAMES[ent.provider] || (isActive ? String(ent.provider || 'Web') : '未开通付费订阅');
     planPeriodEndEl.textContent = ent.current_period_end ? new Date(ent.current_period_end).toLocaleDateString() : '—';
 
+    const graceBanner = document.getElementById('portalRefundGraceBanner');
+    const graceText = document.getElementById('portalRefundGraceText');
+    if (graceBanner) {
+      if (data.refund_grace?.grace_until) {
+        graceBanner.hidden = false;
+        const deadline = new Date(data.refund_grace.grace_until).toLocaleString();
+        if (graceText) {
+          graceText.textContent = `订单 ${data.refund_grace.order_id || '—'} 发生部分退款，请在 ${deadline} 前联系客服确认是否保留套餐，否则将自动降级为 Free。`;
+        }
+      } else {
+        graceBanner.hidden = true;
+      }
+    }
+
     const orders = Array.isArray(data.orders) ? data.orders : [];
     ordersBody.replaceChildren();
     if (!orders.length) {

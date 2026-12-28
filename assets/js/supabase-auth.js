@@ -664,6 +664,46 @@
         });
     }
 
+    function getOrCreateDeviceHash() {
+        try {
+            const key = 'atlas_install_device_hash_v1';
+            const existing = window.localStorage.getItem(key);
+            if (existing && /^[A-Za-z0-9:_-]{8,128}$/.test(existing)) return existing;
+            const raw = window.crypto?.randomUUID
+                ? window.crypto.randomUUID().replaceAll('-', '')
+                : `${Date.now()}${Math.random().toString(16).slice(2)}`;
+            const next = `web_${raw}`;
+            window.localStorage.setItem(key, next);
+            return next;
+        } catch (_) {
+            return '';
+        }
+    }
+
+    let telemetryReportedToken = '';
+    function reportLoginTelemetry(session) {
+        try {
+            const token = session?.access_token;
+            if (!token || token === telemetryReportedToken) return;
+            const baseUrl = String(config?.url || '').replace(/\/+$/, '');
+            const fnName = window.ATLAS_AI_CONFIG?.apiFunctionName || 'atlas-os-api';
+            if (!baseUrl || !config?.publishableKey) return;
+            telemetryReportedToken = token;
+            fetch(`${baseUrl}/functions/v1/${fnName}/v1/security/telemetry/event`, {
+                method: 'POST',
+                headers: {
+                    apikey: config.publishableKey,
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    event_kind: 'login',
+                    device_hash: getOrCreateDeviceHash() || undefined
+                })
+            }).catch(() => {});
+        } catch (_) {}
+    }
+
     if (authRequired) {
         client.auth.getSession().then(({ data, error }) => {
             if (error || !data.session) {
@@ -684,6 +724,7 @@
     } else if (loginForm || signupForm) {
         client.auth.onAuthStateChange((event, session) => {
             if (event === 'SIGNED_IN' && session) {
+                reportLoginTelemetry(session);
                 showStatus('登录成功，正在进入工作台…', 'success');
                 window.setTimeout(goToDashboard, 250);
             }

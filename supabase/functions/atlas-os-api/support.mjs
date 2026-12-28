@@ -302,3 +302,187 @@ export async function notifySupportTeamEmail({
         return false;
     }
 }
+
+export function filterMessagesForCaller(messages, isStaff = false) {
+    if (!Array.isArray(messages)) return [];
+    if (isStaff) return messages;
+    return messages.filter((msg) => msg && msg.is_internal !== true);
+}
+
+export async function runSupportAiDraft({
+    ticket,
+    messages = [],
+    riskSummary = null,
+    getEnv,
+    fetchFn = globalThis.fetch
+}) {
+    const deepseekKey = String(getEnv('DEEPSEEK_API_KEY') || '').trim();
+    const openaiKey = String(getEnv('OPENAI_API_KEY') || '').trim();
+    const useDeepSeek = Boolean(deepseekKey);
+    const apiKey = useDeepSeek ? deepseekKey : openaiKey;
+    if (!apiKey) {
+        return { draft: null, mode: 'unconfigured' };
+    }
+    const endpoint = useDeepSeek
+        ? 'https://api.deepseek.com/v1/chat/completions'
+        : 'https://api.openai.com/v1/chat/completions';
+    const upstreamModel = useDeepSeek ? 'deepseek-chat' : 'gpt-4o-mini';
+
+    const internalContextLines = [];
+    if (riskSummary) {
+        internalContextLines.push(`（仅供内部参考，严禁直接向用户提及“风控标签/机房IP/代理检测/ASN/多号关联/完整IP”）`);
+        if (riskSummary.is_legacy_14d_full_guarantee) {
+            internalContextLines.push('订单属于旧条款首次 14 天全额承诺范围。');
+        }
+        if (riskSummary.usage) {
+            internalContextLines.push(`当期云端已用 Tokens: ${riskSummary.usage.total_tokens}（${riskSummary.usage.usage_percent}% 月度池）。`);
+        }
+        if (riskSummary.suggestions) {
+            internalContextLines.push(`系统参考建议退额（分）：按算力 ${riskSummary.suggestions.by_usage_minor} / 按天数 ${riskSummary.suggestions.by_time_minor}。`);
+        }
+    }
+
+    const systemPrompt = [
+        ATLAS_PRODUCT_KB,
+        '你现在正在为 ATLAS 官方人工客服撰写一封待审核的回复草稿（不会自动发送）。',
+        '语气真诚、专业、简洁清晰，直接给出下一步说明或结果确认。',
+        '严禁透露内部风控判断、IP/代理/ASN 检测、其他账号关联情况或未公布的后台细节。',
+        ...internalContextLines,
+        `当前工单分类：${ticket?.category || 'general'}，标题：${ticket?.subject || ''}`
+    ].join('\n');
+
+    const chatHistory = [{ role: 'system', content: systemPrompt }];
+    for (const msg of (messages || []).filter((m) => m && !m.is_internal).slice(-10)) {
+        if (!msg.body) continue;
+        chatHistory.push({
+            role: msg.sender_role === 'user' ? 'user' : 'assistant',
+            content: String(msg.body).slice(0, 2000)
+        });
+    }
+    chatHistory.push({
+        role: 'user',
+        content: '请帮我起草一条可直接发送给用户的官方回复（不超过 280 字）。'
+    });
+
+    try {
+        const res = await fetchFn(endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({
+                model: upstreamModel,
+                messages: chatHistory,
+                temperature: 0.35,
+                max_tokens: 700,
+                stream: false
+            }),
+            signal: AbortSignal.timeout(14_000)
+        });
+        if (!res.ok) return { draft: null, mode: 'upstream_error' };
+        const data = await res.json().catch(() => null);
+        const content = data?.choices?.[0]?.message?.content;
+        if (typeof content !== 'string' || !content.trim()) {
+            return { draft: null, mode: 'empty_response' };
+        }
+        return { draft: content.trim().slice(0, 3000), mode: 'ai_draft' };
+    } catch {
+        return { draft: null, mode: 'timeout' };
+    }
+}
+
+export async function notifyRefundGraceEmail({
+    recipientEmail,
+    orderId,
+    graceUntilIso,
+    currency = 'cny',
+    refundedAmountMinor = 0,
+    getEnv,
+    fetchFn = globalThis.fetch
+}) {
+    const resendKey = String(getEnv('RESEND_API_KEY') || '').trim();
+    if (!resendKey || !recipientEmail) return false;
+    const fromAddr = String(getEnv('ATLAS_EMAIL_FROM') || 'ATLAS Billing <notifications@wwwatlasai.com>').trim();
+    const replyTo = String(getEnv('ATLAS_SUPPORT_EMAIL') || 'yexufeng888@gmail.com').trim();
+    const amountText = `${String(currency).toUpperCase()} ${(Math.max(0, Number(refundedAmountMinor || 0)) / 100).toFixed(2)}`;
+
+    try {
+        const res = await fetchFn('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${resendKey}`,
+                'Idempotency-Key': `grace_${orderId}_${graceUntilIso}`
+            },
+            body: JSON.stringify({
+                from: fromAddr,
+                to: [recipientEmail],
+                reply_to: replyTo,
+                subject: `[ATLAS] 订单 ${orderId} 检测到部分退款，请在 24 小时内联系客服`,
+                text: [
+                    `您好，系统检测到您的订单 ${orderId} 发生了一笔部分退款（${amountText}）。`,
+                    '',
+                    `请在 24 小时内（截止时间：${graceUntilIso} UTC）前往 https://wwwatlasai.com/contact.html 或 App 内「支持与工单」联系客服确认您的套餐状态。`,
+                    '如逾期未确认，您的当前付费订阅将自动降级为 Free 方案（本机数据与端侧/BYOK 能力不受影响）。',
+                ].join('\n')
+            }),
+            signal: AbortSignal.timeout(8_000)
+        });
+        return res.ok;
+    } catch {
+        return false;
+    }
+}
+
+export async function notifyRefundDecisionEmail({
+    recipientEmail,
+    ticketId,
+    orderId,
+    decisionType,
+    currency = 'cny',
+    amountMinor = 0,
+    entitlementAction = 'keep',
+    reasonNote = '',
+    getEnv,
+    fetchFn = globalThis.fetch
+}) {
+    const resendKey = String(getEnv('RESEND_API_KEY') || '').trim();
+    if (!resendKey || !recipientEmail) return false;
+    const fromAddr = String(getEnv('ATLAS_EMAIL_FROM') || 'ATLAS Billing <notifications@wwwatlasai.com>').trim();
+    const replyTo = String(getEnv('ATLAS_SUPPORT_EMAIL') || 'yexufeng888@gmail.com').trim();
+    const amountText = `${String(currency).toUpperCase()} ${(Math.max(0, Number(amountMinor || 0)) / 100).toFixed(2)}`;
+    const summaryLine = decisionType === 'full'
+        ? `已批准全额退款（${amountText}），对应订阅权益已调整为 Free。`
+        : decisionType === 'partial'
+            ? `已处理部分退款（${amountText}），订阅状态：${entitlementAction === 'revoke_to_free' ? '已调整为 Free' : '保留当前周期有效'}。`
+            : decisionType === 'reject'
+                ? '很抱歉，本次退款申请暂未获批。'
+                : `已更新您的订单 ${orderId} 退款与套餐状态。`;
+
+    try {
+        const res = await fetchFn('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${resendKey}`,
+                'Idempotency-Key': `rfd_mail_${ticketId || orderId}_${decisionType}_${amountMinor}`
+            },
+            body: JSON.stringify({
+                from: fromAddr,
+                to: [recipientEmail],
+                reply_to: replyTo,
+                subject: `[ATLAS 退款通知 ${ticketId || orderId}] ${decisionType === 'reject' ? '退款申请审核结果' : '退款处理进度更新'}`,
+                text: [
+                    summaryLine,
+                    reasonNote ? `\n补充说明：\n${reasonNote}` : '',
+                    '\n如有疑问，请直接回复本邮件或在 App/Web 客服工单中继续沟通。'
+                ].filter(Boolean).join('\n')
+            }),
+            signal: AbortSignal.timeout(8_000)
+        });
+        return res.ok;
+    } catch {
+        return false;
+    }
+}

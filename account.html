@@ -44,6 +44,15 @@
 
             <p class="atlas-account-page-status" id="portalGlobalStatus" role="status" aria-live="polite"></p>
 
+            <style>#portalRefundGraceBanner[hidden]{display:none !important;}</style>
+            <section id="portalRefundGraceBanner" hidden style="margin-bottom:1.1rem;padding:1rem 1.2rem;border-radius:1rem;border:1px solid rgba(220,38,38,.45);background:rgba(220,38,38,.08);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.8rem;">
+                <div>
+                    <strong style="display:block;font-size:0.9rem;color:#b91c1c;">检测到部分退款，请在 24 小时内联系客服确认套餐状态</strong>
+                    <span id="portalRefundGraceText" style="font-size:0.8rem;color:var(--account-muted, #5d6a7c);">逾期未确认将自动降级为 Free 方案（本机数据与端侧/BYOK 不受影响）。</span>
+                </div>
+                <a class="atlas-portal-btn-primary" href="contact.html?category=billing">立即联系客服确认 →</a>
+            </section>
+
             <div class="atlas-portal-grid">
                 <!-- 1. Billing Entitlement -->
                 <section class="atlas-portal-card" aria-labelledby="portalBillingTitle">
@@ -255,10 +264,10 @@
     <script src="assets/js/atlas-scroll.js?v=20261206-scroll4" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="assets/js/supabase-config.js?v=20261204e"></script>
-    <script src="assets/js/supabase-auth.js?v=20261204e"></script>
+    <script src="assets/js/supabase-auth.js?v=20261228a"></script>
     <script src="assets/js/atlas-ai-config.js?v=20261204e"></script>
     <script src="assets/js/atlas-sync-core.js?v=20261204e"></script>
     <script src="assets/js/atlas-os-state.js?v=20261211d"></script>
-    <script src="assets/js/atlas-account-center.js?v=20261211e"></script>
+    <script src="assets/js/atlas-account-center.js?v=20261228a"></script>
 </body>
 </html>

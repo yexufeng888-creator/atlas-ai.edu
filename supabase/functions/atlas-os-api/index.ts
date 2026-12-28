@@ -394,6 +394,186 @@ const postgrestAdapter = {
         return Array.isArray(rows) ? (rows[0] || null) : null;
     },
 
+    async findBillingOrderById(orderId) {
+        const query = new URLSearchParams({
+            select: "*",
+            id: `eq.${orderId}`,
+            limit: "1",
+        });
+        const rows = await databaseRequest(`atlas_billing_orders?${query.toString()}`);
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async updateBillingOrder(orderId, patch) {
+        const query = new URLSearchParams({ id: `eq.${orderId}` });
+        const rows = await databaseRequest(`atlas_billing_orders?${query.toString()}`, {
+            method: "PATCH",
+            body: patch,
+            prefer: "return=representation",
+        });
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async listAppStoreTransactionsForUser(userId, limit = 20) {
+        const rows = await databaseRequest(
+            tablePath("atlas_app_store_transactions", userId, {
+                order: "updated_at.desc",
+                limit: String(limit),
+            })
+        );
+        return Array.isArray(rows) ? rows : [];
+    },
+
+    async listExpiredGraceEntitlements(nowIso, limit = 100) {
+        const query = new URLSearchParams({
+            select: "*",
+            refund_grace_until: `lte.${nowIso}`,
+            limit: String(limit),
+        });
+        const rows = await databaseRequest(`atlas_user_entitlements?${query.toString()}`);
+        return Array.isArray(rows) ? rows : [];
+    },
+
+    async summarizeUsageSince(userId, sinceIso) {
+        const rows = await databaseRequest("rpc/atlas_summarize_usage_since", {
+            method: "POST",
+            body: {
+                p_user_id: userId,
+                p_since: sinceIso,
+            },
+        });
+        const entry = Array.isArray(rows) ? rows[0] : rows;
+        return entry || { request_count: 0, total_tokens: 0, total_input_chars: 0, total_output_chars: 0, last_used_at: null };
+    },
+
+    async insertSecurityTelemetry(row) {
+        const rows = await databaseRequest("atlas_security_telemetry", {
+            method: "POST",
+            body: row,
+            prefer: "return=representation",
+        });
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async listSecurityTelemetryForUser(userId, limit = 40) {
+        const rows = await databaseRequest(
+            tablePath("atlas_security_telemetry", userId, {
+                order: "created_at.desc",
+                limit: String(limit),
+            })
+        );
+        return Array.isArray(rows) ? rows : [];
+    },
+
+    async countRelatedTelemetryAccounts({ userId, deviceHashes = [], ipAddresses = [], sinceIso }) {
+        const related = new Set();
+        for (const hash of deviceHashes.slice(0, 5)) {
+            if (!hash) continue;
+            const q = new URLSearchParams({
+                select: "user_id",
+                device_hash: `eq.${hash}`,
+                created_at: `gte.${sinceIso}`,
+                limit: "25",
+            });
+            const rows = await databaseRequest(`atlas_security_telemetry?${q.toString()}`).catch(() => []);
+            if (Array.isArray(rows)) {
+                for (const r of rows) {
+                    if (r?.user_id && r.user_id !== userId) related.add(r.user_id);
+                }
+            }
+        }
+        for (const ip of ipAddresses.slice(0, 5)) {
+            if (!ip) continue;
+            const q = new URLSearchParams({
+                select: "user_id",
+                ip_address: `eq.${ip}`,
+                created_at: `gte.${sinceIso}`,
+                limit: "25",
+            });
+            const rows = await databaseRequest(`atlas_security_telemetry?${q.toString()}`).catch(() => []);
+            if (Array.isArray(rows)) {
+                for (const r of rows) {
+                    if (r?.user_id && r.user_id !== userId) related.add(r.user_id);
+                }
+            }
+        }
+        return related.size;
+    },
+
+    async insertRefundDecision(row) {
+        const rows = await databaseRequest("atlas_refund_decisions", {
+            method: "POST",
+            body: row,
+            prefer: "return=representation",
+        });
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async findRefundDecision(decisionId) {
+        const query = new URLSearchParams({
+            select: "*",
+            id: `eq.${decisionId}`,
+            limit: "1",
+        });
+        const rows = await databaseRequest(`atlas_refund_decisions?${query.toString()}`);
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async findRefundDecisionsByOrder(orderId, limit = 20) {
+        const query = new URLSearchParams({
+            select: "*",
+            order_id: `eq.${orderId}`,
+            order: "created_at.desc",
+            limit: String(limit),
+        });
+        const rows = await databaseRequest(`atlas_refund_decisions?${query.toString()}`);
+        return Array.isArray(rows) ? rows : [];
+    },
+
+    async findLatestRefundDecisionByOrder(orderId) {
+        const rows = await this.findRefundDecisionsByOrder(orderId, 1);
+        return rows[0] || null;
+    },
+
+    async findRefundDecisionsByUser(userId, limit = 30) {
+        const query = new URLSearchParams({
+            select: "*",
+            user_id: `eq.${userId}`,
+            order: "created_at.desc",
+            limit: String(limit),
+        });
+        const rows = await databaseRequest(`atlas_refund_decisions?${query.toString()}`);
+        return Array.isArray(rows) ? rows : [];
+    },
+
+    async updateRefundDecision(decisionId, patch) {
+        const query = new URLSearchParams({ id: `eq.${decisionId}` });
+        const rows = await databaseRequest(`atlas_refund_decisions?${query.toString()}`, {
+            method: "PATCH",
+            body: patch,
+            prefer: "return=representation",
+        });
+        return Array.isArray(rows) ? (rows[0] || null) : null;
+    },
+
+    async scrubRefundDecisionsForUser(userId) {
+        const query = new URLSearchParams({ user_id: `eq.${userId}` });
+        await databaseRequest(`atlas_refund_decisions?${query.toString()}`, {
+            method: "PATCH",
+            body: {
+                user_id: null,
+                ticket_id: null,
+                risk_snapshot: {},
+                reason_note: "[account deleted]",
+            },
+            prefer: "return=minimal",
+        }).catch(() => {});
+    },
+
+    async listBillingOrdersByUserEmailFallback(_email) {
+        return [];
+    },
+
     async insertBillingOrder(orderRow) {
         const rows = await databaseRequest("atlas_billing_orders", {
             method: "POST",
