@@ -5,6 +5,7 @@ import { mapDirectRestRequest, sha256Hex } from "./portal.mjs";
 const MAX_REQUEST_BYTES = 5 * 1024 * 1024;
 const ALLOWED_ORIGINS = new Set([
     "https://wwwatlasai.com",
+    "https://ops.wwwatlasai.com",
     "http://localhost:8000",
     "http://127.0.0.1:8000",
     "http://localhost:5173",

@@ -463,6 +463,29 @@
       });
       if (!res.ok) return;
       const body = await res.json().catch(() => null);
+      const isStaff = body?.is_staff === true;
+      const existingAdminLink = document.getElementById('portalAdminLink');
+      const navPills = document.querySelector('.atlas-portal-nav-pills');
+      if (isStaff && navPills && !existingAdminLink) {
+        const rawAdminUrl = String(window.ATLAS_OPS_CONFIG?.adminUrl || 'https://ops.wwwatlasai.com').trim();
+        let safeAdminUrl = '';
+        try {
+          const parsed = new URL(rawAdminUrl);
+          if (parsed.protocol === 'https:') safeAdminUrl = parsed.href;
+        } catch (_) {}
+        if (safeAdminUrl) {
+          const adminLink = document.createElement('a');
+          adminLink.id = 'portalAdminLink';
+          adminLink.className = 'atlas-portal-chip-link';
+          adminLink.href = safeAdminUrl;
+          adminLink.target = '_blank';
+          adminLink.rel = 'noopener noreferrer';
+          adminLink.textContent = '管理后台 ↗';
+          navPills.appendChild(adminLink);
+        }
+      } else if (!isStaff && existingAdminLink) {
+        existingAdminLink.remove();
+      }
       const tickets = Array.isArray(body?.tickets) ? body.tickets : [];
       supportList.replaceChildren();
       if (!tickets.length) {

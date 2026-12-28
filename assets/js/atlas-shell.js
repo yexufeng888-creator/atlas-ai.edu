@@ -1215,7 +1215,7 @@
                   ensureScript(
                     () => Boolean(window.AtlasSupport),
                     'script[src*="atlas-support.js"]',
-                    'assets/js/atlas-support.js?v=20261228a',
+                    'assets/js/atlas-support.js?v=20261228c',
                     () => {}
                   );
                 }

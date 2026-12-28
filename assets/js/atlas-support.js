@@ -9,7 +9,6 @@
   const SKIP_DRAWER_PAGES = new Set([
     'ask.html',
     'contact.html',
-    'support-admin.html',
     'checkout.html',
     'login.html',
     'signup.html',
@@ -341,14 +340,27 @@
 
       if (staffScopeWrap) {
         staffScopeWrap.hidden = !isStaff;
-        if (isStaff && !document.getElementById('supAdminWorkbenchLink')) {
-          const adminLink = document.createElement('a');
-          adminLink.id = 'supAdminWorkbenchLink';
-          adminLink.href = 'support-admin.html';
-          adminLink.className = 'atlas-support-btn-primary';
-          adminLink.style.marginLeft = '0.5rem';
-          adminLink.textContent = '打开开发者客服与退款工作台 →';
-          staffScopeWrap.appendChild(adminLink);
+        const existingAdminLink = document.getElementById('supAdminWorkbenchLink');
+        if (isStaff && !existingAdminLink) {
+          const rawAdminUrl = String(window.ATLAS_OPS_CONFIG?.adminUrl || 'https://ops.wwwatlasai.com').trim();
+          let safeAdminUrl = '';
+          try {
+            const parsed = new URL(rawAdminUrl);
+            if (parsed.protocol === 'https:') safeAdminUrl = parsed.href;
+          } catch (_) {}
+          if (safeAdminUrl) {
+            const adminLink = document.createElement('a');
+            adminLink.id = 'supAdminWorkbenchLink';
+            adminLink.href = safeAdminUrl;
+            adminLink.target = '_blank';
+            adminLink.rel = 'noopener noreferrer';
+            adminLink.className = 'atlas-support-btn-primary';
+            adminLink.style.marginLeft = '0.5rem';
+            adminLink.textContent = '打开开发者管理后台 ↗';
+            staffScopeWrap.appendChild(adminLink);
+          }
+        } else if (!isStaff && existingAdminLink) {
+          existingAdminLink.remove();
         }
       }
       if (staffScopeBtn) {
