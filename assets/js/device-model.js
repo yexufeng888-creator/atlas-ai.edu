@@ -214,7 +214,7 @@
   const description = stage.querySelector('[data-phone-description]');
   const hint = stage.querySelector('[data-phone-hint]');
   const toggle = stage.querySelector('[data-phone-animation-toggle]');
-  const modelViewerRuntime = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js';
+  const modelViewerRuntime = 'assets/js/vendor/model-viewer.min.js?v=4.1.0';
   const modelViewerIntegrity = 'sha384-T4vc5AP9W2o3EVVQC6Is5mbKqFE2eysxg1XHwaZLquK0SjtY+4cLHoN3j1mK/MmB';
   let activeModel = models[viewer.dataset.modelKind];
   let selectionVersion = 0;
@@ -428,8 +428,26 @@
     script.type = 'module';
     script.src = modelViewerRuntime;
     script.integrity = modelViewerIntegrity;
-    script.crossOrigin = 'anonymous';
+    let runtimeLoaded = false;
+    const handleRuntimeFail = (event) => {
+      if (runtimeLoaded) return;
+      runtimeLoaded = true;
+      window.clearTimeout(runtimeTimer);
+      isLoadingRuntime = false;
+      hasFoldAnimation = false;
+      toggle.disabled = true;
+      toggle.textContent = toggle.dataset.unavailableLabel;
+      console.error('Could not load the 3D viewer; keeping the static phone preview.', event);
+      if (hint) hint.textContent = loc.unavailable(activeModel.label);
+    };
+    const runtimeTimer = window.setTimeout(() => {
+      if (!customElements.get('model-viewer')) {
+        handleRuntimeFail(new Error('model-viewer runtime load timeout'));
+      }
+    }, 15000);
     script.addEventListener('load', () => {
+      runtimeLoaded = true;
+      window.clearTimeout(runtimeTimer);
       customElements.whenDefined('model-viewer').then(() => {
         isLoadingRuntime = false;
         if (isInView && !document.hidden) {
@@ -437,14 +455,7 @@
         }
       });
     }, { once: true });
-    script.addEventListener('error', (event) => {
-      isLoadingRuntime = false;
-      hasFoldAnimation = false;
-      toggle.disabled = true;
-      toggle.textContent = toggle.dataset.unavailableLabel;
-      console.error('Could not load the 3D viewer; keeping the static phone preview.', event);
-      if (hint) hint.textContent = loc.unavailable(activeModel.label);
-    }, { once: true });
+    script.addEventListener('error', handleRuntimeFail, { once: true });
     document.head.appendChild(script);
   }
 
@@ -519,7 +530,7 @@
   new IntersectionObserver(([entry]) => {
     isInView = entry.isIntersecting;
     if (isInView) loadModelViewer();
-  }, { rootMargin: '900px 0px' }).observe(stage);
+  }, { rootMargin: '150px 0px' }).observe(stage);
 
   document.addEventListener('visibilitychange', () => {
     if (isInView && !document.hidden) loadModelViewer();

@@ -144,12 +144,12 @@ for (const idx of ['index.html', 'index-en.html', 'index-hk.html', 'index-tw.htm
     if (!content.includes('benchmarks.html')) {
         errors.push(`${idx} missing link to benchmarks.html`);
     }
-    const releaseDescription = content.match(/<p class="platform-release-desc">(.+?)<\/p>/)?.[1];
-    if (latestDmgSize && !releaseDescription?.includes(latestDmgSize)) {
-        errors.push(idx + ' must display the current macOS release size: ' + latestDmgSize);
+    if (!content.includes('download.html')) {
+        errors.push(`${idx} missing link to download.html`);
     }
-    if (latestDmgRel && !content.includes(latestDmgRel)) {
-        errors.push(`${idx} missing link to latest release ${latestDmgRel}`);
+    const releaseDescription = content.match(/<p class="platform-release-desc">(.+?)<\/p>/)?.[1];
+    if (releaseDescription && latestDmgSize && !releaseDescription.includes(latestDmgSize)) {
+        errors.push(idx + ' must display the current macOS release size: ' + latestDmgSize);
     }
 }
 

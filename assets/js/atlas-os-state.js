@@ -1434,8 +1434,10 @@
     },
     resolveConflict,
 
-    analyzeInput(text) {
-      return analyzeNaturalInputLocal(text, currentState.memories);
+    scheduleFromText,
+
+    analyzeInput(text, memories = currentState.memories) {
+      return analyzeNaturalInputLocal(text, memories);
     },
 
     async analyzeInputAsync(text) {

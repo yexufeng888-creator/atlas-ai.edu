@@ -708,100 +708,6 @@
     }
   });
 
-  // Initialize Homepage Live Interactive Sandbox & Reactive Command Panel if on index.html
-  function initHomepageInteractiveSandbox() {
-    const sandboxRoot = document.querySelector('[data-atlas-live-sandbox]');
-    if (sandboxRoot && window.AtlasOS) {
-      const textarea = sandboxRoot.querySelector('[data-sandbox-input]');
-      const presets = sandboxRoot.querySelectorAll('[data-sandbox-preset]');
-      const taskTitleEl = sandboxRoot.querySelector('[data-sandbox-task-title]');
-      const taskMetaEl = sandboxRoot.querySelector('[data-sandbox-task-meta]');
-      const memListEl = sandboxRoot.querySelector('[data-sandbox-memories]');
-      const actionTitleEl = sandboxRoot.querySelector('[data-sandbox-action-title]');
-      const actionSummaryEl = sandboxRoot.querySelector('[data-sandbox-action-summary]');
-      const commitBtn = sandboxRoot.querySelector('[data-sandbox-commit]');
-      const counterEl = sandboxRoot.querySelector('[data-sandbox-live-counts]');
-
-      const copy = getPaletteCopy();
-      const seedDisplay = (item) => (item && copy.seeds[item.id] ? { ...item, ...copy.seeds[item.id] } : item);
-
-      const saveLabel = commitBtn.textContent.trim();
-      let savedInput = '';
-
-      function renderAnalysis() {
-        const raw = textarea.value.trim();
-        const analysis = window.AtlasOS.analyzeInput(raw);
-        const saved = raw !== '' && raw === savedInput;
-        commitBtn.disabled = !analysis || saved;
-        commitBtn.textContent = saved ? copy.saved : saveLabel;
-        presets.forEach((button) => {
-          button.disabled = false;
-          button.setAttribute('aria-pressed', String(button.dataset.sandboxPreset === raw));
-        });
-
-        taskTitleEl.textContent = raw || copy.empty;
-        taskMetaEl.textContent = '';
-        memListEl.replaceChildren();
-        actionTitleEl.textContent = '';
-        actionSummaryEl.textContent = '';
-        if (!analysis) return;
-
-        const memory = analysis.intent === 'memory';
-        const task = analysis.extracted_task;
-        // Separate a stated preparation step in the preview. Save the original entry intact.
-        const prep = !memory && raw.match(/[，,。.!]\s*((?:提前|先|事前に|미리\s+|prepare\s+).+)$/i);
-        if (prep && prep.index > 0) taskTitleEl.textContent = raw.slice(0, prep.index).trim();
-        if (!memory) {
-          taskMetaEl.textContent = [
-            copy.timeLabel + task.due_date,
-            copy.projLabel + task.project,
-            copy.prioLabel + (task.priority === 'high' ? copy.prioHigh : copy.prioMed)
-          ].join('  ·  ');
-        }
-        if (!analysis.related_memories.length) memListEl.textContent = copy.noMatch;
-        analysis.related_memories.forEach((item) => {
-          const line = document.createElement('span');
-          line.textContent = seedDisplay(item).title;
-          memListEl.appendChild(line);
-        });
-        const nextStep = prep && prep.index > 0 ? prep[1] : copy.taskAction;
-        actionTitleEl.textContent = saved ? copy.savedToast : memory ? copy.memoryAction : nextStep;
-        actionSummaryEl.textContent = saved ? '' : memory ? copy.memoryInfo : copy.taskInfo;
-      }
-
-      function renderCounts() {
-        if (counterEl) counterEl.textContent = copy.counts(window.AtlasOS.getState().summary);
-      }
-
-      textarea.addEventListener('input', renderAnalysis);
-      presets.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          textarea.value = btn.dataset.sandboxPreset;
-          renderAnalysis();
-        });
-      });
-      commitBtn.addEventListener('click', () => {
-        const text = textarea.value.trim();
-        if (!text || text === savedInput) return;
-        if (window.AtlasOS.commitSandboxAnalysis(text)) {
-          savedInput = text;
-          showToast(copy.savedToast);
-          renderAnalysis();
-          renderCounts();
-          syncHomepageOverviewPanel();
-        }
-      });
-
-      renderAnalysis();
-      renderCounts();
-      window.AtlasOS.subscribe(() => {
-        renderCounts();
-        syncHomepageOverviewPanel();
-      });
-    }
-    syncHomepageOverviewPanel();
-  }
-
   // Make the Homepage #overview Command Panel reflect live AtlasOS data
   function syncHomepageOverviewPanel() {
     if (!window.AtlasOS) return;
@@ -892,7 +798,10 @@
 
   function init() {
     injectNavTrigger();
-    initHomepageInteractiveSandbox();
+    if (window.AtlasOS && document.querySelector('[data-live-focus-title]')) {
+      syncHomepageOverviewPanel();
+      window.AtlasOS.subscribe(syncHomepageOverviewPanel);
+    }
     syncWorkspaceDashboard();
   }
 

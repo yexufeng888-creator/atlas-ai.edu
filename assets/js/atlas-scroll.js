@@ -1320,8 +1320,10 @@
   function initSmoothAnchors(reducedMotion, revealApi) {
     // Open the right chapter before measuring a destination, including on history navigation.
     function openChapter(target) {
-      const chapter = target.closest('details.atlas-chapter');
-      if (chapter && !chapter.open) chapter.open = true;
+      // Preserve older product links even when a topic is nested inside an archive.
+      for (let parent = target; parent; parent = parent.parentElement) {
+        if (parent.matches('details.atlas-chapter') && !parent.open) parent.open = true;
+      }
     }
 
     function revealHash() {
@@ -1340,7 +1342,8 @@
       if (!(event.target instanceof Element)) return;
       const anchor = event.target.closest('a[href]');
       if (!(anchor instanceof HTMLAnchorElement)) return;
-      if (anchor.closest('.product-nav')) return;
+      // A language switch can change the query on this same file. Let it navigate.
+      if (anchor.closest('.product-nav, #regionDropdown')) return;
 
       const rawHref = anchor.getAttribute('href') || '';
       if (!rawHref || rawHref === '#') return;
@@ -1365,7 +1368,11 @@
       event.preventDefault();
       openChapter(target);
       revealApi.revealTarget(target);
-      if (target.matches('[tabindex="-1"]')) target.focus({ preventScroll: true });
+      if (anchor.matches('.hz-up') && target.id === 'top') {
+        document.querySelector('#hz-nav .atlas-brand')?.focus({ preventScroll: true });
+      } else if (target.matches('[tabindex="-1"]')) {
+        target.focus({ preventScroll: true });
+      }
       const parentReveal = target.closest('section, article');
       if (parentReveal) revealApi.revealTarget(parentReveal);
 
