@@ -6,20 +6,21 @@
     <description>Official ATLAS macOS Universal releases and release notes.</description>
     <language>zh-CN</language>
     <item>
-      <title>ATLAS 2.0.1 (Build 201)</title>
-      <pubDate>Fri, 11 Dec 2026 14:55:00 +0800</pubDate>
-      <sparkle:version>201</sparkle:version>
-      <sparkle:shortVersionString>2.0.1</sparkle:shortVersionString>
+      <title>ATLAS 2.0.2 (Build 202)</title>
+      <pubDate>Mon, 28 Dec 2026 21:56:00 +0800</pubDate>
+      <sparkle:version>202</sparkle:version>
+      <sparkle:shortVersionString>2.0.2</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
       <description><![CDATA[
         <ul>
-          <li>修复 macOS 根视图 100Hz 空载循环重建问题，将空载 CPU 占用从 63.5% 降至 0.0%。</li>
-          <li>新增 Keychain 读取内存缓存、预计算概览趋势曲线与日历 O(1) 索引，大幅提升滚动顺滑度。</li>
+          <li>客服中心接入云端工单库：新增「账单与退款」分类，实时同步工单进度与开发者专席回复，离线时诚实标为本地草稿。</li>
+          <li>自动分流退款渠道：Apple App Store 订阅直调 StoreKit 2 原生退款面板，Web 订阅直入开发者风控审单队列。</li>
+          <li>订阅页新增 24 小时部分退款宽限期提醒横幅与账单退款快捷入口，并支持非阻塞登录安全遥测。</li>
         </ul>
       ]]></description>
       <enclosure
-        url="https://wwwatlasai.com/assets/downloads/ATLAS-2.0.1-macOS-Universal.dmg"
-        length="35829886"
+        url="https://wwwatlasai.com/assets/downloads/ATLAS-2.0.2-macOS-Universal.dmg"
+        length="26533804"
         type="application/x-apple-diskimage"
       />
     </item>
