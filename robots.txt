@@ -1,10 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /debug-mobile-menu.html
-Disallow: /test-i18n.html
-Disallow: /test-menu.html
-Disallow: /test-new-menu.html
-Disallow: /index-old-backup.html
-Disallow: /template.html
 
 Sitemap: https://wwwatlasai.com/sitemap.xml
