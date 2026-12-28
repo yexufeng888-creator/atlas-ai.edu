@@ -167,7 +167,7 @@
           </tr>
           <tr>
             <td><strong>八、风控安全与本机用量遥测</strong></td>
-            <td>Cloudflare Turnstile 人机校验令牌及接入 IP（<code>cf-connecting-ip</code>）、终端平台类型（<code>web</code> / <code>iOS</code> / <code>macOS</code>）、分模型本地 Token 计量、响应延迟与成功次数（仅呈现在 Insights 面板及导出 CSV）。</td>
+            <td>Cloudflare Turnstile 人机校验令牌；登录、下单与提交客服/退款工单时的接入 IP（<code>cf-connecting-ip</code>）、国家/地区与 ASN 网络组织（仅当边缘网关提供时记录，管理后台默认仅展示脱敏前缀，完整查看会记录审计日志）、随机生成的安装级设备哈希（非 IDFA 或硬件序列号）；终端平台类型（<code>web</code> / <code>iOS</code> / <code>macOS</code>）、分模型 Token 计量、响应延迟与成功次数。<strong>安全遥测保留 180 天，注销账号时立即删除</strong>；退款财务账本仅去标识化保留金额等账务数值。</td>
             <td>防范恶意脚本并发、防 DDoS 攻击并为用户提供透明消耗明细（PIPL 第 13 条第 1 款第（二）项安全运维需要）。</td>
           </tr>
         </tbody>

@@ -132,7 +132,7 @@
           <tr><td><strong>5. 캘린더·집중 사운드 DSP</strong></td><td><code>EventKit</code> 동의 시 조회되는 향후 7~45일 일정 및 내보낸 할 일, 그리고 <code>AVAudioEngine</code> 실시간 수학 합성을 이용한 집중 백색소음/타이머(5~120분) 설정.</td><td>일정 동기화 및 몰입 환경 제공; 백색소음은 100% 기기 내 오프라인 합성으로 연락처 스캔이 전혀 없습니다.</td></tr>
           <tr><td><strong>6. 외부 커넥터 및 Webhook</strong></td><td>사용자 요청 시 조회되는 GitHub 공개 메타데이터, DuckDuckGo 요약, 승인된 HTTPS <code>webhook_out</code> 로그.</td><td>승인 게이트 제어하에만 실행되며 <code>AtlasSecurityRedactor</code>가 민감 키를 자동 마스킹합니다.</td></tr>
           <tr><td><strong>7. 구독 결제·세무 증빙</strong></td><td>전자결제대행 MoR(<strong>Creem / Lemon Squeezy</strong>: Visa·Mastercard·Amex·JCB·은련·Apple Pay·Google Pay·PayPal) 또는 <strong>Apple App Store (StoreKit 2)</strong>를 통한 요금제(Free~Enterprise), 주문 ID, 청구 국가/주소 및 선택 VAT 번호.</td><td>100% 디지털 서비스 즉시 부여, 영수증 발행, 14일 환불 및 세법상 보관 의무 이행. <strong>카드 전체 번호나 CVV는 미보관.</strong></td></tr>
-          <tr><td><strong>8. 보안 방어·이용 통계</strong></td><td>Cloudflare Turnstile 봇 방지 토큰 및 접속 IP(<code>cf-connecting-ip</code>), 기기 구분(Web/iOS/macOS), 모델별 로컬 토큰 사용량 및 지연 시간(Insights·CSV 내보내기용).</td><td>매크로·DDoS 공격 방어 및 사용자 맞춤형 투명 사용량 지표 제공.</td></tr>
+          <tr><td><strong>8. 보안 방어·환불 부정 방지·이용 통계</strong></td><td>Cloudflare Turnstile 토큰, 로그인·결제·고객문의·환불 요청 시 접속 IP(<code>cf-connecting-ip</code>), 국가/지역 및 ASN 정보(엣지 메타데이터 제공 시에만 기록하며 관리자 콘솔에서는 기본 마스킹 표시, 전체 IP 열람 시 감사 로그 기록), 무작위 설치 단위 기기 해시(IDFA·하드웨어 식별자 미사용), 기기 구분 및 모델별 토큰 사용량. <strong>보안 텔레메트리는 180일간 보관 후 계정 삭제 시 즉시 파기</strong>됩니다(환불 회계 원장은 비식별 금액 항목만 보관).</td><td>매크로·DDoS 방어, 악의적 환불 부정 방지 및 투명한 사용량 지표 제공.</td></tr>
         </tbody>
       </table></div>
     </section>

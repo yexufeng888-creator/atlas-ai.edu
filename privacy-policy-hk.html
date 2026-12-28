@@ -132,7 +132,7 @@
           <tr><td><strong>五、日曆、提醒與本機白噪音</strong></td><td>經授權透過 <code>EventKit</code> 讀取近期 7–45 天系統行程或寫入確認之待辦；原生端運用 <code>AVAudioEngine</code> 實時數碼合成之專注環境白噪音與倒數設定。</td><td>輔助日程銜接及無干擾專注；白噪音純屬本機實時合成，不連線串流，絕不讀取通訊錄名單。</td></tr>
           <tr><td><strong>六、外部只讀連接器及 Webhook</strong></td><td>用戶明確發起的 GitHub 公開資訊、DuckDuckGo 即時搜尋摘要，及人工核准的 HTTPS <code>webhook_out</code> 出站負載摘要。</td><td>嚴格受審批權限鎖定；透過 <code>AtlasSecurityRedactor</code> 自動擦除潛在憑證與密鑰欄位。</td></tr>
           <tr><td><strong>七、訂閱賬單與法定稅務記錄</strong></td><td>透過認可商戶代理 <strong>Creem / Lemon Squeezy</strong>（Visa / Mastercard / Amex / 銀聯 / Apple Pay / Google Pay / PayPal）或 <strong>Apple App Store (StoreKit 2)</strong> 訂購的套餐級別（Free–Enterprise）、訂單編號、國家/地區及可選增值稅/商業登記編號。</td><td>開立收據、驗證數碼權限、處理 14 日退款保證及履行會計稅務保留責任（DPP 1 &amp; DPP 2）。<strong>ATLAS 絕不儲存完整信用卡號碼或 CVV。</strong></td></tr>
-          <tr><td><strong>八、系統保安及效能統計遙測</strong></td><td>Cloudflare Turnstile 人機保護權杖及連線 IP（<code>cf-connecting-ip</code>）、平台識別碼（Web / iOS / macOS）、各模型 Token 計量與延遲率（僅供 Insights 圖表顯示與匯出 CSV）。</td><td>抵禦 DDoS 與自動化惡意爬蟲、保障伺服器穩定運行及確保配額透明度（DPP 4）。</td></tr>
+          <tr><td><strong>八、系統保安、退款風控及效能統計遙測</strong></td><td>Cloudflare Turnstile 權杖；登入、結帳及提交客服/退款工單時的連線 IP（<code>cf-connecting-ip</code>）、國家/地區與 ASN 網絡機構（僅於邊緣閘道提供時記錄；後台預設脫敏前綴顯示，展開完整 IP 須記審計）、隨機安裝級裝置雜湊（非 IDFA 或硬件序號）；平台識別碼及各模型 Token 計量。<strong>保安遙測保留 180 日，刪除帳戶時即時清除</strong>；退款賬本僅保留去識別化數值紀錄。</td><td>抵禦 DDoS、自動化爬蟲及惡意套刷退款，並確保配額透明度（DPP 4）。</td></tr>
         </tbody>
       </table></div>
     </section>

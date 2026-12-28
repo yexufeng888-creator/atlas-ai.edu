@@ -132,7 +132,7 @@
           <tr><td><strong>五、行事曆與本機專注聲音</strong></td><td>授權 <code>EventKit</code> 檢視近期 7–45 天日程或推送待辦至系統清單；以 <code>AVAudioEngine</code> 實時數碼合成之專注環境音效參數。</td><td>協助行事曆規劃與專注計時；音效完全本機運算生成，無外部串流且不擷取通訊錄。</td></tr>
           <tr><td><strong>六、外部唯讀連接器與 Webhook</strong></td><td>使用者指定檢索之 GitHub 公開資訊、DuckDuckGo 摘要及經核准發起之 HTTPS <code>webhook_out</code> 紀錄。</td><td>僅隨人工開關啟用；經 <code>AtlasSecurityRedactor</code> 自動擦除憑證與密鑰欄位。</td></tr>
           <tr><td><strong>七、財務交易與發票類（C002 / C081）</strong></td><td>經 <strong>Creem / Lemon Squeezy</strong>（Visa / Mastercard / Amex / 銀聯 / Apple Pay / Google Pay / PayPal）或 <strong>Apple App Store (StoreKit 2)</strong> 結帳之訂閱方案、訂單號、國別、帳單地址及統一編號/增值稅號。</td><td>電子商務履行、消保帳務處理、14 日退費與法定稅務保留。<strong>絕不留存完整信用卡號或 CVV 安全碼。</strong></td></tr>
-          <tr><td><strong>八、網路資安與運作遙測紀錄</strong></td><td>Cloudflare Turnstile 防機器人驗證權杖與連線 IP、裝置環境類別、各模型本地 Token 用量與延遲統計（用於 Insights 顯示及 CSV 匯出）。</td><td>資通安全防護、抵禦異常併發爬蟲及維持用量透明公開。</td></tr>
+          <tr><td><strong>八、網路資安、退款風控與運作遙測紀錄</strong></td><td>Cloudflare Turnstile 驗證權杖；登入、結帳與提交客服/退款工單時的連線 IP、國家/地區與 ASN 網路組織（僅於邊緣閘道提供時記錄；管理後台預設僅顯示遮罩前綴，檢視完整 IP 需留存稽核）、隨機安裝級裝置雜湊（非 IDFA 或硬體序號）；裝置類別與各模型 Token 用量統計。<strong>資安遙測保留 180 天，刪除帳號時立即清除</strong>；退費帳務紀錄僅去識別化保留金額欄位。</td><td>資通安全防護、防範惡意套刷退費、抵禦異常爬蟲及維持用量透明公開。</td></tr>
         </tbody>
       </table></div>
     </section>

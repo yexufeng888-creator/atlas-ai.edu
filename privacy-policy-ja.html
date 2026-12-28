@@ -132,7 +132,7 @@
           <tr><td><strong>5. カレンダー・環境音 DSP</strong></td><td><code>EventKit</code> 承認後の直近 7〜45 日の予定プレビュー・選択タスクの予定追加、ならびに <code>AVAudioEngine</code> リアルタイム DSP 合成による集中環境音設定（5〜120 分タイマー）。</td><td>スケジュール連携と集中支援；環境音は端末内数式合成であり音声ダウンロードや連絡先走査は行いません。</td></tr>
           <tr><td><strong>6. 外部コネクタ・Webhook 構成</strong></td><td>ユーザー操作で照会した GitHub 公開メタデータ、DuckDuckGo 検索要約、および承認ゲートを通過した HTTPS <code>webhook_out</code> 送信記録。</td><td>明示的操作・承認時のみ稼働し、<code>AtlasSecurityRedactor</code> がシークレット文字列を自動マスキングします。</td></tr>
           <tr><td><strong>7. サブスクリプション・税務記録</strong></td><td>決済代行 MoR（<strong>Creem / Lemon Squeezy</strong>：Visa・Mastercard・Amex・JCB・銀聯・Apple Pay・Google Pay・PayPal）または <strong>Apple App Store (StoreKit 2)</strong> 経由のプラン（Free〜Enterprise）、注文 ID、国/地域、請求住所・税番号。</td><td>デジタル会員権付与、領収書発行、14 日間返金対応および税務帳簿保管。<strong>クレジットカード番号全文や CVV は保持しません。</strong></td></tr>
-          <tr><td><strong>8. セキュリティ・稼働計測</strong></td><td>Cloudflare Turnstile ボット防御トークンと接続 IP（<code>cf-connecting-ip</code>）、プラットフォーム識別（Web / iOS / macOS）、ローカルモデル別トークン計量・遅延指標（Insights および CSV 出力用）。</td><td>不正ボット・DDoS 防御および利用状況の透明な可視化。</td></tr>
+          <tr><td><strong>8. セキュリティ・返金不正防止・稼働計測</strong></td><td>Cloudflare Turnstile トークン、ログイン／決済／問い合わせ／返金申請時の接続 IP（<code>cf-connecting-ip</code>）、国・地域および ASN 情報（エッジが提供する場合のみ記録。管理画面では既定でプレフィックス表示とし、完全表示時は監査ログを記録）、ランダム生成のインストール単位デバイスハッシュ（IDFA・ハードウェア番号不使用）、プラットフォーム識別およびモデル別トークン計量。<strong>セキュリティ計測データは 180 日間保持し、アカウント削除時に即時消去</strong>します（返金台帳は非個人情報の金額項目のみ保持）。</td><td>不正ボット・DDoS 防御、悪質な返金不正の防止および利用状況の透明な可視化。</td></tr>
         </tbody>
       </table></div>
     </section>
